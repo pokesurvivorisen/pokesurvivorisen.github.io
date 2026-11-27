@@ -13,6 +13,10 @@ G.TestUI = (() => {
   function start() {
     idx = 0; scores = {}; result = null;
     G.UI.chrome(false);
+    // FORK : sans questionnaire (G.FORK.features.starterQuiz), on choisit directement son starter.
+    const quiz = (G.FORK.features || {}).starterQuiz;
+    $('starter-back').classList.toggle('hidden', !quiz);
+    if (!quiz) { openStarters(); return; }
     G.UI.show('scr-test');
     render();
   }

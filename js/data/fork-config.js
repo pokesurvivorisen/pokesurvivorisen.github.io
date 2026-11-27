@@ -22,11 +22,17 @@ G.FORK = {
   cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.
   turnApi: null,
-  // Pas de liens vers l'extérieur dans le jeu (YouTube, dons, contact, GitHub...) : retirés.
-  // Connexion : nom + mot de passe uniquement (pas de Google).
+  // Bouton YouTube : retiré (comme les liens Discord et forum du site d'origine).
+  // Bouton « Soutenir » et demandes de dons : jamais dans ce fork (non commercial).
+  funding: false,
+  // Adresse de contact affichée dans les mentions légales (null = lien vers le dépôt).
+  contact: null,
 
   // ---- nouveautés du fork : chacune s'active ou se désactive ici ----
   features: {
+    // Premier lancement : false = on choisit son Pokémon de départ dans la liste ;
+    // true = le questionnaire de personnalité du jeu d'origine choisit pour toi.
+    starterQuiz: false,
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' }

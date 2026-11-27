@@ -9,7 +9,7 @@
  *   costs     gastos [concepto, euros al mes]; si el coste no es fijo, un texto
  */
 // FORK : pas de dons (projet non commercial) ; le Ko-fi de l'auteur d'origine est retiré.
-// kofi vide = ni bouton « Apoyar » ni demande en fin de partie.
+// kofi vide = ni bouton « Apoyar » ni demande en fin de partie (voir G.FORK.funding ; le bouton lui-même est retiré).
 G.Funding = {
   kofi: '',
   sponsors: '',

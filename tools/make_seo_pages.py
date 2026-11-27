@@ -583,6 +583,9 @@ def game_en():
     css = re.search(r'<link rel="stylesheet" href="css/style\.css\?v=[^"]+">', idx).group(0)
     a, b = dev.index('<!-- scripts:begin -->'), dev.index('<!-- scripts:end -->') + len('<!-- scripts:end -->')
     src = dev[:a] + app + dev[b:]
+    # FORK : el menú de pruebas (F3) nunca en la versión publicada (igual que tools/build.js).
+    src = re.sub(r'<!-- debug:begin[\s\S]*?<!-- debug:end -->\s*', '', src)
+    assert 'js/debug/' not in src, 'en/index.html no debe cargar js/debug/'
     src = src.replace('<script src="js/core/locales.js"></script>', loc)
     src = src.replace('<link rel="stylesheet" href="css/style.css">', css)
     src = re.sub(r'<!-- seo:(begin|end) -->\n?', '', src)

@@ -1,32 +1,78 @@
-# PokéSurvivor — cómo se trabaja y se publica
+# [NOM DE MA VERSION] — fork de PokéSurvivor (JPTER78)
 
-Normas fijas del dueño del proyecto. Se aplican SIEMPRE.
+Fork non commercial de PokéSurvivor (licence PolyForm Noncommercial, voir `LICENSE`).
+L'objectif est d'**enrichir** le jeu (carte, événements, combat, améliorations) sans le
+réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PLAN-FORK.md`.
 
-## Publicar una versión
-1. Se edita `dev.html` (nunca `index.html`, que se genera).
-2. `node tools/build.js && node tools/export_data.js && python tools/make_seo_pages.py`
-   - `build.js` genera `index.html`, `js/app.min.js` y **`version.json`** (la huella de esta versión).
-3. Commit (sin "Co-Authored-By" ni ninguna firma de IA) y `git push origin main` sólo cuando el dueño lo pida.
+## Règles absolues
+- **Stack inchangée** : HTML/CSS/JS vanilla, Canvas 2D, pas de bundler ni de module ES.
+  Le jeu doit se lancer **en double-cliquant le fichier** (`file://`), donc les données
+  restent dans des `.js` (`G.XXX = …`), jamais dans des `.json` chargés par `fetch`.
+- **Aucun contact avec le backend de l'auteur** : ni Firebase `pokesurvivor-free`, ni
+  `*.pokesurvivor.com`, ni son dépôt GitHub. Le jeu est en local par défaut
+  (`G.FORK.online = false`). Ne jamais remettre ses clés.
+- **Garder** `LICENSE`, `LICENSE-NONCOMMERCIAL.md` (et sa ligne `Required Notice`),
+  `CREDITS.md`, l'avertissement de non-affiliation et l'écran de crédits, avec la mention
+  « Fork de PokéSurvivor par JPTER78 ». Rien de payant : ni pub, ni don obligatoire, ni service payant.
+- **Les nouveautés passent par les données** (`js/data/`) et des systèmes génériques, pas
+  par des cas particuliers en dur. **Chacune s'active ou se désactive** dans
+  `js/data/fork-config.js` (`G.FORK.features`).
+- **Toutes les valeurs d'équilibrage** (dégâts, probabilités, durées) sont dans `js/data/`, commentées.
+- **Ne jamais casser une sauvegarde** : un champ nouveau va dans `newSave()` (`core/db.js`),
+  que `migrate()` complète. Un vrai changement de format demande `VERSION + 1` et une
+  étape dans `migrate()`.
+- Si une demande entre en conflit avec une mécanique existante : le signaler et proposer
+  une alternative, sans rien casser.
 
-## Actualización automática de los jugadores (obligatorio)
-Al publicar, todos los jugadores deben pasar a la versión nueva sin perder nada
-(`js/core/updater.js`, mira `version.json` cada 5 min):
-- **Fuera de partida** (menú, sala de cooperativo incluida): aviso de 5 s y la página se recarga.
-  Si está en el gacha, la tienda de mejoras, los ajustes o escribiendo en un campo, espera a que termine.
-- **En partida**: no se toca. Al acabar, la run se guarda como siempre y, al volver al menú, se recarga.
-- Antes de recargar se sube a la nube lo pendiente.
-No quitar `updater.js` ni la escritura de `version.json` en `tools/build.js`.
+## Où ajouter quoi
+| Nouveauté | Fichier(s) |
+| --- | --- |
+| Interrupteurs des nouveautés | `js/data/fork-config.js` |
+| Biome | `js/data/biomes.js` (palette, liquide, terrain, apparitions, météo, musique) |
+| Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
+| Événement | `js/data/events.js` (moteur : `systems/event-engine.js`) |
+| Move | `js/data/moves.js` (un nouveau `kind` = son code dans `systems/combat.js`) |
+| Statut | `js/data/status.js` (+ `systems/status.js`) |
+| Affixe d'élite | `js/data/affixes.js` |
+| Objet | `js/data/items.js` (`on`/`off`) |
+| Carte de niveau | `systems/levelup.js` (`STATS`, `candidates`) |
+| Talent | `js/data/ability-fx.js` (hooks décrits en tête du fichier) |
+| Amélioration permanente | `js/data/upgrades.js` |
+| Texte affiché | clé = phrase en espagnol ; anglais dans `js/data/lang-en.js`, autres langues dans `js/data/lang-updates.js` (au minimum le français) |
+| Nouveauté pour les joueurs | `js/data/changelog.js` (date du jour, `new`/`chg`/`fix`, espagnol + anglais) |
 
-## Novedades (changelog)
-Cada cambio de juego o arreglo de fallos va también en `js/data/changelog.js`
-(español e inglés, en `new` / `chg` / `fix` de la fecha de hoy). Los cambios de
-servidores, base de datos o costes NO van ahí.
+**Un nouveau fichier JS** doit être ajouté dans `dev.html`, entre `<!-- scripts:begin -->`
+et `<!-- scripts:end -->`, **au bon endroit dans l'ordre** (les données avant les systèmes
+qui les lisent). Si le jeu ne peut pas fonctionner sans lui, l'ajouter aussi à `NEED`
+dans `js/main.js`. Le menu debug (`js/debug/`) se charge **en dehors** de ce bloc pour ne
+jamais être inclus dans la version publiée.
 
-## Servidores
-- Firebase: proyecto **pokesurvivor-free** (autenticación normal: cuentas gratis sin límite).
-  **Nunca** activar "Identity Platform" ni nada que lo active (funciones de bloqueo, MFA,
-  "Actualizar para habilitar"): cobra por usuario. El proyecto viejo pokesurvivor-jpter se borró el 13-10-2026 (con su facturación).
-- Cloudflare: SÓLO el dominio pokesurvivor.com (comprado allí, DNS gratis). El Worker y el TURN
-  (Cloudflare Realtime) se quitaron el 15-10-2026: el cooperativo va sólo con conexión directa
-  (STUN gratis de Google). No volver a añadir nada de pago.
-- Mantenimiento: `MAINTENANCE` en `js/main.js` (con `?dev` se puede entrar para probar).
+## Conventions de code
+- Un module par fichier : `G.Nom = (() => { … return { … }; })();`. Imiter le style
+  voisin (noms courts, commentaires en tête de fichier qui expliquent le « pourquoi »).
+- Les nouveaux fichiers sont commentés en français ; on ne traduit pas les commentaires
+  espagnols existants.
+- Coop : ce qui change la partie est décidé par l'hôte (`!G.Coop.active || G.Coop.isHost`)
+  et envoyé aux invités, comme le font `events.js` et `weather.js`.
+- `dev.html` est la source ; **`index.html`, `js/app.min.js`, `version.json` et
+  `js/lang/*.js` sont générés** : ne jamais les éditer à la main.
+- Ne pas retirer `js/core/updater.js` ni l'écriture de `version.json` dans `tools/build.js`.
+
+## Tester
+- **Pendant le développement** : ouvrir `dev.html` en double-clic. La console (F12) doit
+  rester sans erreur. Menu debug : **F3** (étape 2).
+- Ne pas servir le jeu sur `localhost` tant que l'étape 0 (coupure du backend) n'est pas
+  faite : `db.js` s'y connecterait au Firebase de l'auteur.
+- **Build et tests, dans WSL** (Node n'est pas installé côté Windows, et git y refuse le
+  dossier `\\wsl.localhost`) :
+  ```
+  wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py"
+  wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node --test tests/"
+  ```
+  Ensuite, ouvrir `index.html` en double-clic pour vérifier la version générée.
+
+## Git
+- Une étape = une branche (`fork/<n>-<sujet>`) et des commits clairs. Lancer git **depuis WSL**.
+- Messages de commit sans « Co-Authored-By » ni aucune signature d'IA (règle reprise du dépôt d'origine).
+- `git push` seulement quand le propriétaire du fork le demande. `origin` = tominouspizza/mon-pokesurvivor ;
+  `upstream` = PTMinh96/pokesurvivor (le code d'origine est celui de JPTER78/pokesurvivor).

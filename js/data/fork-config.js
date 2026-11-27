@@ -1,0 +1,34 @@
+/* ============ fork-config.js — configuration du fork PokéSurvivor ISEN ============
+ * Fichier unique où l'on règle le fork : nom, adresses, services en ligne, et
+ * les interrupteurs de chaque nouveauté (G.FORK.features, rempli au fil des étapes).
+ * Chargé juste après core/util.js : tout le reste du jeu peut le lire.
+ *
+ * Services en ligne : TOUT est coupé par défaut. Le jeu fonctionne alors en mode
+ * local (comptes et sauvegardes dans le navigateur, comme en double-clic). Pour
+ * brancher TON Firebase plus tard : voir docs/HEBERGEMENT.md.
+ */
+G.FORK = {
+  name: 'PokéSurvivor ISEN',
+  repo: 'https://github.com/tominouspizza/mon-pokesurvivor',
+  site: 'https://tominouspizza.github.io/mon-pokesurvivor/',
+  // Le jeu d'origine (crédits, licence PolyForm Noncommercial : voir LICENSE).
+  original: { name: 'PokéSurvivor', author: 'JPTER78', repo: 'https://github.com/JPTER78/pokesurvivor' },
+
+  // ---- services en ligne ----
+  // Config web de TON projet Firebase ({ apiKey, authDomain, projectId, ... }), ou null.
+  // null = mode local : pas de comptes en ligne, ni amis, ni coopératif, ni classement.
+  firebase: null,
+  // Domaines depuis lesquels le jeu a le droit d'utiliser ce Firebase.
+  cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
+  // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.
+  turnApi: null,
+  // Chaîne YouTube du bouton en haut ({ channel, live }), ou null pour le masquer.
+  youtube: null,
+  // Bouton « Soutenir » et demandes de dons : jamais dans ce fork (non commercial).
+  funding: false,
+  // Adresse de contact affichée dans les mentions légales (null = lien vers le dépôt).
+  contact: null,
+
+  // ---- nouveautés du fork : chacune s'active ou se désactive ici ----
+  features: {}
+};

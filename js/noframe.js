@@ -9,6 +9,11 @@
  * (itch.io, CrazyGames...), su dominio va en ALLOW.
  */
 (function () {
+  // FORK : désactivé. Ce garde-fou renvoyait vers le site de l'auteur d'origine
+  // (pokesurvivor.com) ; le fork doit pouvoir s'intégrer à une page de l'école.
+  // Pour le réactiver vers ton site : mettre FORK_OFF à false et changer l'URL de show().
+  var FORK_OFF = true;
+  if (FORK_OFF) return;
   var ALLOW = [];
   if (window.top === window.self) return;
   var parent = '';

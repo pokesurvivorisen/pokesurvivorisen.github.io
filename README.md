@@ -1,3 +1,20 @@
+# PokéSurvivor ISEN
+
+**Fork de [PokéSurvivor](https://github.com/JPTER78/pokesurvivor) par JPTER78** : un fan game
+non commercial (licence PolyForm Noncommercial 1.0.0, voir `LICENSE`), enrichi avec plus de
+diversité (carte, événements, combat, améliorations). Il n'est affilié ni à l'auteur
+d'origine, ni à Nintendo, Creatures, GAME FREAK ou The Pokémon Company.
+
+- **Jouer** : https://tominouspizza.github.io/mon-pokesurvivor/ ou double-clic sur `index.html`.
+- Ce fork ne contacte aucun serveur de l'auteur d'origine. Il fonctionne en mode local
+  (sauvegarde dans le navigateur) tant qu'aucun Firebase n'est configuré dans
+  `js/data/fork-config.js`. Hébergement et Firebase : `docs/HEBERGEMENT.md`.
+- Architecture : `docs/ARCHITECTURE.md` · Plan du fork : `docs/PLAN-FORK.md`.
+
+Le README d'origine suit, tel quel.
+
+---
+
 # PokéSurvivor · Mundo Misterioso
 
 Bullet-heaven con Pokémon al estilo de Survivor.io y Megabonk, con sprites de

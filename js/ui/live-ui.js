@@ -9,13 +9,17 @@
  */
 G.LiveUI = (() => {
   const $ = G.UI.$;
-  const CHANNEL = 'https://www.youtube.com/@jpter78';
-  const SRC = 'https://raw.githubusercontent.com/JPTER78/pokesurvivor/live/live.json';
+  // FORK : la chaîne et le live.json viennent de G.FORK.youtube ({ channel, live }) ;
+  // null = bouton masqué et aucune requête (plus rien vers le dépôt de l'auteur d'origine).
+  const YT = (G.FORK && G.FORK.youtube) || null;
+  const CHANNEL = YT && YT.channel;
+  const SRC = YT && YT.live;
   const EVERY = 5 * 60 * 1000, STALE = 90 * 60 * 1000;
   let live = null, lastT = 0;
 
   function init() {
     const b = $('btn-yt');
+    if (!CHANNEL) { b.classList.add('hidden'); return; }
     b.onclick = () => window.open(live ? 'https://www.youtube.com/watch?v=' + live : CHANNEL, '_blank', 'noopener');
     draw();
     check();
@@ -32,7 +36,7 @@ G.LiveUI = (() => {
 
   async function check() {
     // Sólo con la pestaña a la vista y como mucho una vez cada 5 min.
-    if (document.hidden || Date.now() - lastT < EVERY - 5000) return;
+    if (!SRC || document.hidden || Date.now() - lastT < EVERY - 5000) return;
     lastT = Date.now();
     try {
       const r = await fetch(SRC, { cache: 'no-cache' });

@@ -77,6 +77,11 @@ G.MenuUI = (() => {
       (G.DB.guest ? '<br><span style="color:#ffb0b8">Modo invitado: no se guarda</span>' : '');
 
     socialLine();
+    // FORK : sans Firebase (G.FORK.firebase), ni amis/coopératif ni classement ne peuvent marcher.
+    for (const go of ['friends', 'rank']) {
+      const b = document.querySelector(`#scr-menu [data-go="${go}"]`);
+      if (b) b.classList.toggle('hidden', !G.FIREBASE_CONFIG);
+    }
     // Premios de misiones por recoger.
     G.Progress.checkAch();
     const pend = G.Progress.pending();

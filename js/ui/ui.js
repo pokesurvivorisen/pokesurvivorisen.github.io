@@ -103,14 +103,16 @@ G.UI = (() => {
 
   // ---------------- aviso legal ----------------
 
-  const CONTACT = 'jpieratorregrosa@gmail.com';
-  const REPO = 'https://github.com/JPTER78/pokesurvivor';
+  // FORK : contact et dépôt du fork (G.FORK). Sans adresse, on renvoie vers les « issues » du dépôt.
+  const CONTACT = G.FORK.contact;
+  const REPO = G.FORK.repo;
   let legalBack = null;
 
   function openLegal() {
     legalBack = SCREENS.find(s => isOpen(s)) || null;
-    $('legal-mail').textContent = CONTACT;
-    $('legal-mail').href = 'mailto:' + CONTACT + '?subject=Pok%C3%A9Survivor';
+    $('legal-mail').textContent = CONTACT || (REPO + '/issues').replace('https://', '');
+    $('legal-mail').href = CONTACT ? 'mailto:' + CONTACT + '?subject=' + encodeURIComponent(G.FORK.name) : REPO + '/issues';
+    if (!CONTACT) $('legal-mail').target = '_blank';
     $('legal-repo').textContent = REPO.replace('https://', '');
     $('legal-repo').href = REPO;
     const canDelete = G.DB.loggedIn && !G.DB.guest;

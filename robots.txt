@@ -1,8 +1,8 @@
-# PokéSurvivor
+# PokéSurvivor ISEN
 User-agent: *
 Allow: /
 Disallow: /tools/
 Disallow: /docs/
 Disallow: /dev.html
 
-Sitemap: https://pokesurvivor.com/sitemap.xml
+Sitemap: https://tominouspizza.github.io/mon-pokesurvivor/sitemap.xml

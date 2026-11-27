@@ -152,7 +152,8 @@ test('real Coop.tick frames pass through the codec without changing gameplay fie
 });
 
 function turnNetwork(respond, { user = { uid: 'host', getIdToken: async () => 'token' }, host = true } = {}) {
-  const pcs = [], calls = [], signals = [], timers = [], G = { NetCodec: codec(), DB: { fb: { uid: host ? 'host' : 'guest', auth: { currentUser: user }, rtdb: {
+  // FORK : le TURN se configure dans G.FORK.turnApi (null dans le fork) ; ici, une adresse de test (jamais contactée).
+  const pcs = [], calls = [], signals = [], timers = [], G = { FORK: { turnApi: 'https://ice.pokesurvivor.com/v1/ice' }, NetCodec: codec(), DB: { fb: { uid: host ? 'host' : 'guest', auth: { currentUser: user }, rtdb: {
     ref: p => ({ on(ev, fn) { this.fn = fn; G.listen = fn; }, off() {}, push: s => { signals.push([p, JSON.parse(s)]); return Promise.resolve(); } })
   } } } };
   class PC {

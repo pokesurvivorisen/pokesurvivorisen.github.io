@@ -23,7 +23,8 @@
  */
 G.Net = (() => {
   const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
-  const TURN_API = 'https://ice.pokesurvivor.com/v1/ice';
+  // FORK : plus le TURN de l'auteur d'origine ; G.FORK.turnApi (null = sans TURN, STUN seul).
+  const TURN_API = (G.FORK && G.FORK.turnApi) || null;
   // Primero se intenta sin TURN (lo normal es conectar directo) y sólo si falla se
   // reintenta al momento con él: el navegador reserva un hueco en el TURN por cada
   // conexión que lo lleve, aunque luego vaya directa, y así los huecos llegan para todos.
@@ -74,7 +75,7 @@ G.Net = (() => {
   /** Lo que ya se sabe sin preguntar: la lista (puede ir vacía) o null si hay que pedirla. */
   function turnNow() {
     const user = turnUser();
-    if (!user) return [];
+    if (!user || !TURN_API) return [];
     if (turn && turnUid === user.uid && turn.expiresAt * 1000 - Date.now() > TURN_KEEP) return turn.iceServers;
     return Date.now() < turnRetry ? [] : null;
   }

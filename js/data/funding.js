@@ -8,9 +8,11 @@
  *   sponsors  usuario de GitHub Sponsors (para quien entra al repositorio)
  *   costs     gastos [concepto, euros al mes]; si el coste no es fijo, un texto
  */
+// FORK : pas de dons (projet non commercial) ; le Ko-fi de l'auteur d'origine est retiré.
+// kofi vide = ni bouton « Apoyar » ni demande en fin de partie (voir G.FORK.funding).
 G.Funding = {
-  kofi: 'jpter78',
-  sponsors: 'JPTER78',
+  kofi: '',
+  sponsors: '',
   costs: [
     ['Servidores (partidas, cuentas, ranking y multijugador)', 'Según cuánta gente juegue'],
     ['Dominio pokesurvivor.com', '≈12 € al año']

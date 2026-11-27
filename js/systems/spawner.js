@@ -112,7 +112,7 @@ G.Spawner = (() => {
     const shiny = rollShiny(def.dex);
     const e = new G.Enemy(def, pt[0], pt[1], scaled(G.Enemies.scale(t), G.Coop.scaleHp(players.length) * hpK(t)));
     e.dmg *= DMG_K; e.xp = Math.round(e.xp * XP_K);
-    if (G.EnemyMgr.count >= CAP * ELITE_FROM) { e.maxHp = e.hp = Math.round(e.maxHp * 1.6); e.dmg *= 1.25; e.xp = Math.round(e.xp * 1.6); }
+    if (G.EnemyMgr.count >= CAP * ELITE_FROM) { e.elite = true; e.maxHp = e.hp = Math.round(e.maxHp * 1.6); e.dmg *= 1.25; e.xp = Math.round(e.xp * 1.6); }
     if (shiny) e.makeShiny();
     if (G.Events.golden) e.makeGolden();
     G.EnemyMgr.add(e);
@@ -209,5 +209,16 @@ G.Spawner = (() => {
   function tickBanner(dt) { if (announceT > 0) announceT -= dt; }
 
   return { reset, update, ahead, burst, tickBanner, banner, say, rate, SHINY_RATE, CAP,
-           debugForceShiny(n = 1) { forceShiny = n; } };
+           debugForceShiny(n = 1) { forceShiny = n; },
+           // FORK (menu debug, F3) : un jefe de la franja i (o la siguiente) y un élite ya.
+           debugBoss(i = bossIdx) {
+             const t = G.Game.st.time, B = G.Enemies.BOSSES;
+             const b = B[Math.min(B.length - 1, Math.max(0, i))];
+             return b && spawnBoss(anchor(), t, b);
+           },
+           debugElite() {
+             const e = spawnOne(anchor(), G.Game.st.time);
+             if (e && !e.elite) { e.elite = true; e.maxHp = e.hp = Math.round(e.maxHp * 1.6); e.dmg *= 1.25; e.xp = Math.round(e.xp * 1.6); }
+             return e;
+           } };
 })();

@@ -1,0 +1,126 @@
+/* ============ debug.js — menu de test (F3) ============
+ * Chargé SEULEMENT par dev.html, entre <!-- debug:begin --> et <!-- debug:end -->.
+ * tools/build.js retire ce bloc : il n'existe pas dans index.html (la version publiée).
+ *
+ * F3 ouvre / ferme le panneau. Tout passe par les fonctions debug* des systèmes
+ * (Game.debugTime, Spawner.debugBoss, Events.debugStart...), sans logique de jeu ici.
+ * Pour ajouter un bouton : une entrée dans SECTIONS. Les listes (événements,
+ * météos, biomes, arènes) sont lues dans les données du jeu.
+ */
+G.Debug = (() => {
+  let box = null, info = null, open = false, seedIn = null, minIn = null;
+
+  const run = () => G.Game.state !== 'ui' && G.Game.player;
+  const pl = () => G.Game.player;
+  const toast = s => G.UI.toast(s, 1500);
+
+  // Chaque section : [titre, [[libellé, action, (condition d'affichage)], ...]]
+  function SECTIONS() {
+    const B = G.Enemies.BOSSES || [];
+    return [
+      ['Partie', [
+        ['Run (seed)', () => G.Game.debugRun(Math.max(1, parseInt(seedIn.value, 10) || 1))],
+        ['Run aléatoire', () => G.Game.debugRun(Math.floor(Math.random() * 1e6))],
+        ['Pause', () => G.Game.togglePause()]
+      ]],
+      ['Temps', [
+        ['+1 min', () => G.Game.debugTime(G.Game.st.time + 60)],
+        ['+5 min', () => G.Game.debugTime(G.Game.st.time + 300)],
+        ['Aller à (min)', () => G.Game.debugTime(Math.max(0, parseFloat(minIn.value) || 0) * 60)],
+        ['×0,5', () => G.Game.debugSpeed(0.5)], ['×1', () => G.Game.debugSpeed(1)],
+        ['×2', () => G.Game.debugSpeed(2)], ['×4', () => G.Game.debugSpeed(4)]
+      ]],
+      ['Joueur', [
+        [() => 'Invincible : ' + (pl() && pl().god ? 'OUI' : 'non'), () => { pl().god = !pl().god; }],
+        ['+1 niveau', () => G.Game.debugLevelUp()],
+        ['+5 niveaux', () => { for (let i = 0; i < 5; i++) G.Game.debugLevelUp(); }],
+        ['Soin complet', () => pl().heal(pl().maxHp)],
+        ['Tuer les ennemis', () => { for (const e of G.EnemyMgr.all()) if (!e.dead && !e.remote) e.hurt(1e9); }]
+      ]],
+      ['Apparitions', [
+        ['Boss suivant', () => G.Spawner.debugBoss()],
+        ...B.map((b, i) => ['Boss ' + (i + 1) + ' (' + Math.round(b.at / 60) + ' min)', () => G.Spawner.debugBoss(i)]),
+        ['Élite', () => G.Spawner.debugElite()],
+        ['Prochain shiny', () => { G.Spawner.debugForceShiny(1); toast('Le prochain ennemi sera shiny'); }],
+        ['Voleur', () => G.Events.debugThief()]
+      ]],
+      ['Événements', [
+        ...['horde', 'gold', 'lost'].map(id => [id, () => G.Events.debugStart(id)]),
+        ...Object.keys(G.Weather.KINDS).map(k => ['météo ' + k, () => G.Weather.debugStart(k, 60)]),
+        ['Faille', () => G.Rift.debugOpen()],
+        ['Sentence d\'Arceus', () => G.Judgment.debugStart()]
+      ]],
+      ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
+      ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.setBiome(i)])]
+    ];
+  }
+
+  function el(tag, css, text) {
+    const e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (text != null) e.textContent = text;
+    e.setAttribute('translate', 'no');           // pas de traduction automatique (i18n.js)
+    return e;
+  }
+
+  const BTN = 'margin:2px;padding:3px 7px;font:12px monospace;background:#22304f;color:#fff;border:1px solid #4a5f8f;border-radius:4px;cursor:pointer';
+  const IN = 'width:72px;margin:2px;padding:3px;font:12px monospace;background:#0b1428;color:#fff;border:1px solid #4a5f8f;border-radius:4px';
+
+  function build() {
+    box = el('div', 'position:fixed;left:8px;top:8px;z-index:2147483000;max-width:440px;max-height:calc(100vh - 16px);overflow:auto;' +
+      'padding:8px 10px;background:rgba(8,14,30,.92);color:#e8eefc;font:12px monospace;border:1px solid #ffd84a;border-radius:8px');
+    box.id = 'debug-panel';
+    box.addEventListener('keydown', e => e.stopPropagation());   // taper dans un champ ne déplace pas le Pokémon
+    const head = el('div', 'font-weight:bold;color:#ffd84a;margin-bottom:4px', 'DEBUG (F3) — ' + G.FORK.name);
+    info = el('div', 'white-space:pre;margin-bottom:6px;color:#9fe3b0');
+    seedIn = el('input', IN); seedIn.placeholder = 'seed'; seedIn.type = 'number';
+    minIn = el('input', IN); minIn.placeholder = 'minute'; minIn.type = 'number';
+    box.append(head, info);
+    const fields = el('div'); fields.append('seed ', seedIn, ' min ', minIn); box.append(fields);
+    for (const [title, buttons] of SECTIONS()) {
+      if (!buttons.length) continue;
+      box.append(el('div', 'margin-top:6px;color:#ffd84a', title));
+      const row = el('div');
+      for (const [label, fn] of buttons) {
+        const b = el('button', BTN, typeof label === 'function' ? '' : label);
+        b.onclick = () => {
+          if (!run()) { toast('Lance une partie d\'abord'); return; }
+          try { fn(); } catch (e) { console.error('[Debug]', title, e); }
+          refresh();
+        };
+        if (typeof label === 'function') { b.dataset.dyn = '1'; b._label = label; }
+        row.append(b);
+      }
+      box.append(row);
+    }
+    document.body.append(box);
+  }
+
+  function refresh() {
+    if (!open || !box) return;
+    const p = pl(), t = G.Game.st.time;
+    info.textContent = run()
+      ? `t ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` +
+        `  seed ${G.World.seed}  biome ${G.World.biomeName()}\n` +
+        `niv ${p.level}  PV ${Math.round(p.hp)}/${Math.round(p.maxHp)}  ennemis ${G.EnemyMgr.count}` +
+        `  événement ${G.Events.current || '-'}  météo ${G.Weather.current ? G.Weather.current.kind : '-'}`
+      : 'Pas de partie en cours (état : ' + G.Game.state + ')';
+    for (const b of box.querySelectorAll('button[data-dyn]')) { try { b.textContent = b._label(); } catch (e) { b.textContent = '?'; } }
+  }
+
+  function toggle() {
+    if (!box) build();
+    open = !open;
+    box.style.display = open ? '' : 'none';
+    refresh();
+  }
+
+  addEventListener('keydown', e => {
+    if (e.key !== 'F3') return;
+    e.preventDefault();                        // F3 = « rechercher » dans le navigateur
+    toggle();
+  }, true);
+  setInterval(refresh, 250);
+
+  return { toggle, get open() { return open; } };
+})();

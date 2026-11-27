@@ -101,8 +101,9 @@ G.Game = (() => {
 
   // ---------------- run ----------------
 
-  /** @param coop  { seed, host, members } para una partida en grupo */
-  function startRun(coop = null) {
+  /** @param coop  { seed, host, members } para una partida en grupo
+   *  @param seed  semilla del mapa (FORK : menu debug) ; si no, al azar */
+  function startRun(coop = null, seed = null) {
     holdBy = []; awayBy = null;
     const save = G.DB.save;
     // Con su naturaleza aplicada (una copia: ver systems/mons.js).
@@ -123,7 +124,7 @@ G.Game = (() => {
     G.Weather.reset();
     G.Path.clear();
     G.Hazards.clear();
-    G.World.reset(coop ? coop.seed : Math.floor(Math.random() * 1e6));
+    G.World.reset(coop ? coop.seed : seed != null ? seed : Math.floor(Math.random() * 1e6));
     G.World.setBiome(0, true);
     biome = 0;
     time = 0; pendingLevels = 0;
@@ -976,6 +977,8 @@ G.Game = (() => {
     quit() { if (state !== 'ui' && state !== 'over') quitRun(); },
     /** Para grabar vídeos: abre las cartas de subir de nivel. */
     debugLevelUp() { tampered = true; pl.level++; pendingLevels++; },
+    /** FORK (menu debug, F3) : relance une partie solo avec cette semilla de mapa. */
+    debugRun(seed) { if (G.Coop.active) return; tampered = true; G.UI.hideAll(); startRun(null, seed); },
     toUI() { state = 'ui'; if (cv) cv.style.cursor = ''; Backdrop.restore(); },
     get state() { return state; }, get player() { return pl; }, st
   };

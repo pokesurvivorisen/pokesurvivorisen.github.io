@@ -606,6 +606,6 @@ G.World = (() => {
       }
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
-    get biome() { return biome; }
+    get biome() { return biome; }, get seed() { return seed; }
   };
 })();

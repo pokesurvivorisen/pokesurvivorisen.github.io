@@ -65,6 +65,9 @@ for (const f of fs.readdirSync(path.join(ROOT, 'js', 'lang')).sort()) locHash.up
 if (!dev.includes(LOC)) throw new Error('dev.html no carga ' + LOC + ' como se esperaba: revisa build.js');
 
 let html = dev.slice(0, i) + `<script defer src="js/app.min.js?v=${hash}"></script>` + dev.slice(j + END.length);
+// FORK : el menú de pruebas (F3) sólo existe en dev.html, nunca en la versión publicada.
+html = html.replace(/<!-- debug:begin[\s\S]*?<!-- debug:end -->\s*/, '');
+if (html.includes('js/debug/')) throw new Error('index.html no debe cargar js/debug/');
 html = html.replace(LOC, `<script src="js/core/locales.js?v=${locHash.digest('hex').slice(0, 10)}"></script>`);
 // La hoja de estilos también con huella: si no, el navegador puede juntar la página nueva
 // con el style.css viejo que tiene guardado.

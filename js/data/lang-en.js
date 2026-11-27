@@ -1031,5 +1031,6 @@ G.I18n.add({
   "Ciudad Gris": "Grey City",
   "Marisma Brumosa": "Misty Marsh",
   "Ruinas Antiguas": "Ancient Ruins",
-  "Biomas en el mapa: el mapa ya no cambia entero cada 4 minutos, sino que está hecho de regiones. Además del bosque, la cueva y el volcán, hay playas, tundra helada (el hielo resbala), ciudades, marismas y ruinas, cada uno con su terreno, su clima, su música y sus Pokémon más frecuentes.": "Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon."
+  "Biomas en el mapa: el mapa ya no cambia entero cada 4 minutos, sino que está hecho de regiones. Además del bosque, la cueva y el volcán, hay playas, tundra helada (el hielo resbala), ciudades, marismas y ruinas, cada uno con su terreno, su clima, su música y sus Pokémon más frecuentes.": "Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon.",
+  ". No tiene anuncios ni compras.": ". It has no ads or purchases."
 });

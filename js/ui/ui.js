@@ -103,18 +103,11 @@ G.UI = (() => {
 
   // ---------------- aviso legal ----------------
 
-  // FORK : contact et dépôt du fork (G.FORK). Sans adresse, on renvoie vers les « issues » du dépôt.
-  const CONTACT = G.FORK.contact;
-  const REPO = G.FORK.repo;
+  // FORK : plus de lien vers l'extérieur (contact, dépôt) dans les mentions légales.
   let legalBack = null;
 
   function openLegal() {
     legalBack = SCREENS.find(s => isOpen(s)) || null;
-    $('legal-mail').textContent = CONTACT || (REPO + '/issues').replace('https://', '');
-    $('legal-mail').href = CONTACT ? 'mailto:' + CONTACT + '?subject=' + encodeURIComponent(G.FORK.name) : REPO + '/issues';
-    if (!CONTACT) $('legal-mail').target = '_blank';
-    $('legal-repo').textContent = REPO.replace('https://', '');
-    $('legal-repo').href = REPO;
     const canDelete = G.DB.loggedIn && !G.DB.guest;
     $('legal-delete').disabled = !canDelete;
     $('legal-del-msg').textContent = canDelete ? '' : 'Inicia sesión para poder borrar tu cuenta.';

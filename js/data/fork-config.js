@@ -22,12 +22,8 @@ G.FORK = {
   cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.
   turnApi: null,
-  // Chaîne YouTube du bouton en haut ({ channel, live }), ou null pour le masquer.
-  youtube: null,
-  // Bouton « Soutenir » et demandes de dons : jamais dans ce fork (non commercial).
-  funding: false,
-  // Adresse de contact affichée dans les mentions légales (null = lien vers le dépôt).
-  contact: null,
+  // Pas de liens vers l'extérieur dans le jeu (YouTube, dons, contact, GitHub...) : retirés.
+  // Connexion : nom + mot de passe uniquement (pas de Google).
 
   // ---- nouveautés du fork : chacune s'active ou se désactive ici ----
   features: {

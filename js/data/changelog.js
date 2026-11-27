@@ -8,7 +8,9 @@
 G.CHANGELOG = [
   { d: '2026-11-27', title: ['Nace PokéSurvivor ISEN', 'PokéSurvivor ISEN is born'], new: [
     ['PokéSurvivor ISEN: esta versión es un fork de PokéSurvivor (de JPTER78) y funciona sin servidores: tu partida se guarda en este navegador. Los amigos, el cooperativo y el ranking volverán cuando el fork tenga su propio servidor.',
-     'PokéSurvivor ISEN: this version is a fork of PokéSurvivor (by JPTER78) and works without servers: your game is saved in this browser. Friends, co-op and the leaderboard will come back once the fork has its own server.']
+     'PokéSurvivor ISEN: this version is a fork of PokéSurvivor (by JPTER78) and works without servers: your game is saved in this browser. Friends, co-op and the leaderboard will come back once the fork has its own server.'],
+    ['Biomas en el mapa: el mapa ya no cambia entero cada 4 minutos, sino que está hecho de regiones. Además del bosque, la cueva y el volcán, hay playas, tundra helada (el hielo resbala), ciudades, marismas y ruinas, cada uno con su terreno, su clima, su música y sus Pokémon más frecuentes.',
+     'Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon.']
   ] },
   { d: '2026-10-23', title: ['Ranking de daño a Arceus y Tablas', 'Arceus damage ranking and Plates'], new: [
     ["Botón de YouTube arriba, junto a Novedades: lleva al canal del juego y, cuando hay directo, se pone rojo con «EN DIRECTO» y te lleva a verlo.",

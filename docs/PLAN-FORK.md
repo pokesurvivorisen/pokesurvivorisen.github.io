@@ -1,6 +1,20 @@
 # Plan du fork « plus de diversité »
 
-À valider avant de coder. L'état des lieux est dans `docs/ARCHITECTURE.md`.
+L'état des lieux est dans `docs/ARCHITECTURE.md`. Plan validé le 27-11-2026 (nom : PokéSurvivor ISEN).
+
+## Avancement
+| Étape | État | Branche |
+| --- | --- | --- |
+| 0. Hygiène du fork, coupure du backend, nom, hébergement GitHub Pages | fait, publié | `main` |
+| 2. Menu debug F3 | fait | `fork/2-debug` |
+| 3a-3c. Biomes en données, régions sur la carte, apparitions par biome | fait | `fork/3-map` |
+| 3d. Terrain interactif · 3e. Points d'intérêt · 3f. Mini-carte | à faire | |
+| 4. Moteur d'événements · 5. Combat · 6. Améliorations | à faire | |
+
+Ce qui change par rapport au tableau A : les nouveaux textes sont traduits dans les 7 langues
+(le test i18n l'exige ; c'est mieux que de retomber sur l'anglais). JPTER78/pokesurvivor
+n'existe plus et PTMinh96 n'a rien de plus que des traductions de commentaires : les événements
+Goinfrex, Team Rocket et casino seront créés à l'étape 4.
 
 ## A. Décisions à prendre avant de commencer
 

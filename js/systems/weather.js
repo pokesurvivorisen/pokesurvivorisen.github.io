@@ -83,7 +83,9 @@ G.Weather = (() => {
   }
 
   function pick(biome) {
-    const w = BIOME_W[biome % BIOME_W.length];
+    // FORK : les poids viennent de js/data/biomes.js (weather) ; les arènes gardent la règle d'origine.
+    const B = G.Tiles.BIOMES[biome], def = B && B.def;
+    const w = (def && def.weather) || BIOME_W[(biome - G.Tiles.ARENA + BIOME_W.length) % BIOME_W.length];
     let r = Math.random() * Object.values(w).reduce((a, b) => a + b, 0);
     for (const k in w) { r -= w[k]; if (r <= 0) return k; }
     return 'rain';
@@ -98,7 +100,7 @@ G.Weather = (() => {
       if (checkT <= 0) {
         checkT = CHECK;
         if (Math.random() < CHANCE) {
-          const kind = pick(G.World.biome), dur = Math.round(G.U.rand(55, 75));
+          const kind = pick(G.World.current), dur = Math.round(G.U.rand(55, 75));
           start(kind, dur);
           if (G.Coop.isHost) G.Coop.broadcast(['wx', kind, dur]);
         }

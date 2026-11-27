@@ -96,9 +96,27 @@ G.Spawner = (() => {
     return full;
   }
 
+  /**
+   * FORK : parmi ce que la partie a tiré pour ce palier, les Pokémon des types du biome
+   * sortent plus souvent (data/biomes.js : types, × par type, plafonné à [0,2 ; 4]).
+   * En mode 'rotation' (jeu d'origine), tirage uniforme comme avant.
+   */
+  function pickDef(bag, pl) {
+    const B = G.World.spatial() && G.Tiles.BIOMES[G.World.biomeAt(pl.x, pl.y)];
+    const aff = B && B.def && B.def.types;
+    if (!aff || bag.length < 2) return G.U.pick(bag);
+    const w = bag.map(d => {
+      const types = (G.DEX_BY[d.dex] && G.DEX_BY[d.dex].types) || [];
+      return G.U.clamp(types.reduce((m, ty) => m * (aff[ty] != null ? aff[ty] : 1), 1), 0.2, 4);
+    });
+    let r = Math.random() * w.reduce((a, x) => a + x, 0), i = 0;
+    while (i < bag.length - 1 && (r -= w[i]) > 0) i++;
+    return bag[i];
+  }
+
   function spawnOne(pl, t, angle) {
     const bag = G.Enemies.bagAt(t);
-    let def = G.U.pick(bag);
+    let def = pickDef(bag, pl);
     if (SUPPORT.has(def.behavior)) {
       const full = supportFull();
       if (full.has(def.behavior)) {

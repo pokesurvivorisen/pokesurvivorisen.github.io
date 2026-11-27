@@ -51,8 +51,21 @@ G.Debug = (() => {
         ['Sentence d\'Arceus', () => G.Judgment.debugStart()]
       ]],
       ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
-      ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.setBiome(i)])]
+      // Mode 'spatial' : téléporte dans la région la plus proche de ce biome ; 'rotation' : change la palette.
+      ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.spatial() ? teleportTo(i) : G.World.setBiome(i)])]
     ];
+  }
+
+  /** Téléporte le joueur au centre de la région la plus proche du biome bi (sur une case libre). */
+  function teleportTo(bi) {
+    const p = pl(), at = G.World.findBiome(bi, p.x, p.y);
+    if (!at) { toast('Aucune région de ce biome à proximité'); return; }
+    for (let r = 0; r < 600; r += 24) for (let a = 0; a < 6.28; a += 0.5) {
+      const x = at[0] + Math.cos(a) * r, y = at[1] + Math.sin(a) * r;
+      if (!G.World.isFree(x, y, 16)) continue;
+      p.x = x; p.y = y; G.Camera.x = x; G.Camera.y = y;   // les ennemis laissés derrière reviennent seuls (EnemyMgr)
+      return;
+    }
   }
 
   function el(tag, css, text) {

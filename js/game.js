@@ -125,8 +125,9 @@ G.Game = (() => {
     G.Path.clear();
     G.Hazards.clear();
     G.World.reset(coop ? coop.seed : seed != null ? seed : Math.floor(Math.random() * 1e6));
-    G.World.setBiome(0, true);
-    biome = 0;
+    // FORK : en mode 'spatial', pas de biome imposé (null) : chaque région a le sien.
+    G.World.setBiome(G.World.spatial() ? null : 0, true);
+    biome = G.World.spatial() ? G.World.current : 0;
     time = 0; pendingLevels = 0;
     runReal = performance.now(); tampered = false;
 
@@ -158,7 +159,7 @@ G.Game = (() => {
     G.Camera.x = pl.x; G.Camera.y = pl.y; G.Camera.shake = 0;
     // Hojas de sprites locales: el compañero y los primeros enemigos.
     G.Sprites.preload([mon.dex], 8000, pl.shiny);
-    G.Audio.music(G.BIOME_MUSIC[0]);
+    G.Audio.music(biomeMusic());
     // Para el ranking: el servidor apunta cuándo empieza la partida (anti-trampas).
     if (!coop || G.Coop.isHost) G.Ranking.runStarted(coop ? 'g' : 's');
     deathT = 0;
@@ -706,10 +707,12 @@ G.Game = (() => {
     }
     time += dt;
 
-    const b = Math.floor(time / 240);
+    // FORK : en mode 'spatial', le biome est celui de la région où l'on est (annoncé en y entrant) ;
+    // en mode 'rotation' (jeu d'origine), toute la carte change toutes les 4 min.
+    const b = G.World.spatial() ? G.World.current : Math.floor(time / 240);
     if (b !== biome && !G.Rift.inArena && !G.Judgment.active) {
       biome = b;
-      G.World.setBiome(b);
+      if (!G.World.spatial()) G.World.setBiome(G.World.rotationBiome(b));
       G.Audio.sfx('biome');
       G.Spawner.say('— ' + G.World.biomeName() + ' —', 3);
       G.FX.ring(pl.x, pl.y, 10, G.Camera.outerRadius(), '#ffffff', 0.7, 6);
@@ -744,10 +747,17 @@ G.Game = (() => {
     G.Weather.update(dt, time, pl);
     G.FX.update(dt);
 
-    G.Audio.music(G.Judgment.active ? G.Judgment.music : G.Rift.inArena ? 'rift' : G.EnemyMgr.bossAlive() ? 'boss' : G.BIOME_MUSIC[biome % G.BIOME_MUSIC.length]);
+    G.Audio.music(G.Judgment.active ? G.Judgment.music : G.Rift.inArena ? 'rift' : G.EnemyMgr.bossAlive() ? 'boss' : biomeMusic());
     if (!coop || G.Coop.isHost) maybeLevelUp();
     if (pl.bonds > 0) offerBond(true);
     if (G.Coop.isHost) checkAllDown(dt);
+  }
+
+  /** FORK : musique du biome (data/biomes.js : music) ; en mode 'rotation', celle du jeu d'origine. */
+  function biomeMusic() {
+    if (!G.World.spatial()) return G.BIOME_MUSIC[biome % G.BIOME_MUSIC.length];
+    const B = G.Tiles.BIOMES[G.World.current];
+    return (B && B.def && B.def.music) || G.BIOME_MUSIC[0];
   }
 
   /** Caído en grupo: un compañero a tu lado te va levantando. */

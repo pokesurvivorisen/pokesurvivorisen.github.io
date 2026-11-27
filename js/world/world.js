@@ -34,7 +34,12 @@ G.World = (() => {
   const FLOOR = 0, WALL = 1, LIQUID = 2;
   const KIND = ['floor', 'wall', 'liquid'];
 
-  let seed = 1, biome = 0;
+  let seed = 1;
+  // FORK : biomes par régions (js/data/biomes.js). `override` = biome imposé à toute la carte
+  // (mode 'rotation' du jeu d'origine, arène de faille, Arceus, fond du menu) ; null = les
+  // régions. `here` = biome de la région sous la caméra (nom, musique, météo).
+  let override = 0, here = 0;
+  const spatial = () => ((G.FORK.features || {}).biomes || {}).mode === 'spatial';
   let arena = null;                        // { tx, ty, r } en tiles
   const data = new Map();                  // "cx,cy" -> datos del chunk
   let images = new Map();                  // "cx,cy" -> canvas horneado
@@ -57,6 +62,65 @@ G.World = (() => {
     return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
   }
   const fbm = (x, y, s) => vnoise(x, y, s) * 0.65 + vnoise(x * 2.13 + 17, y * 2.13 - 9, s + 1) * 0.35;
+
+  // ---------------- régions de biomes (FORK) ----------------
+
+  const RC = G.BIOME_CFG;
+  const NB = G.Tiles.NORMAL;
+  const PICK = G.Tiles.BIOMES.slice(0, NB).map((b, i) => [i, b.def.enabled === false ? 0 : (b.def.weight || 1)]).filter(x => x[1] > 0);
+  const PICK_W = PICK.reduce((a, x) => a + x[1], 0);
+  const START = Math.max(0, G.Tiles.BIOMES.slice(0, NB).findIndex(b => b.def.start));
+  let startCell = '0,0';
+  const bio = new Map();                   // "cx,cy" -> { core, paint } (biome de chaque tuile)
+
+  /** Centre (en tuiles) de la région de la cellule (gx, gy). */
+  const cellPoint = (gx, gy) => [(gx + 0.15 + 0.7 * H(gx, gy, seed + 11)) * RC.CELL, (gy + 0.15 + 0.7 * H(gx, gy, seed + 12)) * RC.CELL];
+  function cellBiome(gx, gy) {
+    if (gx + ',' + gy === startCell) return START;
+    let r = H(gx, gy, seed + 13) * PICK_W;
+    for (const [i, w] of PICK) { r -= w; if (r <= 0) return i; }
+    return PICK[PICK.length - 1][0];
+  }
+  /** Les deux régions les plus proches : { b1, b2, edge, cell } ; edge ≈ 2 × distance (tuiles) à la frontière. */
+  function regionAt(tx, ty) {
+    const gx0 = Math.floor(tx / RC.CELL), gy0 = Math.floor(ty / RC.CELL);
+    // Le départ est une région de plus, centrée sur (0, 0), toujours au moins START_SAFE de rayon :
+    // sa « distance » ne compte qu'au-delà de ce rayon (frontière tramée comme les autres).
+    let d1 = Math.max(0, Math.hypot(tx, ty) - RC.START_SAFE), d2 = Infinity, b1 = START, b2 = START, c1 = null;
+    for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
+      const [px, py] = cellPoint(gx, gy), d = Math.hypot(px - tx, py - ty), b = cellBiome(gx, gy);
+      if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = b; c1 = [gx, gy]; } else if (d < d2) { d2 = d; b2 = b; }
+    }
+    if (!c1) c1 = [gx0, gy0];
+    return { b1, b2, edge: b1 === b2 ? Infinity : d2 - d1, cell: c1 };
+  }
+  /** Biomes des tuiles d'un chunk (core : terrain et effets ; paint : couleurs, tramées à la frontière). */
+  function bioChunk(cx, cy) {
+    const k = cx + ',' + cy;
+    let b = bio.get(k);
+    if (b) return b;
+    b = { core: new Uint8Array(N * N), paint: new Uint8Array(N * N) };
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const tx = cx * N + i, ty = cy * N + j, r = regionAt(tx, ty);
+      b.core[j * N + i] = r.b1;
+      b.paint[j * N + i] = r.edge < RC.BORDER && H(tx, ty, seed + 17) < 0.5 * (1 - r.edge / RC.BORDER) ? r.b2 : r.b1;
+    }
+    if (bio.size > MAX_DATA) bio.delete(bio.keys().next().value);
+    bio.set(k, b);
+    return b;
+  }
+  function bioAt(tx, ty, key) {
+    const cx = Math.floor(tx / N), cy = Math.floor(ty / N);
+    return bioChunk(cx, cy)[key][(ty - cy * N) * N + (tx - cx * N)];
+  }
+  /** Biome de base d'une tuile (sans l'override) ; 0 hors du mode spatial. */
+  const coreBiome = (tx, ty) => spatial() ? bioAt(tx, ty, 'core') : 0;
+  const paintBiome = (tx, ty) => spatial() ? bioAt(tx, ty, 'paint') : 0;
+  /** Biome visible d'une tuile (couleurs, liquide). */
+  const tileBiome = (tx, ty) => override != null ? override : paintBiome(tx, ty);
+  const DEF_TERRAIN = { liquid: 0.23, wall: 0.27 };
+  const terrainOf = (tx, ty) => spatial() ? (G.Tiles.BIOMES[coreBiome(tx, ty)].def.terrain || DEF_TERRAIN) : DEF_TERRAIN;
+  const propsOf = (tx, ty) => (spatial() && G.Tiles.BIOMES[coreBiome(tx, ty)].def.props) || {};
 
   /** Terreno "puro" de un tile (sin caché). */
   function arenaDist(tx, ty) { return arena ? Math.hypot(tx - arena.tx, ty - arena.ty) : Infinity; }
@@ -85,8 +149,17 @@ G.World = (() => {
     const d = Math.hypot(tx, ty);
     if (d < 9) return FLOOR;                          // claro inicial
     const ramp = G.U.clamp((d - 9) / 8, 0, 1);       // aparición suave
-    if (fbm(tx / 13, ty / 13, seed + 101) < 0.04 + 0.23 * ramp) return LIQUID;
-    if (fbm(tx / 8, ty / 8, seed + 202) > 1 - 0.27 * ramp) return WALL;
+    // FORK : les proportions d'eau et de rochers sont celles du biome de la tuile (biomes.js).
+    const P = terrainOf(tx, ty);
+    if (fbm(tx / 13, ty / 13, seed + 101) < 0.04 + P.liquid * ramp) return LIQUID;
+    if (fbm(tx / 8, ty / 8, seed + 202) > 1 - P.wall * ramp) return WALL;
+    if (P.style === 'blocks') {                       // pâtés de maisons, avec des rues entre eux
+      const [px, py] = P.period, [sx, sy] = P.size;
+      const bx = Math.floor(tx / px), by = Math.floor(ty / py), lx = tx - bx * px, ly = ty - by * py;
+      if (lx >= 1 && lx <= sx && ly >= 1 && ly <= sy && H(bx, by, seed + 41) < P.chance * ramp) return WALL;
+    } else if (P.style === 'pillars') {               // colonnes de 2×2
+      if (H(tx >> 1, ty >> 1, seed + 43) < P.chance * ramp) return WALL;
+    }
     return FLOOR;
   }
 
@@ -153,11 +226,13 @@ G.World = (() => {
         type = hs < 0.0004 ? 'altar' : hs < 0.0008 ? 'spring' : hs < 0.0011 ? 'bigchest' : 'trap';
         kind = Math.floor(H(tx, ty, seed + 910) * (type === 'altar' ? 4 : 3));
       }
+      // FORK : densités × celles du biome (props: { tree, rock, grass }, 1 = comme l'origine).
+      const m = propsOf(tx, ty), mt = m.tree != null ? m.tree : 1, mr = m.rock != null ? m.rock : 1, mg = m.grass != null ? m.grass : 1;
       if (type) { /* ya elegido */ }
-      else if (open && h < (grove ? 0.07 : 0.006)) type = 'tree';
-      else if (open && h > 0.992) type = 'rock';
+      else if (open && h < (grove ? 0.07 : 0.006) * mt) type = 'tree';
+      else if (open && h > 1 - 0.008 * mr) type = 'rock';
       else if (open && h > 0.985 && h <= 0.992 && H(tx, ty, seed + 606) < 0.07) type = 'chest';
-      else if (fbm(tx / 5, ty / 5, seed + 707) > 0.66 && H(tx, ty, seed + 808) < 0.75) type = 'grass';
+      else if (fbm(tx / 5, ty / 5, seed + 707) > 0.66 - 0.05 * (mg - 1) && H(tx, ty, seed + 808) < Math.min(1, 0.75 * mg)) type = 'grass';
       if (!type) continue;
 
       const p = makeProp(type, tx, ty, kind);
@@ -186,7 +261,8 @@ G.World = (() => {
       r: d.r, hp: d.hp, maxHp: d.hp, solid: d.solid, flat: !!d.flat,
       destructible: d.hp !== Infinity, flash: 0,
       wiggle: H(tx, ty, 9) * 6.28,
-      used: false, charge: 1, open: 0          // altar / manantial / cofre con candado
+      used: false, charge: 1, open: 0,         // altar / manantial / cofre con candado
+      bi: paintBiome(tx, ty)                   // FORK : biome de la tuile (style du sprite)
     };
   }
 
@@ -197,7 +273,8 @@ G.World = (() => {
   function kindAt(x, y) { return KIND[terrainAt(tileOf(x), tileOf(y))]; }
   function isWall(x, y) { return terrainAt(tileOf(x), tileOf(y)) === WALL; }
   function isLiquid(x, y) { return terrainAt(tileOf(x), tileOf(y)) === LIQUID; }
-  function liquidKind() { return G.Tiles.BIOMES[biome].liquid; }
+  /** Liquide du biome courant ou (FORK) de la tuile (tx, ty). */
+  function liquidKind(tx, ty) { return G.Tiles.BIOMES[tx == null ? current() : tileBiome(tx, ty)].liquid; }
 
   /**
    * Efecto del charco actual sobre un Pokémon de estos tipos:
@@ -212,8 +289,9 @@ G.World = (() => {
     spark:  { dmg: 0.045, flat: 4, every: 0.7, color: '#ffe14d', immune: ['electric', 'ground'] },
     ice:    { slide: true, immune: ['ice'] }
   };
-  function liquidEffect(types) {
-    const e = LIQ[liquidKind()] || LIQ.water;
+  /** @param x, y  (FORK) position : le liquide de ce biome-là */
+  function liquidEffect(types, x, y) {
+    const e = LIQ[x == null ? liquidKind() : liquidKind(tileOf(x), tileOf(y))] || LIQ.water;
     if (e.immune && types && types.some(t => e.immune.includes(t))) return {};
     return e;
   }
@@ -228,7 +306,7 @@ G.World = (() => {
   function walkable(tx, ty) {
     const t = terrainAt(tx, ty);
     if (t === WALL) return false;
-    if (t === LIQUID && (LIQ[liquidKind()] || {}).dmg) return false;   // lava, veneno, descarga
+    if (t === LIQUID && (LIQ[liquidKind(tx, ty)] || {}).dmg) return false;   // lava, veneno, descarga
     const p = propAtTile(tx, ty);
     return !(p && p.solid);
   }
@@ -368,7 +446,7 @@ G.World = (() => {
       c.props.splice(c.props.indexOf(p), 1);
       c.propAt.delete(p.tx + ',' + p.ty);
     }
-    const B = G.Tiles.BIOMES[biome];
+    const B = G.Tiles.BIOMES[override != null ? override : p.bi || 0];
     G.Audio.sfx(p.type === 'grass' ? 'grass' : p.type === 'chest' ? 'chest' : 'break');
     if (p.type === 'grass') {
       G.FX.burst(p.x, p.y - 6, B.grass[1], 6, 70);
@@ -419,7 +497,8 @@ G.World = (() => {
 
   // ---------------- dibujo ----------------
 
-  function chunkImage(cx, cy, bi = biome, cache = images) {
+  /** @param bi  biome imposé, ou null (FORK) : chaque tuile avec le sien */
+  function chunkImage(cx, cy, bi = override, cache = images) {
     const k = cx + ',' + cy;
     let img = cache.get(k);
     if (img) return img;
@@ -428,7 +507,7 @@ G.World = (() => {
     // interpola por píxel para que las manchas tengan bordes orgánicos.
     const S = 6 * G.Tiles.T;
     const dirtField = (gx, gy) => fbm(gx / S, gy / S, seed + 303);
-    img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi, seed);
+    img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed);
     if (cache.size > MAX_IMAGES) cache.delete(cache.keys().next().value);
     cache.set(k, img);
     return img;
@@ -461,9 +540,6 @@ G.World = (() => {
 
   /** Brillos animados sobre el agua / burbujas de la lava (y del veneno y la electricidad). */
   function drawLiquid(ctx, cam, t) {
-    const B = G.Tiles.BIOMES[biome];
-    const lava = B.liquid === 'lava' || B.liquid === 'poison' || B.liquid === 'spark';
-    ctx.fillStyle = B.foam;
     const P = G.Sprites.PX;
     for (const [cx, cy] of visibleChunks(cam)) {
       const c = chunkData(cx, cy);
@@ -471,6 +547,9 @@ G.World = (() => {
         const tx = c.liquids[i], ty = c.liquids[i + 1];
         const x = tx * TS, y = ty * TS;
         if (!cam.sees(x + TS / 2, y + TS / 2, TS)) continue;
+        const B = G.Tiles.BIOMES[tileBiome(tx, ty)];      // FORK : le liquide de son biome
+        const lava = B.liquid === 'lava' || B.liquid === 'poison' || B.liquid === 'spark';
+        ctx.fillStyle = B.foam;
         const ph = H(tx, ty, 77) * 6.28;
         const k = (Math.sin(t * (lava ? 2.2 : 1.6) + ph) + 1) / 2;
         ctx.globalAlpha = lava ? 0.35 + k * 0.5 : k * 0.7;
@@ -499,7 +578,7 @@ G.World = (() => {
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
                   : p.type === 'trap' ? p.kind : 0;
-    const img = G.Tiles.propSprite(biome, p.type, variant);
+    const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
     const w = img.width * P, h = img.height * P;
     if (p.flat) {
       // Planos (manantial, trampa): pegados al suelo, centrados en su casilla.
@@ -535,7 +614,7 @@ G.World = (() => {
     const k = fadeK();
     if (k != null) {
       // El objeto viejo se desvanece mientras aparece el nuevo.
-      const old = G.Tiles.propSprite(fade.from, p.type, variant);
+      const old = G.Tiles.propSprite(fade.from != null ? fade.from : p.bi || 0, p.type, variant);
       ctx.globalAlpha = 1 - k;
       ctx.drawImage(old, Math.round(p.x - old.width * P / 2), Math.round(p.y - old.height * P + (p.type === 'grass' ? 4 : 2)), old.width * P, old.height * P);
       ctx.globalAlpha = k;
@@ -545,8 +624,16 @@ G.World = (() => {
     ctx.restore();
   }
 
+  /** Biome effectif ici : l'override, sinon la région sous la caméra. */
+  function current() { return override != null ? override : here; }
+
   function update(dt, cam) {
     if (fade && (fade.t += dt) >= FADE) fade = null;
+    // FORK : région sous la caméra ; elle ne change qu'une fois bien entré (pas de clignotement à la frontière).
+    if (spatial() && override == null) {
+      const r = regionAt(tileOf(cam.x), tileOf(cam.y));
+      if (r.edge >= RC.INSIDE * 2) here = r.b1;
+    }
     for (const [cx, cy] of visibleChunks(cam, 60)) {
       for (const p of chunkData(cx, cy).props) if (p.flash > 0) p.flash -= dt;
     }
@@ -556,8 +643,15 @@ G.World = (() => {
 
   function reset(s) {
     seed = (s | 0) || 1;
-    data.clear(); images.clear(); broken.clear();
+    data.clear(); images.clear(); broken.clear(); bio.clear();
     fade = null; arena = null;
+    // FORK : la région la plus proche du départ est toujours du biome de départ.
+    let best = Infinity;
+    for (let gy = -1; gy <= 0; gy++) for (let gx = -1; gx <= 0; gx++) {
+      const [px, py] = cellPoint(gx, gy), d = Math.hypot(px, py);
+      if (d < best) { best = d; startCell = gx + ',' + gy; }
+    }
+    here = START;
   }
 
   /**
@@ -569,15 +663,22 @@ G.World = (() => {
    */
   function setBiome(i, instant = false) {
     const n = G.Tiles.BIOMES.length;
-    const b = ((i % n) + n) % n;
-    if (b === biome) return;
+    // FORK : null = plus d'override, chaque région reprend son biome.
+    const b = i == null ? null : ((i % n) + n) % n;
+    if (b === override) return;
     // El terreno es el mismo: sólo cambia la paleta, fundiéndose poco a poco.
-    fade = instant ? null : { from: biome, images, t: 0 };
-    biome = b;
+    fade = instant ? null : { from: override, images, t: 0 };
+    override = b;
     images = new Map();
   }
 
-  function biomeName() { return G.Tiles.BIOMES[biome].name; }
+  /** FORK, mode 'rotation' : le k-ième biome de la rotation du jeu d'origine (biomes, puis arènes). */
+  function rotationBiome(k) {
+    const R = G.Tiles.ROTATION.concat(G.Tiles.BIOMES.map((_, i) => i).slice(G.Tiles.ARENA));
+    return R[((k % R.length) + R.length) % R.length];
+  }
+
+  function biomeName() { return G.Tiles.BIOMES[current()].name; }
 
   /** Viñeta en coordenadas de pantalla. */
   function drawVignette(ctx, w, h) {
@@ -589,7 +690,7 @@ G.World = (() => {
   }
 
   return {
-    TS, CW, reset, setBiome, biomeName, liquidKind, liquidEffect, walkable,
+    TS, CW, reset, setBiome, rotationBiome, biomeName, liquidKind, liquidEffect, walkable, spatial,
     kindAt, isWall, isLiquid, isFree, collide, projectileBlock, propsInCircle, nearestBreakable,
     damageProp, breakAt, specialsNear, update,
     breakProp(p) { if (!broken.has(p.tx + ',' + p.ty)) destroyProp(p); },
@@ -606,6 +707,22 @@ G.World = (() => {
       }
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
-    get biome() { return biome; }, get seed() { return seed; }
+    /** Biome imposé (null = régions) : ce que la faille garde pour le remettre en sortant. */
+    get biome() { return override; },
+    /** FORK : biome effectif là où regarde la caméra, et à une position du monde. */
+    get current() { return current(); },
+    biomeAt(x, y) { return override != null ? override : coreBiome(tileOf(x), tileOf(y)); },
+    /** FORK (menu debug) : centre (px) de la région de ce biome la plus proche de (x, y), ou null. */
+    findBiome(bi, x, y) {
+      const gx0 = Math.floor(tileOf(x) / RC.CELL), gy0 = Math.floor(tileOf(y) / RC.CELL);
+      for (let r = 0; r <= 16; r++) for (let gy = gy0 - r; gy <= gy0 + r; gy++) for (let gx = gx0 - r; gx <= gx0 + r; gx++) {
+        if (Math.max(Math.abs(gx - gx0), Math.abs(gy - gy0)) !== r || cellBiome(gx, gy) !== bi) continue;
+        const [px, py] = cellPoint(gx, gy);
+        if (Math.hypot(px, py) < RC.START_SAFE && bi !== START) continue;
+        return [px * TS, py * TS];
+      }
+      return null;
+    },
+    get seed() { return seed; }
   };
 })();

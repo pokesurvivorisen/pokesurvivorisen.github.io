@@ -30,5 +30,9 @@ G.FORK = {
   contact: null,
 
   // ---- nouveautés du fork : chacune s'active ou se désactive ici ----
-  features: {}
+  features: {
+    // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
+    // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
+    biomes: { mode: 'spatial' }
+  }
 };

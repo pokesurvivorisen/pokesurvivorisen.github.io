@@ -9,34 +9,16 @@
 G.Tiles = (() => {
   const T = 16;                       // píxeles de arte por tile
 
-  const BIOMES = [
-    { name: 'Bosque Umbrío', liquid: 'water',
-      floor: ['#3e7a39', '#44813d', '#397134'], dirt: ['#7d6742', '#735e3b', '#86704a'],
-      speck: '#2f5f2b', light: '#5f9d50', flowers: ['#f4d65c', '#f39ac0', '#eef2ff'],
-      wallTop: ['#5d6e49', '#677a50', '#566544'], wallLight: '#88a06e', wallEdge: '#26301f',
-      wallFace: ['#3e4934', '#363f2d'], wallFaceDark: '#232a1d',
-      liq: '#3b7fc6', liqDeep: '#2c64a6', foam: '#b3defa', shore: '#2b5b2a',
-      prop: 'tree', leaf: ['#235a2b', '#2f7535', '#45943f', '#64b252'], trunk: ['#5b3b22', '#7a5130'],
-      rock: ['#5e6670', '#7f8893', '#a1aab4'], grass: ['#2f6b2c', '#4c9a3f', '#7cc45a'] },
-    { name: 'Cueva Cristal', liquid: 'water',
-      floor: ['#4d5778', '#535e81', '#47506f'], dirt: ['#3c4462', '#424a69', '#37405b'],
-      speck: '#3b4363', light: '#6a78a4', flowers: ['#8fe3ff', '#c9a6ff', '#7ef0d0'],
-      wallTop: ['#5f5089', '#695996', '#56497d'], wallLight: '#a08ddc', wallEdge: '#1f1934',
-      wallFace: ['#3f3463', '#382e59'], wallFaceDark: '#221c3a',
-      liq: '#2a9cab', liqDeep: '#1d7c8a', foam: '#aaf4f7', shore: '#33405e',
-      prop: 'crystal', leaf: ['#5ad1e8', '#8fe7f5', '#c8f7ff', '#ffffff'], trunk: ['#3a4a78', '#4e64a0'],
-      rock: ['#555d79', '#737c9c', '#959fc0'], grass: ['#3d5c8a', '#5a86c0', '#8ab8ee'] },
-    { name: 'Volcán Ceniza', liquid: 'lava',
-      floor: ['#5b4537', '#644c3c', '#533f32'], dirt: ['#403530', '#473b34', '#392f2b'],
-      speck: '#47362b', light: '#806452', flowers: ['#ff8d3d', '#ffc45e', '#e06a4a'],
-      wallTop: ['#3c3634', '#443d3a', '#35302e'], wallLight: '#625752', wallEdge: '#141110',
-      wallFace: ['#2b2624', '#25201f'], wallFaceDark: '#151211',
-      liq: '#e45a1f', liqDeep: '#b9401a', foam: '#ffd46a', shore: '#3a2a22',
-      prop: 'dead', leaf: ['#4a3a30', '#5e4a3c', '#6f5a49', '#806a58'], trunk: ['#3a2e27', '#52423a'],
-      rock: ['#4e4642', '#6a605b', '#877c76'], grass: ['#6b4a2a', '#94693a', '#c4914e'] },
-  ];
-  const NORMAL = 3;                   // biomas que se van turnando en una run
-  const ARENA = 3;                    // a partir de aquí, las arenas de la grieta (una por tipo)
+  // FORK : les biomes de la carte viennent de js/data/biomes.js (G.BIOME_DEFS), dans l'ordre.
+  // Les 3 du jeu d'origine ont leur palette complète (identique) ; les nouveaux, une palette
+  // compacte (theme) complétée comme celle des arènes (expand).
+  const BIOMES = G.BIOME_DEFS.map(d => Object.assign(
+    d.palette ? Object.assign({}, d.palette) : expand(d.theme),
+    { id: d.id, name: d.name, liquid: d.liquid, def: d }));
+  const NORMAL = BIOMES.length;       // biomas del mapa
+  const ARENA = NORMAL;               // a partir de aquí, las arenas de la grieta (una por tipo)
+  // Mode 'rotation' (jeu d'origine) : les biomes avec rotation: true puis les arènes.
+  const ROTATION = BIOMES.map((b, i) => b.def.rotation ? i : -1).filter(i => i >= 0);
 
   // ---------------- arenas de la grieta ----------------
   /*
@@ -117,11 +99,10 @@ G.Tiles = (() => {
     return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
   }
 
-  /** Paleta completa de bioma a partir de los pocos colores de una arena. */
-  function arenaBiome(th) {
+  /** Paleta completa a partir de los pocos colores de una arena (o de un bioma nuevo del fork). */
+  function expand(th) {
     const f = th.floor, w = th.wall, L = th.liq;
     return {
-      name: 'Grieta · ' + th.name, liquid: th.liquid,
       floor: [f, shade(f, 0.05), shade(f, -0.06)], dirt: [shade(f, -0.16), shade(f, -0.12), shade(f, -0.2)],
       speck: shade(f, -0.25), light: shade(f, 0.22), flowers: th.flowers,
       wallTop: [w, shade(w, 0.07), shade(w, -0.07)], wallLight: shade(w, 0.32), wallEdge: shade(w, -0.7),
@@ -133,6 +114,7 @@ G.Tiles = (() => {
       grass: [shade(th.grass, -0.28), th.grass, shade(th.grass, 0.28)]
     };
   }
+  function arenaBiome(th) { return Object.assign(expand(th), { name: 'Grieta · ' + th.name, liquid: th.liquid }); }
   for (const t of ARENA_TYPES) BIOMES.push(arenaBiome(ARENA_THEMES[t]));
   BIOMES[ARENA + ARENA_TYPES.indexOf('judgment')].name = ARENA_THEMES.judgment.name;
 
@@ -204,15 +186,27 @@ G.Tiles = (() => {
     return (x, y) => mask[(y + 1) * W + x] === 1;
   }
 
-  function paintChunk(cx, cy, n, at, dirtField, bi, seed = 0) {
+  /** Couleurs « empaquetées » d'un biome (mises en cache : FORK, un chunk peut en mêler plusieurs). */
+  const packed = new Map();
+  function colorsOf(bi) {
+    let C = packed.get(bi);
+    if (C) return C;
     const B = BIOMES[bi];
-    const P = Pix(n * T, n * T);
-    const C = {};
+    C = {};
     for (const k of ['floor', 'dirt', 'wallTop', 'wallFace', 'flowers', 'grass'])
       C[k] = B[k].map(h => pack(h));
     for (const k of ['speck', 'light', 'wallLight', 'wallEdge', 'wallFaceDark', 'liq', 'liqDeep', 'foam', 'shore'])
       C[k] = pack(B[k]);
     C.liqLight = mixPack(B.liq, B.foam, 0.28);
+    packed.set(bi, C);
+    return C;
+  }
+
+  /** @param bi  índice de bioma, o (FORK) función (tx, ty) -> índice para pintar cada casilla con el suyo */
+  function paintChunk(cx, cy, n, at, dirtField, bi, seed = 0) {
+    const P = Pix(n * T, n * T);
+    const biAt = typeof bi === 'function' ? bi : null;
+    const C0 = biAt ? null : colorsOf(bi);
 
     const tx0 = cx * n, ty0 = cy * n;
     const dirtAt = dirtMask(tx0 * T, ty0 * T, n * T, dirtField, seed);
@@ -222,6 +216,7 @@ G.Tiles = (() => {
         const tx = tx0 + i, ty = ty0 + j;
         const ox = i * T, oy = j * T;
         const kind = at(tx, ty);
+        const C = C0 || colorsOf(biAt(tx, ty));
 
         // 1) Suelo bajo todo (las esquinas redondeadas de las paredes lo dejan ver).
         paintFloor(P, C, ox, oy, tx, ty, dirtAt, at);
@@ -626,7 +621,7 @@ G.Tiles = (() => {
 
   function clearProps() { propCache.clear(); }
 
-  return { T, BIOMES, NORMAL, ARENA, ARENA_THEMES, ARENA_TYPES, paintChunk, propSprite, clearProps,
+  return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, propSprite, clearProps,
            /** Índice de bioma de la arena de un tipo. */
            arenaBiome: type => ARENA + Math.max(0, ARENA_TYPES.indexOf(type)) };
 })();

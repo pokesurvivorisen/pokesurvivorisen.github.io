@@ -62,7 +62,7 @@ input { font: inherit; }
 .scr.hidden { display: none; }
 /* Pantallas que se abren con la barra superior a la vista: empiezan debajo de ella. */
 @media (min-height: 521px) {
-  #scr-goals, #scr-dex, #scr-upgrades, #scr-gacha, #scr-friends, #scr-rank, #scr-lobby, #scr-profile { padding-top: 66px; }
+  #scr-goals, #scr-dex, #scr-upgrades, #scr-gacha, #scr-casino, #scr-friends, #scr-rank, #scr-lobby, #scr-profile { padding-top: 66px; }
 }
 .scr.dim { background: radial-gradient(circle at 50% 40%, rgba(10,20,50,.55), rgba(3,6,16,.88)); }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -996,3 +996,26 @@ html:lang(zh-Hant) { --font: 'Pixelify', 'PingFang TC', 'Microsoft JhengHei', 'N
 html:lang(zh-Hans) { --font: 'Pixelify', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; }
 html:lang(zh) body { line-height: 1.5; -webkit-font-smoothing: antialiased; }
 html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
+
+/* ============ Casino (FORK, js/ui/casino-ui.js) ============ */
+.box.casino { width: min(560px, 100%); }
+.cas-coins { text-align: center; font-size: 20px; font-weight: 700; margin: 4px 0 8px; }
+.cas-reels { display: flex; justify-content: center; gap: 10px; }
+.cas-reel { width: 104px; height: 104px; display: flex; align-items: center; justify-content: center;
+  background: var(--box2); border: 3px solid var(--edge-in); border-radius: 12px; box-shadow: inset 0 0 0 2px var(--edge-out); }
+.cas-reel canvas { image-rendering: pixelated; }
+.cas-msg { text-align: center; min-height: 1.5em; margin: 10px 0 4px; font-weight: 700; }
+.cas-msg.good { color: var(--green); }
+.cas-msg.bad { color: var(--red); }
+.cas-msg.jackpot { color: var(--gold); font-size: 18px; animation: cas-glow .6s ease-in-out infinite alternate; }
+@keyframes cas-glow { from { text-shadow: 0 0 2px var(--gold2); } to { text-shadow: 0 0 12px var(--gold); } }
+.cas-bets { justify-content: center; gap: 6px; flex-wrap: wrap; }
+.cas-balls { display: flex; justify-content: center; gap: 28px; margin-top: 10px; }
+.cas-balls.hidden { display: none; }
+.cas-ball { width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--edge-in); background: var(--box2); cursor: pointer; }
+.cas-ball:hover { transform: translateY(-2px); }
+.cas-ball.win { border-color: var(--green); box-shadow: 0 0 14px var(--green); }
+.cas-ball.lose { border-color: var(--red); opacity: .55; }
+.cas-table { margin-top: 12px; }
+.cas-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; padding: 2px 0; }
+.cas-row b { color: var(--gold); }

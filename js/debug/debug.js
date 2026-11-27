@@ -30,6 +30,13 @@ G.Debug = (() => {
         ['×0,5', () => G.Game.debugSpeed(0.5)], ['×1', () => G.Game.debugSpeed(1)],
         ['×2', () => G.Game.debugSpeed(2)], ['×4', () => G.Game.debugSpeed(4)]
       ]],
+      // Utilisable aussi depuis le menu (gacha, casino) : 3ᵉ élément = true.
+      ['Compte', [
+        ['+1 000 pièces', () => { G.DB.save.coins += 1000; G.UI.refreshCoins(); }],
+        ['+10 tickets', () => { G.DB.save.tickets.t1 += 10; G.UI.refreshCoins(); }],
+        ['+3 tickets ×10', () => { G.DB.save.tickets.t10 += 3; G.UI.refreshCoins(); }],
+        ['+3 Tickets Légendaires', () => { G.DB.save.tickets.tL = (G.DB.save.tickets.tL || 0) + 3; G.UI.refreshCoins(); }]
+      ], true],
       ['Joueur', [
         [() => 'Invincible : ' + (pl() && pl().god ? 'OUI' : 'non'), () => { pl().god = !pl().god; }],
         ['+1 niveau', () => G.Game.debugLevelUp()],
@@ -90,14 +97,14 @@ G.Debug = (() => {
     minIn = el('input', IN); minIn.placeholder = 'minute'; minIn.type = 'number';
     box.append(head, info);
     const fields = el('div'); fields.append('seed ', seedIn, ' min ', minIn); box.append(fields);
-    for (const [title, buttons] of SECTIONS()) {
+    for (const [title, buttons, anywhere] of SECTIONS()) {
       if (!buttons.length) continue;
       box.append(el('div', 'margin-top:6px;color:#ffd84a', title));
       const row = el('div');
       for (const [label, fn] of buttons) {
         const b = el('button', BTN, typeof label === 'function' ? '' : label);
         b.onclick = () => {
-          if (!run()) { toast('Lance une partie d\'abord'); return; }
+          if (anywhere ? !G.DB.save : !run()) { toast(anywhere ? 'Connecte-toi d\'abord' : 'Lance une partie d\'abord'); return; }
           try { fn(); } catch (e) { console.error('[Debug]', title, e); }
           refresh();
         };

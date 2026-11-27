@@ -2,7 +2,7 @@
  * Lógica pura: no toca la interfaz. La pantalla está en ui/gacha-ui.js.
  *
  * 9 banners (Kanto ... Paldea). Cada uno con su propio pity.
- * Probabilidades por tirada:  1★ 45% · 2★ 30% · 3★ 17% · 4★ 6.5% · 5★ 1.5%
+ * Probabilidades por tirada: FORK, en js/data/economy.js (G.ECONOMY.gacha; 5★ 0,75 %).
  * Garantías:
  *   - la tirada ×10 trae al menos un 4★ o superior
  *   - a las 70 tiradas sin 5★ en ese banner, el siguiente es 5★ seguro
@@ -17,18 +17,21 @@
  *   ×10  10 tickets normales, o 1 ticket ×10 (eliges con qué)
  *   ×100 100 tickets normales, o 10 tickets ×10: son diez ×10 seguidas (cada
  *        una con su Épica asegurada)
+ *   FORK : 1 Ticket Légendaire (tL) = 1 tirage, 4★ minimum et plus de 5★ (economy.js).
  */
 G.Gacha = (() => {
   /** ¿Qué gasta una tirada de n? → { t1, t10 } o null si no te llega. */
   /** @param use  't1' (tickets normales) o 't10' (un ticket ×10, sólo para la ×10) */
   function costOf(save, n, use = 't1') {
-    const t = save.tickets || { t1: 0, t10: 0 };
+    const t = save.tickets || { t1: 0, t10: 0, tL: 0 };
+    if (use === 'tL') return n === 1 && (t.tL || 0) >= 1 ? { t1: 0, t10: 0, tL: 1 } : null;
     if (n === 100 && use === 't10') return t.t10 >= 10 ? { t1: 0, t10: 10 } : null;
     if (n === 10 && use === 't10') return t.t10 >= 1 ? { t1: 0, t10: 1 } : null;
     return t.t1 >= n ? { t1: n, t10: 0 } : null;
   }
-  const RATES = [[1, 45], [2, 30], [3, 17], [4, 6.5], [5, 1.5]];
-  const PITY_5 = 70;
+  const ECO = G.ECONOMY.gacha;          // FORK : chances dans js/data/economy.js
+  const RATES = ECO.rates;
+  const PITY_5 = ECO.pity5;
   const SHINY_RATE = 1 / 100;
   const SHINY_RATE_IRIS = 2 / 100;
   const REFUND = { 1: 15, 2: 30, 3: 60, 4: 120, 5: 300 };
@@ -76,8 +79,8 @@ G.Gacha = (() => {
 
   function shinyRate(save, gen) { return hasIris(save, gen) ? SHINY_RATE_IRIS : SHINY_RATE; }
 
-  function rollRarity(min = 1) {
-    const rates = RATES.filter(([r]) => r >= min);
+  function rollRarity(min = 1, table = RATES) {
+    const rates = table.filter(([r]) => r >= min);
     const total = rates.reduce((a, [, w]) => a + w, 0);
     let x = Math.random() * total;
     for (const [r, w] of rates) { x -= w; if (x <= 0) return r; }
@@ -109,6 +112,7 @@ G.Gacha = (() => {
     if (!cost) return null;
     save.tickets.t1 -= cost.t1;
     save.tickets.t10 -= cost.t10;
+    save.tickets.tL = (save.tickets.tL || 0) - (cost.tL || 0);
     save.pity = save.pity || {};
     save.shiny = save.shiny || {};
     save.pity[gen] = save.pity[gen] || 0;
@@ -120,6 +124,7 @@ G.Gacha = (() => {
       let want;
       if (save.pity[gen] >= PITY_5) want = 5;
       else if (n === 10 && i === n - 1 && !out.some(r => r.rarity >= 4)) want = rollRarity(4);
+      else if (use === 'tL') want = rollRarity(1, ECO.legendRates);   // FORK : Ticket Légendaire
       else want = rollRarity();
 
       const { rarity, list } = poolNear(want, gen);

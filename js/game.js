@@ -134,7 +134,7 @@ G.Game = (() => {
     pl = new G.Player(mon, perks, !!save.partnerShiny && G.DB.ownsShiny(mon.dex));
     G.Orbs.reset();
     pl.setAbility(G.Mons.abilityOf(mon.dex).id);
-    banked = { t1: 0, t10: 0 };
+    banked = { t1: 0, t10: 0, tL: 0 };
     caught = [];
     // Atajos: movimientos con hueco fijo (save.pbind[dex] = [id del 1, id del 2, ...]),
     // antes de aprender nada: addMove ya los coloca.
@@ -187,9 +187,9 @@ G.Game = (() => {
   function flash(col, dur) { flashCol = col; flashDur = dur; flashT = dur; }
 
   function teamState() {
-    return { time, level: pl.level, xp: pl.xp, xpNext: pl.xpNext, kills: pl.kills, bosses: pl.bosses, coins: pl.coins, t1: pl.t1, t10: pl.t10 };
+    return { time, level: pl.level, xp: pl.xp, xpNext: pl.xpNext, kills: pl.kills, bosses: pl.bosses, coins: pl.coins, t1: pl.t1, t10: pl.t10, tL: pl.tL };
   }
-  function summary() { return { t: time, ki: pl.kills, bo: pl.bosses, co: pl.coins, lv: pl.level, t1: pl.t1, t10: pl.t10 }; }
+  function summary() { return { t: time, ki: pl.kills, bo: pl.bosses, co: pl.coins, lv: pl.level, t1: pl.t1, t10: pl.t10, tL: pl.tL }; }
 
   /** Lo que el cooperativo necesita del juego. */
   /**
@@ -197,15 +197,15 @@ G.Game = (() => {
    * antes sólo al acabar, y si la pestaña se cerraba de golpe se perdían.
    * `banked` = los de esta partida que ya están en la partida guardada.
    */
-  let banked = { t1: 0, t10: 0 };
+  let banked = { t1: 0, t10: 0, tL: 0 };
   function bankTickets(save_ = true) {
     const sv = G.DB.save;
     if (!sv || !pl) return;
-    sv.tickets = sv.tickets || { t1: 0, t10: 0 };
-    const d1 = Math.max(0, pl.t1 - banked.t1), d10 = Math.max(0, pl.t10 - banked.t10);
-    if (!d1 && !d10) return;
-    sv.tickets.t1 += d1; sv.tickets.t10 += d10;
-    banked = { t1: pl.t1, t10: pl.t10 };
+    sv.tickets = sv.tickets || { t1: 0, t10: 0, tL: 0 };
+    const d1 = Math.max(0, pl.t1 - banked.t1), d10 = Math.max(0, pl.t10 - banked.t10), dL = Math.max(0, pl.tL - banked.tL);
+    if (!d1 && !d10 && !dL) return;
+    sv.tickets.t1 += d1; sv.tickets.t10 += d10; sv.tickets.tL = (sv.tickets.tL || 0) + dL;
+    banked = { t1: pl.t1, t10: pl.t10, tL: pl.tL };
     if (save_) G.DB.commit('run');
   }
 
@@ -218,8 +218,8 @@ G.Game = (() => {
       if (t.level > pl.level) G.Audio.sfx('xp');
       pl.level = t.level; pl.xp = t.xp; pl.xpNext = t.xpNext;
       pl.kills = t.kills; pl.bosses = t.bosses; pl.coins = t.coins;
-      if (t.t1 > pl.t1 || t.t10 > pl.t10) G.Audio.sfx('shiny');
-      pl.t1 = t.t1 || 0; pl.t10 = t.t10 || 0;
+      if (t.t1 > pl.t1 || t.t10 > pl.t10 || (t.tL || 0) > pl.tL) G.Audio.sfx('shiny');
+      pl.t1 = t.t1 || 0; pl.t10 = t.t10 || 0; pl.tL = t.tL || 0;
       bankTickets();
     },
     levelStart(level) {
@@ -246,7 +246,7 @@ G.Game = (() => {
     inLevelUp() { return state === 'levelup'; },
     shiny(dex) { G.onShinyCaught({ dex, name: (G.DEX_BY[dex] || {}).name || '' }); },
     over(d) {
-      if (d) Object.assign(pl, { kills: d.ki, bosses: d.bo, coins: d.co, level: Math.max(pl.level, d.lv || 1), t1: d.t1 || pl.t1, t10: d.t10 || pl.t10 });
+      if (d) Object.assign(pl, { kills: d.ki, bosses: d.bo, coins: d.co, level: Math.max(pl.level, d.lv || 1), t1: d.t1 || pl.t1, t10: d.t10 || pl.t10, tL: d.tL || pl.tL });
       if (d && d.t) time = d.t;
       if (d && d.why === 'host') G.UI.toast('El anfitrión ha terminado la partida', 3200);
       endRun(!(d && d.why === 'host'));
@@ -370,7 +370,7 @@ G.Game = (() => {
     if (sent) sent.then(b => { if (b && b.some(p => p !== 'a')) G.DB.commit(true); }).catch(() => {});
 
     G.RunUI.showOver({
-      dead, time, level: pl.level, kills: pl.kills, bosses: pl.bosses, coins, record, t1: pl.t1, t10: pl.t10, judge,
+      dead, time, level: pl.level, kills: pl.kills, bosses: pl.bosses, coins, record, t1: pl.t1, t10: pl.t10, tL: pl.tL, judge,
       moves: pl.moves, caught,
       breakdown: Object.entries(parts).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ') +
                  (mul > 1 ? ` · ×${mul.toFixed(2)} Fortuna` : '')
@@ -453,7 +453,7 @@ G.Game = (() => {
 
   // ---------------- recogida ----------------
 
-  const PICK_SFX = { xp: 'xp', xpBig: 'xp', coin: 'coin', heal: 'heal', bomb: 'break', magnet: 'confirm', ticket: 'shiny', ticket10: 'legend', item: 'legend', sphere: 'confirm' };
+  const PICK_SFX = { xp: 'xp', xpBig: 'xp', coin: 'coin', heal: 'heal', bomb: 'break', magnet: 'confirm', ticket: 'shiny', ticket10: 'legend', ticketL: 'legend', item: 'legend', sphere: 'confirm' };
 
   /*
    * Cooperativo: la elección de objeto y las cartas de nivel no pueden taparse.
@@ -531,6 +531,13 @@ G.Game = (() => {
     if (p.kind === 'sphere') {
       // La de un invitado: el anfitrión lleva la cuenta de lo que tiene (para saber si le cabe otra).
       if (mine) G.Orbs.got(pl, p.value); else G.Orbs.add(who, p.value);
+      return;
+    }
+    if (p.kind === 'ticketL') {                       // FORK : Ticket Légendaire
+      pl.tL++;
+      bankTickets();
+      G.FX.dmgText(who.x, who.y - who.bodyH - 8, '¡Ticket Legendario!', '#ff8a5f', true);
+      G.FX.ring(who.x, who.y, 6, 70, '#ff6a3d', 0.5, 4);
       return;
     }
     if (p.kind === 'ticket' || p.kind === 'ticket10') {
@@ -998,7 +1005,7 @@ G.Game = (() => {
 G.Flow = {
   boot() {
     G.UI.initChrome();
-    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init();
+    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init();
     G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();
     // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');

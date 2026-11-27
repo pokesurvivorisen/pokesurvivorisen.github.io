@@ -191,6 +191,7 @@
         <button class="menu-item" data-go="shop">Tienda Kecleon<small>Mentas, Cápsulas y MT</small></button>
         <button class="menu-item" data-go="bag">Mochila<small id="menu-bag-sub">Vacía</small></button>
         <button class="menu-item" data-go="gacha">Gacha<small>9 regiones · Pokémon y shinies</small></button>
+        <button class="menu-item" data-go="casino">Casino<small>Apuesta tus Pokémonedas</small></button>
         <button class="menu-item" data-go="goals">Misiones<small id="menu-goals-sub">Misiones, logros y perfil</small></button>
         <button class="menu-item" data-go="friends">Amigos<small id="menu-friends-sub">Juega en grupo, hasta 4</small></button>
         <button class="menu-item" data-go="rank">Ranking<small>Quién aguanta más</small></button>
@@ -253,6 +254,27 @@
   <div class="box support">
     <div class="row between"><h2>Apoyar el proyecto</h2><button class="btn small ghost" id="sup-close">Cerrar</button></div>
     <div id="sup-body"></div>
+  </div>
+</section>
+
+<!-- ====== Casino (FORK, js/ui/casino-ui.js ; valeurs dans js/data/economy.js) ====== -->
+<section id="scr-casino" class="scr dim hidden">
+  <div class="box casino">
+    <div class="row between"><h2>Casino</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <p class="cas-coins" id="cas-coins"></p>
+    <div class="cas-reels" id="cas-reels"></div>
+    <p class="cas-msg" id="cas-msg"></p>
+    <div class="row cas-bets" id="cas-bets"></div>
+    <div class="row" style="margin-top:8px"><button id="cas-spin" class="btn gold grow" data-sfx="none">Girar</button></div>
+    <div class="row hidden" id="cas-dbl-row" style="margin-top:8px;gap:8px">
+      <button id="cas-take" class="btn grow" data-sfx="none">Cobrar</button>
+      <button id="cas-double" class="btn gold grow" data-sfx="none">Doble o nada</button>
+    </div>
+    <div class="cas-balls hidden" id="cas-balls">
+      <button id="cas-ball0" class="cas-ball" data-sfx="none" aria-label="Poké Ball 1"></button>
+      <button id="cas-ball1" class="cas-ball" data-sfx="none" aria-label="Poké Ball 2"></button>
+    </div>
+    <div class="panel cas-table" id="cas-table"></div>
   </div>
 </section>
 
@@ -537,6 +559,7 @@
           <button id="pull-10b" class="btn gold grow" data-sfx="none">Tirar ×10 · <span id="cost-10b"></span></button>
           <button id="pull-100" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100"></span></button>
           <button id="pull-100b" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100b"></span></button>
+          <button id="pull-L" class="btn gold grow" data-sfx="none">Tirar ×1 · <span id="cost-L"></span></button>
         </div>
         <p class="note tickets-line" id="gacha-tickets"></p>
         <p class="note" id="gacha-pity"></p>
@@ -642,6 +665,7 @@
 <script defer src="js/data/changelog.js"></script>
 <!-- mundo -->
 <script defer src="js/data/biomes.js"></script>
+<script defer src="js/data/economy.js"></script>
 <script defer src="js/world/tiles.js"></script>
 <script defer src="js/world/world.js"></script>
 <!-- entidades -->
@@ -683,6 +707,7 @@
 <script defer src="js/ui/menu.js"></script>
 <script defer src="js/ui/slots.js"></script>
 <script defer src="js/ui/gacha-ui.js"></script>
+<script defer src="js/ui/casino-ui.js"></script>
 <script defer src="js/ui/shop-ui.js"></script>
 <script defer src="js/ui/run-ui.js"></script>
 <script defer src="js/ui/social-ui.js"></script>

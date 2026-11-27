@@ -29,6 +29,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | --- | --- |
 | Interrupteurs des nouveautés | `js/data/fork-config.js` |
 | Biome | `js/data/biomes.js` (palette, liquide, terrain, apparitions, météo, musique) |
+| Tickets, chances du gacha, casino | `js/data/economy.js` (simulation des gains du casino : retour moyen visé ≈ 92 %) |
 | Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
 | Événement | `js/data/events.js` (moteur : `systems/event-engine.js`) |
 | Move | `js/data/moves.js` (un nouveau `kind` = son code dans `systems/combat.js`) |

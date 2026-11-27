@@ -91,7 +91,7 @@ G.DB = (() => {
       ptm: {},                // dex -> [movimientos aprendidos con MT] (para siempre)
       pnat: {},               // dex -> [naturaleza, fecha]: la cambiada con Menta (si no, la que le tocó)
       pabil: {},              // dex -> [0|1|2, fecha]: la habilidad cambiada con Cápsula (2 = oculta)
-      tickets: { t1: 0, t10: 0 },   // tickets del gacha (x1 y x10)
+      tickets: { t1: 0, t10: 0, tL: 0 },   // tickets del gacha (x1, x10 y, FORK, Legendario)
       pity: {},               // generación del banner -> tiradas sin ★5
       legends: {},            // dex -> fecha: legendarios vencidos en grietas
       arenas: {},             // tipo -> fecha: arenas de grieta ganadas
@@ -119,7 +119,7 @@ G.DB = (() => {
       }
       s.pupgDone = true;
     }
-    s.tickets = Object.assign({ t1: 0, t10: 0 }, s.tickets);
+    s.tickets = Object.assign({ t1: 0, t10: 0, tL: 0 }, s.tickets);
     sanitize(s);
     s.v = VERSION;
     return s;
@@ -136,6 +136,7 @@ G.DB = (() => {
     s.coins = n(s.coins);
     s.tickets.t1 = n(s.tickets.t1);
     s.tickets.t10 = n(s.tickets.t10);
+    s.tickets.tL = n(s.tickets.tL);
     if (isObj(s.led)) {
       for (const dev of Object.keys(s.led)) {
         const e = s.led[dev];
@@ -234,7 +235,8 @@ G.DB = (() => {
   const CUR = {
     c: [s => s.coins, (s, v) => { s.coins = v; }],
     t1: [s => s.tickets.t1, (s, v) => { s.tickets.t1 = v; }],
-    t10: [s => s.tickets.t10, (s, v) => { s.tickets.t10 = v; }]
+    t10: [s => s.tickets.t10, (s, v) => { s.tickets.t10 = v; }],
+    tL: [s => s.tickets.tL || 0, (s, v) => { s.tickets.tL = v; }]      // FORK : Ticket Légendaire
   };
   /*
    * Desde el 20-10-2026 también la Mochila y las MT (Tienda Kecleon), con la misma
@@ -312,7 +314,7 @@ G.DB = (() => {
       p[0] = Math.max(p[0], num(q[0])); p[1] = Math.max(p[1], num(q[1]));
     }
     r.led = led;
-    r.tickets = r.tickets || { t1: 0, t10: 0 };
+    r.tickets = Object.assign({ t1: 0, t10: 0, tL: 0 }, r.tickets);
     r.bag = {}; r.tms = {};
     for (const k of curKeys({ bag: {}, tms: {} }, led)) curSet(r, k, Math.max(0, ledSum(led, k)));
     // MT aprendidas: nunca se olvidan (unión). Naturaleza y habilidad: la elegida más tarde.

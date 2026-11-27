@@ -21,13 +21,16 @@ G.Pickups = (() => {
     coin:  { color: '#ffd23f', glow: '#b8860b', r: 5.5 },
     ticket:   { color: '#ffd23f', glow: '#c08a10', r: 7 },
     ticket10: { color: '#c47bff', glow: '#8a3fd0', r: 8 },
+    ticketL:  { color: '#ff6a3d', glow: '#c0301a', r: 9 },      // FORK : Ticket Légendaire
     item:     { color: '#ffd23f', glow: '#c08a10', r: 9 },      // value = id del objeto
     sphere:   { color: '#c9b8ff', glow: '#7e5be0', r: 8 }       // value = id de la esfera (orbs.js)
   };
   /** Probabilidad de que un Pokémon normal suelte un ticket del gacha. */
-  const BOSS_T10 = 1 / 3;               // ticket ×10 de un jefe normal
-  const LEGEND_T10 = 1 / 2;             // ticket ×10 del legendario de la grieta
-  const TICKET_RATE = 1 / 400;          // (antes 1/260; más raros desde 2026-10-10)
+  // FORK : les chances viennent de js/data/economy.js (G.ECONOMY.drops).
+  const DROP = G.ECONOMY.drops;
+  const BOSS_T10 = DROP.bossT10;        // ticket ×10 de un jefe normal (origine 1/3)
+  const LEGEND_T10 = DROP.legendT10;    // ticket ×10 del legendario de la grieta (origine 1/2)
+  const TICKET_RATE = DROP.ticketRate;  // (origine 1/400)
   const SPHERE_RATE = 1 / 300;          // esfera de un Pokémon normal (y los jefes, siempre)
 
   function clear() { list = []; }
@@ -85,6 +88,7 @@ G.Pickups = (() => {
       // Ticket ×10: siempre el legendario de la grieta; un jefe normal, 1 de cada 3 veces.
       // (Hasta el 12-10-2026 el legendario de la grieta daba siempre 2: salían demasiados.)
       if (Math.random() < (legend ? LEGEND_T10 : BOSS_T10)) push(orb('ticket10', x, y - 20, 1));
+      if (Math.random() < (legend ? DROP.legendTL : DROP.bossTL)) push(orb('ticketL', x + 22, y - 22, 1));
       push(orb('sphere', x - 20, y - 16, G.Orbs.roll()));
       if (legend) push(orb('sphere', x + 20, y - 16, G.Orbs.roll()));
       return;
@@ -188,8 +192,8 @@ G.Pickups = (() => {
         ctx.beginPath(); ctx.ellipse(p.x, y, r * sx * 0.5, r * 0.5, 0, 0, 6.2832); ctx.fill();
       } else {
         // Baya, imán y bomba: su icono pixel art.
-        const ICON = { heal: 'berry', magnet: 'magnet', bomb: 'bomb', ticket: 'ticket', ticket10: 'ticket10' };
-        const sz = p.kind === 'ticket10' || p.kind === 'item' || p.kind === 'sphere' ? 24 : 18;
+        const ICON = { heal: 'berry', magnet: 'magnet', bomb: 'bomb', ticket: 'ticket', ticket10: 'ticket10', ticketL: 'ticketL' };
+        const sz = p.kind === 'ticket10' || p.kind === 'ticketL' || p.kind === 'item' || p.kind === 'sphere' ? 24 : 18;
         if (p.kind === 'sphere') {
           // Esfera: brillo de su color, para distinguirlas desde lejos.
           ctx.globalAlpha = 0.3 + Math.sin(p.t * 1.5) * 0.12;

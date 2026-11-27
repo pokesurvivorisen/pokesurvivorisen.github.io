@@ -10,7 +10,14 @@ G.CHANGELOG = [
     ['PokéSurvivor ISEN: esta versión es un fork de PokéSurvivor (de JPTER78) y funciona sin servidores: tu partida se guarda en este navegador. Los amigos, el cooperativo y el ranking volverán cuando el fork tenga su propio servidor.',
      'PokéSurvivor ISEN: this version is a fork of PokéSurvivor (by JPTER78) and works without servers: your game is saved in this browser. Friends, co-op and the leaderboard will come back once the fork has its own server.'],
     ['Biomas en el mapa: el mapa ya no cambia entero cada 4 minutos, sino que está hecho de regiones. Además del bosque, la cueva y el volcán, hay playas, tundra helada (el hielo resbala), ciudades, marismas y ruinas, cada uno con su terreno, su clima, su música y sus Pokémon más frecuentes.',
-     'Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon.']
+     'Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon.'],
+    ['Ticket Legendario: una tirada con Épica como mínimo y muchas más Legendarias. Lo sueltan a veces los jefes, los legendarios de las grietas, los cofres con candado y Gholdengo.',
+     'Legendary Ticket: one pull with at least an Epic and many more Legendaries. Bosses, rift legendaries, locked chests and Gholdengo sometimes drop it.'],
+    ['Casino en el menú principal: tragaperras de Pokémon para apostar tus Pokémonedas, con un legendario del día que da el premio gordo y un Ticket Legendario, y «doble o nada» después de cada premio.',
+     'Casino in the main menu: a Pokémon slot machine to bet your Pokédollars, with a legendary of the day that gives the jackpot and a Legendary Ticket, and "double or nothing" after every win.']
+  ], chg: [
+    ['Muchos más tickets: los Pokémon, los jefes, las grietas, los cofres con candado y el Pokémon perdido sueltan unas dos veces más. A cambio, en el gacha las Legendarias salen la mitad (0,75 % en vez de 1,5 %).',
+     'Many more tickets: Pokémon, bosses, rifts, locked chests and the lost Pokémon drop about twice as many. In exchange, Legendaries come out half as often in the gacha (0.75% instead of 1.5%).']
   ] },
   { d: '2026-10-23', title: ['Ranking de daño a Arceus y Tablas', 'Arceus damage ranking and Plates'], new: [
     ["Botón de YouTube arriba, junto a Novedades: lleva al canal del juego y, cuando hay directo, se pone rojo con «EN DIRECTO» y te lleva a verlo.",

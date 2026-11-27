@@ -11,6 +11,7 @@ G.GachaUI = (() => {
     $('pull-10b').onclick = () => pull(10, 't10');
     $('pull-100').onclick = () => pull(100, 't1');
     $('pull-100b').onclick = () => pull(100, 't10');
+    $('pull-L').onclick = () => pull(1, 'tL');          // FORK : Ticket Légendaire
     $('pull-close').onclick = close;
     // Saltar: se acaba la tragaperras y salen todas las cartas de golpe (también con Esc).
     $('pull-skip').onclick = skipNow;
@@ -68,14 +69,18 @@ G.GachaUI = (() => {
        · A las ${G.Gacha.PITY_5} tiradas sin Legendaria en un banner, la siguiente lo es.<br>
        · Los repetidos dan Pokémonedas. Los shiny no se repiten.<br>
        · Los tickets se consiguen jugando: algunos Pokémon los sueltan al caer, y
-         los jefes y los legendarios de las grietas, a veces, tickets ×10.</p>`;
+         los jefes y los legendarios de las grietas, a veces, tickets ×10.</p>
+       <p class="note">${G.Icons.html('ticketL', 14)} <span>${G.I18n.f('Ticket Legendario: 1 tirada, Épica como mínimo y un {x} % de Legendaria. Lo sueltan a veces los jefes, los legendarios de las grietas y los cofres con candado.', legendPct())}</span></p>`;
 
     const t = s.tickets;
     $('cost-10').innerHTML = `${G.Icons.html('ticket', 18)} 10`;
     $('cost-10b').innerHTML = `${G.Icons.html('ticket10', 18)} 1`;
     $('cost-100').innerHTML = `${G.Icons.html('ticket', 18)} 100`;
     $('cost-100b').innerHTML = `${G.Icons.html('ticket10', 18)} 10`;
-    $('gacha-tickets').innerHTML = `Tienes ${G.Icons.html('ticket', 18)} <b>${t.t1}</b> tickets y ${G.Icons.html('ticket10', 18)} <b>${t.t10}</b> tickets ×10`;
+    $('gacha-tickets').innerHTML = `Tienes ${G.Icons.html('ticket', 18)} <b>${t.t1}</b> tickets y ${G.Icons.html('ticket10', 18)} <b>${t.t10}</b> tickets ×10` +
+      `<span> · ${G.Icons.html('ticketL', 18)} <b>${t.tL || 0}</b> <span>${G.T('Tickets Legendarios')}</span></span>`;
+    $('cost-L').innerHTML = `${G.Icons.html('ticketL', 18)} 1`;
+    $('pull-L').disabled = !G.Gacha.costOf(s, 1, 'tL');
     $('pull-10').disabled = !G.Gacha.costOf(s, 10, 't1');
     $('pull-10b').disabled = !G.Gacha.costOf(s, 10, 't10');
     $('pull-100').disabled = !G.Gacha.costOf(s, 100, 't1');
@@ -84,6 +89,12 @@ G.GachaUI = (() => {
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  /** FORK : % de Legendaria con un Ticket Legendario (economy.js). */
+  function legendPct() {
+    const R = G.ECONOMY.gacha.legendRates, tot = R.reduce((a, [, w]) => a + w, 0);
+    return Math.round(R.filter(([r]) => r === 5).reduce((a, [, w]) => a + w, 0) / tot * 100);
+  }
 
   async function pull(n, use = 't1') {
     if (busy) return;

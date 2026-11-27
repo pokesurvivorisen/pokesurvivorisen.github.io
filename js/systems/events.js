@@ -102,14 +102,15 @@ G.Events = (() => {
   // ---------------- duende del tesoro ----------------
 
   function spawnThief(players, time) {
-    const gold = Math.random() < 0.25;
+    const gold = Math.random() < G.ECONOMY.drops.thiefGold;          // FORK : economy.js (origine 0,25)
     const dex = gold ? 1000 : 52;
     const mon = G.DEX_BY[dex];
     if (!mon || !G.SPRITE_META[dex]) return;
     const pl = G.U.pick(players.filter(p => !p.dead).length ? players.filter(p => !p.dead) : players);
     G.Sprites.preload([dex]);
     const def = { dex, name: mon.name, behavior: 'thief', hp: Math.round(60 * (1 + time / 95) * (gold ? 1.5 : 1)),
-                  spd: 92, dmg: 0, xp: 10, loot: gold ? 'ticket10' : 'coins' };
+                  spd: 92, dmg: 0, xp: 10, loot: gold ? 'ticket10' : 'coins',
+                  lootL: gold && Math.random() < G.ECONOMY.drops.thiefTL };
     for (let i = 0; i < 12; i++) {
       const a = Math.random() * 6.2832, d = G.U.rand(230, 300);
       const x = pl.x + Math.cos(a) * d, y = pl.y + Math.sin(a) * d * 0.8;
@@ -204,7 +205,7 @@ G.Events = (() => {
   function rescued() {
     const L = lost;
     for (let i = 0; i < 12; i++) G.Pickups.drop('coin', L.tx + G.U.rand(-40, 40), L.ty + G.U.rand(-30, 30), 5);
-    G.Pickups.drop('ticket', L.tx, L.ty - 12, 1);
+    for (let i = 0; i < G.ECONOMY.drops.lostT1; i++) G.Pickups.drop('ticket', L.tx + i * 14, L.ty - 12, 1);
     if (G.Coop.isHost) G.Coop.broadcast(['ev', 'rw', L.dex, L.grant ? 1 : 0]);
     reward(L.dex, L.grant);
     lost = null;

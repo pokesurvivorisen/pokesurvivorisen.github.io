@@ -60,7 +60,7 @@ G.Player = class Player {
     this.banned = new Set();                 // movimientos vetados (Mejoras → Veto): no salen en las cartas
     this.bind = {};                          // movimiento -> hueco fijo (0-3), elegido en Mejoras
     this.coins = 0;            // monedas recogidas en esta run
-    this.t1 = 0; this.t10 = 0; // tickets del gacha recogidos en esta run
+    this.t1 = 0; this.t10 = 0; this.tL = 0; // tickets del gacha recogidos en esta run (tL : FORK)
     this.dmgDealt = 0;
 
     this.invuln = 0;

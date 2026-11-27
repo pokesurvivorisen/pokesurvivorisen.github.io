@@ -72,7 +72,8 @@ service cloud.firestore {
     function saneSave(s) {
       return s.get('coins', 0) is number && s.get('coins', 0) >= 0
         && tk(s, 't1') is number && tk(s, 't1') >= 0
-        && tk(s, 't10') is number && tk(s, 't10') >= 0;
+        && tk(s, 't10') is number && tk(s, 't10') >= 0
+        && tk(s, 'tL') is number && tk(s, 'tL') >= 0;
     }
 
     // ---------- apodos ----------

@@ -164,7 +164,19 @@
         }
         if (G.UI.isOpen('scr-lobby')) render();
       });
-      G.Net.onPeer(() => { if (G.UI.isOpen('scr-lobby')) render(); });
+      G.Net.onPeer(() => {
+        // FORK : un invité qui (re)se connecte reçoit le mode choisi par l'hôte.
+        const room = G.Social.room;
+        if (room && room.isHost) G.Net.broadcast({ k: 'lmode', mode });
+        if (G.UI.isOpen('scr-lobby')) render();
+      });
+      // FORK : l'invité apprend le mode (coop / duel) choisi par l'hôte de la salle.
+      G.Net.on((from, msg) => {
+        const room = G.Social.room;
+        if (!msg || msg.k !== 'lmode' || !room || from !== room.host) return;
+        mode = msg.mode === 'duel' ? 'duel' : 'coop';
+        if (G.UI.isOpen('scr-lobby')) render();
+      });
     }
 
     function open() {
@@ -259,7 +271,7 @@
     // FORK : « coop » (partie classique sur la même carte) ou « duel » (1 contre 1, js/systems/duel.js).
     let mode = 'coop';
     function renderMode(room) {
-      const box = $('lobby-mode');
+      const box = $('lobby-mode'), duelBox = $('lobby-duel');
       const key = mode + (room.isHost ? 'H' : 'G');
       if (box.dataset.k === key) return;
       box.dataset.k = key;
@@ -269,14 +281,14 @@
           const b = document.createElement('button');
           b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
           b.textContent = G.T(label);
-          b.onclick = () => { mode = id; G.Audio.sfx('click'); render(); };
+          b.onclick = () => { mode = id; G.Net.broadcast({ k: 'lmode', mode }); G.Audio.sfx('click'); render(); };
           box.appendChild(b);
         }
-      } else box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T('El anfitrión elige: cooperativo o duelo.')}</span>`);
-      const at = document.createElement('button');
-      at.className = 'btn small ghost'; at.textContent = G.T('Mis ataques de duelo');
-      at.onclick = () => G.DuelUI.openMoves();
-      box.appendChild(at);
+      } else box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
+        ? 'El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
+      // Los ataques del duelo, en esta misma ventana y sólo si el modo es duelo.
+      duelBox.classList.toggle('hidden', mode !== 'duel');
+      if (mode === 'duel') G.DuelUI.renderInto(duelBox);
     }
 
     function start() {

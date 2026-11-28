@@ -28,6 +28,9 @@ G.FORK = {
     // haut de la page Realtime Database de la console (ici : base créée en Belgique).
     databaseURL: 'https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app'
   },
+  // Sauvegarde cloud automatique : secondes après un changement (au plus une fois par minute),
+  // et en quittant l'onglet. 0 = seulement avec le bouton « Sauvegarder » (comme l'original).
+  autoSave: 30,
   // Connexion avec Google : true seulement si le fournisseur « Google » est activé dans
   // Firebase (Authentication > Mode de connexion). Sinon : nom + mot de passe uniquement.
   googleLogin: false,

@@ -233,15 +233,6 @@
 </section>
 
 <!-- ====== Duelo (FORK, js/ui/duel-ui.js y js/systems/duel.js) ====== -->
-<section id="scr-duel-moves" class="scr dim hidden">
-  <div class="box" style="width:min(640px,100%)">
-    <div class="row between"><h2>Mis ataques de duelo</h2><button class="btn small ghost" id="dm-close">Cerrar</button></div>
-    <p class="sub">Elige los ataques que llevarás al duelo. Empiezan todos al mismo nivel.</p>
-    <p class="note" id="dm-count"></p>
-    <div class="dm-list" id="dm-list"></div>
-    <div class="row" style="margin-top:12px"><button id="dm-save" class="btn gold grow">Guardar</button></div>
-  </div>
-</section>
 <section id="scr-duel-over" class="scr dim hidden">
   <div class="box center" style="width:min(420px,100%)">
     <h2 id="duel-title"></h2>
@@ -429,6 +420,7 @@
     <h3 id="lobby-inv-title" style="margin:14px 0 6px">Invitar amigos</h3>
     <div id="lobby-invite" class="fr-list"></div>
     <div class="row lobby-mode" id="lobby-mode"></div>
+    <div class="lobby-duel hidden" id="lobby-duel"></div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-start" class="btn gold grow">Empezar partida</button>
     </div>

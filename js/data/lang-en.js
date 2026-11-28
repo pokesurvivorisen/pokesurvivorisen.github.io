@@ -1165,7 +1165,9 @@ G.I18n.add({
   "Empezar duelo": "Start duel",
   "El duelo es entre 2 jugadores.": "A duel is between 2 players.",
   "Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.": "1 vs 1 Duel: in the room, the host picks \"Duel\" and you fight in a closed arena, with the moves each of you chose and boosts that appear on the ground. First to win 2 rounds wins.",
-  "{x} de {x}": "{x} of {x}",
   "Nivel {x}": "Level {x}",
-  "Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.": "Duel: you can now see your opponent's attacks (fireballs, jets, mines...), not just the damage they deal."
+  "Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.": "Duel: you can now see your opponent's attacks (fireballs, jets, mines...), not just the damage they deal.",
+  "El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.": "The host picked the 1 vs 1 duel: choose your moves.",
+  "La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.": "Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.",
+  "Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.": "Duel: moves are chosen in the room window itself, and only appear when the host picks the duel."
 });

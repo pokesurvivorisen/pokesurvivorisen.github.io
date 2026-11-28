@@ -1058,3 +1058,8 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 #duel-title.bad { color: var(--red); }
 .duel-score { font-size: 22px; margin: 6px 0; }
 .duel-reward { font-size: 22px; color: var(--gold); margin: 6px 0 14px; }
+
+.lobby-duel { margin-top: 10px; }
+.lobby-duel .dm-title { margin: 4px 0 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.lobby-duel .dm-title small { font-size: 14px; color: var(--muted); }
+.lobby-duel .dm-list { max-height: 34vh; }

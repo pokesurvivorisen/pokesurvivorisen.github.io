@@ -859,8 +859,19 @@ G.DB = (() => {
     write(K_CLOUD + uid, save);
     pending = true;
     setSync('pending');                // se sube al pulsar Guardar
+    // FORK : sauvegarde cloud automatique, G.FORK.autoSave secondes après le premier
+    // changement (pushNow garde au moins 65 s entre deux envois) ; 0 = bouton seulement.
+    if (autoSave() > 0) schedulePush(autoSave() * 1000);
     return true;
   }
+
+  // FORK : sauvegarde automatique (voir commit) et envoi de ce qui reste en quittant l'onglet.
+  const autoSave = () => +((G.FORK && G.FORK.autoSave) || 0);
+  function flushOnLeave() {
+    if (autoSave() > 0 && mode === 'cloud' && !guest && save && pending) pushNow();
+  }
+  addEventListener('visibilitychange', () => { if (document.hidden) flushOnLeave(); });
+  addEventListener('pagehide', flushOnLeave);
 
   /** Funciones que se ejecutan al cerrar sesión o borrar la cuenta (amigos, salas...). */
   const leaveHooks = [];

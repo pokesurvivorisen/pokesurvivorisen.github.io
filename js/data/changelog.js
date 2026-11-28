@@ -6,7 +6,12 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
-  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], fix: [
+  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], chg: [
+    ['La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.',
+     'Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.'],
+    ['Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.',
+     'Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.']
+  ], fix: [
     ['Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.',
      'Duel: you can now see your opponent\'s attacks (fireballs, jets, mines...), not just the damage they deal.']
   ], new: [

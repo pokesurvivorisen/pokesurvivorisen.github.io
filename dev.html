@@ -232,6 +232,25 @@
   </div>
 </section>
 
+<!-- ====== Duelo (FORK, js/ui/duel-ui.js y js/systems/duel.js) ====== -->
+<section id="scr-duel-moves" class="scr dim hidden">
+  <div class="box" style="width:min(640px,100%)">
+    <div class="row between"><h2>Mis ataques de duelo</h2><button class="btn small ghost" id="dm-close">Cerrar</button></div>
+    <p class="sub">Elige los ataques que llevarás al duelo. Empiezan todos al mismo nivel.</p>
+    <p class="note" id="dm-count"></p>
+    <div class="dm-list" id="dm-list"></div>
+    <div class="row" style="margin-top:12px"><button id="dm-save" class="btn gold grow">Guardar</button></div>
+  </div>
+</section>
+<section id="scr-duel-over" class="scr dim hidden">
+  <div class="box center" style="width:min(420px,100%)">
+    <h2 id="duel-title"></h2>
+    <p class="duel-score" id="duel-score"></p>
+    <p class="duel-reward" id="duel-reward"></p>
+    <div class="row"><button id="duel-back" class="btn gold grow">Volver</button></div>
+  </div>
+</section>
+
 <!-- ====== Novedades (cambios del juego) ====== -->
 <section id="scr-news" class="scr dim hidden">
   <div class="box news-box">
@@ -409,6 +428,7 @@
     <div id="lobby-members" class="lobby-members"></div>
     <h3 id="lobby-inv-title" style="margin:14px 0 6px">Invitar amigos</h3>
     <div id="lobby-invite" class="fr-list"></div>
+    <div class="row lobby-mode" id="lobby-mode"></div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-start" class="btn gold grow">Empezar partida</button>
     </div>
@@ -673,6 +693,7 @@
 <script defer src="js/data/biomes.js"></script>
 <script defer src="js/data/economy.js"></script>
 <script defer src="js/data/promo-codes.js"></script>
+<script defer src="js/data/duel.js"></script>
 <script defer src="js/world/tiles.js"></script>
 <script defer src="js/world/world.js"></script>
 <!-- entidades -->
@@ -704,6 +725,7 @@
 <script defer src="js/net/codec.js"></script>
 <script defer src="js/net/net.js"></script>
 <script defer src="js/net/coop.js"></script>
+<script defer src="js/systems/duel.js"></script>
 <script defer src="js/net/ranking.js"></script>
 <!-- interfaz -->
 <script defer src="js/ui/icons.js"></script>
@@ -716,6 +738,7 @@
 <script defer src="js/ui/gacha-ui.js"></script>
 <script defer src="js/ui/rocket-casino.js"></script>
 <script defer src="js/ui/code-ui.js"></script>
+<script defer src="js/ui/duel-ui.js"></script>
 <script defer src="js/ui/shop-ui.js"></script>
 <script defer src="js/ui/run-ui.js"></script>
 <script defer src="js/ui/social-ui.js"></script>

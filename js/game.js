@@ -108,7 +108,9 @@ G.Game = (() => {
     const save = G.DB.save;
     // Con su naturaleza aplicada (una copia: ver systems/mons.js).
     const mon = G.Mons.monFor(save.partner);
-    const perks = G.Upgrades.perks(G.DB.upgradesOf(mon.dex));
+    // FORK : en duel (cfg.mode 'duel'), sans les améliorations permanentes si G.DUEL.fair.
+    const duel = !!(coop && coop.mode === 'duel');
+    const perks = G.Upgrades.perks(duel && G.DUEL.fair ? {} : G.DB.upgradesOf(mon.dex));
 
     G.UI.hideAll();
     G.UI.chrome(false);
@@ -121,6 +123,7 @@ G.Game = (() => {
     G.Rift.reset();
     G.Judgment.reset();
     G.Events.reset();
+    G.Duel.reset();
     G.Weather.reset();
     G.Path.clear();
     G.Hazards.clear();
@@ -155,13 +158,14 @@ G.Game = (() => {
     if (coop) {
       G.Coop.begin(coop, pl, coopApi);
       G.Social.setPlaying(true);
+      if (duel) G.Duel.begin(coop, pl);        // FORK : arène fermée, attaques choisies, manches
     }
     G.Camera.x = pl.x; G.Camera.y = pl.y; G.Camera.shake = 0;
     // Hojas de sprites locales: el compañero y los primeros enemigos.
     G.Sprites.preload([mon.dex], 8000, pl.shiny);
     G.Audio.music(biomeMusic());
     // Para el ranking: el servidor apunta cuándo empieza la partida (anti-trampas).
-    if (!coop || G.Coop.isHost) G.Ranking.runStarted(coop ? 'g' : 's');
+    if (!duel && (!coop || G.Coop.isHost)) G.Ranking.runStarted(coop ? 'g' : 's');
     deathT = 0;
 
     state = 'playing';
@@ -319,8 +323,30 @@ G.Game = (() => {
     if (!wasOwned) irisSay(e.dex);
   };
 
+  /**
+   * FORK, fin d'un duel : ni records, ni classement, ni pièces de « run » (la récompense
+   * du duel est déjà donnée par duel.js). Retour à la salle (ou au menu).
+   */
+  function duelExit(msg) {
+    const bye = G.Duel.phase !== 'over';      // interrompu : on prévient l'autre
+    G.Duel.end();
+    if (G.Coop.active) { if (bye) G.Coop.leave(); else G.Coop.end(); }
+    G.Social.setPlaying(false);
+    state = 'over';
+    G.Orbs.reset();
+    G.Audio.music(null);
+    pl = null;
+    G.Flow.afterRun();
+    if (msg) G.UI.toast(msg, 3500);
+  }
+
   function endRun(dead = true) {
     if (state === 'over' || !pl) return;
+    // FORK : un duel ne se termine pas comme une run.
+    if (G.Duel.active) {
+      if (G.Duel.phase !== 'over') duelExit(G.T('El duelo se ha interrumpido.'));
+      return;
+    }
     const coop = !!pl.uid;                    // sólo las partidas en grupo le ponen uid
     const wasHost = !!pl.coopHost;
     const team = coop ? G.Coop.members.slice() : [];
@@ -399,6 +425,7 @@ G.Game = (() => {
   // ---------------- subida de nivel ----------------
 
   function maybeLevelUp() {
+    if (G.Duel.active) { pendingLevels = 0; return; }    // FORK : pas de niveaux en duel
     if (pendingLevels <= 0 || state !== 'playing') return;
     if (G.Coop.active) {
       // En grupo, las cartas salen a la vez para todos y se espera a que elijan.
@@ -717,7 +744,8 @@ G.Game = (() => {
     // FORK : en mode 'spatial', le biome est celui de la région où l'on est (annoncé en y entrant) ;
     // en mode 'rotation' (jeu d'origine), toute la carte change toutes les 4 min.
     const b = G.World.spatial() ? G.World.current : Math.floor(time / 240);
-    if (b !== biome && !G.Rift.inArena && !G.Judgment.active) {
+    const duel = G.Duel.active;               // FORK : pas de vagues, d'événements ni de météo en duel
+    if (b !== biome && !G.Rift.inArena && !G.Judgment.active && !duel) {
       biome = b;
       if (!G.World.spatial()) G.World.setBiome(G.World.rotationBiome(b));
       G.Audio.sfx('biome');
@@ -726,18 +754,20 @@ G.Game = (() => {
     }
 
     pl.frozen = coop && (G.UI.isOpen('scr-pause') || G.UI.isOpen('scr-item'));
+    if (duel && G.Duel.frozen) pl.frozen = true;
     pl.update(dt);
     G.Orbs.update(dt, pl);
     if (coop) {
       for (const p of G.Coop.puppets()) { p.netUpdate(dt); G.Combat.ghostOrbit(p, dt, time); }
-      if (pl.dead) reviveTick(dt);
+      if (pl.dead && !duel) reviveTick(dt);
     }
     const view = watched() || pl;
     G.Camera.follow(view.x, view.y, dt);
     G.World.update(dt, G.Camera);
 
     const all = everyone();
-    if (!coop || G.Coop.isHost) { G.Path.update(dt, all); G.Spawner.update(dt, all, time); }
+    if (duel) G.Spawner.tickBanner(dt);
+    else if (!coop || G.Coop.isHost) { G.Path.update(dt, all); G.Spawner.update(dt, all, time); }
     else G.Spawner.tickBanner(dt);
     G.EnemyMgr.update(dt, all);
     G.EnemyMgr.rebuildGrid();
@@ -748,16 +778,19 @@ G.Game = (() => {
     G.Pickups.update(dt, all, onCollect);
     G.Hazards.update(dt);
     G.Interact.update(dt, pl);
-    G.Rift.update(dt, pl, time);
-    G.Judgment.update(dt, pl, time);
-    G.Events.update(dt, all, time);
-    G.Weather.update(dt, time, pl);
+    if (duel) G.Duel.update(dt);
+    else {
+      G.Rift.update(dt, pl, time);
+      G.Judgment.update(dt, pl, time);
+      G.Events.update(dt, all, time);
+      G.Weather.update(dt, time, pl);
+    }
     G.FX.update(dt);
 
-    G.Audio.music(G.Judgment.active ? G.Judgment.music : G.Rift.inArena ? 'rift' : G.EnemyMgr.bossAlive() ? 'boss' : biomeMusic());
+    G.Audio.music(duel ? 'boss' : G.Judgment.active ? G.Judgment.music : G.Rift.inArena ? 'rift' : G.EnemyMgr.bossAlive() ? 'boss' : biomeMusic());
     if (!coop || G.Coop.isHost) maybeLevelUp();
     if (pl.bonds > 0) offerBond(true);
-    if (G.Coop.isHost) checkAllDown(dt);
+    if (G.Coop.isHost && !duel) checkAllDown(dt);
   }
 
   /** FORK : musique du biome (data/biomes.js : music) ; en mode 'rotation', celle du jeu d'origine. */
@@ -806,6 +839,7 @@ G.Game = (() => {
     const arceus = pl && state !== 'ui' ? G.Judgment.drawable() : null;
     if (arceus) items.push({ y: arceus.y, ent: arceus });
     if (pl && state !== 'ui') for (const d of G.Events.drawables()) items.push({ y: d.y, ent: d });
+    if (pl && state !== 'ui') for (const d of G.Duel.drawables()) items.push({ y: d.y, ent: d });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) {
       if (it.prop) G.World.drawProp(ctx, it.prop, t);
@@ -867,6 +901,7 @@ G.Game = (() => {
       ctx.fillRect(0, 0, w, h);
     }
     if (!G.Judgment.cinematic) G.HUD.draw(ctx, w, h, pl, st);
+    G.Duel.drawHud(ctx, w, h);
     G.Judgment.drawOverlay(ctx, w, h);
     G.Touch.draw(ctx);
     drawAimMark();
@@ -996,6 +1031,8 @@ G.Game = (() => {
     debugLevelUp() { tampered = true; pl.level++; pendingLevels++; },
     /** FORK (menu debug, F3) : relance une partie solo avec cette semilla de mapa. */
     debugRun(seed) { if (G.Coop.active) return; tampered = true; G.UI.hideAll(); startRun(null, seed); },
+    /** FORK : bouton « Volver » de l'écran de fin du duel. */
+    duelExit() { if (G.Duel.active) duelExit(); },
     toUI() { state = 'ui'; if (cv) cv.style.cursor = ''; Backdrop.restore(); },
     get state() { return state; }, get player() { return pl; }, st
   };
@@ -1005,7 +1042,7 @@ G.Game = (() => {
 G.Flow = {
   boot() {
     G.UI.initChrome();
-    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init();
+    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init();
     G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();
     // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');

@@ -1047,3 +1047,14 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .code-msg.good { color: var(--green); }
 .code-msg.bad { color: var(--red); }
 #code-in { text-transform: lowercase; letter-spacing: 1px; }
+
+/* Duelo (FORK, js/ui/duel-ui.js) */
+.lobby-mode { margin-top: 14px; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; max-height: 50vh; overflow: auto; }
+.dm-move { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--tc); background: rgba(10,20,48,.6); color: #fff; font: inherit; cursor: pointer; text-align: left; }
+.dm-move.on { background: var(--tc); box-shadow: 0 0 0 2px #fff inset; }
+.dm-move:disabled { opacity: .45; cursor: default; }
+#duel-title { font-size: 40px; margin: 0 0 8px; }
+#duel-title.bad { color: var(--red); }
+.duel-score { font-size: 22px; margin: 6px 0; }
+.duel-reward { font-size: 22px; color: var(--gold); margin: 6px 0 14px; }

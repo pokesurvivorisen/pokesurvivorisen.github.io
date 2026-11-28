@@ -854,7 +854,23 @@
     ["¡Sale el {x}! Te llevas {x}.", "C’est le {x} ! Tu remportes {x}.", "Esce il {x}! Ti porti {x}.", "Deu {x}! Você leva {x}.", "开出 {x}！你赢得 {x}。", "開出 {x}！你贏得 {x}。"],
     ["¡Sale el {x}! La casa gana, miau.", "C’est le {x} ! La maison gagne, miaou.", "Esce il {x}! Vince il banco, miao.", "Deu {x}! A casa ganha, miau.", "开出 {x}！庄家赢了，喵。", "開出 {x}！莊家贏了，喵。"],
     ["Últimos:", "Derniers :", "Ultimi:", "Últimos:", "最近：", "最近："],
-    ["Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.", "Casino Rocket : parties illimitées tant que tu as des pièces, écran plus grand et un nouveau jeu, la Roulette Rocket.", "Casinò Rocket: partite illimitate finché hai monete, schermo più grande e un nuovo gioco, la Roulette Rocket.", "Casino Rocket: partidas ilimitadas enquanto tiver moedas, tela maior e um jogo novo, a Roleta Rocket.", "火箭队赌场：只要有钱就能无限次游玩，画面更大，并新增火箭队轮盘。", "火箭隊賭場：只要有錢就能無限次遊玩，畫面更大，並新增火箭隊輪盤。"]
+    ["Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.", "Casino Rocket : parties illimitées tant que tu as des pièces, écran plus grand et un nouveau jeu, la Roulette Rocket.", "Casinò Rocket: partite illimitate finché hai monete, schermo più grande e un nuovo gioco, la Roulette Rocket.", "Casino Rocket: partidas ilimitadas enquanto tiver moedas, tela maior e um jogo novo, a Roleta Rocket.", "火箭队赌场：只要有钱就能无限次游玩，画面更大，并新增火箭队轮盘。", "火箭隊賭場：只要有錢就能無限次遊玩，畫面更大，並新增火箭隊輪盤。"],
+    ["El duelo se ha interrumpido.", "Le duel a été interrompu.", "Il duello è stato interrotto.", "O duelo foi interrompido.", "对决已中断。", "對決已中斷。"],
+    ["Ronda {x}", "Manche {x}", "Round {x}", "Rodada {x}", "第 {x} 回合", "第 {x} 回合"],
+    ["¡A luchar!", "Combattez !", "Lottate!", "Lutem!", "开战！", "開戰！"],
+    ["¡Victoria!", "Victoire !", "Vittoria!", "Vitória!", "胜利！", "勝利！"],
+    ["Derrota", "Défaite", "Sconfitta", "Derrota", "失败", "失敗"],
+    ["Mis ataques de duelo", "Mes attaques de duel", "Le mie mosse da duello", "Meus ataques de duelo", "我的对决招式", "我的對決招式"],
+    ["Elige los ataques que llevarás al duelo. Empiezan todos al mismo nivel.", "Choisis les attaques que tu emporteras en duel. Elles commencent toutes au même niveau.", "Scegli le mosse da portare al duello. Partono tutte dallo stesso livello.", "Escolha os ataques que levará ao duelo. Todos começam no mesmo nível.", "选择要带去对决的招式。所有招式等级相同。", "選擇要帶去對決的招式。所有招式等級相同。"],
+    ["Ataques guardados", "Attaques enregistrées", "Mosse salvate", "Ataques salvos", "招式已保存", "招式已儲存"],
+    ["Cooperativo", "Coopératif", "Cooperativa", "Cooperativo", "合作", "合作"],
+    ["Duelo 1 contra 1", "Duel 1 contre 1", "Duello 1 contro 1", "Duelo 1 contra 1", "1 对 1 对决", "1 對 1 對決"],
+    ["El anfitrión elige: cooperativo o duelo.", "L’hôte choisit : coopératif ou duel.", "L'host sceglie: cooperativa o duello.", "O anfitrião escolhe: cooperativo ou duelo.", "由房主选择：合作或对决。", "由房主選擇：合作或對決。"],
+    ["Empezar duelo", "Lancer le duel", "Inizia il duello", "Começar duelo", "开始对决", "開始對決"],
+    ["El duelo es entre 2 jugadores.", "Le duel se joue à 2 joueurs.", "Il duello è tra 2 giocatori.", "O duelo é entre 2 jogadores.", "对决仅限 2 名玩家。", "對決僅限 2 名玩家。"],
+    ["Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.", "Duel 1 contre 1 : dans la salle, l’hôte choisit « Duel » et vous vous affrontez dans une arène fermée, avec les attaques choisies par chacun et des boosts qui apparaissent au sol. Le premier à 2 manches gagne.", "Duello 1 contro 1: nella stanza, l'host sceglie «Duello» e vi sfidate in un'arena chiusa, con le mosse scelte da ciascuno e potenziamenti che compaiono a terra. Vince chi si aggiudica 2 round.", "Duelo 1 contra 1: na sala, o anfitrião escolhe «Duelo» e vocês se enfrentam numa arena fechada, com os ataques que cada um escolheu e bônus que aparecem no chão. Vence quem ganhar 2 rodadas.", "1 对 1 对决：在房间里，房主选择“对决”，你们在封闭的竞技场中对战，使用各自选择的招式，地上会出现增益道具。先赢 2 回合者获胜。", "1 對 1 對決：在房間裡，房主選擇「對決」，你們在封閉的競技場中對戰，使用各自選擇的招式，地上會出現增益道具。先贏 2 回合者獲勝。"],
+    ["{x} de {x}", "{x} sur {x}", "{x} di {x}", "{x} de {x}", "{x} / {x}", "{x} / {x}"],
+    ["Nivel {x}", "Niveau {x}", "Livello {x}", "Nível {x}", "等级 {x}", "等級 {x}"]
   ];
   languages.forEach((lang, i) => G.I18n.add(Object.fromEntries(rows.map(r => [r[0], r[i + 1]])), lang));
   G.I18n.add({

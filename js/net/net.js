@@ -22,7 +22,9 @@
  *       peers() · mode(uid) -> 'connecting' | 'direct' | 'relay' | 'closed'
  */
 G.Net = (() => {
-  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  // FORK : + les serveurs de G.FORK.iceServers (par ex. un TURN gratuit pour les réseaux
+  // qui bloquent la connexion directe ; voir docs/HEBERGEMENT.md).
+  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, ...((G.FORK && G.FORK.iceServers) || [])];
   // FORK : plus le TURN de l'auteur d'origine ; G.FORK.turnApi (null = sans TURN, STUN seul).
   const TURN_API = (G.FORK && G.FORK.turnApi) || null;
   // Primero se intenta sin TURN (lo normal es conectar directo) y sólo si falla se
@@ -308,7 +310,12 @@ G.Net = (() => {
     rtdb.ref('rooms/' + roomId + '/q/' + to).push(JSON.stringify(env)).catch(e => console.warn('[Net] relé:', e.code || e.message));
   }
 
+  // FORK, tests automatiques : deux pages du jeu reliées à la main, sans WebRTC ni Firebase
+  // (voir loopback() plus bas). Jamais utilisé par le jeu lui-même.
+  let testSend = null;
+
   function send(to, msg) {
+    if (testSend) { stats.sent++; testSend(to, JSON.parse(JSON.stringify(msg))); return; }
     if (!roomId) return;
     const p = peers.get(to);
     stats.sent++;
@@ -341,6 +348,13 @@ G.Net = (() => {
   }
 
   return {
+    /** FORK, tests : cette page devient `id` dans une salle dont l'hôte est `host` ; `fn(to, msg)` transporte. */
+    loopback(id, host, others, fn) {
+      uid = id; hostUid = host; isHost = id === host; roomId = 'test'; testSend = fn;
+      for (const u of others) peers.set(u, { mode: 'direct' });
+    },
+    /** FORK, tests : un message arrive de `from`. */
+    inject(from, msg) { deliver(from, msg); },
     open, close, syncMembers, send, toHost, broadcast,
     on(fn) { handlers.add(fn); }, off(fn) { handlers.delete(fn); },
     onPeer(fn) { peerHandlers.add(fn); },

@@ -30,6 +30,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Interrupteurs des nouveautés | `js/data/fork-config.js` |
 | Biome | `js/data/biomes.js` (palette, liquide, terrain, apparitions, météo, musique) |
 | Tickets, chances du gacha, casino | `js/data/economy.js` (Casino Rocket : valeurs de l'original, chaque jeu rend < 90 % en moyenne ; code repris d'un port MIT, voir `LICENSE-THIRD-PARTY.md`) |
+| Duel 1 contre 1 (valeurs) | `js/data/duel.js` (logique : `js/systems/duel.js`, choix des attaques : `js/ui/duel-ui.js`) |
 | Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
 | Événement | `js/data/events.js` (moteur : `systems/event-engine.js`) |
 | Move | `js/data/moves.js` (un nouveau `kind` = son code dans `systems/combat.js`) |
@@ -71,6 +72,10 @@ jamais être inclus dans la version publiée.
   wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node --test tests/"
   ```
   Ensuite, ouvrir `index.html` en double-clic pour vérifier la version générée.
+- **Coop et duel sans Firebase** : deux pages du jeu reliées à la main avec
+  `G.Net.loopback(uid, hôte, [autres], (to, msg) => …)` et `G.Net.inject(from, msg)`, puis
+  `G.Game.startRun(cfg)` dans chaque page (cfg comme le message `start` de la salle, avec
+  `mode: 'duel'` et `arena` pour un duel). Hébergement et Firebase : `docs/HEBERGEMENT.md`.
 
 ## Git
 - Une étape = une branche (`fork/<n>-<sujet>`) et des commits clairs. Lancer git **depuis WSL**.

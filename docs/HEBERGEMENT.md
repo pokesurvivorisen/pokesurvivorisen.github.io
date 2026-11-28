@@ -1,49 +1,148 @@
-# Héberger PokéSurvivor ISEN gratuitement
+# Héberger PokéSurvivor ISEN gratuitement — guide complet
 
-## 1. Le site (GitHub Pages, gratuit)
+Il faut deux choses, toutes les deux gratuites et sans carte bancaire :
 
-Le jeu est un site statique : GitHub Pages le sert gratuitement depuis le dépôt.
+| Rôle | Service | Adresse | Coût |
+| --- | --- | --- | --- |
+| Le site (les fichiers du jeu) | **GitHub Pages** (déjà en place) | https://tominouspizza.github.io/mon-pokesurvivor/ | gratuit |
+| Comptes, amis, invitations, coop et duel | **Firebase, plan Spark** | (pas d'adresse à retenir) | gratuit, sans carte |
 
-- Adresse : **https://tominouspizza.github.io/mon-pokesurvivor/**
-- Source : branche `main`, dossier racine (`/`). Chaque `git push` sur `main` republie le
-  site en une minute environ.
-- Les joueurs passent tout seuls à la nouvelle version (`js/core/updater.js`, qui lit
-  `version.json` toutes les 5 min). Il faut donc **toujours lancer le build avant de pousser** :
+Sans Firebase, le jeu marche déjà en solo (sauvegarde dans le navigateur). Firebase ajoute :
+les comptes qui suivent d'un ordinateur à l'autre, les amis, les invitations, le **coopératif**,
+le **duel** et le classement.
+
+---
+
+## Partie 1 — Le site (GitHub Pages) : déjà fait
+
+GitHub Pages est activé sur le dépôt : chaque `git push` sur `main` republie le site en une
+minute environ. Pour publier ce qui est prêt sur la branche de travail :
+
+```
+wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py && git add -A && git commit -m 'Publication' ; git checkout main && git merge --ff-only fork/3-map && git push origin main"
+```
+
+Vérifier : https://github.com/tominouspizza/mon-pokesurvivor/actions (le déploiement
+« pages build and deployment » doit être vert), puis ouvrir le site.
+
+**Autres hébergeurs gratuits** (si un jour GitHub Pages ne convient plus) : Cloudflare Pages
+(`*.pages.dev`), Netlify (`*.netlify.app`) ou Firebase Hosting (`*.web.app`). Il suffit de leur
+donner le dossier du dépôt ; penser ensuite à ajouter le nouveau domaine dans Firebase
+(étape 2.3) et dans `cloudHosts` de `js/data/fork-config.js`.
+
+---
+
+## Partie 2 — Firebase (pour jouer à plusieurs)
+
+### 2.1 Créer le projet
+1. Va sur https://console.firebase.google.com avec ton compte Google.
+2. **Ajouter un projet** → nom : `pokesurvivor-isen` → Continuer.
+3. Google Analytics : **désactive-le** (inutile) → **Créer le projet**.
+4. Le projet est sur le plan **Spark (gratuit)**. Ne clique jamais sur « Passer au plan Blaze »
+   ni sur « Identity Platform » : ce sont les seules choses qui peuvent coûter de l'argent.
+
+### 2.2 Déclarer l'application web
+1. Page d'accueil du projet → icône **`</>`** (Web).
+2. Surnom : `site` → **ne coche pas** « Firebase Hosting » → **Enregistrer l'application**.
+3. Firebase affiche un bloc `const firebaseConfig = { apiKey: ..., ... }`. Garde la page ouverte :
+   tu en auras besoin à l'étape 2.6.
+
+### 2.3 Connexion des joueurs (Authentication)
+1. Menu de gauche **Créer → Authentication** → **Commencer**.
+2. Onglet **Mode de connexion** :
+   - **Adresse e-mail/Mot de passe** → active **le premier interrupteur seulement** → Enregistrer.
+     (C'est ce qu'utilise « nom + mot de passe » dans le jeu : le nom est transformé en
+     une adresse interne, aucun e-mail n'est jamais envoyé.)
+   - **Google** → Activer → choisis ton e-mail d'assistance → Enregistrer.
+3. Onglet **Paramètres → Domaines autorisés** → **Ajouter un domaine** :
+   `tominouspizza.github.io` (`localhost` y est déjà).
+
+### 2.4 Firestore (sauvegardes, amis, classement)
+1. **Créer → Firestore Database** → **Créer une base de données**.
+2. Emplacement : **eur3 (Europe)** → Suivant → **Démarrer en mode production** → Créer.
+3. Onglet **Règles** : efface tout, colle le contenu du fichier `firestore.rules` du dépôt,
+   puis **Publier**. (Optionnel, pour être modérateur du classement : voir 2.8.)
+
+### 2.5 Realtime Database (salles, invitations, connexion entre joueurs)
+1. **Créer → Realtime Database** → **Créer une base de données**.
+2. Emplacement : **Belgique (europe-west1)** → **Démarrer en mode verrouillé** → Activer.
+3. Note l'adresse affichée en haut, du type
+   `https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app`.
+4. Onglet **Règles** : efface tout, colle le contenu de `database.rules.json`, puis **Publier**.
+
+### 2.6 Brancher Firebase dans le jeu
+Ouvre `js/data/fork-config.js` et remplace `firebase: null,` par ta config (étape 2.2), en
+ajoutant `databaseURL` (étape 2.5) si elle n'y est pas :
+
+```js
+  firebase: {
+    apiKey: 'AIza…',
+    authDomain: 'pokesurvivor-isen.firebaseapp.com',
+    projectId: 'pokesurvivor-isen',
+    storageBucket: 'pokesurvivor-isen.firebasestorage.app',
+    messagingSenderId: '…',
+    appId: '1:…:web:…',
+    databaseURL: 'https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app'
+  },
+```
+
+Ces clés ne sont pas secrètes (elles sont faites pour être dans une page web) : ce sont les
+règles des étapes 2.4 et 2.5 qui protègent les données. Puis publie (Partie 1).
+
+### 2.7 Les index du classement
+Le classement a besoin de quelques index Firestore. Le plus simple, depuis WSL (une fois) :
+
+```
+wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && npx firebase-tools login --no-localhost"
+wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && npx firebase-tools deploy --only firestore:indexes,firestore:rules,database --project pokesurvivor-isen"
+```
+
+(La première commande affiche un lien : ouvre-le, connecte-toi avec le même compte Google
+et recopie le code.) Cette commande publie aussi les règles : à relancer si tu les modifies.
+
+### 2.8 (Optionnel) Être modérateur du classement
+1. Crée ton compte dans le jeu, puis dans la console : **Authentication → Users** → copie ton
+   **User UID**.
+2. Mets-le dans `js/data/fork-config.js` → `admins: ['ton-uid']` et dans `firestore.rules`
+   à la place de `REMPLACER-PAR-TON-UID`. Republie les règles (2.4 ou 2.7) et le site.
+
+---
+
+## Partie 3 — Jouer à plusieurs
+
+1. Chacun ouvre le site et **crée un compte** (nom + mot de passe, ou Google).
+2. Menu **Amis** : choisis un pseudo, puis ajoute tes amis par leur pseudo ; ils acceptent.
+3. Dans **Amis**, clique **Inviter** à côté d'un ami : la salle se crée, et une fenêtre
+   d'invitation s'ouvre chez lui (il clique « Oui »). Invite les autres depuis la salle.
+4. Dans la salle, l'hôte choisit le mode :
+   - **Coopératif** (2 à 4 joueurs) : la partie classique, ensemble sur la même carte ;
+   - **Duel 1 contre 1** (exactement 2 joueurs) : arène fermée, chacun avec ses attaques
+     (bouton **Mes attaques de duel**, jusqu'à 4, au même niveau), des boosts au sol (soin,
+     dégâts ×2, vitesse, recharge), au meilleur des 3 manches. Le gagnant reçoit 1 500
+     Pokémonedas, le perdant 300 (réglages : `js/data/duel.js`).
+
+### Sur le réseau de l'école
+Le coop et le duel relient les ordinateurs **directement** (WebRTC) : Firebase ne sert qu'à
+se trouver. Sur un même réseau, cela marche en général. Mais certains Wi-Fi d'école isolent
+les appareils entre eux, ou bloquent ces connexions. Si la salle affiche « No se pudo
+conectar » / « Impossible de se connecter » :
+- essaie un partage de connexion 4G/5G pour l'un des joueurs ;
+- ou ajoute un serveur relais **TURN**. Certains services ont une offre gratuite limitée
+  (par exemple Metered, « Open Relay »). Crée un compte, récupère l'adresse, le nom
+  d'utilisateur et le mot de passe TURN, et mets-les dans `js/data/fork-config.js` :
+  ```js
+  iceServers: [{ urls: 'turn:ADRESSE:443?transport=tcp', username: '…', credential: '…' }],
   ```
-  wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py"
-  ```
-- Sans Internet (ou si le réseau de l'école bloque github.io) : télécharger le dépôt en ZIP
-  (bouton « Code → Download ZIP » sur GitHub) et double-cliquer `index.html`.
+  Ces identifiants seront visibles dans le code du site : utilise un compte dédié au jeu.
 
-Domaine : `github.io` suffit. Pour un nom de domaine à toi plus tard, ajoute un fichier
-`CNAME` et règle `site` dans `js/data/fork-config.js` et `SITE` dans `tools/make_seo_pages.py`.
+Si le réseau de l'école bloque `github.io` ou Firebase, il n'y a rien à faire côté jeu :
+il faudra demander à l'école d'autoriser ces sites (ou jouer en double-cliquant `index.html`
+téléchargé, en solo).
 
-## 2. Ce qui marche sans serveur
-Tout le jeu en solo. Les comptes et les sauvegardes sont **stockés dans le navigateur**, donc
-liés à un ordinateur et à un navigateur précis.
+---
 
-Les amis, le coopératif et le classement ont besoin d'un Firebase : ils sont masqués tant
-que `G.FORK.firebase` vaut `null`.
-
-## 3. Brancher TON Firebase (gratuit, plan Spark) — pour jouer en coop à l'école
-1. https://console.firebase.google.com → « Ajouter un projet » (Google Analytics n'est pas nécessaire).
-   **Reste sur le plan Spark (gratuit).** N'active jamais « Identity Platform » : il est payant.
-2. **Authentication** → Méthode de connexion : active « E-mail/Mot de passe » (et Google si tu veux).
-   Dans *Paramètres → Domaines autorisés*, ajoute `tominouspizza.github.io`.
-3. **Firestore Database** → Créer (mode production, région `europe-west1`).
-4. **Realtime Database** → Créer (même région). Elle sert aux salons du coop et aux invitations.
-5. *Paramètres du projet → Vos applications → Web (</>)* : copie l'objet `firebaseConfig`
-   (avec `databaseURL`) dans `js/data/fork-config.js` → `firebase: { ... }`.
-6. Publie les règles de sécurité du dépôt (une seule fois, puis à chaque modification) :
-   ```
-   npm i -g firebase-tools && firebase login
-   firebase deploy --only firestore:rules,firestore:indexes,database --project TON-ID-DE-PROJET
-   ```
-7. Lance le build et pousse. Les menus « Amis » et « Classement » réapparaissent.
-
-### Coop sur le réseau de l'école
-Le coop relie les navigateurs **directement** (WebRTC). La base de données ne sert qu'à se
-trouver au début. Sur un même réseau, cela marche en général. Mais certains Wi-Fi isolent
-les appareils entre eux (isolement des clients) : dans ce cas, la connexion directe est
-impossible et il faudrait un relais TURN. Ce n'est pas configuré, car c'est presque toujours
-payant (`G.FORK.turnApi`).
+## Ce que permet le plan gratuit (Spark)
+Largement assez pour une école : connexions par e-mail/mot de passe et Google sans limite
+pratique ; Firestore : 50 000 lectures et 20 000 écritures par jour ; Realtime Database :
+100 connexions simultanées, 1 Go stocké, 10 Go téléchargés par mois. Si une limite est
+atteinte, le service s'arrête jusqu'au lendemain (ou au mois suivant) : il ne facture rien.

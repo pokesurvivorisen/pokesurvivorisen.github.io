@@ -240,25 +240,58 @@
         }
       }
 
+      // FORK : modo de juego (lo elige el anfitrión) y ataques para el duelo (cada uno los suyos).
+      renderMode(room);
+      const duel = mode === 'duel';
       const btn = $('lobby-start');
       btn.classList.toggle('hidden', !room.isHost);
       const connecting = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'connecting');
       const failed = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'failed');
-      btn.disabled = !room.isHost || ms.length < 2 || connecting || failed;
-      btn.textContent = 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
+      btn.disabled = !room.isHost || ms.length < 2 || (duel && ms.length !== 2) || connecting || failed;
+      btn.textContent = duel ? G.T('Empezar duelo') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
       $('lobby-note').textContent = !room.isHost ? 'Cuando el anfitrión empiece, entraréis todos a la vez.'
         : ms.length < 2 ? 'Necesitas al menos un amigo en la sala.'
+        : duel && ms.length !== 2 ? G.T('El duelo es entre 2 jugadores.')
         : failed ? 'No se puede conectar con algún amigo: su red (o la tuya) no deja jugar en grupo. Probad con otra wifi o datos móviles; se reintenta solo.'
         : connecting ? 'Conectando con tus amigos…' : 'La partida empieza para todos a la vez.';
+    }
+
+    // FORK : « coop » (partie classique sur la même carte) ou « duel » (1 contre 1, js/systems/duel.js).
+    let mode = 'coop';
+    function renderMode(room) {
+      const box = $('lobby-mode');
+      const key = mode + (room.isHost ? 'H' : 'G');
+      if (box.dataset.k === key) return;
+      box.dataset.k = key;
+      box.innerHTML = '';
+      if (room.isHost) {
+        for (const [id, label] of [['coop', 'Cooperativo'], ['duel', 'Duelo 1 contra 1']]) {
+          const b = document.createElement('button');
+          b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
+          b.textContent = G.T(label);
+          b.onclick = () => { mode = id; G.Audio.sfx('click'); render(); };
+          box.appendChild(b);
+        }
+      } else box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T('El anfitrión elige: cooperativo o duelo.')}</span>`);
+      const at = document.createElement('button');
+      at.className = 'btn small ghost'; at.textContent = G.T('Mis ataques de duelo');
+      at.onclick = () => G.DuelUI.openMoves();
+      box.appendChild(at);
     }
 
     function start() {
       const room = G.Social.room;
       if (!room || !room.isHost || room.members.length < 2) return;
+      if (mode === 'duel' && room.members.length !== 2) return;
       const cfg = {
         k: 'start', seed: Math.floor(Math.random() * 1e6), host: room.host,
         members: room.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex, shiny: !!m.shiny }))
       };
+      if (mode === 'duel') {
+        cfg.mode = 'duel';
+        cfg.arena = { tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000),
+                      r: G.DUEL.arenaR, type: G.U.pick(G.DUEL.arenaTypes) };
+      }
       G.Social.setOpen(false);
       G.Net.broadcast(cfg);
       G.Flow.startCoop(cfg);

@@ -1150,5 +1150,21 @@ G.I18n.add({
   "¡Sale el {x}! Te llevas {x}.": "It's {x}! You take {x}.",
   "¡Sale el {x}! La casa gana, miau.": "It's {x}! The house wins, meow.",
   "Últimos:": "Last:",
-  "Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.": "Rocket Casino: unlimited plays as long as you have coins, a bigger screen and a new game, Rocket Roulette."
+  "Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.": "Rocket Casino: unlimited plays as long as you have coins, a bigger screen and a new game, Rocket Roulette.",
+  "El duelo se ha interrumpido.": "The duel was interrupted.",
+  "Ronda {x}": "Round {x}",
+  "¡A luchar!": "Fight!",
+  "¡Victoria!": "Victory!",
+  "Derrota": "Defeat",
+  "Mis ataques de duelo": "My duel moves",
+  "Elige los ataques que llevarás al duelo. Empiezan todos al mismo nivel.": "Choose the moves you'll take to the duel. They all start at the same level.",
+  "Ataques guardados": "Moves saved",
+  "Cooperativo": "Co-op",
+  "Duelo 1 contra 1": "1 vs 1 Duel",
+  "El anfitrión elige: cooperativo o duelo.": "The host chooses: co-op or duel.",
+  "Empezar duelo": "Start duel",
+  "El duelo es entre 2 jugadores.": "A duel is between 2 players.",
+  "Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.": "1 vs 1 Duel: in the room, the host picks \"Duel\" and you fight in a closed arena, with the moves each of you chose and boosts that appear on the ground. First to win 2 rounds wins.",
+  "{x} de {x}": "{x} of {x}",
+  "Nivel {x}": "Level {x}"
 });

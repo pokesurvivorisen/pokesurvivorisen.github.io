@@ -22,6 +22,11 @@ G.FORK = {
   cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.
   turnApi: null,
+  // Serveurs STUN/TURN en plus de ceux de Google, si le réseau (école...) bloque la connexion
+  // directe entre joueurs. Ex. : [{ urls: 'turn:…:443', username: '…', credential: '…' }]
+  iceServers: [],
+  // UID Firebase des modérateurs du classement (le tien), à mettre aussi dans firestore.rules.
+  admins: [],
   // Bouton YouTube : retiré (comme les liens Discord et forum du site d'origine).
   // Bouton « Soutenir » et demandes de dons : jamais dans ce fork (non commercial).
   funding: false,

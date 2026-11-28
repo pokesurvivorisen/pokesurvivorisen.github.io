@@ -136,6 +136,8 @@
         this.showHurt(d, color, dirX, dirY, eff);
         return;
       }
+      // FORK, duelo : el rival (ennemi invisible, ver systems/duel.js) ; le coup part chez lui.
+      if (this.pvp) { G.Duel.hit(this, d); this.showHurt(d, color, dirX, dirY, eff); return; }
       // Copia de un enemigo del anfitrión: el golpe se le manda a él, que es
       // quien decide si cae. Aquí sólo se ve (número, destello y animación).
       if (this.remote) {
@@ -178,29 +180,33 @@
     /** Aturdido: se queda quieto y no ataca `dur` s (Onda Trueno, Tumba Rocas...). */
     applyStun(dur) {
       if (this.arceus) return;          // (a Arceus no le afectan los estados)
+      if (this.pvp) return;
       if (this.remote) { G.Coop.status(this, 't', dur); return; }
       this.stunT = Math.max(this.stunT || 0, dur);
     }
 
     /** Dormido (Soporesfera): quieto, sin atacar ni hacer daño al tocarte, aunque le peguen. */
     applySleep(dur) {
-      if (this.remote || this.arceus) return;
+      if (this.remote || this.arceus || this.pvp) return;
       this.sleepT = Math.max(this.sleepT || 0, dur);
     }
 
     applySlow(factor, dur = 1.2) {
       if (this.arceus) return;
+      if (this.pvp) return;
       if (this.remote) { G.Coop.status(this, 's', factor); return; }
       this.slow = Math.max(this.slow, factor);
       this.slowT = Math.max(this.slowT, dur);
     }
     applyBurn(stacks = 1) {
       if (this.arceus) return;
+      if (this.pvp) return;
       if (this.remote) { G.Coop.status(this, 'b', stacks); return; }
       this.burn = Math.min(8, this.burn + stacks); this.burnT = 3;
     }
     applyPoison(stacks = 1) {
       if (this.arceus) return;
+      if (this.pvp) return;
       if (this.remote) { G.Coop.status(this, 'p', stacks); return; }
       this.poison = Math.min(8, this.poison + stacks); this.poisonT = 4;
     }
@@ -847,7 +853,7 @@
     function add(e) {
       list.push(e);
       byId.set(e.id, e);
-      if (G.Coop.isHost) G.Coop.enemyAdded(e);
+      if (G.Coop.isHost && !e.pvp) G.Coop.enemyAdded(e);
       return e;
     }
     function get(id) { return byId.get(id); }
@@ -938,7 +944,7 @@
 
     function separate(dt) {
       for (const e of list) {
-        if (e.dead) continue;
+        if (e.dead || e.pvp) continue;
         const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
         let px = 0, py = 0, n = 0;
         for (let j = -1; j <= 1; j++) {
@@ -999,13 +1005,14 @@
       }
       rebuildGrid();
       for (const e of list) {
+        if (e.pvp) continue;                     // FORK : le rival du duel suit son Pokémon (duel.js)
         if (e.remote) e.netUpdate(dt);
         else e.update(dt, nearestPlayer(players, e.x, e.y) || pl);
       }
       if (!G.Coop.active || G.Coop.isHost) separate(dt);
       for (let i = list.length - 1; i >= 0; i--) {
         const e = list[i];
-        if (e.remote) continue;
+        if (e.remote || e.pvp) continue;
         if (e.dead) {
           pl.kills++;
           if (pl.abil && pl.abil.kill) pl.abil.kill(pl, e);     // Autoestima y parecidas
@@ -1060,7 +1067,7 @@
     function drawables(cam) {
       const out = [];
       for (const e of corpses) if (cam.sees(e.x, e.y, 80)) out.push(e);
-      for (const e of list) if (!e.arceus && cam.sees(e.x, e.y, 80)) out.push(e);   // (Arceus lo dibuja judgment.js)
+      for (const e of list) if (!e.arceus && !e.pvp && cam.sees(e.x, e.y, 80)) out.push(e);   // (Arceus lo dibuja judgment.js)
       return out;
     }
 

@@ -131,6 +131,7 @@ G.SettingsUI = (() => {
         + section('Créditos')
         + `<ul class="credits">
              <li><b>Juego original:</b> PokéSurvivor, de JPTER78. Esta versión es un fork (licencia PolyForm Noncommercial).</li>
+             <li><b>Casino Rocket:</b> port de JayElDragon (licencia MIT).</li>
              <li><b>Sprites:</b> PMD SpriteCollab y sus artistas (CC BY-NC 4.0).</li>
              <li><b>Datos de los Pokémon:</b> PokéAPI.</li>
              <li><b>Música y sonidos:</b> originales, generados por el propio juego.</li>

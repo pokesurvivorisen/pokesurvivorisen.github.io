@@ -33,26 +33,32 @@ G.ECONOMY = {
     thiefTL: 0.25                    // chance que Gholdengo porte aussi un Ticket Légendaire (nouveau)
   },
 
-  // Casino (menu principal) : on mise des Pokémonedas.
+  // Casino Rocket (menu principal) : celui de l'événement Team Rocket du jeu d'origine,
+  // repris du port Godot de JayElDragon (licence MIT, voir js/ui/rocket-casino.js).
+  // Les valeurs sont celles de l'original ; seuls les prix qui n'existent pas ici
+  // (estela Team Rocket, skin Mewtwo Obsidiana) sont remplacés par des Tickets Légendaires
+  // et Pikachu shiny. Les mises sont en Pokémonedas.
   casino: {
-    bets: [10, 50, 100, 500],        // mises possibles
-    // Machine à sous : 3 rouleaux. Symboles du plus courant au plus rare ; le dernier est
-    // le « légendaire du jour » (il change chaque jour, tiré dans `jackpotPool`).
-    // weight : fréquence sur un rouleau · x3 : gain (× la mise) pour 3 identiques ·
-    // x2 : gain pour exactement 2 identiques. Avec ces valeurs, on récupère en moyenne
-    // 92 % de ce qu'on mise (le casino ne fabrique pas de pièces) ; jackpot ≈ 1 sur 4 600.
-    symbols: [
-      { dex: 129, weight: 30, x3: 5,   x2: 0.25 },   // Magicarpe
-      { dex: 52,  weight: 24, x3: 8,   x2: 1 },      // Miaouss
-      { dex: 25,  weight: 18, x3: 12,  x2: 1.5 },    // Pikachu
-      { dex: 133, weight: 13, x3: 25,  x2: 2 },      // Évoli
-      { dex: 143, weight: 9,  x3: 50,  x2: 2.5 },    // Ronflex
-      { dex: 0,   weight: 6,  x3: 150, x2: 4 }       // légendaire du jour (dex choisi chaque jour)
-    ],
-    jackpotTL: 1,                    // Tickets Légendaires en plus pour 3 légendaires du jour
-    jackpotPool: [144, 145, 146, 150, 151, 243, 244, 245, 249, 250, 251, 377, 378, 379, 380, 381, 382, 383, 384, 385],
-    // Quitte ou double, après un gain : 2 Poké Balls, une seule cache le double.
-    doubleChance: 0.5,               // chance de doubler (0,5 = équitable)
-    doubleMax: 5                     // nombre de « quitte ou double » d'affilée au maximum
+    bets: [1000, 5000, 10000],
+    // Parties par jeu et par visite du casino (Pikachu : une seule tentative).
+    limits: { slots: 3, voltorb: 3, race: 3, pika: 1 },
+    // Machine à sous : fréquence de chaque symbole sur un rouleau, et gain (× la mise)
+    // pour 3 identiques. Une paire rend la mise. Retour moyen ≈ 85 % (Voltorb ≤ 87,5 %, course ≈ 88 %).
+    slotWeights: { ball: 7, ball2: 5, ball3: 4, ballLux: 2, ball4: 2, R: 6 },
+    slotPay3: { ball: 3, ball2: 5, ball3: 8, ballLux: 12, ball4: 18, R: 20 },
+    jackpotTL: 1,                    // RRR : en plus, Tickets Légendaires (origine : une estela cosmétique)
+    // Voltorb escondido : 9 Poké Balls, 2 Voltorb ; le gain après chaque Poké Ball sûre.
+    voltorbs: 2,
+    voltMult: [1.1, 1.5, 2.0, 3.0, 5.0, 10.0, 20.0],
+    // Carrera Rocket : [Pokémon, gain × la mise]. Chances ∝ 1/gain (retour ≈ 88 %).
+    runners: [[53, 2], [19, 3], [23, 5], [109, 10]],      // Persian, Rattata, Ekans, Koffing
+    // Atrapa a Pikachu : prix d'entrée et récompense (origine : skin Mewtwo Obsidiana).
+    pikaCost: 10000,
+    pikaPrize: { shiny: 25, tL: 2 },  // Pikachu shiny (s'il manque) et des Tickets Légendaires
+    // Plan B : sosies (sauf Mimikyu, 778, qui s'ajoute dès la 2ᵉ manche) ;
+    // manches [nombre de Pokémon, secondes, vitesse].
+    lookalikes: [172, 26, 311, 312, 417, 587, 702, 777, 877, 921],
+    finds: [[6, 5.0, 30], [8, 4.0, 50], [10, 3.5, 70]],
+    netShots: 3, netTime: 10          // Plan C : filets, et secondes avant que Pikachu s'échappe
   }
 };

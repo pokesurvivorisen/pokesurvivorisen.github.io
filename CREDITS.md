@@ -1,5 +1,12 @@
 # Créditos
 
+## Casino Rocket (fork PokéSurvivor ISEN)
+
+El Casino Rocket (`js/ui/rocket-casino.js`) está traducido del port Godot
+[Pokémon Survivors](https://github.com/JayElDragon/poke-survivor) de **JayElDragon**,
+que lo tomó del evento del Team Rocket de PokéSurvivor (JPTER78). Licencia MIT:
+ver `LICENSE-THIRD-PARTY.md`. Sus textos traducidos vienen de ese mismo port.
+
 ## Sprites
 
 Los sprites estilo *Pokémon Mundo Misterioso* vienen de

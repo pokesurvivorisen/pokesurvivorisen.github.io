@@ -13,8 +13,8 @@ G.CHANGELOG = [
      'Biomes on the map: the whole map no longer changes every 4 minutes; it is now made of regions. Besides the forest, the cave and the volcano, there are beaches, frozen tundra (the ice is slippery), cities, marshes and ruins, each with its own terrain, weather, music and most common Pokémon.'],
     ['Ticket Legendario: una tirada con Épica como mínimo y muchas más Legendarias. Lo sueltan a veces los jefes, los legendarios de las grietas, los cofres con candado y Gholdengo.',
      'Legendary Ticket: one pull with at least an Epic and many more Legendaries. Bosses, rift legendaries, locked chests and Gholdengo sometimes drop it.'],
-    ['Casino en el menú principal: tragaperras de Pokémon para apostar tus Pokémonedas, con un legendario del día que da el premio gordo y un Ticket Legendario, y «doble o nada» después de cada premio.',
-     'Casino in the main menu: a Pokémon slot machine to bet your Pokédollars, with a legendary of the day that gives the jackpot and a Legendary Ticket, and "double or nothing" after every win.']
+    ['Casino Rocket en el menú principal, cuando quieras: el del evento del Team Rocket, con Tragaperras Rocket, Voltorb escondido, Carrera Rocket y ¡Atrapa a Pikachu! (premio: Pikachu shiny y Tickets Legendarios). Ya no aparece durante las partidas.',
+     'Rocket Casino in the main menu, whenever you want: the one from the Team Rocket event, with Rocket Slots, Hidden Voltorb, Rocket Race and Catch Pikachu! (prize: shiny Pikachu and Legendary Tickets). It no longer appears during runs.']
   ], chg: [
     ['Muchos más tickets: los Pokémon, los jefes, las grietas, los cofres con candado y el Pokémon perdido sueltan unas dos veces más. A cambio, en el gacha las Legendarias salen la mitad (0,75 % en vez de 1,5 %).',
      'Many more tickets: Pokémon, bosses, rifts, locked chests and the lost Pokémon drop about twice as many. In exchange, Legendaries come out half as often in the gacha (0.75% instead of 1.5%).']

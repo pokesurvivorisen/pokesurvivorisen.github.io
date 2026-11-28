@@ -15,11 +15,12 @@ le **duel** et le classement.
 
 ## Partie 1 — Le site (GitHub Pages) : déjà fait
 
-GitHub Pages est activé sur le dépôt : chaque `git push` sur `main` republie le site en une
-minute environ. Pour publier ce qui est prêt sur la branche de travail :
+GitHub Pages est activé sur le dépôt `pokesurvivorisen/pokesurvivorisen.github.io` (organisation
+`pokesurvivorisen`) : chaque `git push` sur `main` republie https://pokesurvivorisen.github.io/ en une
+minute environ. Pour publier :
 
 ```
-wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py && git add -A && git commit -m 'Publication' ; git checkout main && git merge --ff-only fork/3-map && git push origin main"
+wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py && git add -A && git commit -m 'Publication' ; git push origin main"
 ```
 
 Vérifier : https://github.com/pokesurvivorisen/pokesurvivorisen.github.io/actions (le déploiement

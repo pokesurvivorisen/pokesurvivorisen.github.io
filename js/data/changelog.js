@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], new: [
+    ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',
+     '"Code" button at the top: enter a promo code to get its gift (each code works once per account).']
+  ] },
   { d: '2026-11-27', title: ['Nace PokéSurvivor ISEN', 'PokéSurvivor ISEN is born'], new: [
     ['PokéSurvivor ISEN: esta versión es un fork de PokéSurvivor (de JPTER78) y funciona sin servidores: tu partida se guarda en este navegador. Los amigos, el cooperativo y el ranking volverán cuando el fork tenga su propio servidor.',
      'PokéSurvivor ISEN: this version is a fork of PokéSurvivor (by JPTER78) and works without servers: your game is saved in this browser. Friends, co-op and the leaderboard will come back once the fork has its own server.'],

@@ -91,6 +91,7 @@ G.DB = (() => {
       ptm: {},                // dex -> [movimientos aprendidos con MT] (para siempre)
       pnat: {},               // dex -> [naturaleza, fecha]: la cambiada con Menta (si no, la que le tocó)
       pabil: {},              // dex -> [0|1|2, fecha]: la habilidad cambiada con Cápsula (2 = oculta)
+      codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       tickets: { t1: 0, t10: 0, tL: 0 },   // tickets del gacha (x1, x10 y, FORK, Legendario)
       pity: {},               // generación del banner -> tiradas sin ★5
       legends: {},            // dex -> fecha: legendarios vencidos en grietas
@@ -318,6 +319,8 @@ G.DB = (() => {
     r.bag = {}; r.tms = {};
     for (const k of curKeys({ bag: {}, tms: {} }, led)) curSet(r, k, Math.max(0, ledSum(led, k)));
     // MT aprendidas: nunca se olvidan (unión). Naturaleza y habilidad: la elegida más tarde.
+    // FORK : códigos promocionales usados en cualquier aparato (unión: no se canjean dos veces).
+    r.codes = Object.assign({}, older.codes || {}, r.codes || {});
     r.ptm = r.ptm || {};
     for (const d in older.ptm || {}) r.ptm[d] = [...new Set((r.ptm[d] || []).concat(older.ptm[d] || []))];
     for (const k of ['pnat', 'pabil']) {

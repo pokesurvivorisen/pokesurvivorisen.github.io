@@ -1032,3 +1032,9 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .rc-left { color: #cfc2ee; }
 .rc-run canvas { vertical-align: middle; }
 @media (max-width: 700px) { .rc-games { grid-template-columns: 1fr; } .rc-head { flex-wrap: wrap; } .rc-pika { flex-wrap: wrap; } }
+
+/* Code promo (FORK, js/ui/code-ui.js) */
+.code-msg { min-height: 1.4em; text-align: center; margin: 8px 0; }
+.code-msg.good { color: var(--green); }
+.code-msg.bad { color: var(--red); }
+#code-in { text-transform: lowercase; letter-spacing: 1px; }

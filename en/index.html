@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=08bc86baa2">
-<script src="js/core/locales.js?v=10055d6881"></script>
+<link rel="stylesheet" href="css/style.css?v=5a4ff86846">
+<script src="js/core/locales.js?v=7223f537c0"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -205,6 +205,7 @@
   <div class="pill" id="user-pill"></div>
   <button id="btn-save" class="btn small gold save-btn hidden" title="Guardar la partida en la nube"></button>
   <button id="btn-news" class="btn small ghost news-btn" title="Novedades"></button>
+  <button id="btn-code" class="btn small ghost" title="Código promocional"></button>
   <button id="btn-sound" class="btn small ghost" title="Sonido"></button>
   <button id="btn-full" class="btn small ghost hidden" title="Pantalla completa"></button>
   <button id="btn-settings" class="btn small ghost" title="Ajustes"></button>
@@ -212,6 +213,19 @@
 </div>
 <div id="sound-panel" class="box sound-panel hidden"></div>
 <div id="credits-line" class="credits-line hidden">Proyecto de fan sin ánimo de lucro · Sprites: SpriteCollab (CC BY-NC 4.0) · Pokémon © Nintendo/Creatures/GAME FREAK · <a href="#" class="legal-link" data-legal>Aviso legal</a></div>
+
+<!-- ====== Código promocional (FORK, js/ui/code-ui.js ; códigos en js/data/promo-codes.js) ====== -->
+<section id="scr-code" class="scr dim hidden">
+  <div class="box" style="width:min(420px,100%)">
+    <div class="row between"><h2>Código</h2><button class="btn small ghost" id="code-close">Cerrar</button></div>
+    <p class="sub">Escribe un código promocional para recibir su regalo.</p>
+    <form id="code-form" autocomplete="off">
+      <input id="code-in" class="field" maxlength="32" spellcheck="false" autocapitalize="off">
+      <p id="code-msg" class="note code-msg"></p>
+      <div class="row"><button class="btn gold grow" type="submit">Canjear</button></div>
+    </form>
+  </div>
+</section>
 
 <!-- ====== Novedades (cambios del juego) ====== -->
 <section id="scr-news" class="scr dim hidden">
@@ -616,6 +630,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=6bd15e1fba"></script>
+<script defer src="js/app.min.js?v=143774b88d"></script>
 </body>
 </html>

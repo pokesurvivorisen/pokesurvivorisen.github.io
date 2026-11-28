@@ -1121,5 +1121,15 @@ G.I18n.add({
   "Premio: {x} Tickets Legendarios.": "Prize: {x} Legendary Tickets.",
   "Casino Rocket:": "Rocket Casino:",
   "port de JayElDragon (licencia MIT).": "port by JayElDragon (MIT license).",
-  "Casino Rocket en el menú principal, cuando quieras: el del evento del Team Rocket, con Tragaperras Rocket, Voltorb escondido, Carrera Rocket y ¡Atrapa a Pikachu! (premio: Pikachu shiny y Tickets Legendarios). Ya no aparece durante las partidas.": "Rocket Casino in the main menu, whenever you want: the one from the Team Rocket event, with Rocket Slots, Hidden Voltorb, Rocket Race and Catch Pikachu! (prize: shiny Pikachu and Legendary Tickets). It no longer appears during runs."
+  "Casino Rocket en el menú principal, cuando quieras: el del evento del Team Rocket, con Tragaperras Rocket, Voltorb escondido, Carrera Rocket y ¡Atrapa a Pikachu! (premio: Pikachu shiny y Tickets Legendarios). Ya no aparece durante las partidas.": "Rocket Casino in the main menu, whenever you want: the one from the Team Rocket event, with Rocket Slots, Hidden Voltorb, Rocket Race and Catch Pikachu! (prize: shiny Pikachu and Legendary Tickets). It no longer appears during runs.",
+  "Código": "Code",
+  "Código promocional": "Promo code",
+  "Escribe un código promocional para recibir su regalo.": "Enter a promo code to get its gift.",
+  "Canjear": "Redeem",
+  "Código no válido.": "Invalid code.",
+  "Este código ha caducado.": "This code has expired.",
+  "Ya has usado este código.": "You have already used this code.",
+  "¡Código canjeado!": "Code redeemed!",
+  "Códigos promocionales": "Promo codes",
+  "Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).": "\"Code\" button at the top: enter a promo code to get its gift (each code works once per account)."
 });

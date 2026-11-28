@@ -33,6 +33,8 @@ G.FORK = {
     // Premier lancement : false = on choisit son Pokémon de départ dans la liste ;
     // true = le questionnaire de personnalité du jeu d'origine choisit pour toi.
     starterQuiz: false,
+    // Bouton « Code » en haut : codes promo (js/data/promo-codes.js).
+    promoCodes: true,
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' }

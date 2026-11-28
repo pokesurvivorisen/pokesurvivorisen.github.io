@@ -1171,5 +1171,6 @@ G.I18n.add({
   "La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.": "Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.",
   "Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.": "Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.",
   "Nivel de los ataques": "Moves level",
-  "Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.": "Duel: the host picks the moves' level with a slider (1 to 5), the same for both players."
+  "Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.": "Duel: the host picks the moves' level with a slider (1 to 5), the same for both players.",
+  "Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.": "Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon."
 });

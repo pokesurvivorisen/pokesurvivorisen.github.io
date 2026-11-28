@@ -14,6 +14,8 @@ G.CHANGELOG = [
     ['Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.',
      'Duel: the host picks the moves\' level with a slider (1 to 5), the same for both players.']
   ], fix: [
+    ['Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.',
+     'Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon.'],
     ['Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.',
      'Duel: you can now see your opponent\'s attacks (fireballs, jets, mines...), not just the damage they deal.']
   ], new: [

@@ -186,6 +186,7 @@
       G.Social.ensureFriends().then(() => { if (G.UI.isOpen('scr-lobby')) { membersKey = ''; render(); } });
       G.UI.show('scr-lobby', true);
       membersKey = '';
+      $('lobby-mode').dataset.k = '';          // FORK : mode et attaques de duel redessinés à chaque ouverture
       render();
     }
 
@@ -276,7 +277,8 @@
     let duelLvl = G.DUEL.moveLevel;
     function renderMode(room) {
       const box = $('lobby-mode'), duelBox = $('lobby-duel');
-      const key = mode + (room.isHost ? 'H' : 'G' + duelLvl);
+      // (+ le Pokémon choisi : s'il change entre-temps, les attaques proposées changent aussi.)
+      const key = mode + (room.isHost ? 'H' : 'G' + duelLvl) + ':' + ((G.DB.save && G.DB.save.partner) || 0);
       if (box.dataset.k === key) return;
       box.dataset.k = key;
       box.innerHTML = '';

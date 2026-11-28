@@ -1,6 +1,7 @@
 /* ============ goals-ui.js — misiones, logros y perfil ============
  * Una pantalla con tres pestañas:
  *   Misiones  3 diarias + 2 semanales, con barra, premio y botón de recoger
+ *             (FORK : + les permanentes à paliers, voir data/missions.js)
  *   Logros    medallas por categoría; los legendarios, uno a uno con su sprite
  *   Perfil    tus 3 favoritos y tu título; vista previa del perfil público
  * y la ventana del perfil público de cualquier jugador (G.ProfileUI.show).
@@ -83,6 +84,35 @@
       };
       section('Diarias', M.daily, false);
       section('Semanales', M.weekly, true);
+      permanent(box);
+    }
+
+    /** FORK : missions permanentes ; les étoiles = paliers récupérés. */
+    function permanent(box) {
+      const list = G.Progress.perm();
+      if (!list.length) return;
+      box.insertAdjacentHTML('beforeend', `<div class="row between goals-h"><h3>Permanentes</h3>
+        <span class="sub">No se renuevan: cada nivel da un premio mayor</span></div>`);
+      for (const m of list) {
+        const fin = m.goal == null, done = !fin && m.prog >= m.goal;
+        const el = document.createElement('div');
+        el.className = 'mission perm' + (fin ? ' claimed' : done ? ' ready' : '');
+        const pct = fin ? 100 : Math.min(100, m.prog / m.goal * 100);
+        const stars = '\u2605'.repeat(m.tier) + '\u2606'.repeat(m.max - m.tier);
+        el.innerHTML = `
+          <div class="m-txt"><b>${esc(m.text)}</b> <span class="m-tier" translate="no">${stars}</span>
+            <div class="bar"><i style="width:${pct}%"></i></div>
+            <small>${fin ? '' : Math.min(m.prog, m.goal).toLocaleString(G.I18n.locale) + ' / ' + m.goal.toLocaleString(G.I18n.locale)}</small></div>
+          <div class="m-rw">${fin ? '' : G.Progress.rewardText(m.reward)}</div>`;
+        const btn = document.createElement('button');
+        if (fin) { btn.className = 'btn small'; btn.disabled = true; btn.textContent = 'Recogido'; }
+        else if (done) {
+          btn.className = 'btn small gold'; btn.textContent = 'Recoger'; btn.dataset.sfx = 'none';
+          btn.onclick = () => { if (G.Progress.claimPerm(m.id)) { G.Audio.sfx('buy'); G.UI.toast('¡Premio recogido!'); render(); } };
+        } else { btn.className = 'btn small ghost'; btn.disabled = true; btn.textContent = 'En curso'; }
+        el.appendChild(btn);
+        box.appendChild(el);
+      }
     }
 
     // ---------------- logros ----------------

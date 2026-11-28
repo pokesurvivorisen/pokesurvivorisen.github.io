@@ -11,6 +11,8 @@ G.NewsUI = (() => {
 
   function init() {
     const b = $('btn-news');
+    // FORK : bouton masqué si G.FORK.features.news est désactivé.
+    if (!G.FORK.features.news) { b.classList.add('hidden'); return; }
     b.innerHTML = G.Icons.html('book', 18) + ' <span>Novedades</span><i class="dot"></i>';
     b.onclick = open;
     $('news-close').onclick = close;

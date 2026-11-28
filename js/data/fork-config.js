@@ -56,6 +56,10 @@ G.FORK = {
     starterQuiz: false,
     // Bouton « Code » en haut : codes promo (js/data/promo-codes.js).
     promoCodes: true,
+    // Bouton « Nouveautés » en haut (liste des changements, js/data/changelog.js).
+    news: false,
+    // Missions permanentes à paliers dans l'écran Missions (js/data/missions.js : permanent).
+    permMissions: true,
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' }

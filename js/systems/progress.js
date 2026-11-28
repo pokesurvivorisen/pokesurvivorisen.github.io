@@ -15,11 +15,14 @@
  *   stats.bossesTotal · riftWins · evolutions · missionsDone · groupRuns
  *   stats.judged · judgeTime (mejor tiempo ante Arceus) · judgeBosses (mejor nº de jefes) · judgeDmg (más daño a Arceus)
  *   legends{dex} · arenas{tipo} · itemsFound{id} · evoMoves{id} · ach{id}
- *   missions { day, daily[], rerolled, week, weekly[] }
+ *   missions { day, daily[], rerolled, week, weekly[], perm{id: {tier, prog, told}} }
  *
  * Misiones: 3 diarias + 2 semanales, sorteadas con una semilla de la fecha y
  * la cuenta (en cualquier ordenador salen las mismas). El premio se recoge
  * a mano; los logros se dan solos al conseguirlos.
+ *
+ * FORK : missions permanentes (data/missions.js : permanent), à paliers, jamais
+ * renouvelées. missions.perm[id].tier = paliers déjà récupérés.
  */
 G.Progress = (() => {
   const TYPES = Object.keys(G.U.TYPE_NAME);
@@ -61,6 +64,64 @@ G.Progress = (() => {
       M.week = ids.w;
       M.weekly = pickSet(G.MissionDefs.weekly, 2, rng(ids.w + key));
     }
+    if (G.FORK.features.permMissions) {
+      M.perm = M.perm || {};
+      for (const d of G.MissionDefs.permanent) M.perm[d.id] = M.perm[d.id] || { tier: 0, prog: 0, told: false };
+    }
+  }
+
+  // ---------------- FORK : missions permanentes ----------------
+
+  /** Les permanentes à afficher : { id, goal (palier en cours, null = toutes faites), prog, tier, max, reward, text }. */
+  function perm() {
+    const s = G.DB.save;
+    if (!G.FORK.features.permMissions || !s) return [];
+    ensure(s);
+    return G.MissionDefs.permanent.map(d => {
+      const st = s.missions.perm[d.id];
+      const goal = st.tier < d.goals.length ? d.goals[st.tier] : null;
+      return { id: d.id, goal, prog: st.prog, tier: st.tier, max: d.goals.length, reward: permReward(d, st.tier),
+               text: d.text(goal == null ? d.goals[d.goals.length - 1] : goal) };
+    });
+  }
+  function permReward(d, tier) {
+    const R = d.rewards || G.MissionDefs.permRewards;
+    return R[Math.min(tier, R.length - 1)];
+  }
+  function advancePerm(s, kind, d) {
+    if (!G.FORK.features.permMissions) return;
+    for (const def of G.MissionDefs.permanent) {
+      if (def.ev !== kind || (def.match && !def.match(d))) continue;
+      const st = s.missions.perm[def.id];
+      if (st.tier >= def.goals.length) continue;
+      const v = def.value ? def.value(d) : 1;
+      st.prog = def.mode === 'max' ? Math.max(st.prog, v) : st.prog + v;
+      if (st.prog >= def.goals[st.tier] && !st.told) {
+        st.told = true;
+        notify('Misión completada: ' + def.text(def.goals[st.tier]), 'Recoge el premio en Misiones');
+      }
+    }
+  }
+  /** Récupère le palier en cours d'une permanente ; le suivant apparaît. */
+  function claimPerm(id) {
+    const s = G.DB.save, def = G.MissionDefs.BY[id];
+    if (!s || !def || !G.FORK.features.permMissions) return false;
+    ensure(s);
+    const st = s.missions.perm[id];
+    if (!st || st.tier >= def.goals.length || st.prog < def.goals[st.tier]) return false;
+    grant(permReward(def, st.tier));
+    st.tier++; st.told = false;
+    s.stats.missionsDone = (s.stats.missionsDone || 0) + 1;
+    checkAch();
+    G.DB.commit(true);
+    return true;
+  }
+  function permReady(s) {
+    if (!G.FORK.features.permMissions) return 0;
+    return G.MissionDefs.permanent.filter(d => {
+      const st = s.missions.perm[d.id];
+      return st.tier < d.goals.length && st.prog >= d.goals[st.tier];
+    }).length;
   }
 
   function text(m) { return G.MissionDefs.BY[m.id].text(m.goal, m.param); }
@@ -116,11 +177,13 @@ G.Progress = (() => {
     if (r.coins) s.coins += r.coins;
     if (r.t1) s.tickets.t1 += r.t1;
     if (r.t10) s.tickets.t10 += r.t10;
+    if (r.tL) s.tickets.tL = (s.tickets.tL || 0) + r.tL;     // FORK : Ticket Légendaire
     if (G.UI && G.UI.refreshCoins && !document.getElementById('topbar').classList.contains('hidden')) G.UI.refreshCoins();
   }
 
   function rewardText(r) {
     const p = [];
+    if (r.tL) p.push(G.Icons.html('ticketL', 12) + ' ' + r.tL);
     if (r.t10) p.push(G.Icons.html('ticket10', 12) + ' ' + r.t10 + ' ×10');
     if (r.t1) p.push(G.Icons.html('ticket', 12) + ' ' + r.t1);
     if (r.coins) p.push('<span class="coin"></span> ' + r.coins);
@@ -164,6 +227,7 @@ G.Progress = (() => {
     }
     advance(s.missions.daily, kind, d);
     advance(s.missions.weekly, kind, d);
+    advancePerm(s, kind, d);
     // Los logros se miran como mucho una vez por segundo (hay cientos de bajas).
     if (kind !== 'kill' || d.boss || d.legend) checkAch();
     else if (performance.now() - achT > 1000) checkAch();
@@ -205,7 +269,7 @@ G.Progress = (() => {
     const s = G.DB.save;
     if (!s) return 0;
     ensure(s);
-    return [...s.missions.daily, ...s.missions.weekly].filter(m => done(m) && !m.claimed).length;
+    return [...s.missions.daily, ...s.missions.weekly].filter(m => done(m) && !m.claimed).length + permReady(s);
   }
 
   // ---------------- avisos ----------------
@@ -233,5 +297,5 @@ G.Progress = (() => {
     }, 2800);
   }
 
-  return { ensure, event, kill, claim, reroll, checkAch, titles, pending, text, done, rewardText, grant };
+  return { ensure, event, kill, claim, reroll, perm, claimPerm, checkAch, titles, pending, text, done, rewardText, grant };
 })();

@@ -371,6 +371,16 @@ G.DB = (() => {
         m.told = m.told || o.told;
       });
     }
+    // FORK : missions permanentes : le palier et le progrès les plus avancés.
+    if (mo.perm) {
+      mr.perm = mr.perm || {};
+      for (const id in mo.perm) {
+        const a = mr.perm[id], o = mo.perm[id];
+        if (!a) { mr.perm[id] = Object.assign({}, o); continue; }
+        if ((o.tier || 0) > (a.tier || 0)) { a.tier = o.tier; a.told = o.told; }
+        a.prog = Math.max(a.prog || 0, o.prog || 0);
+      }
+    }
     for (const k in older.stats || {}) r.stats[k] = Math.max(r.stats[k] || 0, older.stats[k] || 0);
     if (r.starter == null) r.starter = older.starter;
     if (r.personality == null) r.personality = older.personality;

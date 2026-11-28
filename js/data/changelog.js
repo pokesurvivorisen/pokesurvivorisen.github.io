@@ -12,6 +12,8 @@ G.CHANGELOG = [
     ['Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.',
      'Duel: you can now see your opponent\'s attacks (fireballs, jets, mines...), not just the damage they deal.']
   ], new: [
+    ['Misiones permanentes: siempre están en la pantalla de Misiones y no se renuevan. Cada una tiene 5 niveles con premios cada vez mayores (tickets ×10, muchas monedas y un Ticket Legendario en el último).',
+     'Permanent missions: always on the Missions screen and never refresh. Each has 5 tiers with bigger and bigger rewards (×10 tickets, lots of coins and a Legendary Ticket on the last one).'],
     ['Dificultades bajo «Jugar»: Difícil (enemigos ×2 de vida y daño), Pesadilla (×4) e Infierno (×10), con recompensas multiplicadas igual. Cada una se desbloquea sobreviviendo 15 minutos en la anterior.',
      'Difficulty levels under "Play": Hard (enemies ×2 HP and damage), Nightmare (×4) and Hell (×10), with rewards multiplied the same. Each one unlocks by surviving 15 minutes in the previous one.'],
     ['Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.',

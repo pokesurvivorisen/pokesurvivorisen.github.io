@@ -715,6 +715,7 @@ select.field { font-family: var(--font); }
 }
 .mission.ready { border-color: var(--gold); background: rgba(255,210,63,.1); }
 .mission.claimed { opacity: .55; }
+.mission .m-tier { color: var(--gold); font-size: 15px; letter-spacing: 1px; white-space: nowrap; }   /* FORK : paliers des permanentes */
 .mission small, .ach small { color: var(--muted); font-size: 12px; }
 .mission .bar, .ach .bar { height: 7px; background: rgba(0,0,0,.4); border-radius: 6px; overflow: hidden; margin: 4px 0 2px; }
 .mission .bar i, .ach .bar i { display: block; height: 100%; background: var(--gold); }

@@ -64,12 +64,13 @@ G.Duel = (() => {
     arena.x = arena.tx * ts + ts / 2; arena.y = arena.ty * ts + ts / 2;
     G.World.setArena({ tx: arena.tx, ty: arena.ty, r: arena.r, type: arena.type });
     G.World.setBiome(G.Tiles.arenaBiome(arena.type), true);
-    // Tes attaques : celles choisies, au niveau du duel ; et plus de vie.
+    // Tes attaques : celles choisies, au niveau choisi par l'hôte dans la salle ; et plus de vie.
+    const lvl = Math.max(1, Math.min(D.maxLevel, cfg.moveLevel || D.moveLevel));
     pl.moves = []; pl.slots = []; pl.active = 0;
     for (const id of loadout(pl.dex)) {
       pl.addMove(id);
       const m = pl.moves.find(x => x.id === id);
-      while (m && m.lvl < D.moveLevel && G.Moves.levelUp(m)) { /* sube */ }
+      while (m && m.lvl < lvl && G.Moves.levelUp(m)) { /* sube */ }
     }
     pl.maxHp = Math.round(pl.maxHp * D.hpMul);
     // L'adversaire, côté attaques : un ennemi invisible qui suit son Pokémon.

@@ -16,7 +16,8 @@ G.DUEL = {
   countdown: 3,           // décompte avant chaque manche
   koPause: 3,             // pause après un K.O.
   hpMul: 4,               // vie × (sinon un duel dure quelques secondes)
-  moveLevel: 3,           // niveau des attaques choisies (1 à 5)
+  moveLevel: 3,           // niveau des attaques par défaut ; l'hôte le change avec le curseur de la salle
+  maxLevel: 5,            // niveau le plus haut proposé par le curseur (5 = maximum du jeu)
   maxMoves: 4,            // attaques qu'on peut emporter
   fair: true,             // true = sans les améliorations permanentes (égalité entre joueurs)
 

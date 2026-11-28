@@ -1169,5 +1169,7 @@ G.I18n.add({
   "Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.": "Duel: you can now see your opponent's attacks (fireballs, jets, mines...), not just the damage they deal.",
   "El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.": "The host picked the 1 vs 1 duel: choose your moves.",
   "La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.": "Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.",
-  "Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.": "Duel: moves are chosen in the room window itself, and only appear when the host picks the duel."
+  "Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.": "Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.",
+  "Nivel de los ataques": "Moves level",
+  "Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.": "Duel: the host picks the moves' level with a slider (1 to 5), the same for both players."
 });

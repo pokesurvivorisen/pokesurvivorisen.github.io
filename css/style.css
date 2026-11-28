@@ -1062,4 +1062,13 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .lobby-duel { margin-top: 10px; }
 .lobby-duel .dm-title { margin: 4px 0 8px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .lobby-duel .dm-title small { font-size: 14px; color: var(--muted); }
-.lobby-duel .dm-list { max-height: 34vh; }
+.lobby-duel .dm-list { max-height: 22vh; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.lobby-duel .dm-move { padding: 5px 8px; }
+
+.duel-lvl { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(10,20,48,.5); }
+.duel-lvl input { width: 140px; accent-color: var(--gold); }
+.duel-lvl b { color: var(--gold); min-width: 1ch; }
+
+/* Salle (FORK) : le contenu défile, le bouton « Lancer » reste visible en bas. */
+#scr-lobby .box { max-height: calc(100vh - 84px); overflow-y: auto; }
+#scr-lobby .box > .row:has(#lobby-start) { position: sticky; bottom: -14px; z-index: 2; padding: 10px 0 12px; background: linear-gradient(transparent, var(--box2) 30%); }

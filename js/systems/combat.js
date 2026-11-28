@@ -553,7 +553,11 @@ G.Combat = (() => {
       if (NEW_FIELDS.has(f.kind)) { if (tickNewField(f, dt)) fields.splice(i, 1); continue; }
       if (f.kind === 'mine') {
         const armed = f.t >= f.arm;
-        const trig = armed && G.EnemyMgr.queryCircle(f.x, f.y, 14).length > 0;
+        // FORK, duel : une mine fantôme de l'adversaire ignore son « double » invisible et
+        // saute quand TON Pokémon marche dessus.
+        const me = G.Game.player;
+        const trig = armed && (G.EnemyMgr.queryCircle(f.x, f.y, 14).some(e => !(f.ghost && e.pvp)) ||
+          (f.ghost && G.Duel.active && me && !me.dead && G.U.dist2(me.x, me.y, f.x, f.y) < (14 + me.r) ** 2));
         if (trig || f.t >= f.life) {
           G.FX.ring(f.x, f.y, 4, f.r, f.col, 0.3, 4);
           G.FX.burst(f.x, f.y - 6, f.col, 10, 150);
@@ -838,7 +842,18 @@ G.Combat = (() => {
       // eran inmunes a todos los movimientos de proyectil.
       const sx = p.orb || p.px == null ? p.x : p.px, sy = p.orb || p.py == null ? p.y : p.py;
       const half = Math.hypot(p.x - sx, p.y - sy) / 2;
+      // FORK, duel : un tir fantôme de l'adversaire s'écrase sur ton Pokémon (le dégât, lui,
+      // arrive par le réseau, voir systems/duel.js).
+      if (p.ghost && G.Duel.active && !p.orb && !pl.dead && p.owner !== pl &&
+          segDist2(sx, sy, p.x, p.y, pl.x, pl.y) <= (p.r + pl.r) * (p.r + pl.r)) {
+        G.FX.sp('impact', p.vis ? p.vis.pal : 'normal', pl.x, pl.y - pl.bodyH * 0.5, { life: 0.12, scale: 1 });
+        G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
+        projectiles.splice(i, 1);
+        continue;
+      }
       for (const e of G.EnemyMgr.queryCircle((sx + p.x) / 2, (sy + p.y) / 2, half + p.r)) {
+        // FORK, duel : le « double » invisible de l'adversaire ne bloque pas ses propres tirs fantômes.
+        if (e.pvp && p.ghost) continue;
         if (segDist2(sx, sy, p.x, p.y, e.x, e.y) > (p.r + e.r) * (p.r + e.r)) continue;
         if (p.orb) {
           const last = p.hitLog.get(e.id) || -99;

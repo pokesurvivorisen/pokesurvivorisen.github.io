@@ -6,7 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
-  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], new: [
+  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], fix: [
+    ['Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.',
+     'Duel: you can now see your opponent\'s attacks (fireballs, jets, mines...), not just the damage they deal.']
+  ], new: [
     ['Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.',
      '1 vs 1 Duel: in the room, the host picks "Duel" and you fight in a closed arena, with the moves each of you chose and boosts that appear on the ground. First to win 2 rounds wins.'],
     ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',

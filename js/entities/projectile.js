@@ -70,7 +70,9 @@ G.Projectiles = (() => {
 
       // Teledirigido: curva la velocidad hacia el enemigo más cercano.
       if (p.homing > 0 && p.friendly) {
-        const tg = nearest(enemies, p.x, p.y, 340);
+        // FORK, duel : les tirs fantômes de l'adversaire te poursuivent toi (pas son « double »).
+        const tg = p.ghost && G.Duel.active ? (G.Game.player && !G.Game.player.dead ? G.Game.player : null)
+                 : nearest(enemies, p.x, p.y, 340, p.ghost);
         if (tg) {
           const [dx, dy] = G.U.norm(tg.x - p.x, tg.cy() - p.y);
           const sp = Math.hypot(p.vx, p.vy);
@@ -92,11 +94,11 @@ G.Projectiles = (() => {
     }
   }
 
-  function nearest(enemies, x, y, maxDist) {
+  function nearest(enemies, x, y, maxDist, ghost = false) {
     let best = null, bd = maxDist * maxDist;
     const shield = G.Judgment && G.Judgment.shielded;      // con legendarios vivos, a Arceus no se le apunta
     for (const e of enemies) {
-      if (e.dead || (e.arceus && shield)) continue;
+      if (e.dead || (e.arceus && shield) || (ghost && e.pvp)) continue;
       const d = G.U.dist2(x, y, e.x, e.cy());
       if (d < bd) { bd = d; best = e; }
     }

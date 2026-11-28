@@ -17,7 +17,17 @@ G.FORK = {
   // ---- services en ligne ----
   // Config web de TON projet Firebase ({ apiKey, authDomain, projectId, ... }), ou null.
   // null = mode local : pas de comptes en ligne, ni amis, ni coopératif, ni classement.
-  firebase: null,
+  firebase: {
+    apiKey: 'AIzaSyCFv1lUuY_oqr_ouQPQXUQi6wqFrGHftE0',
+    authDomain: 'pokesurvivor-isen.firebaseapp.com',
+    projectId: 'pokesurvivor-isen',
+    storageBucket: 'pokesurvivor-isen.firebasestorage.app',
+    messagingSenderId: '548155807522',
+    appId: '1:548155807522:web:c45be6a27c73d5b0c4377b',
+    // Realtime Database (salles, invitations, connexion entre joueurs) : adresse affichée en
+    // haut de la page Realtime Database de la console (ici : base créée en Belgique).
+    databaseURL: 'https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app'
+  },
   // Domaines depuis lesquels le jeu a le droit d'utiliser ce Firebase.
   cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.

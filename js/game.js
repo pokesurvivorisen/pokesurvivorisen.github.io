@@ -124,6 +124,7 @@ G.Game = (() => {
     G.Judgment.reset();
     G.Events.reset();
     G.Duel.reset();
+    G.Diff.begin(coop && coop.mode !== 'duel' ? coop.diff : duel ? 'normal' : null);   // FORK : difficulté
     G.Weather.reset();
     G.Path.clear();
     G.Hazards.clear();
@@ -364,7 +365,7 @@ G.Game = (() => {
       jefes: pl.bosses * 80,
       recogidas: pl.coins
     };
-    const coins = Math.round((parts.tiempo + parts.derrotados + parts.jefes + parts.recogidas) * mul);
+    const coins = Math.round((parts.tiempo + parts.derrotados + parts.jefes + parts.recogidas) * mul * G.Diff.reward);   // FORK : × difficulté
     const record = time > save.stats.bestTime;
 
     save.coins += coins;
@@ -390,7 +391,7 @@ G.Game = (() => {
     // Ranking: en solitario cada uno lo suyo; en grupo lo sube el anfitrión.
     const mark = { t: Math.floor(time), lv: pl.level, kills: pl.kills, dmg: judge ? judge.dmg : 0 };   // dmg: a Arceus
     // Si la partida se ha tocado (ver clean()), no sube al ranking (sin avisar); lo demás, sí.
-    const ok = clean();
+    const ok = clean() && G.Diff.current.id === G.DIFFICULTY.rankedOnly;   // FORK : classement en Normal seulement
     const sent = ok && !coop ? G.Ranking.submitSolo(Object.assign(mark, { dex: pl.dex, shiny: pl.shiny }))
                : ok && wasHost ? G.Ranking.submitGroup(Object.assign(mark, { members: team })) : null;
     if (sent) sent.then(b => { if (b && b.some(p => p !== 'a')) G.DB.commit(true); }).catch(() => {});
@@ -399,7 +400,8 @@ G.Game = (() => {
       dead, time, level: pl.level, kills: pl.kills, bosses: pl.bosses, coins, record, t1: pl.t1, t10: pl.t10, tL: pl.tL, judge,
       moves: pl.moves, caught,
       breakdown: Object.entries(parts).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ') +
-                 (mul > 1 ? ` · ×${mul.toFixed(2)} Fortuna` : '')
+                 (mul > 1 ? ` · ×${mul.toFixed(2)} Fortuna` : '') +
+                 (G.Diff.reward > 1 ? ` · ×${G.Diff.reward} ${G.Diff.nameOf(G.Diff.current)}` : '')
     }, () => { pl = null; G.Flow.afterRun(); });
   }
 
@@ -561,16 +563,17 @@ G.Game = (() => {
       return;
     }
     if (p.kind === 'ticketL') {                       // FORK : Ticket Légendaire
-      pl.tL++;
+      pl.tL += G.DIFFICULTY.legendTickets ? G.Diff.reward : 1;
       bankTickets();
       G.FX.dmgText(who.x, who.y - who.bodyH - 8, '¡Ticket Legendario!', '#ff8a5f', true);
       G.FX.ring(who.x, who.y, 6, 70, '#ff6a3d', 0.5, 4);
       return;
     }
     if (p.kind === 'ticket' || p.kind === 'ticket10') {
-      if (p.kind === 'ticket') pl.t1++; else pl.t10++;
+      const n = G.Diff.reward;                        // FORK : × la difficulté
+      if (p.kind === 'ticket') pl.t1 += n; else pl.t10 += n;
       bankTickets();
-      G.FX.dmgText(who.x, who.y - who.bodyH - 8, p.kind === 'ticket' ? '+1 ticket' : '¡Ticket ×10!', p.kind === 'ticket' ? '#ffd23f' : '#d9a6ff', true);
+      G.FX.dmgText(who.x, who.y - who.bodyH - 8, p.kind === 'ticket' ? '+' + n + ' ticket' : '¡Ticket ×10!' + (n > 1 ? ' ×' + n : ''), p.kind === 'ticket' ? '#ffd23f' : '#d9a6ff', true);
       G.FX.ring(who.x, who.y, 6, 50, p.kind === 'ticket' ? '#ffd23f' : '#c47bff', 0.4, 3);
       return;
     }
@@ -780,6 +783,7 @@ G.Game = (() => {
     G.Interact.update(dt, pl);
     if (duel) G.Duel.update(dt);
     else {
+      G.Diff.tick(time);                         // FORK : 15 min -> difficulté suivante débloquée
       G.Rift.update(dt, pl, time);
       G.Judgment.update(dt, pl, time);
       G.Events.update(dt, all, time);
@@ -902,6 +906,7 @@ G.Game = (() => {
     }
     if (!G.Judgment.cinematic) G.HUD.draw(ctx, w, h, pl, st);
     G.Duel.drawHud(ctx, w, h);
+    G.Diff.drawHud(ctx, w);
     G.Judgment.drawOverlay(ctx, w, h);
     G.Touch.draw(ctx);
     drawAimMark();

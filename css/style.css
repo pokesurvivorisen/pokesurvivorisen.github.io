@@ -1072,3 +1072,24 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 /* Salle (FORK) : le contenu défile, le bouton « Lancer » reste visible en bas. */
 #scr-lobby .box { max-height: calc(100vh - 84px); overflow-y: auto; }
 #scr-lobby .box > .row:has(#lobby-start) { position: sticky; bottom: -14px; z-index: 2; padding: 10px 0 12px; background: linear-gradient(transparent, var(--box2) 30%); }
+
+/* Difficultés sous « Jouer » (FORK, js/systems/difficulty.js) */
+.menu-diff { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: -2px 0 6px; }
+.diff-chip { display: flex; flex-direction: column; align-items: center; padding: 5px 2px; border-radius: 10px; border: 2px solid var(--dc);
+  background: rgba(10,20,48,.55); color: var(--dc); font: inherit; font-size: 13px; cursor: pointer; line-height: 1.15; }
+.diff-chip small { font-size: 11px; opacity: .85; }
+.diff-chip.on { background: var(--dc); color: #14102a; box-shadow: 0 0 10px var(--dc); }
+.diff-chip.locked { filter: grayscale(1); opacity: .45; cursor: not-allowed; }
+
+/* Menu (FORK) : avec Amis, Classement, Casino et les difficultés, plus compact sur les écrans peu hauts. */
+@media (max-height: 820px) {
+  .menu-list { gap: 1px; }
+  .menu-item { padding: 3px 10px 3px 30px; font-size: 19px; }
+  .menu-item.play { font-size: 26px; }
+  .menu-item small { font-size: 12px; }
+  .menu-item:not(.play) small { display: none; }     /* sous-titres masqués : tout tient sans défiler */
+  .menu-item:not(.play) .mi-ico { grid-row: auto; }
+  .menu-item { padding-top: 6px; padding-bottom: 6px; }
+  .menu-diff { margin: 0 0 3px; }
+  .diff-chip { padding: 3px 2px; }
+}

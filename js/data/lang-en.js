@@ -1172,5 +1172,10 @@ G.I18n.add({
   "Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.": "Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.",
   "Nivel de los ataques": "Moves level",
   "Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.": "Duel: the host picks the moves' level with a slider (1 to 5), the same for both players.",
-  "Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.": "Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon."
+  "Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.": "Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon.",
+  "Difícil": "Hard",
+  "¡Dificultad {x} desbloqueada!": "{x} difficulty unlocked!",
+  "Enemigos ×{x} (vida y daño) · recompensas ×{x}": "Enemies ×{x} (HP and damage) · rewards ×{x}",
+  "Sobrevive 15 min en {x} para desbloquearla": "Survive 15 min on {x} to unlock it",
+  "Dificultades bajo «Jugar»: Difícil (enemigos ×2 de vida y daño), Pesadilla (×4) e Infierno (×10), con recompensas multiplicadas igual. Cada una se desbloquea sobreviviendo 15 minutos en la anterior.": "Difficulty levels under \"Play\": Hard (enemies ×2 HP and damage), Nightmare (×4) and Hell (×10), with rewards multiplied the same. Each one unlocks by surviving 15 minutes in the previous one."
 });

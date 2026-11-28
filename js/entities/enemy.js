@@ -851,6 +851,14 @@
     function clear() { list = []; corpses = []; grid.clear(); byId.clear(); }
     function all() { return list; }
     function add(e) {
+      // FORK : difficulté (data/difficulty.js) — vie, dégâts (tirs et zones en découlent) et XP,
+      // une seule fois par ennemi (au retour d'une faille, les ennemis mis de côté reviennent ici).
+      if (!e.remote && !e.pvp && !e.arceus && !e.diffDone) {
+        e.diffDone = true;
+        const k = G.Diff.mul;
+        if (k !== 1) { e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); e.dmg *= k; }
+        e.xp = Math.round(e.xp * G.Diff.reward);
+      }
       list.push(e);
       byId.set(e.id, e);
       if (G.Coop.isHost && !e.pvp) G.Coop.enemyAdded(e);

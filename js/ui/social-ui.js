@@ -316,6 +316,7 @@
         k: 'start', seed: Math.floor(Math.random() * 1e6), host: room.host,
         members: room.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex, shiny: !!m.shiny }))
       };
+      cfg.diff = G.Diff.selected();            // FORK : difficulté de l'hôte pour tout le groupe
       if (mode === 'duel') {
         cfg.mode = 'duel';
         cfg.moveLevel = duelLvl;

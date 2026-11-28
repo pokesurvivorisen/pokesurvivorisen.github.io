@@ -6,24 +6,25 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
-  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], chg: [
-    ['La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.',
-     'Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.'],
-    ['Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.',
-     'Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.'],
-    ['Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.',
-     'Duel: the host picks the moves\' level with a slider (1 to 5), the same for both players.']
-  ], fix: [
+  { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], fix: [
     ['Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.',
      'Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon.'],
     ['Duelo: ya se ven los ataques del rival (bolas de fuego, chorros, minas...), no sólo el daño que hacen.',
      'Duel: you can now see your opponent\'s attacks (fireballs, jets, mines...), not just the damage they deal.']
   ], new: [
+    ['Dificultades bajo «Jugar»: Difícil (enemigos ×2 de vida y daño), Pesadilla (×4) e Infierno (×10), con recompensas multiplicadas igual. Cada una se desbloquea sobreviviendo 15 minutos en la anterior.',
+     'Difficulty levels under "Play": Hard (enemies ×2 HP and damage), Nightmare (×4) and Hell (×10), with rewards multiplied the same. Each one unlocks by surviving 15 minutes in the previous one.'],
     ['Duelo 1 contra 1: en la sala, el anfitrión elige «Duelo» y os enfrentáis en una arena cerrada, con los ataques que cada uno ha elegido y potenciadores que aparecen en el suelo. Gana quien se lleve 2 rondas.',
      '1 vs 1 Duel: in the room, the host picks "Duel" and you fight in a closed arena, with the moves each of you chose and boosts that appear on the ground. First to win 2 rounds wins.'],
     ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',
      '"Code" button at the top: enter a promo code to get its gift (each code works once per account).']
   ], chg: [
+    ['La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.',
+     'Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.'],
+    ['Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.',
+     'Duel: moves are chosen in the room window itself, and only appear when the host picks the duel.'],
+    ['Duelo: el anfitrión elige con un control el nivel de los ataques (de 1 a 5), el mismo para los dos.',
+     'Duel: the host picks the moves\' level with a slider (1 to 5), the same for both players.'],
     ['Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.',
      'Rocket Casino: unlimited plays as long as you have coins, a bigger screen and a new game, Rocket Roulette.'],
     ['El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.',

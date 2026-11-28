@@ -220,6 +220,13 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
 .panel {
   background: rgba(0,0,0,.2); border: 2px solid rgba(244,248,255,.2); border-radius: 10px; padding: 14px;
 }
+/* FORK : sur grand écran, la liste de chaque région prend la hauteur de la fiche à côté.
+ * `contain: size` : la liste ne fixe plus la hauteur de la ligne, elle remplit ce que la
+ * fiche lui laisse et défile à l'intérieur (min-height si la fiche est courte). */
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-dex .split > div:first-child { display: flex; flex-direction: column; min-width: 0; }
+  #scr-dex .grid { max-height: none; flex: 1 1 auto; min-height: 280px; contain: size; }
+}
 .stat { display: grid; grid-template-columns: 90px 1fr 34px; gap: 8px; align-items: center; font-size: 14px; margin: 5px 0; }
 .stat .bar { height: 8px; background: rgba(0,0,0,.35); border-radius: 6px; overflow: hidden; }
 .stat .bar i { display: block; height: 100%; background: var(--gold); }

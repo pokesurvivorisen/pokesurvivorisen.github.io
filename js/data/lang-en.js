@@ -1181,5 +1181,6 @@ G.I18n.add({
   "Permanentes": "Permanent",
   "No se renuevan: cada nivel da un premio mayor": "They never refresh: each tier gives a bigger reward",
   "Completa {x} misiones diarias o semanales": "Complete {x} daily or weekly missions",
-  "Misiones permanentes: siempre están en la pantalla de Misiones y no se renuevan. Cada una tiene 5 niveles con premios cada vez mayores (tickets ×10, muchas monedas y un Ticket Legendario en el último).": "Permanent missions: always on the Missions screen and never refresh. Each has 5 tiers with bigger and bigger rewards (×10 tickets, lots of coins and a Legendary Ticket on the last one)."
+  "Misiones permanentes: siempre están en la pantalla de Misiones y no se renuevan. Cada una tiene 5 niveles con premios cada vez mayores (tickets ×10, muchas monedas y un Ticket Legendario en el último).": "Permanent missions: always on the Missions screen and never refresh. Each has 5 tiers with bigger and bigger rewards (×10 tickets, lots of coins and a Legendary Ticket on the last one).",
+  "Vínculos de las grietas: ahora se pueden juntar hasta 6 movimientos en un mismo hueco (antes 4), y se lanzan todos a la vez.": "Rift bonds: you can now link up to 6 moves in the same slot (was 4), and they all fire at once."
 });

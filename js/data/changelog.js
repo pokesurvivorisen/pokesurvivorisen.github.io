@@ -21,6 +21,8 @@ G.CHANGELOG = [
     ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',
      '"Code" button at the top: enter a promo code to get its gift (each code works once per account).']
   ], chg: [
+    ['Vínculos de las grietas: ahora se pueden juntar hasta 6 movimientos en un mismo hueco (antes 4), y se lanzan todos a la vez.',
+     'Rift bonds: you can now link up to 6 moves in the same slot (was 4), and they all fire at once.'],
     ['La partida se guarda sola en la nube unos segundos después de cada cambio y al salir de la pestaña: ya no hace falta pulsar Guardar.',
      'Your game now saves to the cloud by itself a few seconds after each change and when you leave the tab: no need to press Save anymore.'],
     ['Duelo: los ataques se eligen en la misma ventana de la sala, y sólo aparecen cuando el anfitrión elige el duelo.',

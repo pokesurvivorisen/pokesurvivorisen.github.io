@@ -60,6 +60,9 @@ G.FORK = {
     news: false,
     // Missions permanentes à paliers dans l'écran Missions (js/data/missions.js : permanent).
     permMissions: true,
+    // Liens gagnés dans les failles : nombre max d'attaques réunies dans un même
+    // emplacement, qui partent ensemble (le jeu d'origine : 4).
+    bondMax: 6,
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' }

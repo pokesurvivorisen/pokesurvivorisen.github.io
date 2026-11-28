@@ -315,9 +315,11 @@ G.HUD = (() => {
 
       if (fused) {
         // Vínculo: los movimientos en una cuadrícula de 2×2, cada uno con su recarga.
-        const C = 22, P = (S - C * 2) / 3;
+        // FORK : 3×2 au-delà de 4 attaques (G.FORK.features.bondMax).
+        const cols = g.length > 4 ? 3 : 2, C = cols === 2 ? 22 : 15;
+        const P = (S - C * cols) / (cols + 1), PY = (S - C * 2) / 3;
         g.forEach((gm, k) => {
-          const cx = x + P + (k % 2) * (C + P), cy = y + P + Math.floor(k / 2) * (C + P);
+          const cx = x + P + (k % cols) * (C + P), cy = y + PY + Math.floor(k / cols) * (C + PY);
           G.Icons.draw(ctx, 'move:' + gm.id, cx, cy, C);
           const f = cdOf(gm);
           if (f > 0) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(cx, cy, C, C * f); }

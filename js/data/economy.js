@@ -45,8 +45,9 @@ G.ECONOMY = {
   // et Pikachu shiny. Les mises sont en Pokémonedas.
   casino: {
     bets: [1000, 5000, 10000],
-    // Parties par jeu et par visite du casino (Pikachu : une seule tentative).
-    limits: { slots: 3, voltorb: 3, race: 3, pika: 1 },
+    // Parties par jeu et par visite. null = illimité tant qu'on a des pièces (choix du fork).
+    // L'original : { slots: 3, voltorb: 3, race: 3, roulette: 3, pika: 1 }.
+    limits: null,
     // Machine à sous : fréquence de chaque symbole sur un rouleau, et gain (× la mise)
     // pour 3 identiques. Une paire rend la mise. Retour moyen ≈ 85 % (Voltorb ≤ 87,5 %, course ≈ 88 %).
     slotWeights: { ball: 7, ball2: 5, ball3: 4, ballLux: 2, ball4: 2, R: 6 },
@@ -64,6 +65,9 @@ G.ECONOMY = {
     // manches [nombre de Pokémon, secondes, vitesse].
     lookalikes: [172, 26, 311, 312, 417, 587, 702, 777, 877, 921],
     finds: [[6, 5.0, 30], [8, 4.0, 50], [10, 3.5, 70]],
-    netShots: 3, netTime: 10          // Plan C : filets, et secondes avant que Pikachu s'échappe
+    netShots: 3, netTime: 10,         // Plan C : filets, et secondes avant que Pikachu s'échappe
+    // Ruleta Rocket (FORK, nouveau jeu) : roulette européenne 0-36. Gain = mise × valeur
+    // (mise comprise). Retour moyen 36/37 ≈ 97 % quel que soit le pari.
+    roulette: { color: 2, parity: 2, half: 2, dozen: 3, number: 36 }
   }
 };

@@ -10,6 +10,8 @@ G.CHANGELOG = [
     ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',
      '"Code" button at the top: enter a promo code to get its gift (each code works once per account).']
   ], chg: [
+    ['Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.',
+     'Rocket Casino: unlimited plays as long as you have coins, a bigger screen and a new game, Rocket Roulette.'],
     ['El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.',
      'The Legendary Ticket now does 100 pulls at once (like a ×100) with a single ticket.']
   ] },

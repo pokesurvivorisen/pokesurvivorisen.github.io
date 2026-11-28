@@ -837,7 +837,24 @@
     ["Códigos promocionales", "Codes promo", "Codici promozionali", "Códigos promocionais", "兑换码", "兌換碼"],
     ["Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).", "Bouton « Code » en haut : entre un code promo pour recevoir son cadeau (chaque code ne sert qu’une fois par compte).", "Pulsante «Codice» in alto: inserisci un codice promozionale per ricevere il suo regalo (ogni codice vale una volta per account).", "Botão «Código» no topo: digite um código promocional para receber o presente (cada código vale uma vez por conta).", "顶部新增“兑换码”按钮：输入兑换码领取礼物（每个兑换码每个账号只能用一次）。", "頂部新增「兌換碼」按鈕：輸入兌換碼領取禮物（每個兌換碼每個帳號只能用一次）。"],
     ["Ticket Legendario: {x} tiradas de golpe con un solo ticket. Lo sueltan a veces los jefes, los legendarios de las grietas y los cofres con candado.", "Ticket Légendaire : {x} tirages d’un coup avec un seul ticket. Les boss, les légendaires des failles et les coffres à cadenas en lâchent parfois.", "Biglietto Leggendario: {x} tiri in una volta con un solo biglietto. A volte lo lasciano i boss, i leggendari delle fenditure e i forzieri con lucchetto.", "Ticket Lendário: {x} giros de uma vez com um único ticket. Chefes, lendários das fendas e baús com cadeado às vezes o deixam cair.", "传说抽奖券：一张券一次抽 {x} 次。首领、裂缝中的传说宝可梦和带锁宝箱有时会掉落。", "傳說抽獎券：一張券一次抽 {x} 次。首領、裂縫中的傳說寶可夢和帶鎖寶箱有時會掉落。"],
-    ["El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.", "Le Ticket Légendaire fait maintenant 100 tirages d’un coup (comme un ×100) avec un seul ticket.", "Il Biglietto Leggendario ora fa 100 tiri in una volta (come un ×100) con un solo biglietto.", "O Ticket Lendário agora faz 100 giros de uma vez (como um ×100) com um único ticket.", "传说抽奖券现在一张即可一次抽 100 次（相当于 ×100）。", "傳說抽獎券現在一張即可一次抽 100 次（相當於 ×100）。"]
+    ["El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.", "Le Ticket Légendaire fait maintenant 100 tirages d’un coup (comme un ×100) avec un seul ticket.", "Il Biglietto Leggendario ora fa 100 tiri in una volta (come un ×100) con un solo biglietto.", "O Ticket Lendário agora faz 100 giros de uma vez (como um ×100) com um único ticket.", "传说抽奖券现在一张即可一次抽 100 次（相当于 ×100）。", "傳說抽獎券現在一張即可一次抽 100 次（相當於 ×100）。"],
+    ["Ruleta Rocket", "Roulette Rocket", "Roulette Rocket", "Roleta Rocket", "火箭队轮盘", "火箭隊輪盤"],
+    ["Rojo o negro, par o impar, una docena o un número: el número paga ×36.", "Rouge ou noir, pair ou impair, une douzaine ou un numéro : le numéro paie ×36.", "Rosso o nero, pari o dispari, una dozzina o un numero: il numero paga ×36.", "Vermelho ou preto, par ou ímpar, uma dúzia ou um número: o número paga ×36.", "红或黑、单或双、一打或单个数字：押中数字赔 ×36。", "紅或黑、單或雙、一打或單個數字：押中數字賠 ×36。"],
+    ["Apuestas {x} por tirada, miau. ¿A qué?", "Tu mises {x} par tour, miaou. Sur quoi ?", "Punti {x} a giro, miao. Su cosa?", "Você aposta {x} por giro, miau. Em quê?", "每次下注 {x}，喵。押什么？", "每次下注 {x}，喵。押什麼？"],
+    ["¡Bienvenido, miau! Juega cuanto quieras mientras te queden monedas.", "Bienvenue, miaou ! Joue autant que tu veux tant qu’il te reste des pièces.", "Benvenuto, miao! Gioca quanto vuoi finché hai monete.", "Bem-vindo, miau! Jogue o quanto quiser enquanto tiver moedas.", "欢迎，喵！只要还有钱，想玩多少就玩多少。", "歡迎，喵！只要還有錢，想玩多少就玩多少。"],
+    ["Rojo", "Rouge", "Rosso", "Vermelho", "红", "紅"],
+    ["Negro", "Noir", "Nero", "Preto", "黑", "黑"],
+    ["Par", "Pair", "Pari", "Par", "双", "雙"],
+    ["Impar", "Impair", "Dispari", "Ímpar", "单", "單"],
+    ["1ª docena", "1re douzaine", "1ª dozzina", "1ª dúzia", "第一打", "第一打"],
+    ["2ª docena", "2e douzaine", "2ª dozzina", "2ª dúzia", "第二打", "第二打"],
+    ["3ª docena", "3e douzaine", "3ª dozzina", "3ª dúzia", "第三打", "第三打"],
+    ["Número {x}", "Numéro {x}", "Numero {x}", "Número {x}", "数字 {x}", "數字 {x}"],
+    ["{x} · paga ×{x}", "{x} · paie ×{x}", "{x} · paga ×{x}", "{x} · paga ×{x}", "{x} · 赔 ×{x}", "{x} · 賠 ×{x}"],
+    ["¡Sale el {x}! Te llevas {x}.", "C’est le {x} ! Tu remportes {x}.", "Esce il {x}! Ti porti {x}.", "Deu {x}! Você leva {x}.", "开出 {x}！你赢得 {x}。", "開出 {x}！你贏得 {x}。"],
+    ["¡Sale el {x}! La casa gana, miau.", "C’est le {x} ! La maison gagne, miaou.", "Esce il {x}! Vince il banco, miao.", "Deu {x}! A casa ganha, miau.", "开出 {x}！庄家赢了，喵。", "開出 {x}！莊家贏了，喵。"],
+    ["Últimos:", "Derniers :", "Ultimi:", "Últimos:", "最近：", "最近："],
+    ["Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.", "Casino Rocket : parties illimitées tant que tu as des pièces, écran plus grand et un nouveau jeu, la Roulette Rocket.", "Casinò Rocket: partite illimitate finché hai monete, schermo più grande e un nuovo gioco, la Roulette Rocket.", "Casino Rocket: partidas ilimitadas enquanto tiver moedas, tela maior e um jogo novo, a Roleta Rocket.", "火箭队赌场：只要有钱就能无限次游玩，画面更大，并新增火箭队轮盘。", "火箭隊賭場：只要有錢就能無限次遊玩，畫面更大，並新增火箭隊輪盤。"]
   ];
   languages.forEach((lang, i) => G.I18n.add(Object.fromEntries(rows.map(r => [r[0], r[i + 1]])), lang));
   G.I18n.add({

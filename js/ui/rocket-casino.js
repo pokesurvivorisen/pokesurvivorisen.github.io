@@ -10,9 +10,9 @@
  * runs), et les prix qui n'existent pas ici (estela Team Rocket, skin Mewtwo Obsidiana)
  * deviennent des Tickets Légendaires et Pikachu shiny (js/data/economy.js).
  *
- * Quatre jeux, payés en Pokémonedas : Tragaperras Rocket, Voltorb escondido,
- * Carrera Rocket (3 parties chacun par visite) et ¡Atrapa a Pikachu! (une tentative,
- * trois plans d'affilée).
+ * Jeux, payés en Pokémonedas : Tragaperras Rocket, Voltorb escondido, Carrera Rocket,
+ * Ruleta Rocket (ajoutée par le fork) et ¡Atrapa a Pikachu! (trois plans d'affilée).
+ * Parties illimitées tant qu'on a des pièces (economy.js : limits).
  */
 G.CasinoUI = (() => {
   const $ = G.UI.$;
@@ -32,7 +32,8 @@ G.CasinoUI = (() => {
 
   const save = () => G.DB.save;
   const coins = () => (save() ? save().coins : 0);
-  const left = game => Math.max(0, C.limits[game] - (plays[game] || 0));
+  // Parties restantes : illimité si C.limits est null (choix du fork, voir economy.js).
+  const left = game => (!C.limits ? Infinity : Math.max(0, (C.limits[game] != null ? C.limits[game] : 3) - (plays[game] || 0)));
   const fmt = n => Math.floor(n).toLocaleString(G.I18n.locale);
   const bet = () => C.bets[betI];
   const nameOf = dex => (G.DEX_BY[dex] ? G.DEX_BY[dex].name : '?');
@@ -55,7 +56,12 @@ G.CasinoUI = (() => {
   }
 
   /** En sortant, ce qui était en jeu se règle (course lancée, Voltorb à encaisser). */
+  /** ¿Hay algo girando o corriendo? (no se puede cambiar de juego hasta que acabe) */
+  const rolling = () => (screen === 'race' && !!g.fin && !g.done) || (screen === 'roulette' && g.spin >= 0) || (screen === 'slots' && g.spin >= 0);
+
   function close() {
+    if (screen === 'slots' && g.spin >= 0) { g.spin = -1; slotDone(); }
+    if (screen === 'roulette' && g.spin >= 0) rDone();
     if (screen === 'race' && g.fin && !g.done) raceDone();
     if (screen === 'voltorb' && g.live && g.safe > 0) voltCash();
     cancelAnimationFrame(raf); raf = 0;
@@ -95,7 +101,8 @@ G.CasinoUI = (() => {
 
   function lobby(msg = '') {
     screen = 'lobby'; g = {};
-    say(msg || (coins() >= C.bets[0] ? '¡Bienvenido, miau! Cada juego se puede jugar 3 veces; atrapar a Pikachu, solo una.' : NO_COINS));
+    say(msg || (coins() < C.bets[0] ? NO_COINS : C.limits ? '¡Bienvenido, miau! Cada juego se puede jugar 3 veces; atrapar a Pikachu, solo una.'
+      : '¡Bienvenido, miau! Juega cuanto quieras mientras te queden monedas.'));
     const b = $('rc-body');
     b.innerHTML = `
       <div class="rc-bet"><span>Tu apuesta:</span>${C.bets.map((v, i) =>
@@ -104,6 +111,7 @@ G.CasinoUI = (() => {
         ${card('slots', 'Tragaperras Rocket', 'Tres iguales ganan. Tres R: el premio gordo y un Ticket Legendario.')}
         ${card('voltorb', 'Voltorb escondido', 'Abre Poké Balls y el premio sube. Hay 2 Voltorb: plántate antes de que explote uno.')}
         ${card('race', 'Carrera Rocket', 'Elige corredor: cuanto más lento, más paga.')}
+        ${card('roulette', 'Ruleta Rocket', 'Rojo o negro, par o impar, una docena o un número: el número paga ×36.')}
       </div>
       <div class="rc-pika">
         <div class="rc-pika-mon" id="rc-pika-mon"></div>
@@ -115,11 +123,11 @@ G.CasinoUI = (() => {
     b.querySelectorAll('[data-bet]').forEach(el => { el.onclick = () => { betI = +el.dataset.bet; G.Audio.sfx('click'); lobby(); }; });
     b.querySelectorAll('[data-game]').forEach(el => { el.onclick = () => { G.Audio.sfx('click'); start(el.dataset.game); }; });
     $('rc-pika-mon').appendChild(G.UI.spriteCanvas(25, 96, 84, { lively: true, scale: 2 }));
-    const icon = { slots: 'ball4', voltorb: null, race: null };
-    for (const id of ['slots', 'voltorb', 'race']) {
+    const icon = { slots: 'ball4', roulette: 'coin' };
+    for (const id of ['slots', 'voltorb', 'race', 'roulette']) {
       const slot = b.querySelector(`[data-ico="${id}"]`);
-      if (icon[id]) slot.innerHTML = G.Icons.html(icon[id], 44);
-      else slot.appendChild(G.UI.spriteCanvas(id === 'voltorb' ? 100 : 53, 56, 52, { scale: 1.5 }));
+      if (icon[id]) slot.innerHTML = G.Icons.html(icon[id], 64);
+      else slot.appendChild(G.UI.spriteCanvas(id === 'voltorb' ? 100 : 53, 96, 80, { scale: 3 }));
     }
   }
 
@@ -127,7 +135,7 @@ G.CasinoUI = (() => {
     const off = left(id) <= 0 || coins() < bet();
     return `<button class="rc-card rc-${id}" data-game="${id}" ${off ? 'disabled' : ''}>
       <span class="rc-ico" data-ico="${id}"></span><b>${T(title)}</b><small>${T(desc)}</small>
-      <em>${F('{x} restantes', left(id))}</em></button>`;
+      ${C.limits ? `<em>${F('{x} restantes', left(id))}</em>` : ''}</button>`;
   }
 
   // ---------------- un juego ----------------
@@ -136,7 +144,7 @@ G.CasinoUI = (() => {
     if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || coins() < bet()) { lobby(NO_COINS); return; }
     screen = id; g = {}; boomI = -1;
     const msgs = { slots: 'Apuestas {x} por tirada, miau.', voltorb: 'Apuestas {x} por partida, miau. Si sale un Voltorb, lo pierdes todo.',
-                   race: 'Apuestas {x} por carrera, miau. ¿Por quién?', pika: 'Tres planes del Team Rocket. Si falla uno, Pikachu os manda volando.' };
+                   race: 'Apuestas {x} por carrera, miau. ¿Por quién?', roulette: 'Apuestas {x} por tirada, miau. ¿A qué?', pika: 'Tres planes del Team Rocket. Si falla uno, Pikachu os manda volando.' };
     say(id === 'pika' ? msgs.pika : F(msgs[id], fmt(bet())));
     $('rc-body').innerHTML = `<div class="rc-field rc-f-${id}"><canvas id="rc-cv" width="${W}" height="${H}"></canvas></div><div class="rc-ctrl" id="rc-ctrl"></div>`;
     cv = $('rc-cv'); ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
@@ -144,6 +152,7 @@ G.CasinoUI = (() => {
     if (id === 'slots') { g = { reels: ['ball', 'ball2', 'ball'], spin: -1 }; ctrl([[T('Tirar') + ' · ' + fmt(bet()), slotSpin, left('slots') > 0]]); }
     else if (id === 'voltorb') { g = { board: [], open: {}, safe: 0, live: false, boom: -1 }; ctrl([[T('Empezar') + ' · ' + fmt(bet()), voltBegin, left('voltorb') > 0]]); }
     else if (id === 'race') { g = { pick: -1, t: -1, win: -1 }; raceMenu(); }
+    else if (id === 'roulette') { g = { sel: null, spin: -1, angle: 0, ball: -Math.PI / 2, hist: rHist }; rouletteCtrl(); }
     else { g = { st: 'ready', plan: -1, t: 0, fx: [] }; ctrl([[T('Empezar') + ' · ' + fmt(C.pikaCost), pikaBegin, left('pika') > 0]]); }
   }
 
@@ -161,10 +170,10 @@ G.CasinoUI = (() => {
     if (extra) box.insertAdjacentHTML('beforeend', extra);
     const other = document.createElement('button');
     other.className = 'btn ghost'; other.textContent = T('Otros juegos');
-    other.disabled = screen === 'race' && !!g.fin && !g.done;      // pendant la course, on la regarde jusqu'au bout
-    other.onclick = () => { if (screen === 'race' && g.fin && !g.done) return; lobby(); };
+    other.disabled = rolling();                // pendant un tirage ou une course, on attend la fin
+    other.onclick = () => { if (!rolling()) lobby(); };
     box.appendChild(other);
-    box.insertAdjacentHTML('beforeend', `<span class="rc-left">${F('{x} restantes', left(screen))}</span>`);
+    if (C.limits) box.insertAdjacentHTML('beforeend', `<span class="rc-left">${F('{x} restantes', left(screen))}</span>`);
   }
 
   // --- Tragaperras ---
@@ -446,6 +455,87 @@ G.CasinoUI = (() => {
     }
   }
 
+  // --- Ruleta Rocket (FORK, nuevo) : ruleta europea 0-36, una apuesta por tirada ---
+  const WHEEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+  const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+  const RCOL = n => (n === 0 ? '#1c8a4a' : REDS.has(n) ? '#c4223a' : '#1b1528');
+  const RBETS = [['red', 'Rojo'], ['black', 'Negro'], ['even', 'Par'], ['odd', 'Impar'], ['low', '1-18'], ['high', '19-36'],
+                 ['d1', '1ª docena'], ['d2', '2ª docena'], ['d3', '3ª docena']];
+  const SPIN_T = 4;                          // segundos que gira la ruleta
+  let rHist = [];                            // últimos números (se guardan al cambiar de juego)
+  function rWins(sel, n) {
+    if (typeof sel === 'number') return n === sel;
+    if (n === 0) return false;
+    return { red: REDS.has(n), black: !REDS.has(n), even: n % 2 === 0, odd: n % 2 === 1, low: n <= 18, high: n >= 19,
+             d1: n <= 12, d2: n > 12 && n <= 24, d3: n > 24 }[sel];
+  }
+  function rMult(sel) {
+    const P = C.roulette;
+    if (typeof sel === 'number') return P.number;
+    return sel[0] === 'd' ? P.dozen : sel === 'red' || sel === 'black' ? P.color : sel === 'even' || sel === 'odd' ? P.parity : P.half;
+  }
+  const rName = sel => (typeof sel === 'number' ? F('Número {x}', sel) : T(RBETS.find(b => b[0] === sel)[1]));
+  function rouletteCtrl() {
+    const spinning = g.spin >= 0;
+    ctrl([[T('Girar') + ' · ' + fmt(bet()), rSpin, g.sel != null && !spinning && left('roulette') > 0 && coins() >= bet()]]);
+    const row = document.createElement('div');
+    row.className = 'rc-rbets';
+    for (const [id, label] of RBETS) {
+      const b = document.createElement('button');
+      b.className = 'btn small ' + (g.sel === id ? 'gold' : 'ghost') + ' rc-rb-' + id;
+      b.textContent = T(label); b.disabled = spinning;
+      b.onclick = () => rPick(id);
+      row.appendChild(b);
+    }
+    $('rc-ctrl').prepend(row);
+  }
+  function rPick(sel) {
+    if (g.spin >= 0) return;
+    g.sel = sel;
+    G.Audio.sfx('select');
+    say(F('{x} · paga ×{x}', rName(sel), rMult(sel)));
+    rouletteCtrl();
+  }
+  function rSpin() {
+    if (g.spin >= 0 || g.sel == null || !charge(bet(), 'roulette')) return;
+    g.result = Math.floor(Math.random() * 37);
+    // La ruleta da varias vueltas y se para con el número arriba, bajo la flecha.
+    const step = 6.2832 / 37, idx = WHEEL.indexOf(g.result);
+    const base = -Math.PI / 2 - (idx + 0.5) * step;
+    g.from = g.angle;
+    g.to = g.from + ((base - g.from) % 6.2832 + 6.2832) % 6.2832 + 6.2832 * 4;
+    g.spin = 0;
+    G.Audio.sfx('select');
+    say(F('{x} · paga ×{x}', rName(g.sel), rMult(g.sel)));
+    rouletteCtrl();
+  }
+  function rTick(dt) {
+    if (g.spin < 0) return;
+    g.spin += dt;
+    const u = Math.min(1, g.spin / SPIN_T), e = 1 - Math.pow(1 - u, 3);
+    g.angle = g.from + (g.to - g.from) * e;
+    g.ball = -Math.PI / 2 - (1 - e) * 6.2832 * 6;        // la bola gira al revés y cae arriba
+    if (u >= 1) rDone();
+  }
+  function rDone() {
+    g.spin = -1;
+    const n = g.result;
+    rHist = g.hist = [n, ...g.hist].slice(0, 12);
+    if (rWins(g.sel, n)) {
+      const prize = bet() * rMult(g.sel);
+      pay(prize);
+      result(F('¡Sale el {x}! Te llevas {x}.', n, fmt(prize)), true);
+      if (typeof g.sel === 'number') G.Audio.sfx('legend');
+    } else result(F('¡Sale el {x}! La casa gana, miau.', n), false);
+    rouletteCtrl();
+  }
+  /** Casillas del tapete (lógicas) : { n, x, y, w, h } ; el 0 a la izquierda. */
+  function rCells() {
+    const x0 = 352, y0 = 34, cw = (W - x0 - 18) / 13, ch = 52, out = [{ n: 0, x: x0, y: y0, w: cw, h: ch * 3 }];
+    for (let c = 0; c < 12; c++) for (let r = 0; r < 3; r++) out.push({ n: 3 * c + (3 - r), x: x0 + cw * (c + 1), y: y0 + ch * r, w: cw, h: ch });
+    return out;
+  }
+
   // ---------------- bucle ----------------
 
   function loop(now) {
@@ -457,6 +547,7 @@ G.CasinoUI = (() => {
       if (screen === 'slots' && g.spin >= 0) { g.spin += dt; if (g.spin >= 1.6) { g.spin = -1; slotDone(); } }
       else if (screen === 'race' && g.fin && !g.done) { g.t += dt; if (g.t >= g.fin[g.win] + 0.3) raceDone(); }
       else if (screen === 'pika') pikaTick(dt);
+      else if (screen === 'roulette') rTick(dt);
       if (screen !== 'lobby' && ctx) draw();
     } catch (e) { console.error('[Casino]', e); }
   }
@@ -466,6 +557,9 @@ G.CasinoUI = (() => {
     const x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
     if (screen === 'voltorb') {
       voltCells().forEach((c, i) => { if (x >= c.x && x <= c.x + c.s && y >= c.y && y <= c.y + c.s) voltPick(i); });
+    } else if (screen === 'roulette') {
+      const c = rCells().find(q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+      if (c) rPick(c.n);
     } else if (screen === 'pika') {
       const k = pk(), o = po();
       pikaTap((x - o.x) / k, (y - o.y) / k);
@@ -556,12 +650,57 @@ G.CasinoUI = (() => {
   }
 
   function draw() {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // FORK : el lienzo toma el tamaño real en pantalla (× densidad de píxeles) y se dibuja
+    // en coordenadas lógicas W × H : más grande y nítido en cualquier pantalla.
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const pw = Math.max(W, Math.round(r.width * dpr));
+    if (cv.width !== pw) { cv.width = pw; cv.height = Math.round(pw * H / W); }
+    ctx.imageSmoothingEnabled = false;
+    ctx.setTransform(cv.width / W, 0, 0, cv.width / W, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (screen === 'slots') drawSlots();
     else if (screen === 'voltorb') drawVolt();
     else if (screen === 'race') drawRace();
     else if (screen === 'pika') drawPika();
+    else if (screen === 'roulette') drawRoulette();
+  }
+
+  // Ruleta Rocket : la rueda a la izquierda, el tapete a la derecha.
+  function drawRoulette() {
+    rect(0, 0, W, H, '#0f4d2e');
+    for (let i = 0; i < 60; i++) rect((i * 97) % W, (i * 53) % H, 2, 2, 'rgba(255,255,255,.05)');
+    const cx = 170, cy = 152, R = 128, step = 6.2832 / 37;
+    circ(cx, cy + 6, R + 16, 'rgba(0,0,0,.35)');
+    circ(cx, cy, R + 14, '#5a3214'); circ(cx, cy, R + 6, '#8a5a2a');
+    for (let i = 0; i < 37; i++) {
+      const a0 = g.angle + i * step, n = WHEEL[i];
+      ctx.fillStyle = RCOL(n); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a0 + step); ctx.closePath(); ctx.fill();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(a0 + step / 2 + Math.PI / 2);
+      ctx.font = '700 12px Pixelify, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.fillText(String(n), 0, -R + 15);
+      ctx.restore();
+    }
+    ctx.strokeStyle = 'rgba(255,210,63,.55)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 37; i++) { const a = g.angle + i * step; line(cx + Math.cos(a) * R * 0.62, cy + Math.sin(a) * R * 0.62, cx + Math.cos(a) * R, cy + Math.sin(a) * R, 'rgba(255,210,63,.55)', 1); }
+    circ(cx, cy, R * 0.62, '#7a4a24'); circ(cx, cy, R * 0.5, '#5a3214');
+    for (let k = 0; k < 4; k++) { const a = g.angle * 1 + k * 1.5708; line(cx, cy, cx + Math.cos(a) * R * 0.48, cy + Math.sin(a) * R * 0.48, GOLD, 4); }
+    circ(cx, cy, 12, GOLD); circ(cx - 3, cy - 3, 4, '#fff3b0');
+    // flecha
+    ctx.fillStyle = GOLD; ctx.beginPath(); ctx.moveTo(cx - 10, cy - R - 20); ctx.lineTo(cx + 10, cy - R - 20); ctx.lineTo(cx, cy - R - 4); ctx.fill();
+    // bola
+    const spinning = g.spin >= 0, u = spinning ? Math.min(1, g.spin / SPIN_T) : 1;
+    const br = spinning && u < 0.7 ? R + 2 : R - 9;
+    if (spinning || g.result != null) circ(cx + Math.cos(g.ball) * br, cy + Math.sin(g.ball) * br, 6, '#ffffff');
+    // tapete
+    for (const c of rCells()) {
+      const sel = g.sel === c.n || (typeof g.sel === 'string' && rWins(g.sel, c.n));
+      box(c.x + 1, c.y + 1, c.w - 2, c.h - 2, RCOL(c.n), sel ? GOLD : 'rgba(255,255,255,.35)', sel ? 3 : 1, 6);
+      text(String(c.n), c.x + c.w / 2, c.y + c.h / 2 + 7, 18, '#ffffff');
+      if (!spinning && g.result === c.n && g.hist.length) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(c.x + 4, c.y + 4, c.w - 8, c.h - 8); }
+    }
+    // últimos números
+    text(T('Últimos:'), 352, 238, 16, '#cfe8d8', 'left');
+    g.hist.forEach((n, i) => { const x = 352 + 18 + i * 30; circ(x, 262, 12, RCOL(n)); text(String(n), x, 268, 14, '#ffffff'); });
+    if (g.sel != null) text(F('{x} · paga ×{x}', rName(g.sel), rMult(g.sel)), W - 18, 290, 18, GOLD, 'right');
   }
 
   // Tragaperras: una máquina grande con luces, rodillos y palanca.

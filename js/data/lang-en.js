@@ -1133,5 +1133,22 @@ G.I18n.add({
   "Códigos promocionales": "Promo codes",
   "Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).": "\"Code\" button at the top: enter a promo code to get its gift (each code works once per account).",
   "Ticket Legendario: {x} tiradas de golpe con un solo ticket. Lo sueltan a veces los jefes, los legendarios de las grietas y los cofres con candado.": "Legendary Ticket: {x} pulls at once with a single ticket. Bosses, rift legendaries and locked chests sometimes drop it.",
-  "El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.": "The Legendary Ticket now does 100 pulls at once (like a ×100) with a single ticket."
+  "El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.": "The Legendary Ticket now does 100 pulls at once (like a ×100) with a single ticket.",
+  "Ruleta Rocket": "Rocket Roulette",
+  "Rojo o negro, par o impar, una docena o un número: el número paga ×36.": "Red or black, even or odd, a dozen or a number: a number pays ×36.",
+  "Apuestas {x} por tirada, miau. ¿A qué?": "You bet {x} per spin, meow. On what?",
+  "¡Bienvenido, miau! Juega cuanto quieras mientras te queden monedas.": "Welcome, meow! Play as much as you like while you still have coins.",
+  "Rojo": "Red",
+  "Negro": "Black",
+  "Par": "Even",
+  "Impar": "Odd",
+  "1ª docena": "1st dozen",
+  "2ª docena": "2nd dozen",
+  "3ª docena": "3rd dozen",
+  "Número {x}": "Number {x}",
+  "{x} · paga ×{x}": "{x} · pays ×{x}",
+  "¡Sale el {x}! Te llevas {x}.": "It's {x}! You take {x}.",
+  "¡Sale el {x}! La casa gana, miau.": "It's {x}! The house wins, meow.",
+  "Últimos:": "Last:",
+  "Casino Rocket: partidas ilimitadas mientras tengas monedas, pantalla más grande y un juego nuevo, la Ruleta Rocket.": "Rocket Casino: unlimited plays as long as you have coins, a bigger screen and a new game, Rocket Roulette."
 });

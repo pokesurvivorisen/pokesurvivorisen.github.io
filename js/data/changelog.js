@@ -9,6 +9,9 @@ G.CHANGELOG = [
   { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], new: [
     ['Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).',
      '"Code" button at the top: enter a promo code to get its gift (each code works once per account).']
+  ], chg: [
+    ['El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.',
+     'The Legendary Ticket now does 100 pulls at once (like a ×100) with a single ticket.']
   ] },
   { d: '2026-11-27', title: ['Nace PokéSurvivor ISEN', 'PokéSurvivor ISEN is born'], new: [
     ['PokéSurvivor ISEN: esta versión es un fork de PokéSurvivor (de JPTER78) y funciona sin servidores: tu partida se guarda en este navegador. Los amigos, el cooperativo y el ranking volverán cuando el fork tenga su propio servidor.',

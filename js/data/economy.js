@@ -5,7 +5,7 @@
  * Trois sortes de tickets (save.tickets) :
  *   t1   ticket          1 tirage au gacha (on tire de 10 en 10)
  *   t10  ticket ×10      10 tirages d'un coup
- *   tL   Ticket Légendaire (nouveau) : 1 tirage avec de bien meilleures chances
+ *   tL   Ticket Légendaire (nouveau) : 100 tirages d'un coup pour un seul ticket
  */
 G.ECONOMY = {
   gacha: {
@@ -13,7 +13,12 @@ G.ECONOMY = {
     // divisé par deux en échange de beaucoup plus de tickets.
     rates: [[1, 45], [2, 30], [3, 17.75], [4, 6.5], [5, 0.75]],
     pity5: 70,                       // tirages sans 5★ dans un banner avant un 5★ garanti (70)
-    // Ticket Légendaire : 4★ minimum, 20 % de 5★. Compte pour le pity comme un tirage normal.
+    // Ticket Légendaire : UN ticket = `legendPulls` tirages d'un coup (100 = comme un ×100 :
+    // dix ×10 avec chacun son Épique assurée). Comptent pour le pity comme des tirages normaux.
+    legendPulls: 100,
+    // true = chaque tirage avec les chances ci-dessous (4★ minimum, 20 % de 5★) au lieu des
+    // chances normales. Avec 100 tirages, cela ferait ~20 Légendaires par ticket.
+    legendBoost: false,
     legendRates: [[4, 80], [5, 20]]
   },
 

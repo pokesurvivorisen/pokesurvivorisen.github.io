@@ -13,5 +13,6 @@
  * public (dépôt GitHub, code du site). Un code n'est pas un secret.
  */
 G.PROMO_CODES = {
-  saucisse: { t1: 100, t10: 10, tL: 1 }
+  saucisse: { t1: 100, t10: 10, tL: 1 },
+  merguez: { coins: 50000 }
 };

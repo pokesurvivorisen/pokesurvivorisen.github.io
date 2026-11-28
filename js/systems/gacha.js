@@ -17,14 +17,16 @@
  *   ×10  10 tickets normales, o 1 ticket ×10 (eliges con qué)
  *   ×100 100 tickets normales, o 10 tickets ×10: son diez ×10 seguidas (cada
  *        una con su Épica asegurada)
- *   FORK : 1 Ticket Légendaire (tL) = 1 tirage, 4★ minimum et plus de 5★ (economy.js).
+ *   FORK : 1 Ticket Légendaire (tL) = 100 tirages d'un coup (economy.js : legendPulls, legendBoost).
  */
 G.Gacha = (() => {
   /** ¿Qué gasta una tirada de n? → { t1, t10 } o null si no te llega. */
   /** @param use  't1' (tickets normales) o 't10' (un ticket ×10, sólo para la ×10) */
   function costOf(save, n, use = 't1') {
     const t = save.tickets || { t1: 0, t10: 0, tL: 0 };
-    if (use === 'tL') return n === 1 && (t.tL || 0) >= 1 ? { t1: 0, t10: 0, tL: 1 } : null;
+    // FORK : un Ticket Légendaire paie à lui seul `legendPulls` tirages ; 'tL+' = les ×10 qu'il contient (déjà payés).
+    if (use === 'tL') return n === G.ECONOMY.gacha.legendPulls && (t.tL || 0) >= 1 ? { t1: 0, t10: 0, tL: 1 } : null;
+    if (use === 'tL+') return { t1: 0, t10: 0, tL: 0 };
     if (n === 100 && use === 't10') return t.t10 >= 10 ? { t1: 0, t10: 10 } : null;
     if (n === 10 && use === 't10') return t.t10 >= 1 ? { t1: 0, t10: 1 } : null;
     return t.t1 >= n ? { t1: n, t10: 0 } : null;
@@ -104,7 +106,9 @@ G.Gacha = (() => {
       if (!costOf(save, 100, use)) return null;
       const hadIris = hasIris(save, gen);
       const out = [];
-      for (let k = 0; k < 10; k++) out.push(...pull(save, 10, gen, use));
+      let sub = use;
+      if (use === 'tL') { save.tickets.tL -= 1; sub = 'tL+'; }     // FORK : un seul ticket pour les 100
+      for (let k = 0; k < 10; k++) out.push(...pull(save, 10, gen, sub));
       out.iris = !hadIris && hasIris(save, gen) ? gen : 0;
       return out;
     }
@@ -124,7 +128,7 @@ G.Gacha = (() => {
       let want;
       if (save.pity[gen] >= PITY_5) want = 5;
       else if (n === 10 && i === n - 1 && !out.some(r => r.rarity >= 4)) want = rollRarity(4);
-      else if (use === 'tL') want = rollRarity(1, ECO.legendRates);   // FORK : Ticket Légendaire
+      else if (use === 'tL' || (use === 'tL+' && ECO.legendBoost)) want = rollRarity(1, ECO.legendRates);   // FORK : Ticket Légendaire
       else want = rollRarity();
 
       const { rarity, list } = poolNear(want, gen);

@@ -1131,5 +1131,7 @@ G.I18n.add({
   "Ya has usado este código.": "You have already used this code.",
   "¡Código canjeado!": "Code redeemed!",
   "Códigos promocionales": "Promo codes",
-  "Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).": "\"Code\" button at the top: enter a promo code to get its gift (each code works once per account)."
+  "Botón «Código» arriba: escribe un código promocional para recibir su regalo (cada código sirve una vez por cuenta).": "\"Code\" button at the top: enter a promo code to get its gift (each code works once per account).",
+  "Ticket Legendario: {x} tiradas de golpe con un solo ticket. Lo sueltan a veces los jefes, los legendarios de las grietas y los cofres con candado.": "Legendary Ticket: {x} pulls at once with a single ticket. Bosses, rift legendaries and locked chests sometimes drop it.",
+  "El Ticket Legendario ahora hace 100 tiradas de golpe (como una ×100) con un solo ticket.": "The Legendary Ticket now does 100 pulls at once (like a ×100) with a single ticket."
 });

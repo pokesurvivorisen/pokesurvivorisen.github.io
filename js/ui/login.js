@@ -56,6 +56,7 @@ G.LoginUI = (() => {
    */
   let offered = false;
   function offerRecovery() {
+    if (!G.FORK.googleLogin) return;          // FORK : sans connexion Google, rien à lier
     if (offered || G.DB.mode !== 'cloud' || !G.DB.fb || !G.DB.nameAccount || G.DB.hasGoogle) return;
     try { if (localStorage.getItem('ps.recover.no.' + G.DB.fb.uid)) return; } catch (e) { /* nada */ }
     offered = true;
@@ -130,7 +131,10 @@ G.LoginUI = (() => {
     G.UI.chrome(false);
     G.UI.show('scr-login');
     if (!G.DB.storageOk) $('login-err').textContent = 'Este navegador no deja guardar datos: juega como invitado.';
-    $('btn-google').classList.toggle('hidden', G.DB.mode !== 'cloud');
+    // FORK : Google seulement si G.FORK.googleLogin (le fournisseur doit être activé dans Firebase).
+    $('btn-google').classList.toggle('hidden', G.DB.mode !== 'cloud' || !G.FORK.googleLogin);
+    // « Mot de passe oublié » ne sert qu'avec Google (sans lui, un mot de passe perdu ne se récupère pas).
+    $('f-forgot').parentElement.classList.toggle('hidden', !G.FORK.googleLogin);
     $('login-mode').textContent = modeNote();
     setTimeout(() => $('f-user').focus(), 50);
   }

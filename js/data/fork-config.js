@@ -28,6 +28,9 @@ G.FORK = {
     // haut de la page Realtime Database de la console (ici : base créée en Belgique).
     databaseURL: 'https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app'
   },
+  // Connexion avec Google : true seulement si le fournisseur « Google » est activé dans
+  // Firebase (Authentication > Mode de connexion). Sinon : nom + mot de passe uniquement.
+  googleLogin: false,
   // Domaines depuis lesquels le jeu a le droit d'utiliser ce Firebase.
   cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.

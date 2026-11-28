@@ -4,7 +4,7 @@ Il faut deux choses, toutes les deux gratuites et sans carte bancaire :
 
 | Rôle | Service | Adresse | Coût |
 | --- | --- | --- | --- |
-| Le site (les fichiers du jeu) | **GitHub Pages** (déjà en place) | https://tominouspizza.github.io/mon-pokesurvivor/ | gratuit |
+| Le site (les fichiers du jeu) | **GitHub Pages** (déjà en place) | https://pokesurvivorisen.github.io/ | gratuit |
 | Comptes, amis, invitations, coop et duel | **Firebase, plan Spark** | (pas d'adresse à retenir) | gratuit, sans carte |
 
 Sans Firebase, le jeu marche déjà en solo (sauvegarde dans le navigateur). Firebase ajoute :
@@ -22,7 +22,7 @@ minute environ. Pour publier ce qui est prêt sur la branche de travail :
 wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && node tools/build.js && node tools/export_data.js && python3 tools/make_seo_pages.py && git add -A && git commit -m 'Publication' ; git checkout main && git merge --ff-only fork/3-map && git push origin main"
 ```
 
-Vérifier : https://github.com/tominouspizza/mon-pokesurvivor/actions (le déploiement
+Vérifier : https://github.com/pokesurvivorisen/pokesurvivorisen.github.io/actions (le déploiement
 « pages build and deployment » doit être vert), puis ouvrir le site.
 
 **Autres hébergeurs gratuits** (si un jour GitHub Pages ne convient plus) : Cloudflare Pages
@@ -55,7 +55,7 @@ donner le dossier du dépôt ; penser ensuite à ajouter le nouveau domaine dans
      une adresse interne, aucun e-mail n'est jamais envoyé.)
    - **Google** → Activer → choisis ton e-mail d'assistance → Enregistrer.
 3. Onglet **Paramètres → Domaines autorisés** → **Ajouter un domaine** :
-   `tominouspizza.github.io` (`localhost` y est déjà).
+   `pokesurvivorisen.github.io` (`localhost` y est déjà).
 
 ### 2.4 Firestore (sauvegardes, amis, classement)
 1. **Créer → Firestore Database** → **Créer une base de données**.

@@ -80,5 +80,5 @@ jamais être inclus dans la version publiée.
 ## Git
 - Une étape = une branche (`fork/<n>-<sujet>`) et des commits clairs. Lancer git **depuis WSL**.
 - Messages de commit sans « Co-Authored-By » ni aucune signature d'IA (règle reprise du dépôt d'origine).
-- `git push` seulement quand le propriétaire du fork le demande. `origin` = tominouspizza/mon-pokesurvivor ;
+- `git push` seulement quand le propriétaire du fork le demande. `origin` = pokesurvivorisen/pokesurvivorisen.github.io (site https://pokesurvivorisen.github.io/) ;
   `upstream` = PTMinh96/pokesurvivor (le code d'origine est celui de JPTER78/pokesurvivor).

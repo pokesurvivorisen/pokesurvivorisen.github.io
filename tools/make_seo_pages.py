@@ -8,7 +8,7 @@
 import json, os, re, datetime, html
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
-SITE = 'https://tominouspizza.github.io/mon-pokesurvivor/'   # FORK
+SITE = 'https://pokesurvivorisen.github.io/'   # FORK
 TODAY = datetime.date.today().isoformat()
 D = json.load(open(os.path.join(ROOT, 'tools', 'cache', 'gamedata.json'), encoding='utf-8'))
 DEX = D['dex']; BY = {p['dex']: p for p in DEX}
@@ -629,7 +629,7 @@ def extra():
 <p class="lead" lang="en">This page doesn't exist. But the hordes are still waiting…</p>
 <p class="cta"><a class="btn" href="/">Volver al juego</a> <a class="btn ghost" href="/en/">Play in English</a></p></article></main></body></html>
 '''
-    # FORK : le site est dans un sous-dossier (tominouspizza.github.io/mon-pokesurvivor/) :
+    # FORK : si le site est dans un sous-dossier (ex. compte.github.io/projet/),
     # les liens « /… » de la page 404 doivent partir de ce dossier.
     base = '/' + SITE.split('://', 1)[1].split('/', 1)[1]
     nf = nf.replace('="/', '="' + base)

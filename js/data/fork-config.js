@@ -9,8 +9,8 @@
  */
 G.FORK = {
   name: 'PokéSurvivor ISEN',
-  repo: 'https://github.com/tominouspizza/mon-pokesurvivor',
-  site: 'https://tominouspizza.github.io/mon-pokesurvivor/',
+  repo: 'https://github.com/pokesurvivorisen/pokesurvivorisen.github.io',
+  site: 'https://pokesurvivorisen.github.io/',
   // Le jeu d'origine (crédits, licence PolyForm Noncommercial : voir LICENSE).
   original: { name: 'PokéSurvivor', author: 'JPTER78', repo: 'https://github.com/JPTER78/pokesurvivor' },
 
@@ -32,7 +32,7 @@ G.FORK = {
   // Firebase (Authentication > Mode de connexion). Sinon : nom + mot de passe uniquement.
   googleLogin: false,
   // Domaines depuis lesquels le jeu a le droit d'utiliser ce Firebase.
-  cloudHosts: ['tominouspizza.github.io', 'localhost', '127.0.0.1'],
+  cloudHosts: ['pokesurvivorisen.github.io', 'tominouspizza.github.io', 'localhost', '127.0.0.1'],
   // Serveur de relais TURN pour le coopératif (payant en général) : null = sans.
   turnApi: null,
   // Serveurs STUN/TURN en plus de ceux de Google, si le réseau (école...) bloque la connexion

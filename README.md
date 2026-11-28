@@ -5,7 +5,7 @@ non commercial (licence PolyForm Noncommercial 1.0.0, voir `LICENSE`), enrichi a
 diversité (carte, événements, combat, améliorations). Il n'est affilié ni à l'auteur
 d'origine, ni à Nintendo, Creatures, GAME FREAK ou The Pokémon Company.
 
-- **Jouer** : https://tominouspizza.github.io/mon-pokesurvivor/ ou double-clic sur `index.html`.
+- **Jouer** : https://pokesurvivorisen.github.io/ ou double-clic sur `index.html`.
 - Ce fork ne contacte aucun serveur de l'auteur d'origine. Il fonctionne en mode local
   (sauvegarde dans le navigateur) tant qu'aucun Firebase n'est configuré dans
   `js/data/fork-config.js`. Hébergement et Firebase : `docs/HEBERGEMENT.md`.

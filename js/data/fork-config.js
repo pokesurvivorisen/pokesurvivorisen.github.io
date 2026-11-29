@@ -84,6 +84,9 @@ G.FORK = {
     events: true,
     // Boss et légendaires des failles : attaques variées en rotation selon leur type, et un
     // pattern de plus en rage (js/data/boss-patterns.js) ; false = les attaques d'origine.
-    bossPatterns: true
+    bossPatterns: true,
+    // Arènes des failles plus grandes (18 à 24 cases de rayon) avec couverts, herbes et pièges
+    // selon leur type (js/data/biomes.js : G.ARENA_CFG) ; false = l'arène d'origine (11 cases).
+    bigArenas: true
   }
 };

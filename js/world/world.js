@@ -131,6 +131,12 @@ G.World = (() => {
    */
   function arenaSafe(tx, ty) {
     const lx = tx - arena.tx, ly = ty - arena.ty;
+    // FORK (grande arène décorée) : le centre, les deux points d'arrivée et le couloir entre eux.
+    if (arena.decor) {
+      const s = arena.spawnY, A = G.ARENA_CFG;
+      return (Math.abs(lx) <= 1.5 && ly >= -s - 3 && ly <= s + 2) || Math.hypot(lx, ly) < A.safe ||
+             Math.hypot(lx, ly - s) < 3 || Math.hypot(lx, ly + s + 0.5) < 3.5;
+    }
     return (Math.abs(lx) <= 2 && ly >= -6 && ly <= 5) || Math.hypot(lx, ly) < 2.5 ||
            (arena.th.clear > 0 && Math.hypot(lx, ly + 5) < arena.th.clear);
   }
@@ -208,6 +214,11 @@ G.World = (() => {
       const ad = arenaDist(tx, ty);
       if (ad < arena_outer() + 2) {
         if (!arena || ad >= arena.r - 1.2 || arenaSafe(tx, ty)) continue;
+        if (arena.decor) {                       // FORK : couverts, herbes et pièges (data/biomes.js : G.ARENA_CFG)
+          const p = arenaDecor(tx, ty, open, ad);
+          if (p) { c.props.push(p); if (p.solid) c.propAt.set(tx + ',' + ty, p); }
+          continue;
+        }
         const pr = arena.th.props, hh = H(tx, ty, seed + 777);
         let at = null;
         if (open && hh < (pr.tree || 0)) at = 'tree';
@@ -241,6 +252,38 @@ G.World = (() => {
     }
   }
 
+  /*
+   * FORK : décor d'une grande arène de faille. Au plus un couvert par carré de 3×3 cases
+   * (jamais collé au mur ni dans les zones libres), des herbes, et 1 ou 2 pièges posés
+   * d'avance (arena.trapAt). Tout dépend de la position : chaque joueur voit le même.
+   */
+  function arenaDecor(tx, ty, open, ad) {
+    const D = arena.decor;
+    const tk = arena.trapAt && arena.trapAt.get(tx + ',' + ty);
+    if (tk != null) return makeProp('trap', tx, ty, tk);
+    if (open && D.cover && ad < arena.r - 2.5) {
+      const gx = Math.floor(tx / 3), gy = Math.floor(ty / 3);
+      const ix = gx * 3 + Math.floor(H(gx, gy, seed + 61) * 3), iy = gy * 3 + Math.floor(H(gx, gy, seed + 62) * 3);
+      if (tx === ix && ty === iy && H(gx, gy, seed + 63) < (D.coverD || 0)) {
+        return makeProp(D.cover, tx, ty, D.cover === 'pillar' && H(tx, ty, seed + 64) < 0.3 ? 1 : 0);
+      }
+    }
+    if (H(tx, ty, seed + 777) > 1 - (D.grass || 0)) return makeProp('grass', tx, ty);
+    return null;
+  }
+
+  /** FORK : cases des pièges d'une grande arène (même tirage chez tout le monde). */
+  function arenaTraps(a) {
+    const out = new Map(), D = a.decor;
+    for (let i = 0, tries = 0; out.size < (D.traps || 0) && tries < 40; tries++, i++) {
+      const ang = H(i, a.tx, 91) * 6.2832, d = a.r * (0.4 + 0.3 * H(i, a.ty, 92));
+      const tx = Math.round(a.tx + Math.cos(ang) * d), ty = Math.round(a.ty + Math.sin(ang) * d);
+      if (arenaSafe(tx, ty) || terrainRaw(tx, ty) !== FLOOR) continue;
+      out.set(tx + ',' + ty, D.trap != null ? D.trap : Math.floor(H(i, a.tx + a.ty, 93) * 3));
+    }
+    return out;
+  }
+
   const PROP = {
     tree:  { solid: true,  hp: Infinity, r: 13 },
     rock:  { solid: true,  hp: 34,       r: 12 },
@@ -249,7 +292,10 @@ G.World = (() => {
     altar:    { solid: true,  hp: Infinity, r: 9 },
     spring:   { solid: false, hp: Infinity, r: 22, flat: true },
     bigchest: { solid: true,  hp: Infinity, r: 14 },
-    trap:     { solid: false, hp: Infinity, r: 9, flat: true }
+    trap:     { solid: false, hp: Infinity, r: 9, flat: true },
+    // FORK : couverts des arènes de faille (data/biomes.js : G.ARENA_CFG)
+    pillar:   { solid: true,  hp: Infinity, r: 12 },
+    crystal:  { solid: true,  hp: Infinity, r: 13 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -578,7 +624,7 @@ G.World = (() => {
                   : p.type === 'rock' ? (p.hp < p.maxHp * 0.5 ? 1 : 0)
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
-                  : p.type === 'trap' ? p.kind : 0;
+                  : p.type === 'trap' || p.type === 'pillar' ? p.kind : 0;
     const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
     const w = img.width * P, h = img.height * P;
     if (p.flat) {
@@ -701,12 +747,14 @@ G.World = (() => {
       arena = a;
       if (!a) return;
       a.th = G.Tiles.ARENA_THEMES[a.type] || G.Tiles.ARENA_THEMES.normal;
+      if (a.decor) a.decor = Object.assign({}, G.ARENA_CFG.types[a.type] || {});   // FORK : décor de la grande arène
       // Olvida los chunks de esa zona (si se hubieran generado antes).
       const R = a.r + 9;
       for (const k of [...data.keys(), ...images.keys()]) {
         const [cx, cy] = k.split(',').map(Number);
         if (Math.abs(cx * N + N / 2 - a.tx) < R + N && Math.abs(cy * N + N / 2 - a.ty) < R + N) { data.delete(k); images.delete(k); }
       }
+      if (a.decor) a.trapAt = arenaTraps(a);
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
     /** Biome imposé (null = régions) : ce que la faille garde pour le remettre en sortant. */

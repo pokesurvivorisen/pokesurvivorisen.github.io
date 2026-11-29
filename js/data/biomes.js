@@ -114,3 +114,41 @@ G.BIOME_DEFS = [
     weather: { sand: 3, sun: 2, fog: 1.5 }, music: 'cave',
     types: { psychic: 2.2, ghost: 2, rock: 1.6, ground: 1.4, dragon: 1.3 } }
 ];
+
+/* ---- Arènes des failles (FORK) ----
+ * Interrupteur : G.FORK.features.bigArenas (false = l'arène d'origine, 11 cases de rayon, sans décor).
+ * Le terrain de chaque arène (palette, liquide, flaques, colonnes 2×2, météo) reste dans
+ * G.Tiles.ARENA_THEMES (js/world/tiles.js) ; ici : la taille et le décor posé dessus.
+ *   r        rayon en cases (1 case = 32 px ; l'écran fait ~40 cases de large)
+ *   cover    décor qui sert de couvert (bloque les déplacements et les tirs) :
+ *            'pillar' colonne · 'crystal' cristaux · 'rock' rocher (se casse) · 'tree' arbre
+ *   coverD   part des carrés de 3×3 cases qui reçoivent un couvert
+ *   grass    densité d'herbes hautes (ne bloquent pas)
+ *   traps    pièges d'arène (0 à 2) ; trap : 0 poison · 1 glu · 2 explosion (sinon au hasard)
+ * Les arènes du duel (js/data/duel.js) et d'Arceus (systems/judgment.js) ne changent pas.
+ */
+G.ARENA_CFG = {
+  r: 20,             // rayon par défaut
+  spawnK: 0.3,       // les joueurs arrivent à r × spawnK cases au sud du centre, le légendaire autant au nord
+  safe: 3.5,         // rayon (cases) toujours libre au centre (et autour des points d'arrivée : 3)
+  types: {
+    normal:   { r: 20, cover: 'pillar',  coverD: 0.22, grass: 0.06, traps: 1 },
+    fire:     { r: 20, cover: 'rock',    coverD: 0.22, traps: 2, trap: 2 },
+    water:    { r: 22, cover: 'crystal', coverD: 0.18, traps: 1, trap: 1 },
+    grass:    { r: 22, cover: 'tree',    coverD: 0.26, grass: 0.14, traps: 2, trap: 1 },
+    electric: { r: 19, cover: 'pillar',  coverD: 0.22, traps: 2, trap: 2 },
+    ice:      { r: 21, cover: 'crystal', coverD: 0.2, traps: 1, trap: 1 },
+    fighting: { r: 18, cover: 'pillar',  coverD: 0.26, traps: 1 },
+    poison:   { r: 21, cover: 'rock',    coverD: 0.18, grass: 0.04, traps: 2, trap: 0 },
+    ground:   { r: 22, cover: 'rock',    coverD: 0.26, traps: 1, trap: 2 },
+    flying:   { r: 24, cover: 'pillar',  coverD: 0.14, grass: 0.05, traps: 0 },
+    psychic:  { r: 19, cover: 'crystal', coverD: 0.22, traps: 1 },
+    bug:      { r: 22, cover: 'tree',    coverD: 0.22, grass: 0.14, traps: 2, trap: 1 },
+    rock:     { r: 20, cover: 'rock',    coverD: 0.3, traps: 1, trap: 2 },
+    ghost:    { r: 21, cover: 'pillar',  coverD: 0.2, grass: 0.04, traps: 1, trap: 0 },
+    dragon:   { r: 23, cover: 'crystal', coverD: 0.18, traps: 1, trap: 2 },
+    dark:     { r: 19, cover: 'pillar',  coverD: 0.24, traps: 2 },
+    steel:    { r: 19, cover: 'pillar',  coverD: 0.26, traps: 1, trap: 2 },
+    fairy:    { r: 21, cover: 'crystal', coverD: 0.18, grass: 0.1, traps: 1, trap: 1 }
+  }
+};

@@ -492,6 +492,30 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    /** FORK : colonne de pierre (couvert des arènes). variante 1 = colonne brisée. */
+    pillar(B, variant) {
+      const P = Pix(18, 38);
+      const R = B.rock.map(h => pack(h)), W = pack(B.wallFaceDark || '#202228');
+      const top = variant === 1 ? 10 : 4;
+      for (let y = 32; y <= 37; y++) for (let x = 1; x <= 16; x++) P.set(x, y, R[y === 32 ? 2 : y >= 36 ? 0 : 1]);
+      for (let y = top + 3; y <= 31; y++) for (let x = 4; x <= 13; x++) {
+        let c = x <= 5 ? R[2] : x >= 12 ? R[0] : R[1];
+        if (x === 7 || x === 10) c = R[0];
+        if (H(x, y, 71 + variant) < 0.07) c = W;
+        P.set(x, y, c);
+      }
+      if (variant === 1) {
+        // Haut cassé en dents de scie.
+        for (let x = 4; x <= 13; x++) { const h = top + Math.floor(H(x, 3, 72) * 4); for (let y = h; y < top + 3; y++) P.set(x, y, R[1]); P.set(x, h, R[2]); }
+        P.set(15, 31, R[1]); P.set(16, 31, R[0]); P.set(2, 31, R[1]);
+      } else {
+        for (let y = top; y <= top + 2; y++) for (let x = 2; x <= 15; x++) P.set(x, y, R[y === top ? 2 : 1]);
+        for (let x = 3; x <= 14; x++) P.set(x, top - 1, R[2]);
+      }
+      outline(P, pack('#15161b'));
+      return P.canvas();
+    },
+
     // ---------- objetos interactivos ----------
 
     /** Altar de poder. variante = efecto*2 + (usado ? 1 : 0). */

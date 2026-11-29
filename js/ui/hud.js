@@ -131,6 +131,9 @@ G.HUD = (() => {
       ctx.fillText(txt, x0 + 32, y0 + 17);
     }
 
+    // FORK : minimap, sous la météo (ui/minimap.js).
+    G.Minimap.draw(ctx, w, h, pl, touch, sa);
+
     // ---------- barra del jefe ----------
     const boss = G.EnemyMgr.all().find(e => e.boss && !e.dead);
     if (boss) {

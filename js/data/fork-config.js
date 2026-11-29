@@ -58,11 +58,20 @@ G.FORK = {
     promoCodes: true,
     // Bouton « Nouveautés » en haut (liste des changements, js/data/changelog.js).
     news: false,
+    // Bouton « Enregistrer » en haut. Inutile avec la sauvegarde automatique (autoSave) :
+    // il revient de lui-même si autoSave vaut 0.
+    saveButton: false,
     // Missions permanentes à paliers dans l'écran Missions (js/data/missions.js : permanent).
     permMissions: true,
     // Liens gagnés dans les failles : nombre max d'attaques réunies dans un même
     // emplacement, qui partent ensemble (le jeu d'origine : 4).
     bondMax: 6,
+    // Minimap en haut à droite pendant la partie (js/ui/minimap.js) ; false = aucune.
+    //   range      cases visibles de chaque côté du joueur (1 case = 32 px ; l'écran en fait ~24 de large)
+    //   size       côté en pixels (sizeTouch : sur mobile)
+    //   step       cases parcourues avant de recalculer le fond
+    //   alpha      opacité du terrain
+    minimap: { range: 40, size: 150, sizeTouch: 110, step: 3, alpha: 0.85 },
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' }

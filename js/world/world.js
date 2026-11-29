@@ -694,6 +694,7 @@ G.World = (() => {
     TS, CW, reset, setBiome, rotationBiome, biomeName, liquidKind, liquidEffect, walkable, spatial,
     kindAt, isWall, isLiquid, isFree, collide, projectileBlock, propsInCircle, nearestBreakable,
     damageProp, breakAt, specialsNear, update,
+    terrainAt, tileBiome,                    // FORK : minimap (ui/minimap.js)
     breakProp(p) { if (!broken.has(p.tx + ',' + p.ty)) destroyProp(p); },
     /** Arena de la grieta: { tx, ty, r } (en tiles) o null. */
     setArena(a) {

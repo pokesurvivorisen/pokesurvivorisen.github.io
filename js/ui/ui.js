@@ -36,14 +36,17 @@ G.UI = (() => {
     // Punto de sincronización: verde = guardado en la nube, amarillo = hay cambios
     // sin subir (sólo se suben con Guardar, desde el 20-10-2026), rojo = sin conexión.
     const st = G.DB.guest ? 'guest' : G.DB.syncState;
-    const TIP = { ok: 'Guardado en la nube', syncing: 'Guardando…', pending: 'Sin guardar en la nube: pulsa Guardar',
-                  offline: 'Sin conexión: pulsa Guardar cuando vuelva', local: 'Guardado sólo en este navegador', guest: 'Invitado: no se guarda' };
+    const TIP = { ok: 'Guardado en la nube', syncing: 'Guardando…', pending: manualSave() ? 'Sin guardar en la nube: pulsa Guardar' : 'Se guarda solo en la nube en unos segundos',
+                  offline: manualSave() ? 'Sin conexión: pulsa Guardar cuando vuelva' : 'Sin conexión: se guardará en cuanto vuelva', local: 'Guardado sólo en este navegador', guest: 'Invitado: no se guarda' };
     $('user-pill').innerHTML = G.Icons.html(G.DB.guest ? 'user' : 'crown', 18) + ' <span translate="no">' + (G.DB.guest ? G.T('Invitado') : (G.DB.user || '')) + '</span>' +
       `<i class="sync ${st}" title="${TIP[st] || ''}"></i>`;
     $('user-pill').title = TIP[st] || '';
     // Botón Guardar: sólo con cuenta en la nube (en local ya se guarda al momento).
     const sb = $('btn-save');
-    sb.classList.toggle('hidden', G.DB.guest || G.DB.mode !== 'cloud');  }
+    sb.classList.toggle('hidden', !manualSave() || G.DB.guest || G.DB.mode !== 'cloud');  }
+
+  // FORK : bouton Enregistrer seulement s'il est activé ou sans sauvegarde automatique.
+  function manualSave() { return !!G.FORK.features.saveButton || !(G.FORK.autoSave > 0); }
 
   let toastEl = null, toastT = 0;
   function toast(msg, ms = 2200) {

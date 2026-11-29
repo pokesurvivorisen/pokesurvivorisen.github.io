@@ -1182,5 +1182,8 @@ G.I18n.add({
   "No se renuevan: cada nivel da un premio mayor": "They never refresh: each tier gives a bigger reward",
   "Completa {x} misiones diarias o semanales": "Complete {x} daily or weekly missions",
   "Misiones permanentes: siempre están en la pantalla de Misiones y no se renuevan. Cada una tiene 5 niveles con premios cada vez mayores (tickets ×10, muchas monedas y un Ticket Legendario en el último).": "Permanent missions: always on the Missions screen and never refresh. Each has 5 tiers with bigger and bigger rewards (×10 tickets, lots of coins and a Legendary Ticket on the last one).",
-  "Vínculos de las grietas: ahora se pueden juntar hasta 6 movimientos en un mismo hueco (antes 4), y se lanzan todos a la vez.": "Rift bonds: you can now link up to 6 moves in the same slot (was 4), and they all fire at once."
+  "Vínculos de las grietas: ahora se pueden juntar hasta 6 movimientos en un mismo hueco (antes 4), y se lanzan todos a la vez.": "Rift bonds: you can now link up to 6 moves in the same slot (was 4), and they all fire at once.",
+  "Se guarda solo en la nube en unos segundos": "Saving to the cloud automatically in a few seconds",
+  "Minimapa arriba a la derecha desde el principio de la partida: el terreno de alrededor con los colores de cada bioma, lo que ves en pantalla, tus compañeros, los enemigos, los jefes, la grieta y los altares, manantiales y cofres con candado.": "Minimap at the top right from the start of every run: the surrounding terrain in each biome's colours, what you see on screen, your teammates, enemies, bosses, the rift and the altars, springs and locked chests.",
+  "Se quita el botón Guardar: la partida se sube sola a la nube unos segundos después de cada cambio y al cerrar el juego.": "The Save button is gone: your game uploads to the cloud by itself a few seconds after each change and when you close the game."
 });

@@ -745,16 +745,18 @@ G.EventEngine = (() => {
     if (def.mech === 'egg' && c.obj.hp != null) goal += ' · ' + Math.round(c.obj.hp) + ' %';
     if (def.mech === 'shop') goal += ' · ' + pl.coins;
     const head = G.T(def.name).toUpperCase() + ' · ' + left + ' s';
+    // Écran bas (téléphone couché) : plus haut, pour ne pas passer sous les bannières (30 % de la hauteur).
+    const y0 = h < 480 ? (G.EnemyMgr.bossAlive() ? 96 : 76) : 112;
     ctx.save();
     ctx.textAlign = 'center';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
     ctx.font = F(800, 12);
-    G.I18n.rawCanvas(ctx, 'strokeText', head, w / 2, 112);
-    ctx.fillStyle = col; G.I18n.rawCanvas(ctx, 'fillText', head, w / 2, 112);
+    G.I18n.rawCanvas(ctx, 'strokeText', head, w / 2, y0);
+    ctx.fillStyle = col; G.I18n.rawCanvas(ctx, 'fillText', head, w / 2, y0);
     if (goal) {
       ctx.font = F(700, 10);
-      G.I18n.rawCanvas(ctx, 'strokeText', goal, w / 2, 126);
-      ctx.fillStyle = '#e6ecff'; G.I18n.rawCanvas(ctx, 'fillText', goal, w / 2, 126);
+      G.I18n.rawCanvas(ctx, 'strokeText', goal, w / 2, y0 + 14);
+      ctx.fillStyle = '#e6ecff'; G.I18n.rawCanvas(ctx, 'fillText', goal, w / 2, y0 + 14);
     }
     ctx.restore();
     const arrow = (x, y, label) => G.Events.edgeArrow(ctx, w, h, G.Camera, x, y, col, label, F);

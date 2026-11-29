@@ -29,10 +29,13 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | --- | --- |
 | Interrupteurs des nouveautés | `js/data/fork-config.js` |
 | Biome | `js/data/biomes.js` (palette, liquide, terrain, apparitions, météo, musique) |
+| Décor d'un biome | `js/data/biomes.js` (`decor` cuit dans le sol, `cover` = décors hauts, `G.DECOR_KINDS`) ; dessin : `world/tiles.js` (`DECOR`, `PAINT`) ; collision : `PROP` dans `world/world.js` |
+| Arène de faille (taille, décor) | `js/data/biomes.js` (`G.ARENA_CFG`) ; terrain et palette : `ARENA_THEMES` dans `world/tiles.js` |
 | Tickets, chances du gacha, casino | `js/data/economy.js` (Casino Rocket : valeurs de l'original, chaque jeu rend < 90 % en moyenne ; code repris d'un port MIT, voir `LICENSE-THIRD-PARTY.md`) |
 | Duel 1 contre 1 (valeurs) | `js/data/duel.js` (logique : `js/systems/duel.js`, choix des attaques : `js/ui/duel-ui.js`) |
 | Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
-| Événement | `js/data/events.js` (moteur : `systems/event-engine.js`) |
+| Événement | `js/data/events.js` (moteur : `systems/event-engine.js`, une `mech` existante ou une entrée de plus dans `MECH`) |
+| Attaque de boss | `js/data/boss-patterns.js` (code : `patStart`/`patTick` dans `entities/enemy.js` ; alerte au sol : `systems/hazards.js`, à envoyer dans `'hz'`) |
 | Move | `js/data/moves.js` (un nouveau `kind` = son code dans `systems/combat.js`) |
 | Statut | `js/data/status.js` (+ `systems/status.js`) |
 | Affixe d'élite | `js/data/affixes.js` |

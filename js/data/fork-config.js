@@ -81,6 +81,9 @@ G.FORK = {
     // Petits événements de partie (gang de Miaouss, ruée de Tauros, œuf à défendre...) :
     // données dans js/data/events.js, moteur dans js/systems/event-engine.js. Les événements
     // d'origine (horde, heure dorée, Pokémon perdu, voleur) tournent toujours à côté.
-    events: true
+    events: true,
+    // Boss et légendaires des failles : attaques variées en rotation selon leur type, et un
+    // pattern de plus en rage (js/data/boss-patterns.js) ; false = les attaques d'origine.
+    bossPatterns: true
   }
 };

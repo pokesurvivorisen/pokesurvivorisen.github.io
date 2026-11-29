@@ -508,12 +508,36 @@
       const far = this.behavior === 'ranged';
       this.ai = { melee, ranged, farLike: far ? 0.65 : 0.35, mode: far ? 'far' : 'close', modeT: G.U.rand(6, 8),
                   cd: 1.6, cast: null, fury: false, side: Math.random() < 0.5 ? -1 : 1 };
+      // FORK (data/boss-patterns.js) : une attaque d'origine + des patterns de ses types, en rotation.
+      // (Pas pour les légendaires de la Sentence d'Arceus.)
+      const BP = G.FORK.features.bossPatterns && !this.judge && G.BOSS_PATTERNS;
+      if (BP) {
+        const pool = [];
+        for (const t of T) for (const id of ((BP.types[t] || {}).pool || [])) if (BP.lib[id] && !pool.includes(id)) pool.push(id);
+        const picks = [];
+        for (let i = 0; pool.length && picks.length < BP.cfg.picks; i++) {
+          picks.push(pool.splice(Math.floor(G.U.hash(this.dex, 41 + i, 7) * pool.length) % pool.length, 1)[0]);
+        }
+        this.ai.ranged = [pref].concat(picks);
+        const rg = (BP.types[this.atkType] || {}).rage;
+        this.ai.rage = rg && BP.lib[rg] && !this.ai.ranged.includes(rg) ? rg : pool[0] || null;
+        this.ai.rot = G.U.shuffle ? G.U.shuffle(this.ai.ranged.slice()) : this.ai.ranged.slice().sort(() => Math.random() - 0.5);
+        this.ai.ri = 0;
+      }
+    }
+
+    /** FORK : la prochaine attaque à distance (rotation si patterns, sinon au hasard comme avant). */
+    nextRanged() {
+      const ai = this.ai;
+      if (!ai.rot) return G.U.pick(ai.ranged);
+      if (ai.ri >= ai.rot.length) { ai.ri = 0; ai.rot.sort(() => Math.random() - 0.5); }
+      return ai.rot[ai.ri++];
     }
 
     bossMove(dt, pl, dist, dx, dy, spd) {
       if (!this.ai) this.bossInit();
       const ai = this.ai;
-      if (!ai.fury && this.hp < this.maxHp * 0.5) this.enrage();
+      if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
       const k = ai.fury ? 1.25 : 1;
       if (ai.cast) return this.bossCast(dt, pl);
       ai.modeT -= dt; ai.cd -= dt * k;
@@ -534,9 +558,9 @@
         if (ai.mode === 'close') {
           const ok = ai.melee.filter(m => m === 'slam' ? dist < 125 : dist < 320);
           // De vez en cuando, aunque esté cerca, también dispara.
-          id = ok.length && Math.random() < 0.8 ? G.U.pick(ok) : dist < 480 ? G.U.pick(ai.ranged) : null;
+          id = ok.length && Math.random() < 0.8 ? G.U.pick(ok) : dist < 480 ? this.nextRanged() : null;
         } else {
-          id = dist < 115 ? 'slam' : dist < 430 ? G.U.pick(ai.ranged) : null;
+          id = dist < 115 ? 'slam' : dist < 430 ? this.nextRanged() : null;
         }
         if (id) this.bossStart(id, pl);
       }
@@ -545,6 +569,8 @@
 
     enrage() {
       this.ai.fury = true;
+      // FORK : un pattern de plus dans la rotation (celui de son type), mélangée à nouveau.
+      if (this.ai.rot && this.ai.rage) { this.ai.rot.push(this.ai.rage); this.ai.rage = null; this.ai.ri = this.ai.rot.length; }
       this.spd *= 1.15;
       if (!this.judge) G.Spawner.say('¡' + this.name + ' se ha enfurecido!', 2.4);
       G.FX.ring(this.x, this.y, this.r, this.r * 5, '#ff4a4a', 0.6, 5);
@@ -553,6 +579,7 @@
     }
 
     bossStart(id, pl) {
+      if (G.BOSS_PATTERNS && G.BOSS_PATTERNS.lib[id]) { this.patStart(id, pl); return; }   // FORK
       const ai = this.ai, f = ai.fury ? 0.8 : 1, type = this.atkType;
       const col = G.U.TYPE_COLOR[type] || '#ff7a9e';
       const ang = Math.atan2(pl.y - this.y, pl.x - this.x);
@@ -605,6 +632,7 @@
 
     bossCast(dt, pl) {
       const ai = this.ai, c = ai.cast;
+      if (c.pat) return this.patTick(dt, pl);              // FORK : patterns (data/boss-patterns.js)
       c.t += dt;
       if (c.id === 'dash' && c.t >= c.wind) {
         if (!c.go) { c.go = true; this.anim.play('Attack', { speed: 1.6 }); }
@@ -626,8 +654,222 @@
     bossEnd() {
       const ai = this.ai;
       ai.cast = null;
-      ai.cd = G.U.rand(1.3, 2.0);
+      ai.cd = G.U.rand(1.3, 2.0) * (ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1);   // (FORK : más rápido enfurecido)
       if (ai.fury && Math.random() < 0.35) ai.cd = 0.3;    // encadena otro
+      return [0, 0, 'Idle'];
+    }
+
+    // ---------------- FORK : patterns de boss (data/boss-patterns.js) ----------------
+    // Tout se décide ici, chez l'hôte : les alertes partent par G.Hazards ('hz') et les
+    // projectiles par enemyShot ('es') ; les invités voient la même chose.
+
+    patStart(id, pl) {
+      const B = G.BOSS_PATTERNS, ai = this.ai, f = ai.fury ? 0.8 : 1, type = this.atkType;
+      const gr = ((B.types[type] || {}).ground) || {};
+      const P = Object.assign({}, B.lib[id], B.lib[id].zone ? gr : {});
+      const col = (B.lib[id].zone && gr.color) || G.U.TYPE_COLOR[type] || '#ff7a9e';
+      const ang = Math.atan2(pl.y - this.y, pl.x - this.x);
+      const dmg = (P.base === 'hit' ? this.dmg : this.shotDmg()) * (P.dmg || 1);
+      const c = ai.cast = { id, pat: P, t: 0, wind: (P.wind || 0.5) * f, end: 0, ang, col, type, dmg, k: 0, acc: 0 };
+      const rage = (k, v) => (ai.fury && P[k] != null ? P[k] : v);
+      const charge = () => { this.anim.play('Charge', { speed: 1.3 }); G.FX.ring(this.x, this.y, this.r, this.r * 2.6, col, c.wind, 2); };
+      switch (P.kind) {
+        case 'ring': charge(); c.end = c.wind + 0.3; break;
+        case 'spiral': charge(); c.arms = rage('rageArms', P.arms); c.end = c.wind + P.dur + 0.2; break;
+        case 'sweep': {
+          charge();
+          c.shots = rage('rageShots', P.shots);
+          // Les deux bords de l'éventail, au sol, pendant la charge.
+          for (const s of [-1, 1]) this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: ang + s * P.arc / 2, len: 300, w: 10, delay: c.wind, dmg: 0, type, color: col, nohit: true });
+          c.end = c.wind + c.shots * P.every + 0.3;
+          break;
+        }
+        case 'laser': {
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          // Il commence un peu à côté du joueur et balaie vers lui (et au-delà).
+          this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: ang - dir * 0.6, len: P.len, w: P.w, delay: c.wind, dmg, type, color: col,
+                        spin: dir * P.spin * (ai.fury ? 1.25 : 1), active: P.active });
+          this.anim.play('Charge', { speed: 1.1 });
+          c.end = c.wind + P.active + 0.2;
+          break;
+        }
+        case 'trail':
+          this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: ang, len: P.len + this.r, w: this.r * 2 + 16, delay: c.wind + P.dur, dmg, type, color: col });
+          this.anim.play('Charge', { speed: 1.3 });
+          c.end = c.wind + P.dur + 0.3;
+          break;
+        case 'quake': {
+          const n = rage('rageRings', P.rings);
+          this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.step * 0.6, delay: c.wind, dmg, type, color: col });
+          for (let i = 1; i <= n; i++) {
+            const r0 = i * P.step;
+            this.hazard({ kind: 'ring', x: this.x, y: this.y, r0, r: r0 + P.width, delay: c.wind + i * P.every, dmg, type, color: col });
+          }
+          this.anim.play('Charge', { speed: 1.2 });
+          c.end = c.wind + n * P.every + 0.3;
+          break;
+        }
+        case 'rain': {
+          const n = rage('rageN', P.n);
+          for (let i = 0; i < n; i++) {
+            const a = i ? Math.random() * 6.2832 : 0, d = i ? G.U.rand(40, P.spread) : 0;
+            this.patZone(c, pl.x + Math.cos(a) * d, pl.y + Math.sin(a) * d * 0.8, P.r, P.delay + i * 0.1);
+          }
+          this.anim.play('Shoot');
+          c.end = c.wind + 0.2;
+          break;
+        }
+        case 'stalker': c.left = rage('rageN', P.n); c.next = c.wind; c.end = c.wind + c.left * P.every + 0.3; this.anim.play('Charge'); break;
+        case 'summon': {
+          c.spots = [];
+          for (let i = 0, n = rage('rageN', P.n); i < n; i++) {
+            const a = i / n * 6.2832 + Math.random() * 0.5, x = this.x + Math.cos(a) * P.dist, y = this.y + Math.sin(a) * P.dist * 0.8;
+            c.spots.push([x, y]);
+            this.hazard({ kind: 'zone', x, y, r: 22, delay: P.warn, dmg: 0, type, color: '#c47bff', nohit: true });
+          }
+          this.anim.play('Charge'); G.FX.ring(this.x, this.y, 8, 60, '#c47bff', P.warn, 3);
+          c.end = P.warn + 0.3;
+          break;
+        }
+        case 'teleport': {
+          // Réapparition annoncée près du joueur, sur une case libre (dans l'arène si on y est).
+          let dest = null;
+          for (let i = 0; i < 12 && !dest; i++) {
+            const a = Math.random() * 6.2832, d = G.U.rand(P.dist[0], P.dist[1]);
+            const x = pl.x + Math.cos(a) * d, y = pl.y + Math.sin(a) * d * 0.85;
+            if (this.flying || G.World.isFree(x, y, this.r)) dest = [x, y];
+          }
+          if (!dest) { ai.cast = null; this.bossStart('slam', pl); return; }
+          c.dest = dest;
+          this.hazard({ kind: 'zone', x: dest[0], y: dest[1], r: P.r, delay: c.wind + P.vanish, dmg, type, color: col });
+          this.anim.play('Charge', { speed: 1.4 });
+          c.end = c.wind + P.vanish + 0.35;
+          break;
+        }
+        case 'wall': {
+          // Ligne perpendiculaire à la direction du joueur, avec un trou : on la voit au sol pendant la charge.
+          const n = P.n, g0 = 2 + Math.floor(Math.random() * (n - P.gap - 3));
+          const px = -Math.sin(ang), py = Math.cos(ang), d0 = this.r + 20;
+          c.wall = { g0, n, px, py, ox: this.x + Math.cos(ang) * d0, oy: this.y + Math.sin(ang) * d0 };
+          const seg = (a, b) => {
+            const off = ((a + b) / 2 - (n - 1) / 2) * P.spacing, len = (b - a + 1) * P.spacing;
+            const cx = c.wall.ox + px * off, cy = c.wall.oy + py * off;
+            this.hazard({ kind: 'beam', x: cx - px * len / 2, y: cy - py * len / 2, angle: Math.atan2(py, px), len, w: 14, delay: c.wind, dmg: 0, type, color: col, nohit: true });
+          };
+          seg(0, g0 - 1); seg(g0 + P.gap, n - 1);
+          charge();
+          c.end = c.wind + 0.3;
+          break;
+        }
+      }
+    }
+
+    /** Zone d'un pattern, avec la variante de sol de son type (reste, ralentit). */
+    patZone(c, x, y, r, delay) {
+      const P = c.pat, stay = P.stay;
+      this.hazard({ kind: 'zone', x, y, r, delay, dmg: c.dmg, type: c.type, color: c.col,
+                    stay, slow: !!P.slow, sdmg: stay ? c.dmg * (P.sdmg != null ? P.sdmg : G.BOSS_PATTERNS.cfg.sdmg) : 0 });
+    }
+
+    /** Un projectile de boss dans la direction a (k = × dégâts du tir, sp = vitesse). */
+    shot1(a, k = 1, sp = 190, x = this.x, y = this.y) {
+      const type = this.atkType;
+      const s = G.Projectiles.spawn({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg: this.shotDmg() * k, r: 7, life: 2.8,
+                                      friendly: false, color: '#ff7a9e', mtype: type, cat: this.cat, vis: G.VFX.forType(type) });
+      if (G.Coop.isHost) G.Coop.enemyShot(s, type);
+    }
+
+    patTick(dt, pl) {
+      const ai = this.ai, c = ai.cast, P = c.pat;
+      c.t += dt;
+      const on = c.t >= c.wind;
+      switch (P.kind) {
+        case 'ring':
+          if (on && !c.fired) {
+            c.fired = true;
+            const n = ai.fury ? P.rageN : P.n;
+            for (let i = 0; i < n; i++) this.shot1(c.ang + i / n * 6.2832, P.dmg, P.speed);
+            this.anim.play('Shoot');
+          }
+          break;
+        case 'spiral':
+          if (on && c.t < c.wind + P.dur) {
+            c.acc += dt;
+            while (c.acc >= P.rate) {
+              c.acc -= P.rate; c.k++;
+              for (let a = 0; a < c.arms; a++) this.shot1(c.ang + c.k * P.step + a * 6.2832 / c.arms, P.dmg, P.speed);
+            }
+            if (!c.go) { c.go = true; this.anim.play('Shoot'); }
+          }
+          break;
+        case 'sweep':
+          while (on && c.k < c.shots && c.t >= c.wind + c.k * P.every) {
+            this.shot1(c.ang - P.arc / 2 + P.arc * c.k / Math.max(1, c.shots - 1), P.dmg, P.speed);
+            c.k++;
+          }
+          if (on && !c.go) { c.go = true; this.anim.play('Shoot'); }
+          break;
+        case 'trail':
+          if (on && c.t < c.wind + P.dur) {
+            if (!c.go) { c.go = true; this.anim.play('Attack', { speed: 1.6 }); }
+            const sp = P.len / P.dur;
+            c.dist = (c.dist || 0) + sp * dt;
+            while (c.dist >= c.k * P.every) { this.patZone(c, this.x, this.y, P.r, 0.35); c.k++; }
+            return [Math.cos(c.ang) * sp, Math.sin(c.ang) * sp, 'Walk'];
+          }
+          break;
+        case 'quake':
+          if (on && !c.go) { c.go = true; this.anim.play('Attack', { speed: 1.4 }); if (G.Camera.sees(this.x, this.y, 200)) G.Camera.kick(0.5); }
+          break;
+        case 'stalker':
+          if (c.left > 0 && c.t >= c.next) {
+            c.left--; c.next = c.t + P.every;
+            this.patZone(c, pl.x, pl.y, P.r, P.delay);
+          }
+          break;
+        case 'summon':
+          if (c.t >= P.warn && !c.fired) {
+            c.fired = true;
+            if (G.EnemyMgr.count < G.Spawner.CAP + 15) {
+              const bag = G.Enemies.bagAt(G.Game.st.time);
+              const same = bag.filter(d => ((G.DEX_BY[d.dex] || {}).types || []).some(t => this.types.includes(t)));
+              const list = same.length ? same : bag;
+              for (const [x, y] of c.spots) {
+                const e = G.Spawner.spawnAt(G.U.pick(list), x, y);
+                G.FX.burst(e.x, e.y - 8, '#c47bff', 8, 90);
+              }
+            }
+            this.anim.play('Attack');
+          }
+          break;
+        case 'teleport':
+          if (on && !c.gone) {
+            c.gone = true; this.hidden = true;
+            G.FX.burst(this.x, this.y - this.bodyH * 0.5, c.col, 18, 160);
+            G.FX.ring(this.x, this.y, this.r, this.r * 3, c.col, 0.4, 4);
+            if (G.Coop.isHost) G.Coop.broadcast(['fxr', Math.round(this.x), Math.round(this.y), Math.round(this.r * 3), c.col]);
+          }
+          if (c.gone && !c.back && c.t >= c.wind + P.vanish) {
+            c.back = true; this.hidden = false;
+            this.x = c.dest[0]; this.y = c.dest[1];
+            G.FX.burst(this.x, this.y - this.bodyH * 0.5, c.col, 18, 160);
+            this.anim.play('Attack', { speed: 1.4 });
+          }
+          break;
+        case 'wall':
+          if (on && !c.fired) {
+            c.fired = true;
+            const W = c.wall;
+            for (let i = 0; i < W.n; i++) {
+              if (i >= W.g0 && i < W.g0 + P.gap) continue;
+              const off = (i - (W.n - 1) / 2) * P.spacing;
+              this.shot1(c.ang, P.dmg, P.speed, W.ox + W.px * off, W.oy + W.py * off);
+            }
+            this.anim.play('Shoot');
+          }
+          break;
+      }
+      if (c.t >= c.end) { this.hidden = false; return this.bossEnd(); }
       return [0, 0, 'Idle'];
     }
 
@@ -776,6 +1018,7 @@
     }
 
     draw(ctx) {
+      if (this.hidden && !this.dead) return;             // FORK : téléportation d'un boss
       const alpha = this.dead ? G.U.clamp(this.fade / 0.5, 0, 1) : 1;
       if (alpha <= 0) return;
 

@@ -62,10 +62,29 @@ G.Debug = (() => {
         ...(G.EVENT_DEFS || []).map(d => [d.id, () => G.EventEngine.debugStart(d.id)]),
         ['→ réussir', () => G.EventEngine.debugEnd(true)], ['→ rater', () => G.EventEngine.debugEnd(false)]
       ]],
+      // Patterns de boss (js/data/boss-patterns.js) : le boss en vie (ou un nouveau, posé à côté) le lance tout de suite.
+      ['Patterns de boss', [
+        ...Object.keys((G.BOSS_PATTERNS || {}).lib || {}).map(id => [id, () => bossPattern(id)]),
+        ['Boss à 45 % (rage)', () => { const b = bossNear(); b.hp = Math.min(b.hp, b.maxHp * 0.45); }]
+      ]],
       ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
       // Mode 'spatial' : téléporte dans la région la plus proche de ce biome ; 'rotation' : change la palette.
       ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.spatial() ? teleportTo(i) : G.World.setBiome(i)])]
     ];
+  }
+
+  /** Le boss en vie (hors coop invité), sinon un nouveau posé à 220 px du joueur. */
+  function bossNear() {
+    let b = G.EnemyMgr.all().find(e => e.boss && !e.dead && !e.remote);
+    if (!b) { b = G.Spawner.debugBoss(); const p = pl(); if (b) { b.x = p.x + 220; b.y = p.y - 40; } }
+    if (b && !b.ai) b.bossInit();
+    return b;
+  }
+  function bossPattern(id) {
+    const b = bossNear();
+    if (!b) return;
+    b.ai.cast = null; b.hidden = false;
+    b.bossStart(id, pl());
   }
 
   /** Téléporte le joueur au centre de la région la plus proche du biome bi (sur une case libre). */

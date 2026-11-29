@@ -1,0 +1,83 @@
+/* ============ boss-patterns.js — attaques variées des boss (données) ============
+ * FORK PokéSurvivor ISEN. Interrupteur : G.FORK.features.bossPatterns.
+ * Le code de chaque sorte d'attaque (`kind`) est dans js/entities/enemy.js
+ * (patStart / patTick) ; les alertes au sol dans js/systems/hazards.js.
+ *
+ * Chaque boss (et chaque légendaire des failles) garde ses attaques d'origine au corps à
+ * corps (Pisotón, Embestida ou Salto) et une de ses attaques à distance d'origine ; on y
+ * ajoute `cfg.picks` patterns tirés dans la liste de ses types (toujours les mêmes pour un
+ * même Pokémon). Il les enchaîne en ROTATION (mélangée), pas au hasard.
+ * Sous `cfg.rageAt` de sa vie, il enrage (comme avant) : sa rotation va plus vite
+ * (`cfg.rageCd`) et gagne le pattern `rage` de son type.
+ * Les légendaires de la Sentence d'Arceus (systems/judgment.js) n'en ont pas.
+ *
+ * Toutes les attaques sont annoncées (au sol, ou par un cercle de charge) : on peut
+ * toujours les esquiver. Dégâts : `dmg` × le tir du boss (base: 'shot', par défaut) ou
+ * × son coup au contact (base: 'hit'). Ces deux valeurs suivent déjà la difficulté
+ * (js/systems/difficulty.js) et le temps de jeu.
+ *
+ * ---- Bibliothèque (lib) : champs communs ----
+ *   kind     sorte d'attaque (voir plus bas)        wind   secondes de charge (annonce)
+ *   dmg      × les dégâts de base                   base   'shot' | 'hit'
+ *   zone     true = reçoit la variante de sol du type (types.*.ground)
+ *   rageN, rageArms, rageShots, rageRings : valeur une fois enragé
+ *
+ *   ring      anneau de n projectiles
+ *   spiral    spirale : `arms` bras, un tir toutes les `rate` s pendant `dur` s, qui tourne de `step` rad
+ *   sweep     éventail balayé : `shots` tirs sur `arc` rad, un toutes les `every` s
+ *   laser     rayon qui tourne de `spin` rad/s pendant `active` s (longueur len, largeur w)
+ *   trail     charge en ligne (len px en dur s) qui laisse une traînée de zones (r, tous les `every` px)
+ *   quake     onde de choc : `rings` anneaux concentriques de `width` px, espacés de `step` px et `every` s
+ *   rain      pluie de `n` zones (rayon r, alerte `delay` s) autour du joueur (dans `spread` px)
+ *   stalker   zone qui suit le joueur : n zones sous ses pieds, une toutes les `every` s
+ *   summon    invoque n sbires (du même type si possible), annoncés au sol `warn` s avant
+ *   teleport  disparaît `vanish` s et réapparaît à `dist` px du joueur (zone d'impact annoncée, rayon r)
+ *   wall      mur de n projectiles espacés de `spacing` px avec un trou de `gap` places
+ */
+G.BOSS_PATTERNS = {
+  cfg: {
+    picks: 3,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine)
+    rageAt: 0.5,       // part de vie sous laquelle il enrage (jeu d'origine : 0,5)
+    rageCd: 0.7,       // × attente entre deux attaques une fois enragé (plus petit = plus rapide)
+    stay: 3,           // durée par défaut d'une zone qui reste au sol (s)
+    sdmg: 0.2          // dégâts par demi-seconde dans une zone qui reste, × ceux de l'impact
+  },
+
+  lib: {
+    ring:     { kind: 'ring', wind: 0.7, n: 14, rageN: 18, dmg: 0.7, speed: 190 },
+    spiral:   { kind: 'spiral', wind: 0.6, dur: 2.0, rate: 0.12, arms: 2, rageArms: 3, step: 0.38, dmg: 0.5, speed: 170 },
+    sweep:    { kind: 'sweep', wind: 0.6, shots: 9, rageShots: 13, arc: 1.7, every: 0.07, dmg: 0.6, speed: 230 },
+    laser:    { kind: 'laser', wind: 1.2, active: 2.0, spin: 1.0, len: 440, w: 24, dmg: 1.0 },
+    trail:    { kind: 'trail', zone: true, base: 'hit', wind: 0.8, len: 360, dur: 0.4, dmg: 1.2, r: 30, every: 44, stay: 3 },
+    quake:    { kind: 'quake', base: 'hit', wind: 0.7, rings: 3, rageRings: 4, step: 80, width: 44, every: 0.4, dmg: 1.0 },
+    rain:     { kind: 'rain', zone: true, wind: 0.5, n: 5, rageN: 8, r: 48, delay: 1.1, spread: 150, dmg: 1.1 },
+    stalker:  { kind: 'stalker', zone: true, wind: 0.3, n: 5, rageN: 7, every: 0.45, r: 46, delay: 0.95, dmg: 0.9 },
+    summon:   { kind: 'summon', wind: 0.3, n: 3, rageN: 4, dist: 70, warn: 0.8 },
+    teleport: { kind: 'teleport', base: 'hit', wind: 0.45, vanish: 0.85, dist: [90, 150], r: 86, dmg: 1.3 },
+    wall:     { kind: 'wall', wind: 0.9, n: 15, gap: 3, spacing: 30, speed: 165, dmg: 0.7 }
+  },
+
+  // Par type : patterns possibles, celui qu'il gagne en rage, et la variante de sol de ses
+  // zones (`zone: true`) : stay = reste au sol N s ; slow = ralentit ; sdmg = × dégâts au sol ;
+  // color = couleur (sinon celle du type).
+  types: {
+    normal:   { pool: ['ring', 'sweep', 'quake', 'wall'], rage: 'spiral' },
+    fire:     { pool: ['rain', 'trail', 'ring', 'stalker'], rage: 'spiral', ground: { stay: 3.5, sdmg: 0.25, color: '#ff7b3d' } },
+    water:    { pool: ['wall', 'sweep', 'ring', 'rain'], rage: 'spiral' },
+    grass:    { pool: ['summon', 'stalker', 'rain', 'sweep'], rage: 'ring', ground: { stay: 3, slow: true, sdmg: 0.1 } },
+    electric: { pool: ['laser', 'wall', 'stalker', 'sweep'], rage: 'ring' },
+    ice:      { pool: ['rain', 'wall', 'ring', 'stalker'], rage: 'laser', ground: { stay: 3.5, slow: true, sdmg: 0.12, color: '#9fe0ff' } },
+    fighting: { pool: ['quake', 'trail', 'teleport', 'stalker'], rage: 'ring' },
+    poison:   { pool: ['rain', 'stalker', 'summon', 'spiral'], rage: 'ring', ground: { stay: 4, sdmg: 0.25 } },
+    ground:   { pool: ['quake', 'rain', 'trail', 'wall'], rage: 'stalker', ground: { stay: 2.5, slow: true, sdmg: 0 } },
+    flying:   { pool: ['sweep', 'wall', 'teleport', 'ring'], rage: 'spiral' },
+    psychic:  { pool: ['teleport', 'spiral', 'laser', 'ring'], rage: 'stalker' },
+    bug:      { pool: ['summon', 'spiral', 'sweep', 'stalker'], rage: 'wall' },
+    rock:     { pool: ['quake', 'rain', 'wall', 'trail'], rage: 'stalker' },
+    ghost:    { pool: ['teleport', 'spiral', 'stalker', 'ring'], rage: 'summon' },
+    dragon:   { pool: ['laser', 'quake', 'trail', 'spiral'], rage: 'rain' },
+    dark:     { pool: ['teleport', 'stalker', 'sweep', 'summon'], rage: 'spiral' },
+    steel:    { pool: ['laser', 'wall', 'quake', 'ring'], rage: 'spiral' },
+    fairy:    { pool: ['spiral', 'ring', 'teleport', 'sweep'], rage: 'laser' }
+  }
+};

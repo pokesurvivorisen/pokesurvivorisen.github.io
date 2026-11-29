@@ -8,7 +8,9 @@
 G.CHANGELOG = [
   { d: '2026-11-29', title: ['Eventos, jefes y arenas', 'Events, bosses and arenas'], new: [
     ['Cooperativo: arriba a la izquierda, una ficha por compañero con su retrato, su nombre, el nivel, la vida con los PV, el escudo, si está K.O. (y si le están levantando) y a cuántos metros está si no se ve.',
-     'Co-op: at the top left, a card for each teammate with their portrait, name, level, HP bar with numbers, shield, K.O. state (and revive progress) and how far away they are when off screen.']
+     'Co-op: at the top left, a card for each teammate with their portrait, name, level, HP bar with numbers, shield, K.O. state (and revive progress) and how far away they are when off screen.'],
+    ['Once eventos nuevos a mitad de partida: pandilla de Meowth, estampida de Tauros, enjambre de Beedrill, Snorlax dormido, Kecleon ambulante (tienda con las monedas de la partida), huevo que defender (el Pokémon que nace se une a tu colección), lluvia de Minior, medianoche fantasma, baile de Clefairy, emboscada Rocket y banco de Magikarp.',
+     'Eleven new mid-run events: Meowth gang, Tauros stampede, Beedrill swarm, sleeping Snorlax, wandering Kecleon (a shop using the run’s coins), an egg to defend (the Pokémon that hatches joins your collection), Minior shower, ghostly midnight, Clefairy dance, Rocket ambush and Magikarp shoal.']
   ] },
   { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], fix: [
     ['Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.',

@@ -77,6 +77,10 @@ G.FORK = {
     biomes: { mode: 'spatial' },
     // Coop : une carte de vie par coéquipier en haut à gauche (portrait, pseudo, niveau, PV,
     // bouclier, K.O. et relève, distance) ; false = la petite liste du jeu d'origine.
-    coopCards: true
+    coopCards: true,
+    // Petits événements de partie (gang de Miaouss, ruée de Tauros, œuf à défendre...) :
+    // données dans js/data/events.js, moteur dans js/systems/event-engine.js. Les événements
+    // d'origine (horde, heure dorée, Pokémon perdu, voleur) tournent toujours à côté.
+    events: true
   }
 };

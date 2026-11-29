@@ -226,7 +226,29 @@ G.Spawner = (() => {
   /** Invitado en cooperativo: sólo corre el reloj del aviso. */
   function tickBanner(dt) { if (announceT > 0) announceT -= dt; }
 
-  return { reset, update, ahead, burst, tickBanner, banner, say, rate, SHINY_RATE, CAP,
+  /**
+   * FORK (systems/event-engine.js) : un ennemi de `def` en (x, y), avec la même échelle que
+   * les vagues (vie, dégâts, XP, nombre de joueurs). opts : { scale } = taille du sprite.
+   */
+  function spawnAt(def, x, y, opts = {}) {
+    const t = G.Game.st.time, n = G.Game.everyone().length;
+    const e = new G.Enemy(def, x, y, scaled(G.Enemies.scale(t), G.Coop.scaleHp(n) * hpK(t)));
+    e.dmg *= DMG_K; e.xp = Math.round(e.xp * XP_K);
+    if (opts.scale && opts.scale !== 1) e.resize(opts.scale);
+    if (opts.tag) e.evTag = opts.tag;
+    return G.EnemyMgr.add(e);
+  }
+
+  /** FORK : dégâts et XP d'un ennemi ordinaire maintenant (zones et cristaux des événements). */
+  function ref(t = G.Game.st.time) {
+    const T = G.Enemies.TIERS;
+    let tr = T[0];
+    for (const x of T) if (t >= x.from) tr = x;
+    const sc = G.Enemies.scale(t);
+    return { dmg: tr.dmg * sc.dmg * DMG_K * G.Diff.mul, xp: tr.xp * XP_K * G.Diff.reward, tier: tr };
+  }
+
+  return { reset, update, ahead, burst, tickBanner, banner, say, rate, SHINY_RATE, CAP, spawnAt, ref,
            debugForceShiny(n = 1) { forceShiny = n; },
            // FORK (menu debug, F3) : un jefe de la franja i (o la siguiente) y un élite ya.
            debugBoss(i = bossIdx) {

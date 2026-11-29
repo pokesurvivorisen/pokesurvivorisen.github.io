@@ -4,6 +4,15 @@
  *
  *   zone  círculo (zonas de Tierra/Fuego/Veneno, explosiones, caídas de salto)
  *   beam  rayo recto desde el enemigo (Eléctrico, Psíquico, Dragón, Hielo)
+ *   ring  (FORK) anillo entre r0 y r: onda de choque que se esquiva dentro o fuera
+ *
+ * FORK : campos opcionales (patrones de jefe, js/data/boss-patterns.js, y eventos,
+ * js/data/events.js), todos mandados con 'hz' a los invitados:
+ *   nohit   sólo aviso, sin daño (polvo de la estampida)
+ *   stay    segundos que la zona sigue en el suelo tras caer (llamas, hielo...):
+ *           cada 0,5 s quita sdmg y, con slow, frena al que la pisa
+ *   spin    rad/s: el rayo gira mientras está activo `active` segundos (láser)
+ *   vis     'pillar' (Arceus) · 'meteor' (meteorito que cae) · 'dust' (polvo)
  *
  * Cada ordenador dibuja los peligros y comprueba sólo SU Pokémon. En
  * cooperativo los crea el anfitrión y los manda con 'hz'.
@@ -14,14 +23,18 @@
 G.Hazards = (() => {
   let list = [];
 
-  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis? } */
+  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis?, r0?, stay?, slow?, sdmg?, spin?, active?, nohit? } */
   function add(h, fromNet = false) {
     const o = Object.assign({ t: 0, hit: false, end: 0.3 }, h);
+    if (o.stay) o.end = Math.max(o.end, o.stay);
+    if (o.active) o.end = Math.max(o.end, o.active);
     list.push(o);
     if (!fromNet && G.Coop.isHost) {
       G.Coop.broadcast(['hz', { kind: o.kind, x: Math.round(o.x), y: Math.round(o.y), r: o.r, angle: o.angle, len: o.len, w: o.w,
                                 delay: o.delay, dmg: Math.round(o.dmg), type: o.type, color: o.color, pct: o.pct, pure: o.pure, vis: o.vis, cat: o.cat,
-                                boom: o.boom ? 1 : 0 }]);
+                                boom: o.boom ? 1 : 0,
+                                r0: o.r0, stay: o.stay, slow: o.slow ? 1 : 0, sdmg: o.sdmg ? Math.round(o.sdmg) : 0,
+                                spin: o.spin, active: o.active, nohit: o.nohit ? 1 : 0 }]);
     }
     return o;
   }
@@ -30,6 +43,10 @@ G.Hazards = (() => {
 
   function inside(h, x, y, r) {
     if (h.kind === 'zone') return G.U.dist2(x, y, h.x, h.y) < (h.r + r * 0.6) ** 2;
+    if (h.kind === 'ring') {
+      const d = Math.hypot(x - h.x, y - h.y);
+      return d > (h.r0 || 0) - r * 0.6 && d < h.r + r * 0.6;
+    }
     const ca = Math.cos(h.angle), sa = Math.sin(h.angle);
     const px = x - h.x, py = y - h.y;
     const along = px * ca + py * sa;
@@ -44,11 +61,28 @@ G.Hazards = (() => {
       h.t += dt;
       if (!h.hit && h.t >= h.delay) {
         h.hit = true;
+        h.tickT = h.active ? 0.35 : 0.5;
         detonate(h);
         // (Humedad: la explosión de un kamikaze no le daña, ver data/ability-fx.js.)
-        if (pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !(h.boom && pl.abil && pl.abil.damp)) {
+        if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !(h.boom && pl.abil && pl.abil.damp)) {
           pl.invuln = 0;
           pl.hurt(h.pct ? Math.max(h.dmg, pl.maxHp * h.pct) : h.dmg, h.type, !!h.pure, h.cat);
+        }
+      }
+      // FORK : lo que sigue activo tras caer (zona que se queda, rayo que gira).
+      if (h.hit && (h.stay || h.active) && h.t < h.delay + h.end) {
+        if (h.spin) h.angle += h.spin * dt;
+        if ((h.tickT -= dt) <= 0) {
+          h.tickT = h.active ? 0.35 : 0.5;
+          if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r)) {
+            if (h.slow) pl.slowT = Math.max(pl.slowT || 0, 0.7);
+            const d = h.active ? h.dmg * 0.6 : h.sdmg;
+            if (d > 0) { pl.invuln = 0; pl.hurt(d, h.type, false, h.cat); }
+          }
+        }
+        if (h.active && G.Camera.sees(h.x, h.y, h.len) && Math.random() < dt * 30) {
+          const k = Math.random() * h.len;
+          G.FX.px(h.x + Math.cos(h.angle) * k, h.y + Math.sin(h.angle) * k - G.LIFT, h.color, { vy: -30, life: 0.3 });
         }
       }
       if (h.hit && h.t >= h.delay + h.end) list.splice(i, 1);
@@ -63,21 +97,34 @@ G.Hazards = (() => {
       G.FX.ring(h.x, h.y, 4, h.r * 1.3, '#fff3c8', 0.4, 5);
       G.FX.burst(h.x, h.y - 6, h.color, 10, 180);
       if (near) { G.Audio.sfx('judge'); G.Camera.kick(0.2); }
+    } else if (h.vis === 'meteor') {
+      // FORK : el meteorito llega al suelo.
+      G.FX.ring(h.x, h.y, 4, h.r * 1.2, '#ffd08a', 0.4, 5);
+      G.FX.burst(h.x, h.y - 6, '#ff9a5c', 14, 200);
+      G.FX.burst(h.x, h.y - 6, '#8a6a5a', 8, 120);
+      if (near) { G.Audio.sfx('break'); G.Camera.kick(0.25); }
+    } else if (h.vis === 'dust') {
+      // FORK : sólo polvo (la estampida pasa después).
+      if (near) for (let k = 0; k < 6; k++) G.FX.px(h.x + Math.cos(h.angle) * h.len * k / 6, h.y + Math.sin(h.angle) * h.len * k / 6, '#d8c49a', { vy: -20, life: 0.5 });
     } else if (h.kind === 'zone') {
       G.FX.ring(h.x, h.y, 4, h.r, h.color, 0.35, 5);
       G.FX.burst(h.x, h.y - 6, h.color, Math.round(h.r / 3), 160);
       if (near) { G.Audio.sfx('break'); if (h.r > 60) G.Camera.kick(0.35); }
-    } else {
+    } else if (h.kind === 'ring') {
+      G.FX.ring(h.x, h.y, h.r0 || 4, h.r, h.color, 0.35, 6);
+      if (near) { G.Audio.sfx('quake'); G.Camera.kick(0.3); }
+    } else if (!h.active) {
       G.FX.beam(h.x, h.y - G.LIFT, h.angle, h.len, h.w, h.color, G.VFX.forType(h.type || (h.pure ? 'electric' : 'normal')));
       if (near) G.Audio.sfx('shot', { kind: 'beam', type: h.type });
-    }
+    } else if (near) G.Audio.sfx('shot', { kind: 'beam', type: h.type });
   }
 
   /** Avisos en el suelo (debajo de los Pokémon). */
   function draw(ctx) {
-    const blink = Math.sin(performance.now() / 60) > 0;
+    const now = performance.now();
+    const blink = Math.sin(now / 60) > 0;
     for (const h of list) {
-      if (h.hit) continue;
+      if (h.hit) { drawAfter(ctx, h, now); continue; }
       const k = Math.min(1, h.t / h.delay);
       ctx.save();
       if (h.kind === 'zone') {
@@ -90,10 +137,37 @@ G.Hazards = (() => {
         ctx.strokeStyle = h.color; ctx.lineWidth = 2;
         ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, 6.2832); ctx.stroke();
+        if (h.vis === 'meteor') {
+          // FORK : el meteorito cae en diagonal hacia su marca.
+          const f = 1 - k, mx = h.x + f * 160, my = h.y - f * 340;
+          ctx.setLineDash([]);
+          ctx.globalAlpha = 0.5 * k;
+          ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(mx + 40, my - 80); ctx.lineTo(mx, my); ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#6a4a3a'; ctx.beginPath(); ctx.arc(mx, my, 9, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = '#ff9a5c'; ctx.beginPath(); ctx.arc(mx - 2, my - 2, 5, 0, 6.2832); ctx.fill();
+        }
+      } else if (h.kind === 'ring') {
+        // FORK : corona entre r0 y r.
+        const r0 = h.r0 || 0;
+        const annulus = (a, b) => {
+          ctx.beginPath();
+          ctx.ellipse(h.x, h.y, b, b * 0.75, 0, 0, 6.2832);
+          if (a > 0) ctx.ellipse(h.x, h.y, a, a * 0.75, 0, 6.2832, 0, true);
+          ctx.fill();
+        };
+        ctx.fillStyle = h.color;
+        ctx.globalAlpha = 0.14; annulus(r0, h.r);
+        ctx.globalAlpha = 0.3; annulus(r0, r0 + (h.r - r0) * k);
+        ctx.globalAlpha = k > 0.75 && blink ? 0.95 : 0.6;
+        ctx.strokeStyle = h.color; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, 6.2832); ctx.stroke();
+        if (r0 > 0) { ctx.beginPath(); ctx.ellipse(h.x, h.y, r0, r0 * 0.75, 0, 0, 6.2832); ctx.stroke(); }
       } else {
         ctx.translate(h.x, h.y);
         ctx.rotate(h.angle);
-        ctx.globalAlpha = 0.14;
+        ctx.globalAlpha = h.vis === 'dust' ? 0.22 : 0.14;
         ctx.fillStyle = h.color;
         ctx.fillRect(0, -h.w / 2, h.len, h.w);
         ctx.globalAlpha = 0.34;
@@ -102,7 +176,50 @@ G.Hazards = (() => {
         ctx.strokeStyle = h.color; ctx.lineWidth = 2;
         ctx.setLineDash([6, 4]);
         ctx.strokeRect(0, -h.w / 2, h.len, h.w);
+        if (h.spin) {
+          // FORK : el láser girará: arco con flecha hacia donde barre.
+          const sweep = G.U.clamp(h.spin * (h.active || 1), -3.2, 3.2), R = Math.min(h.len, 160);
+          ctx.setLineDash([]); ctx.lineWidth = 3; ctx.globalAlpha = 0.8;
+          ctx.beginPath(); ctx.arc(0, 0, R, Math.min(0, sweep), Math.max(0, sweep)); ctx.stroke();
+          const ea = sweep, ex = Math.cos(ea) * R, ey = Math.sin(ea) * R, dir = Math.sign(sweep) || 1;
+          ctx.beginPath(); ctx.moveTo(ex, ey);
+          ctx.lineTo(ex - Math.cos(ea + dir * 1.2) * 10, ey - Math.sin(ea + dir * 1.2) * 10);
+          ctx.lineTo(ex - Math.cos(ea - dir * 0.4) * 10, ey - Math.sin(ea - dir * 0.4) * 10);
+          ctx.closePath(); ctx.fillStyle = h.color; ctx.fill();
+        }
       }
+      ctx.restore();
+    }
+  }
+
+  /** FORK : lo que queda tras caer: la zona que dura y el láser que gira. */
+  function drawAfter(ctx, h, now) {
+    const left = h.delay + h.end - h.t;
+    if (h.stay && h.kind === 'zone' && left > 0) {
+      const fade = Math.min(1, left / 0.5, (h.t - h.delay) / 0.2);
+      ctx.save();
+      ctx.globalAlpha = (0.3 + Math.sin(now / 120 + h.x) * 0.06) * fade;
+      ctx.fillStyle = h.color;
+      ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 0.6 * fade;
+      ctx.strokeStyle = h.slow ? '#e6f6ff' : '#fff0c0'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r * 0.8, h.r * 0.6, 0, 0, 6.2832); ctx.stroke();
+      ctx.restore();
+      if (Math.random() < 0.25 && G.Camera.sees(h.x, h.y, h.r)) {
+        const a = Math.random() * 6.2832, d = Math.random() * h.r;
+        G.FX.px(h.x + Math.cos(a) * d, h.y + Math.sin(a) * d * 0.75, h.slow ? '#e6f6ff' : h.color, { vy: h.slow ? -6 : -40, life: 0.5 });
+      }
+    } else if (h.active && h.kind === 'beam' && h.t < h.delay + h.active) {
+      ctx.save();
+      ctx.translate(h.x, h.y - G.LIFT);
+      ctx.rotate(h.angle);
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = h.color;
+      ctx.fillRect(0, -h.w / 2 - 3, h.len, h.w + 6);
+      ctx.globalAlpha = 0.95;
+      ctx.fillRect(0, -h.w / 4, h.len, h.w / 2);
+      ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85;
+      ctx.fillRect(0, -2, h.len, 4);
       ctx.restore();
     }
   }

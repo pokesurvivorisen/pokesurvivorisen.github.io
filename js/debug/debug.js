@@ -57,6 +57,11 @@ G.Debug = (() => {
         ['Faille', () => G.Rift.debugOpen()],
         ['Sentence d\'Arceus', () => G.Judgment.debugStart()]
       ]],
+      // Moteur d'événements (js/data/events.js) : chacun se lance tout de suite, sans ses conditions.
+      ['Événements du moteur', [
+        ...(G.EVENT_DEFS || []).map(d => [d.id, () => G.EventEngine.debugStart(d.id)]),
+        ['→ réussir', () => G.EventEngine.debugEnd(true)], ['→ rater', () => G.EventEngine.debugEnd(false)]
+      ]],
       ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
       // Mode 'spatial' : téléporte dans la région la plus proche de ce biome ; 'rotation' : change la palette.
       ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.spatial() ? teleportTo(i) : G.World.setBiome(i)])]
@@ -123,7 +128,7 @@ G.Debug = (() => {
       ? `t ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` +
         `  seed ${G.World.seed}  biome ${G.World.biomeName()}\n` +
         `niv ${p.level}  PV ${Math.round(p.hp)}/${Math.round(p.maxHp)}  ennemis ${G.EnemyMgr.count}` +
-        `  événement ${G.Events.current || '-'}  météo ${G.Weather.current ? G.Weather.current.kind : '-'}`
+        `  événement ${G.Events.current || '-'}/${G.EventEngine.current || '-'}  météo ${G.Weather.current ? G.Weather.current.kind : '-'}`
       : 'Pas de partie en cours (état : ' + G.Game.state + ')';
     for (const b of box.querySelectorAll('button[data-dyn]')) { try { b.textContent = b._label(); } catch (e) { b.textContent = '?'; } }
   }

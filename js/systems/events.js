@@ -54,6 +54,8 @@ G.Events = (() => {
     nextT -= dt;
     if (nextT > 0) return;
     if (G.EnemyMgr.bossAlive()) { nextT = 10; return; }
+    // FORK : jamais en même temps qu'un événement du moteur (systems/event-engine.js).
+    if (G.EventEngine && G.EventEngine.busy) { nextT = G.EVENT_CFG.legacyGap; return; }
     nextT = G.U.rand(EVERY[0], EVERY[1]);
     const ids = ['horde', 'gold', 'lost'].filter(id => id !== last);
     start(G.U.pick(ids), time, players);
@@ -348,7 +350,9 @@ G.Events = (() => {
   }
 
   return {
-    reset, update, bag, onNet, drawables, drawHud,
+    reset, update, bag, onNet, drawables, drawHud, edgeArrow,
+    /** FORK : repousse le prochain événement d'au moins `s` secondes (event-engine.js). */
+    delay(s) { nextT = Math.max(nextT, s); },
     get golden() { return !!cur && cur.id === 'gold'; },
     get current() { return cur ? cur.id : null; },
     /** Para pruebas. */

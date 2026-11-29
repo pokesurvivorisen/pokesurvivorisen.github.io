@@ -108,6 +108,14 @@
 
     cy() { return this.y; }
 
+    /** FORK (événements) : change la taille du sprite (chef d'un gang, Snorlax...). */
+    resize(k) {
+      this.scale = k;
+      this.anim = new G.Sprites.Animator(this.dex, k, this.shiny);
+      this.r = G.Sprites.bodyRadius(this.dex, k);
+      this.bodyH = G.Sprites.bodyHeight(this.dex, k);
+    }
+
     /** Lo convierte en shiny: otro sprite, más aguante y mucha más XP. */
     makeShiny() {
       this.shiny = true;
@@ -346,20 +354,32 @@
       }
       if (this.stunT > 0) { this.stunT -= dt; this.anim.loop('Idle'); return; }
 
+      // FORK (event-engine.js) : troupeau en ligne droite (Tauros) ; ignore le terrain et
+      // disparaît au bout de sa course.
+      if (this.rush) {
+        const r = this.rush;
+        this.x += r.vx * dt; this.y += r.vy * dt;
+        this.anim.dir = G.Sprites.dirFromAngle(Math.atan2(r.vy, r.vx));
+        this.anim.loop('Walk', 1.8);
+        if (G.Camera.sees(this.x, this.y, 0) && Math.random() < dt * 14) G.FX.px(this.x - r.vx * 0.03 + G.U.rand(-8, 8), this.y, '#d8c49a', { vy: -18, life: 0.45 });
+        if ((r.t -= dt) <= 0) this.vanish = true;
+        return;
+      }
       const spd = this.spd * (1 - this.slow) * terrainMul * G.Weather.speedFor(this.types);
       let [dx, dy] = G.U.norm(pl.x - this.x, pl.y - this.y);
       const dist = G.U.dist(this.x, this.y, pl.x, pl.y);
       // Duende del tesoro: huye de ti (en zigzag) en cuanto te acercas.
-      if (this.behavior === 'thief') {
+      // (FORK : y los que huyen al final de un evento, fleeT.)
+      if (this.behavior === 'thief' || this.fleeT != null) {
         this.zig = (this.zig || 0) + dt;
         const near = dist < 300, a = Math.atan2(-dy, -dx) + Math.sin(this.zig * 2.2) * 0.7;
-        const k = near ? 1 : 0.35;
+        const k = this.fleeT != null ? 1.4 : near ? 1 : 0.35;
         const vx0 = Math.cos(a) * spd * k, vy0 = Math.sin(a) * spd * k;
         const ox = this.x, oy = this.y;
         this.x += (vx0 + this.kx) * dt; this.y += (vy0 + this.ky) * dt;
         this.kx *= Math.pow(0.0015, dt); this.ky *= Math.pow(0.0015, dt);
         if (G.World.collide(this) && Math.hypot(this.x - ox, this.y - oy) < spd * k * dt * 0.3) this.zig += 1.4;
-        if (Math.random() < dt * 6 && G.Camera.sees(this.x, this.y, 0)) G.FX.twinkle(this.x + G.U.rand(-this.r, this.r), this.y - G.U.rand(4, this.bodyH));
+        if (this.behavior === 'thief' && Math.random() < dt * 6 && G.Camera.sees(this.x, this.y, 0)) G.FX.twinkle(this.x + G.U.rand(-this.r, this.r), this.y - G.U.rand(4, this.bodyH));
         this.anim.dir = G.Sprites.dirFromAngle(a);
         this.anim.loop('Walk', 1.4);
         return;
@@ -876,6 +896,7 @@
       if (o.shiny) e.makeShiny();
       e.maxHp = o.hp; e.hp = o.hp;
       if (o.beh === 'arceus') G.Judgment.dress(e);
+      if (o.sc && !o.boss) e.resize(o.sc);           // FORK : taille donnée par un événement
       e.net = { x: o.x, y: o.y, vx: 0, vy: 0, age: 0, dir: 0, anim: 0, st: 0 };
       list.push(e);
       byId.set(e.id, e);
@@ -1015,7 +1036,8 @@
       for (const e of list) {
         if (e.pvp) continue;                     // FORK : le rival du duel suit son Pokémon (duel.js)
         if (e.remote) e.netUpdate(dt);
-        else e.update(dt, nearestPlayer(players, e.x, e.y) || pl);
+        // FORK (event-engine.js) : `target` = un leurre (l'œuf à défendre) qu'il attaque à la place.
+        else e.update(dt, e.target && !e.target.dead ? e.target : nearestPlayer(players, e.x, e.y) || pl);
       }
       if (!G.Coop.active || G.Coop.isHost) separate(dt);
       for (let i = list.length - 1; i >= 0; i--) {
@@ -1033,6 +1055,14 @@
           continue;
         }
         const near = nearestPlayer(players, e.x, e.y) || pl;
+        // FORK (event-engine.js) : fin de course ou de fuite : s'en va sans rien lâcher.
+        if (e.fleeT != null && (e.fleeT -= dt) <= 0) e.vanish = true;
+        if (e.vanish) {
+          if (G.Camera.sees(e.x, e.y, 40)) G.FX.burst(e.x, e.y - e.bodyH * 0.5, '#e8eef8', 8, 90);
+          list.splice(i, 1); byId.delete(e.id);
+          if (G.Coop.isHost) G.Coop.enemyGone(e, false);
+          continue;
+        }
         // El duende del tesoro se escapa si no lo atrapas a tiempo.
         if (e.behavior === 'thief' && (e.life -= dt) <= 0) {
           G.FX.burst(e.x, e.y - 10, '#ffd23f', 16, 140);
@@ -1048,7 +1078,7 @@
           e.lagT = G.U.dist2(e.x, e.y, near.x, near.y) > BOSS_FAR * BOSS_FAR ? e.lagT + dt : 0;
           if (e.lagT > 4) { e.lagT = 0; G.Spawner.ahead(e, near); }
         }
-        if (e.boss || e.shiny || e.arceus || G.Rift.inArena) continue;
+        if (e.boss || e.shiny || e.arceus || e.evTag || G.Rift.inArena) continue;   // (FORK : ni ceux d'un événement)
         // Rezagados: los que se quedan atrás mientras corres y llevan un rato
         // FUERA DE LA VISTA (de todos) vuelven a salir por delante de ti. Así
         // no se puede huir sin más, y nunca desaparece uno que estés viendo.

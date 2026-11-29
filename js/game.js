@@ -123,6 +123,7 @@ G.Game = (() => {
     G.Rift.reset();
     G.Judgment.reset();
     G.Events.reset();
+    G.EventEngine.reset();                     // FORK : petits événements (data/events.js)
     G.Duel.reset();
     G.Diff.begin(coop && coop.mode !== 'duel' ? coop.diff : duel ? 'normal' : null);   // FORK : difficulté
     G.Weather.reset();
@@ -787,6 +788,7 @@ G.Game = (() => {
       G.Rift.update(dt, pl, time);
       G.Judgment.update(dt, pl, time);
       G.Events.update(dt, all, time);
+      G.EventEngine.update(dt, all, time);
       G.Weather.update(dt, time, pl);
     }
     G.FX.update(dt);
@@ -843,6 +845,7 @@ G.Game = (() => {
     const arceus = pl && state !== 'ui' ? G.Judgment.drawable() : null;
     if (arceus) items.push({ y: arceus.y, ent: arceus });
     if (pl && state !== 'ui') for (const d of G.Events.drawables()) items.push({ y: d.y, ent: d });
+    if (pl && state !== 'ui') for (const d of G.EventEngine.drawables()) items.push({ y: d.y, ent: d });
     if (pl && state !== 'ui') for (const d of G.Duel.drawables()) items.push({ y: d.y, ent: d });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) {
@@ -890,6 +893,7 @@ G.Game = (() => {
     G.Projectiles.draw(ctx);
     G.Combat.drawAirFields(ctx);
     G.FX.draw(ctx);
+    G.EventEngine.drawWorld(ctx);              // FORK : couronne du chef, marques « R »
     G.Judgment.drawAir(ctx);
     ctx.restore();
 
@@ -904,6 +908,7 @@ G.Game = (() => {
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
     }
+    G.EventEngine.drawScreen(ctx, w, h);        // FORK : nuit du Minuit des spectres
     if (!G.Judgment.cinematic) G.HUD.draw(ctx, w, h, pl, st);
     G.Duel.drawHud(ctx, w, h);
     G.Diff.drawHud(ctx, w);

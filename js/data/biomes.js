@@ -29,12 +29,26 @@
  *   music           piste de data/music.js : forest · cave · volcano · village
  *   types           affinités : × sur la chance d'apparition des Pokémon de ce type
  *                   (seulement parmi ceux que la partie a déjà tirés pour ce palier)
+ *   decor           petits décors cuits dans le sol (aucune collision, rien à dessiner en plus) :
+ *                   { sorte: chance par case } ; sortes dans G.DECOR_KINDS plus bas
+ *   cover           décors hauts posés comme les arbres : { sorte: chance par case libre } ;
+ *                   buisson (ne bloque pas), souche, stalagmite, obsidienne, pic de glace,
+ *                   épave, réverbère, caisse (se casse), statue Zarbi, colonne (bloquent)
+ *                   Interrupteur des deux : G.FORK.features.decor.
  */
 G.BIOME_CFG = {
   CELL: 56,          // taille moyenne d'une région, en tuiles (1 tuile = 32 px ; l'écran ≈ 40 tuiles)
   BORDER: 3,         // largeur (tuiles) du fondu tramé entre deux biomes
   INSIDE: 2,         // il faut être à N tuiles dans un biome pour qu'il soit annoncé
   START_SAFE: 20     // rayon (tuiles) autour du départ toujours dans le biome de départ
+};
+
+/** FORK : petits décors cuits dans le sol (dessin : js/world/tiles.js, DECOR).
+ *   on: 'liquid' = sur l'eau ou le marais (nénuphar) ; patch: true = pousse en touffes. */
+G.DECOR_KINDS = {
+  flower: { patch: true }, mushroom: { patch: true }, glowshroom: { patch: true }, leaves: { patch: true },
+  pebbles: {}, shell: {}, starfish: {}, bone: {}, skull: {}, vent: {}, crystalshard: { patch: true },
+  reeds: { patch: true }, rubble: { patch: true }, manhole: {}, lilypad: { on: 'liquid', patch: true }
 };
 
 G.BIOME_DEFS = [
@@ -49,7 +63,8 @@ G.BIOME_DEFS = [
       rock: ['#5e6670', '#7f8893', '#a1aab4'], grass: ['#2f6b2c', '#4c9a3f', '#7cc45a'] },
     terrain: { liquid: 0.23, wall: 0.27 }, props: { tree: 1, rock: 1, grass: 1 },
     weather: { rain: 3, fog: 2, sun: 1.5, snow: 0.5, sand: 0.5 }, music: 'forest',
-    types: { grass: 2, bug: 2, normal: 1.3, flying: 1.3 } },
+    types: { grass: 2, bug: 2, normal: 1.3, flying: 1.3 },
+    decor: { flower: 0.1, mushroom: 0.015, leaves: 0.03, pebbles: 0.012, lilypad: 0.08 }, cover: { bush: 0.01, stump: 0.004 } },
 
   { id: 'cave', name: 'Cueva Cristal', enabled: true, weight: 1, rotation: true, liquid: 'water',
     palette: {
@@ -62,7 +77,8 @@ G.BIOME_DEFS = [
       rock: ['#555d79', '#737c9c', '#959fc0'], grass: ['#3d5c8a', '#5a86c0', '#8ab8ee'] },
     terrain: { liquid: 0.23, wall: 0.27 }, props: { tree: 1, rock: 1, grass: 1 },
     weather: { fog: 3, snow: 2.5, rain: 1, sand: 1 }, music: 'cave',
-    types: { rock: 2, ground: 1.6, steel: 1.6, ghost: 1.4, dark: 1.4, poison: 1.3 } },
+    types: { rock: 2, ground: 1.6, steel: 1.6, ghost: 1.4, dark: 1.4, poison: 1.3 },
+    decor: { glowshroom: 0.025, crystalshard: 0.025, pebbles: 0.025 }, cover: { stalagmite: 0.008 } },
 
   { id: 'volcano', name: 'Volcán Ceniza', enabled: true, weight: 0.9, rotation: true, liquid: 'lava',
     palette: {
@@ -75,7 +91,8 @@ G.BIOME_DEFS = [
       rock: ['#4e4642', '#6a605b', '#877c76'], grass: ['#6b4a2a', '#94693a', '#c4914e'] },
     terrain: { liquid: 0.23, wall: 0.27 }, props: { tree: 1, rock: 1, grass: 1 },
     weather: { sun: 3, sand: 3, fog: 1 }, music: 'volcano',
-    types: { fire: 2.4, rock: 1.6, ground: 1.4, dragon: 1.3 } },
+    types: { fire: 2.4, rock: 1.6, ground: 1.4, dragon: 1.3 },
+    decor: { bone: 0.015, skull: 0.006, vent: 0.02, pebbles: 0.02 }, cover: { obsidian: 0.007 } },
 
   // ---- nouveaux biomes du fork ----
   { id: 'beach', name: 'Playa Coral', enabled: true, weight: 1, liquid: 'water',
@@ -83,14 +100,16 @@ G.BIOME_DEFS = [
              leaf: '#3faa58', trunk: '#8a6a3a', flowers: ['#ff9ec4', '#ffffff', '#ffd23f'], grass: '#8fbf5a', rock: '#b8b0a0' },
     terrain: { liquid: 0.42, wall: 0.12 }, props: { tree: 0.5, rock: 0.7, grass: 0.4 },
     weather: { sun: 3, rain: 2, fog: 0.5 }, music: 'forest',
-    types: { water: 2.6, flying: 1.6, normal: 1.2, ice: 0.6, fire: 0.6 } },
+    types: { water: 2.6, flying: 1.6, normal: 1.2, ice: 0.6, fire: 0.6 },
+    decor: { shell: 0.05, starfish: 0.02, pebbles: 0.012 }, cover: { wreck: 0.0015, bush: 0.004 } },
 
   { id: 'tundra', name: 'Tundra Helada', enabled: true, weight: 0.9, liquid: 'ice',
     theme: { floor: '#c8dbe8', wall: '#8aa6c0', liq: '#a8dcf2', foam: '#ffffff', prop: 'crystal',
              leaf: '#d8f4ff', trunk: '#6a86a8', flowers: ['#ffffff', '#bfe8ff', '#e0d0ff'], grass: '#9fc0d0', rock: '#8a9aaa' },
     terrain: { liquid: 0.30, wall: 0.24 }, props: { tree: 0.6, rock: 1.2, grass: 0.5 },
     weather: { snow: 4, fog: 1.5, sun: 0.3 }, music: 'cave',
-    types: { ice: 2.6, water: 1.3, steel: 1.2, fire: 0.5, grass: 0.6 } },
+    types: { ice: 2.6, water: 1.3, steel: 1.2, fire: 0.5, grass: 0.6 },
+    decor: { crystalshard: 0.035, pebbles: 0.015 }, cover: { icespike: 0.007 } },
 
   { id: 'city', name: 'Ciudad Gris', enabled: true, weight: 0.8, liquid: 'water',
     theme: { floor: '#7d7f86', wall: '#5a5560', liq: '#4f8fd0', foam: '#cfe8ff', prop: 'tree',
@@ -98,21 +117,24 @@ G.BIOME_DEFS = [
     terrain: { liquid: 0.06, wall: 0.08, style: 'blocks', period: [13, 11], size: [7, 5], chance: 0.55 },
     props: { tree: 0.35, rock: 0.6, grass: 0.3 },
     weather: { rain: 3, fog: 2, sun: 1 }, music: 'village',
-    types: { electric: 2.2, steel: 1.8, poison: 1.5, normal: 1.5, psychic: 1.3, dark: 1.3 } },
+    types: { electric: 2.2, steel: 1.8, poison: 1.5, normal: 1.5, psychic: 1.3, dark: 1.3 },
+    decor: { manhole: 0.01, flower: 0.02, pebbles: 0.015 }, cover: { lamppost: 0.006, crate: 0.005 } },
 
   { id: 'marsh', name: 'Marisma Brumosa', enabled: true, weight: 0.9, liquid: 'swamp',
     theme: { floor: '#4f6a3e', wall: '#4a5038', liq: '#55703a', foam: '#a6c46a', prop: 'dead',
              leaf: '#5f7a42', trunk: '#4a3a2a', flowers: ['#c9f06a', '#e0a6ff', '#ffffff'], grass: '#5f8a3a', rock: '#6a7060' },
     terrain: { liquid: 0.36, wall: 0.10 }, props: { tree: 1.2, rock: 0.6, grass: 1.8 },
     weather: { fog: 4, rain: 3 }, music: 'forest',
-    types: { poison: 2.4, water: 1.6, bug: 1.6, grass: 1.4, ghost: 1.3 } },
+    types: { poison: 2.4, water: 1.6, bug: 1.6, grass: 1.4, ghost: 1.3 },
+    decor: { reeds: 0.05, mushroom: 0.02, lilypad: 0.2 }, cover: { stump: 0.006, bush: 0.006 } },
 
   { id: 'ruins', name: 'Ruinas Antiguas', enabled: true, weight: 0.8, liquid: 'water',
     theme: { floor: '#9a8a6a', wall: '#6e6250', liq: '#4f8fd0', foam: '#d0ecff', prop: 'dead',
              leaf: '#7a8a5a', trunk: '#5e4a36', flowers: ['#ffd23f', '#e0c08a', '#ffffff'], grass: '#8a9a5a', rock: '#8a7f6a' },
     terrain: { liquid: 0.08, wall: 0.14, style: 'pillars', chance: 0.07 }, props: { tree: 0.4, rock: 1.6, grass: 0.8 },
     weather: { sand: 3, sun: 2, fog: 1.5 }, music: 'cave',
-    types: { psychic: 2.2, ghost: 2, rock: 1.6, ground: 1.4, dragon: 1.3 } }
+    types: { psychic: 2.2, ghost: 2, rock: 1.6, ground: 1.4, dragon: 1.3 },
+    decor: { rubble: 0.05, bone: 0.008, flower: 0.02 }, cover: { statue: 0.004, pillar: 0.005 } }
 ];
 
 /* ---- Arènes des failles (FORK) ----

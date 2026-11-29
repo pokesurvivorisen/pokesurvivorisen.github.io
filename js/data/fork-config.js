@@ -87,6 +87,10 @@ G.FORK = {
     bossPatterns: true,
     // Arènes des failles plus grandes (18 à 24 cases de rayon) avec couverts, herbes et pièges
     // selon leur type (js/data/biomes.js : G.ARENA_CFG) ; false = l'arène d'origine (11 cases).
-    bigArenas: true
+    bigArenas: true,
+    // Décors propres à chaque biome sur toute la carte : petits décors cuits dans le sol
+    // (fleurs, coquillages, os, nénuphars...) et quelques décors hauts (souches, statues Zarbi,
+    // pics de glace...) ; densités dans js/data/biomes.js (decor, cover).
+    decor: true
   }
 };

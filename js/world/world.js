@@ -121,6 +121,9 @@ G.World = (() => {
   const DEF_TERRAIN = { liquid: 0.23, wall: 0.27 };
   const terrainOf = (tx, ty) => spatial() ? (G.Tiles.BIOMES[coreBiome(tx, ty)].def.terrain || DEF_TERRAIN) : DEF_TERRAIN;
   const propsOf = (tx, ty) => (spatial() && G.Tiles.BIOMES[coreBiome(tx, ty)].def.props) || {};
+  // FORK : décors des biomes (data/biomes.js : decor = petits décors cuits dans le sol, cover = décors hauts).
+  const decorOn = () => !!G.FORK.features.decor;
+  const coverOf = (tx, ty) => (G.Tiles.BIOMES[spatial() ? coreBiome(tx, ty) : 0].def || {}).cover || null;
 
   /** Terreno "puro" de un tile (sin caché). */
   function arenaDist(tx, ty) { return arena ? Math.hypot(tx - arena.tx, ty - arena.ty) : Infinity; }
@@ -239,10 +242,12 @@ G.World = (() => {
       }
       // FORK : densités × celles du biome (props: { tree, rock, grass }, 1 = comme l'origine).
       const m = propsOf(tx, ty), mt = m.tree != null ? m.tree : 1, mr = m.rock != null ? m.rock : 1, mg = m.grass != null ? m.grass : 1;
+      let cv = null;
       if (type) { /* ya elegido */ }
       else if (open && h < (grove ? 0.07 : 0.006) * mt) type = 'tree';
       else if (open && h > 1 - 0.008 * mr) type = 'rock';
       else if (open && h > 0.985 && h <= 0.992 && H(tx, ty, seed + 606) < 0.07) type = 'chest';
+      else if (open && decorOn() && Math.hypot(tx, ty) > 9 && (cv = coverAt(tx, ty))) { type = cv[0]; kind = cv[1]; }   // FORK
       else if (fbm(tx / 5, ty / 5, seed + 707) > 0.66 - 0.05 * (mg - 1) && H(tx, ty, seed + 808) < Math.min(1, 0.75 * mg)) type = 'grass';
       if (!type) continue;
 
@@ -284,6 +289,43 @@ G.World = (() => {
     return out;
   }
 
+  /** FORK : décor haut tiré pour cette case (data/biomes.js : cover) -> [sorte, variante] ou null. */
+  function coverAt(tx, ty) {
+    const C = coverOf(tx, ty);
+    if (!C) return null;
+    let r = H(tx, ty, seed + 1500);
+    for (const k in C) {
+      if (!PROP[k] || (r -= C[k]) >= 0) continue;
+      const v = H(tx, ty, seed + 1501);
+      return [k, k === 'pillar' ? (v < 0.65 ? 1 : 0) : v < 0.5 ? 0 : 1];
+    }
+    return null;
+  }
+
+  /*
+   * FORK : petit décor cuit dans l'image du morceau de carte (data/biomes.js : decor ;
+   * G.DECOR_KINDS dit lesquels vont sur l'eau et lesquels poussent en touffes). Jamais sur
+   * un mur, sous un objet du décor, ni sur la lave ou le poison.
+   */
+  function decorAt(tx, ty, bi) {
+    const B = G.Tiles.BIOMES[bi], D = B && B.def && B.def.decor;
+    if (!D) return null;
+    const t = terrainAt(tx, ty);
+    if (t === WALL || (t === FLOOR && Math.hypot(tx, ty) < 4)) return null;
+    let r = H(tx, ty, seed + 1201);
+    for (const k in D) {
+      const spec = G.DECOR_KINDS[k] || {};
+      if ((spec.on === 'liquid') !== (t === LIQUID)) continue;
+      const d = D[k] * (spec.patch ? 4.4 * Math.max(0, fbm(tx / 6, ty / 6, seed + 1300) - 0.35) : 1);
+      if ((r -= d) >= 0) continue;
+      if (t === LIQUID) { const lk = liquidKind(tx, ty); return lk === 'water' || lk === 'swamp' ? k : null; }
+      const c = chunkData(Math.floor(tx / N), Math.floor(ty / N));
+      if (!c.pt) c.pt = new Set(c.props.map(p => p.tx + ',' + p.ty));
+      return c.pt.has(tx + ',' + ty) ? null : k;
+    }
+    return null;
+  }
+
   const PROP = {
     tree:  { solid: true,  hp: Infinity, r: 13 },
     rock:  { solid: true,  hp: 34,       r: 12 },
@@ -295,7 +337,17 @@ G.World = (() => {
     trap:     { solid: false, hp: Infinity, r: 9, flat: true },
     // FORK : couverts des arènes de faille (data/biomes.js : G.ARENA_CFG)
     pillar:   { solid: true,  hp: Infinity, r: 12 },
-    crystal:  { solid: true,  hp: Infinity, r: 13 }
+    crystal:  { solid: true,  hp: Infinity, r: 13 },
+    // FORK : décors hauts des biomes (data/biomes.js : cover). Le buisson ne bloque pas ; la caisse se casse.
+    bush:       { solid: false, hp: Infinity, r: 12 },
+    stump:      { solid: true,  hp: Infinity, r: 11 },
+    stalagmite: { solid: true,  hp: Infinity, r: 10 },
+    obsidian:   { solid: true,  hp: Infinity, r: 10 },
+    icespike:   { solid: true,  hp: Infinity, r: 10 },
+    wreck:      { solid: true,  hp: Infinity, r: 18 },
+    lamppost:   { solid: true,  hp: Infinity, r: 6 },
+    crate:      { solid: true,  hp: 30,       r: 12 },
+    statue:     { solid: true,  hp: Infinity, r: 11 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -501,8 +553,8 @@ G.World = (() => {
       else if (r < 0.11) G.Pickups.drop('coin', p.x, p.y, 1);
       return;
     }
-    if (p.type === 'rock') {
-      G.FX.burst(p.x, p.y - 10, B.rock[1], 14, 140);
+    if (p.type === 'rock' || p.type === 'crate') {             // (FORK : la caisse, comme un rocher)
+      G.FX.burst(p.x, p.y - 10, p.type === 'crate' ? '#a8743e' : B.rock[1], 14, 140);
       G.FX.ring(p.x, p.y - 8, 4, 26, B.rock[2], 0.3, 3);
       const r = Math.random();
       if (r < 0.40) G.Pickups.dropXp(p.x, p.y, 6);
@@ -554,7 +606,7 @@ G.World = (() => {
     // interpola por píxel para que las manchas tengan bordes orgánicos.
     const S = 6 * G.Tiles.T;
     const dirtField = (gx, gy) => fbm(gx / S, gy / S, seed + 303);
-    img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed);
+    img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed, decorOn() ? decorAt : null);
     if (cache.size > MAX_IMAGES) cache.delete(cache.keys().next().value);
     cache.set(k, img);
     return img;
@@ -624,7 +676,7 @@ G.World = (() => {
                   : p.type === 'rock' ? (p.hp < p.maxHp * 0.5 ? 1 : 0)
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
-                  : p.type === 'trap' || p.type === 'pillar' ? p.kind : 0;
+                  : p.kind || 0;                     // (trampa, columna y decorados del FORK: su variante)
     const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
     const w = img.width * P, h = img.height * P;
     if (p.flat) {

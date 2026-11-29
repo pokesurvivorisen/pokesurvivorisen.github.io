@@ -203,7 +203,8 @@ G.Tiles = (() => {
   }
 
   /** @param bi  índice de bioma, o (FORK) función (tx, ty) -> índice para pintar cada casilla con el suyo */
-  function paintChunk(cx, cy, n, at, dirtField, bi, seed = 0) {
+  /** @param decorAt  (FORK) (tx, ty, bi) -> petit décor à cuire dans l'image, ou null */
+  function paintChunk(cx, cy, n, at, dirtField, bi, seed = 0, decorAt = null) {
     const P = Pix(n * T, n * T);
     const biAt = typeof bi === 'function' ? bi : null;
     const C0 = biAt ? null : colorsOf(bi);
@@ -225,7 +226,9 @@ G.Tiles = (() => {
         else if (kind === 'liquid') paintLiquid(P, C, ox, oy, tx, ty, at);
       }
     }
-    return P.canvas();
+    const cv = P.canvas();
+    if (decorAt) bakeDecor(cv, cx, cy, n, bi, decorAt);       // FORK : petits décors du biome
+    return cv;
   }
 
   function paintFloor(P, C, ox, oy, tx, ty, dirtAt, at) {
@@ -351,6 +354,186 @@ G.Tiles = (() => {
   }
 
   // ---------------- sprites de objetos del escenario ----------------
+
+  // ---------------- FORK : décors des biomes (data/biomes.js : decor, cover) ----------------
+  /*
+   * Deux sortes :
+   *   - les petits décors au ras du sol (fleurs, coquillages, os, nénuphars...) sont CUITS
+   *     dans l'image du morceau de carte (paintChunk) : rien de plus à trier ni à dessiner
+   *     à chaque image. Chacun tient dans sa case (16 px d'art).
+   *   - les décors hauts (buisson, souche, statue Zarbi...) sont des objets du décor comme
+   *     les arbres (PAINT plus bas, world.js : PROP), triés par Y avec les Pokémon.
+   * Pixel art en lignes de caractères : chaque caractère est une couleur de la palette.
+   */
+  function rows(R, pal, edge) {
+    const o = edge ? 1 : 0, P = Pix(R[0].length + 2 * o, R.length + 2 * o), pk = {};
+    for (const k in pal) pk[k] = pack(pal[k]);
+    R.forEach((row, y) => { for (let x = 0; x < row.length; x++) { const c = pk[row[x]]; if (c != null) P.set(x + o, y + o, c); } });
+    if (edge) outline(P, pack(edge));
+    return P.canvas();
+  }
+
+  const DECOR = {
+    flower: (B, v) => rows(v ? [
+      '..a.......',
+      '.aya...b..',
+      '..a...byb.',
+      '..g....b..',
+      '..gl..lg..',
+      '..g....g..',
+      '...g..g...'] : [
+      '.a....b...',
+      'aya..byb..',
+      '.a....b.c.',
+      '.g....gcyc',
+      '.gl..lg.c.',
+      '.g....g.g.',
+      '..g..g.lg.',
+      '...gg...g.'], { g: B.grass[0], l: B.grass[1], a: B.flowers[0], b: B.flowers[1], c: B.flowers[2], y: '#ffe680' }),
+    mushroom: (B, v) => rows([
+      '..rrr.....',
+      '.rwrrr....',
+      'rrrrwrr.rr',
+      '.ddddd.rwr',
+      '..st...ddd',
+      '..st....s.',
+      '..st....s.'], v ? { r: '#b0703a', d: '#7a4a22', w: '#f4e6c8', s: '#efe4cc', t: '#c8b89a' }
+                                               : { r: '#d8443a', d: '#9a2a24', w: '#fff4e6', s: '#efe4cc', t: '#c8b89a' }, '#2a1a14'),
+    glowshroom: (B, v) => rows([
+      '..ccc.....',
+      '.cwccc..cc',
+      'ccccwcc.cw',
+      '.ddddd.ddd',
+      '..st....s.',
+      '..st....s.',
+      '..st....s.'], { c: v ? '#c9a6ff' : '#7ef0ff', d: v ? '#8a5ad0' : '#3aa8c8', w: '#f0ffff', s: '#c8d8e8', t: '#8aa0b8' }, '#16304a'),
+    pebbles: (B, v) => rows(v ? [
+      '...ab...',
+      'a.abbc..',
+      '..cc..ab',
+      '......cc'] : [
+      '.ab.....',
+      'abbc..a.',
+      '.cc..abc',
+      '.....cc.'], { a: B.rock[2], b: B.rock[1], c: B.rock[0] }),
+    leaves: (B, v) => rows([
+      '.a....c.',
+      'aab..cc.',
+      '.b..b...',
+      '...bb.a.'], v ? { a: '#d8a040', b: '#b86a30', c: '#8a9a3a' } : { a: '#c8b050', b: '#9a7a30', c: '#d86a40' }),
+    shell: (B, v) => rows(v ? [
+      '..kkk.',
+      '.kppk.',
+      'kprrpk',
+      'kprpk.',
+      '.kkkk.'] : [
+      '..kkk..',
+      '.kprpk.',
+      'kprprpk',
+      'kprprpk',
+      '.kkrkk.'], { p: v ? '#f4e0c0' : '#f8d8c8', r: v ? '#c8a070' : '#d89a8a', k: '#7a4a3a' }),
+    starfish: (B, v) => rows([
+      '...o...',
+      '...o...',
+      'ooyoyoo',
+      '.ooooo.',
+      '..odo..',
+      '.od.do.',
+      '.o...o.'], { o: v ? '#ff6a7a' : '#ff8a5c', d: v ? '#b83a4a' : '#c85a34', y: '#ffd0a0' }),
+    bone: (B, v) => rows(v ? [
+      'kk....kk',
+      'kwk..kwk',
+      '.kwkkwk.',
+      '..kwgk..',
+      '.kwkkgk.',
+      'kwk..kgk',
+      'kk....kk'] : [
+      'kk......kk',
+      'kwkkkkkkwk',
+      'kwwwwwwwgk',
+      'kk......kk'], { w: '#efe8d8', g: '#bfb6a2', k: '#3a3028' }),
+    skull: () => rows([
+      '.kkkkk.',
+      'kwwwwwk',
+      'kwkwkwk',
+      'kwwwwgk',
+      '.kwkwk.',
+      '..kkk..'], { w: '#efe8d8', g: '#bfb6a2', k: '#2a201a' }),
+    vent: (B, v) => rows([
+      '..k.kk..',
+      '.kokyok.',
+      'kkooyokk',
+      '..kkok..'], { k: '#1a1210', o: v ? '#ff5a2a' : '#ff7b3d', y: '#ffd46a' }),
+    crystalshard: (B, v) => rows([
+      '...a....',
+      '..ab..a.',
+      '..abc.ab',
+      '.aabc.ab',
+      '.abbckbc',
+      'kkkkkkkk'], v ? { a: '#ffffff', b: '#c8f0ff', c: '#8ad0f0', k: '#5a8ab0' }
+                     : { a: B.leaf[3], b: B.leaf[2], c: B.leaf[1], k: B.trunk[0] }),
+    reeds: B => rows([
+      '.b...b..',
+      '.b..bb..',
+      '.g..bg.b',
+      '.g...g.b',
+      'lg..dg.g',
+      '.g.l.g.g',
+      '.g.g.d.g',
+      'dg.g.d.g',
+      '.gdg.dgd',
+      '..dd..d.'], { g: B.grass[1], d: B.grass[0], l: B.grass[2], b: '#7a5030' }),
+    lilypad: (B, v) => rows(v ? [
+      '..llll....',
+      '.lgggppg..',
+      'lgggpypgg.',
+      'lgggdppggg',
+      '.dgggggggd',
+      '..dddddd..'] : [
+      '..llll....',
+      '.lgggggg..',
+      'lggggd.gg.',
+      'lgggd..ggg',
+      '.dgggggggd',
+      '..dddddd..'], { g: '#4f9a3a', d: '#2f6a24', l: '#7cc45a', p: '#ff9ec4', y: '#ffe680' }),
+    rubble: (B, v) => rows(v ? [
+      '...ab.....',
+      '.abbc.....',
+      '.ccc..abc.',
+      '......ccc.'] : [
+      '..ab......',
+      '.abbc.ab..',
+      'abbbc.bbc.',
+      '.ccc..cc.a'], { a: B.rock[2], b: B.rock[1], c: B.rock[0] }),
+    manhole: () => rows([
+      '..kkkkkk..',
+      '.kbababak.',
+      'kbabababak',
+      '.kbababak.',
+      '..kkkkkk..'], { a: '#5a5e66', b: '#7a7e86', k: '#2a2c30' })
+  };
+  const decorCache = new Map();
+  /** Petit décor cuit dans le sol (variante 0 ou 1). */
+  function decorSprite(bi, kind, v) {
+    const k = bi + '/' + kind + '/' + v;
+    let cv = decorCache.get(k);
+    if (!cv) { cv = DECOR[kind](BIOMES[bi], v); decorCache.set(k, cv); }
+    return cv;
+  }
+
+  /** Cuit les petits décors d'un morceau de carte dans son image (decorAt(tx, ty, bi) -> sorte ou null). */
+  function bakeDecor(cv, cx, cy, n, bi, decorAt) {
+    const g = cv.getContext('2d');
+    const biAt = typeof bi === 'function' ? bi : null;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const tx = cx * n + i, ty = cy * n + j, b = biAt ? biAt(tx, ty) : bi;
+      const kind = decorAt(tx, ty, b);
+      if (!kind || !DECOR[kind]) continue;
+      const img = decorSprite(b, kind, H(tx, ty, 1207) < 0.5 ? 0 : 1);
+      const fx = Math.max(0, T - img.width), fy = Math.max(0, T - img.height);
+      g.drawImage(img, i * T + Math.floor(H(tx, ty, 1208) * (fx + 1)), j * T + fy - Math.floor(H(tx, ty, 1209) * Math.min(fy, 4) + 0.5));
+    }
+  }
 
   const propCache = new Map();          // "bioma/tipo/variante" -> canvas
 
@@ -516,6 +699,122 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    // ---------- FORK : décors hauts des biomes (data/biomes.js : cover) ----------
+
+    /** Buisson (ne bloque pas). variante 1 = avec des baies. */
+    bush(B, variant) {
+      const P = Pix(24, 16), L = B.leaf.map(h => pack(h));
+      for (const [bx, by, br] of [[7, 10, 5.5], [16, 10, 5.5], [11.5, 6.5, 5], [4, 12, 3.2], [20, 12, 3.2]]) {
+        disc(P, bx, by, br, (x, y) => { const lit = ((x - bx) * -0.6 + (y - by) * -0.8) / br; return L[lit > 0.45 ? 3 : lit > 0.05 ? 2 : lit > -0.45 ? 1 : 0]; });
+      }
+      if (variant === 1) for (const [x, y] of [[6, 8], [12, 4], [17, 9], [10, 11], [19, 6]]) P.set(x, y, pack(B.flowers[0]));
+      outline(P, pack('#14200f'));
+      return P.canvas();
+    },
+
+    /** Souche. */
+    stump(B) {
+      return rows([
+        '...kkkkkkkk...',
+        '..kaaaaaaaak..',
+        '.kabbbbbbbbak.',
+        '.kabaaaaaabak.',
+        '.kabbbbbbbbak.',
+        '..kaaaaaaaak..',
+        '.ktdtttdttttk.',
+        '.ktdtttdttdtk.',
+        '.kttdttdttdtk.',
+        'kkttdttttdttkk',
+        'ktttdttttdtttk',
+        'kkkkkkkkkkkkkk'], { a: '#c8a070', b: '#9a7040', t: B.trunk[1], d: B.trunk[0], k: '#2a1a10' });
+    },
+
+    /** Pointe (stalagmite, obsidienne, glace) : cône ombré. */
+    spike(B, variant, C) {
+      const P = Pix(16, 30), R = C.map(h => pack(h));
+      const cone = (cx, top, half) => {
+        for (let y = top; y <= 28; y++) {
+          const hw = Math.max(0, Math.round(half * (y - top) / (28 - top)));
+          for (let x = cx - hw; x <= cx + hw; x++) {
+            let c = x < cx - hw / 3 ? R[2] : x > cx + hw / 3 ? R[0] : R[1];
+            if (H(x, y, 81 + variant) < 0.06) c = R[0];
+            P.set(x, y, c);
+          }
+        }
+      };
+      cone(8, 1, 6); if (variant !== 2) cone(4, 14, 3); cone(12, 10, 3);
+      outline(P, pack('#141218'));
+      return P.canvas();
+    },
+    stalagmite(B, variant) { return PAINT.spike(B, variant, [B.rock[0], B.rock[1], B.rock[2]]); },
+    obsidian(B, variant) { return PAINT.spike(B, variant, ['#1e1626', '#3e3050', '#8a7aa8']); },
+    icespike(B, variant) { return PAINT.spike(B, variant, ['#5a8ab0', '#9ad8f4', '#f0fcff']); },
+
+    /** Épave de barque échouée. */
+    wreck() {
+      const P = Pix(34, 22), W = ['#4a3020', '#6b4a2a', '#8a5a32'].map(h => pack(h)), sail = pack('#e8dcc0'), sailD = pack('#b8a888');
+      for (let y = 10; y <= 20; y++) {
+        const a = 2 + Math.floor((y - 10) * 0.6), b = 31 - Math.floor((y - 10) * 0.6);
+        for (let x = a; x <= b; x++) {
+          if (y === 11 && x > 12 && x < 18) continue;                // planche cassée
+          P.set(x, y, W[y === 10 ? 2 : (y + (x > 16 ? 1 : 0)) % 3 === 0 ? 0 : 1]);
+        }
+      }
+      for (let y = 0; y <= 10; y++) { P.set(17, y, W[0]); P.set(18, y, W[1]); }
+      for (let y = 2; y <= 8; y++) for (let x = 19; x <= 19 + (8 - y); x++) P.set(x, y, (x + y) % 5 ? sail : sailD);
+      outline(P, pack('#1e140c'));
+      return P.canvas();
+    },
+
+    /** Réverbère (ville). */
+    lamppost() {
+      return rows([
+        '..kkkkk...',
+        '.kyyyyyk..',
+        '.kywwwyk..',
+        '.kyyyyyk..',
+        '..kkkkk...',
+        '....ab....', '....ab....', '....ab....', '....ab....', '....ab....', '....ab....', '....ab....',
+        '....ab....', '....ab....', '....ab....', '....ab....', '....ab....', '....ab....', '....ab....',
+        '....ab....', '....ab....', '....ab....', '....ab....', '....ab....', '....ab....',
+        '...aabb...',
+        '..aaabbb..',
+        '..bbbbbb..'], { y: '#ffe680', w: '#fffbe0', a: '#5a5e68', b: '#3a3e48', k: '#22242a' }, '#15161b');
+    },
+
+    /** Caisse en bois (ville). */
+    crate() {
+      return rows([
+        'kkkkkkkkkkkkkk',
+        'kaabaaabaaabak',
+        'kbkkkkkkkkkkbk',
+        'kakaaabaaabkak',
+        'kakbkaaaakbkak',
+        'kakaabkkbaakak',
+        'kakaaakkaaakak',
+        'kakaabkkbaakak',
+        'kakbkaaaakbkak',
+        'kakaaabaaabkak',
+        'kbkkkkkkkkkkbk',
+        'kaabaaabaaabak',
+        'kkkkkkkkkkkkkk'], { a: '#a8743e', b: '#7a5028', k: '#3a2410' });
+    },
+
+    /** Statue Zarbi (ruines) : un œil sur un socle. variante 1 = mousse. */
+    statue(B, variant) {
+      const P = Pix(18, 32), R = B.rock.map(h => pack(h));
+      const S = ['#3e3e4c', '#5a5a6a', '#7a7a8c'].map(h => pack(h)), eye = pack('#f4f4f8'), pupil = pack('#14141c');
+      for (let y = 24; y <= 31; y++) for (let x = 2; x <= 15; x++) P.set(x, y, R[y === 24 ? 2 : y >= 30 ? 0 : 1]);
+      disc(P, 8.5, 11, 6.5, (x, y) => { const lit = (8.5 - x) * 0.5 + (11 - y) * 0.7; return S[lit > 2 ? 2 : lit > -1.5 ? 1 : 0]; });
+      disc(P, 8.5, 11, 3.2, () => eye);
+      disc(P, 8.5, 11.5, 1.6, () => pupil);
+      for (let y = 17; y <= 23; y++) { P.set(5, y, S[1]); P.set(12, y, S[0]); }
+      for (let x = 0; x <= 3; x++) { P.set(2 + x, 3 + x, S[1]); P.set(15 - x, 3 + x, S[0]); }
+      if (variant === 1) for (const [x, y] of [[3, 25], [4, 25], [12, 24], [13, 25], [6, 16], [10, 5]]) P.set(x, y, pack('#5f8a3a'));
+      outline(P, pack('#121218'));
+      return P.canvas();
+    },
+
     // ---------- objetos interactivos ----------
 
     /** Altar de poder. variante = efecto*2 + (usado ? 1 : 0). */
@@ -646,6 +945,7 @@ G.Tiles = (() => {
   function clearProps() { propCache.clear(); }
 
   return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, propSprite, clearProps,
+           DECOR_KINDS: Object.keys(DECOR),   // FORK : petits décors cuits dans le sol
            /** Índice de bioma de la arena de un tipo. */
            arenaBiome: type => ARENA + Math.max(0, ARENA_TYPES.indexOf(type)) };
 })();

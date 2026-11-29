@@ -513,7 +513,7 @@
       const BP = G.FORK.features.bossPatterns && !this.judge && G.BOSS_PATTERNS;
       if (BP) {
         const pool = [];
-        for (const t of T) for (const id of ((BP.types[t] || {}).pool || [])) if (BP.lib[id] && !pool.includes(id)) pool.push(id);
+        for (const t of T) for (const id of ((BP.types[t] || {}).pool || [])) if (BP.lib[id] && id !== pref && !pool.includes(id)) pool.push(id);
         const picks = [];
         for (let i = 0; pool.length && picks.length < BP.cfg.picks; i++) {
           picks.push(pool.splice(Math.floor(G.U.hash(this.dex, 41 + i, 7) * pool.length) % pool.length, 1)[0]);

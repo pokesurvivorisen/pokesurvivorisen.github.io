@@ -484,6 +484,101 @@ G.HUD = (() => {
 
   // ---------------- cooperativo ----------------
 
+  /*
+   * FORK : portrait d'un Pokémon pour les cartes de vie. Premier cadre de l'animation Idle,
+   * de face (ligne 0 = vers le bas), recadré sur le haut du corps. Agrandi d'un nombre
+   * entier de fois quand il est petit, pour garder le pixel art net. → false si pas chargé.
+   */
+  function portrait(ctx, dex, shiny, x, y, S, alpha = 1) {
+    const m = G.Sprites.animMeta(dex, 'Idle', shiny), s = G.Sprites.sheet(dex, 'Idle', shiny);
+    if (!m || !s || !s.ready) return false;
+    const full = Math.max(8, Math.min(m.w, m.ay)), side = Math.max(8, Math.round(full * 0.72));
+    const sx = G.U.clamp(Math.round(m.ax - side / 2), 0, Math.max(0, m.w - side)), sy = Math.max(0, Math.round(m.ay - full));
+    let k = Math.floor(S / side);
+    if (k < 1 || side * k < S * 0.75) k = S / side;       // trop grand ou trop petit : à la taille du cadre
+    const d = side * k;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, S, S); ctx.clip();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(s.img, sx, sy, Math.min(side, m.w - sx), Math.min(side, m.h - sy),
+                  Math.round(x + (S - d) / 2), Math.round(y + S - d), Math.round(Math.min(side, m.w - sx) * k), Math.round(Math.min(side, m.h - sy) * k));
+    ctx.restore();
+    return true;
+  }
+
+  /*
+   * FORK : carte de vie de chaque joueur du salon, sous ton bloc (en haut à gauche) :
+   * portrait, pseudo dans sa couleur, niveau (celui de l'équipe : en coop il est commun),
+   * barre de vie avec les PV, bouclier (cumuls de Défense), « K.O. » qui clignote avec la
+   * barre « en train d'être relevé », et la distance quand il est hors de l'écran.
+   * Format compact sur mobile ou sur un écran bas.
+   */
+  function drawMateCards(ctx, w, h, pl, px, top, t) {
+    const compact = G.Touch.active || h < 480;
+    const CW = compact ? 138 : 214, CH = compact ? 30 : 46, PS = compact ? 24 : 38, GAP = compact ? 4 : 6;
+    const cam = G.Camera, lvl = G.Game.player ? G.Game.player.level : 1;
+    let y = top;
+    for (const m of G.Coop.mates) {
+      if (!m.connected) continue;
+      // Pas plus bas que la moitié de l'écran (à 4 joueurs sur un petit téléphone).
+      if (y + CH > h * 0.62) break;
+      const o = m.pl, n = o.net || {}, dead = !!o.dead;
+      const blink = Math.sin(t * 8) > 0;
+      ctx.save();
+      roundRect(ctx, px, y, CW, CH, 8);
+      ctx.fillStyle = dead ? 'rgba(48,10,18,.78)' : 'rgba(10,16,28,.72)'; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = dead ? (blink ? '#ff5f6d' : '#7a2a34') : m.color; ctx.stroke();
+      // Portrait (pâle s'il est K.O.).
+      const qx = px + 4, qy = y + (CH - PS) / 2;
+      roundRect(ctx, qx, qy, PS, PS, 6); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+      if (!portrait(ctx, o.dex, o.shiny, qx, qy, PS, dead ? 0.4 : 1)) {
+        ctx.fillStyle = m.color; ctx.font = F(800, compact ? 12 : 16); ctx.textAlign = 'center';
+        G.I18n.rawCanvas(ctx, 'fillText', m.name.charAt(0).toUpperCase(), qx + PS / 2, qy + PS * 0.68);
+      }
+      // Bouclier : petit écu sur le coin du portrait, avec le nombre de cumuls.
+      if (!dead && n.sh > 0) {
+        const is = compact ? 11 : 14;
+        G.Icons.draw(ctx, 'shield', qx + PS - is + 2, qy + PS - is + 2, is);
+        if (n.sh > 1) { ctx.font = F(800, 8); ctx.textAlign = 'right'; ctx.fillStyle = '#cfe8ff'; ctx.fillText('×' + n.sh, qx + PS - is + 1, qy + PS); }
+      }
+      const tx = qx + PS + 6, tw = px + CW - 6 - tx;
+      // Distance quand il est hors de l'écran (à la place du niveau, sur mobile).
+      const sx = (o.x - cam.left()) * cam.scale, sy = (o.y - cam.top()) * cam.scale;
+      const off = sx < 0 || sx > w || sy < 0 || sy > h;
+      const right = off && compact ? Math.round(G.U.dist(pl.x, pl.y, o.x, o.y) / 32) + ' m' : 'Nv. ' + lvl;
+      ctx.font = F(700, compact ? 8 : 10); ctx.textAlign = 'right';
+      ctx.fillStyle = off && compact ? '#cfe0ff' : '#ffcb3d';
+      ctx.fillText(right, px + CW - 6, y + (compact ? 10 : 13));
+      const rw = ctx.measureText(right).width;
+      // Pseudo dans sa couleur, coupé s'il est trop long.
+      ctx.font = F(800, compact ? 9 : 11); ctx.textAlign = 'left'; ctx.fillStyle = m.color;
+      let name = m.name;
+      while (name.length > 1 && ctx.measureText(name).width > tw - rw - 6) name = name.slice(0, -1);
+      G.I18n.rawCanvas(ctx, 'fillText', name === m.name ? name : name + '…', tx, y + (compact ? 10 : 13));
+      // Barre de vie et PV en chiffres ; K.O. : barre vide et « K.O. » qui clignote.
+      const by = y + (compact ? 14 : 18), bh = compact ? 8 : 11;
+      bar(ctx, tx, by, tw, bh, dead ? 0 : o.hp / (o.maxHp || 1), o.hp / (o.maxHp || 1) < 0.3 ? '#ff8a3d' : '#5fe08a');
+      ctx.font = F(800, compact ? 7 : 9); ctx.textAlign = 'center';
+      ctx.fillStyle = dead ? (blink ? '#ff8a96' : '#ffd0d5') : 'rgba(255,255,255,.95)';
+      ctx.fillText(dead ? 'K.O.' : Math.ceil(o.hp) + ' / ' + Math.round(o.maxHp), tx + tw / 2, by + bh - (compact ? 1 : 2));
+      // En train d'être relevé : barre verte sous la vie.
+      if (dead && o.reviveT > 0) bar(ctx, tx, by + bh + 2, tw, 3, o.reviveT / G.Player.REVIVE_TIME, '#5fe08a');
+      // Distance (PC) sous la barre, avec une flèche dans sa direction.
+      if (off && !compact) {
+        const a = Math.atan2(o.y - pl.y, o.x - pl.x), ax = tx + 4, ay = y + CH - 6;
+        ctx.save(); ctx.translate(ax, ay); ctx.rotate(a);
+        ctx.fillStyle = '#cfe0ff';
+        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-3, -3); ctx.lineTo(-3, 3); ctx.closePath(); ctx.fill();
+        ctx.restore();
+        ctx.font = F(700, 9); ctx.textAlign = 'left'; ctx.fillStyle = '#cfe0ff';
+        ctx.fillText(Math.round(G.U.dist(pl.x, pl.y, o.x, o.y) / 32) + ' m', tx + 11, y + CH - 3);
+      }
+      ctx.restore();
+      y += CH + GAP;
+    }
+  }
+
   /**
    * - Vida de cada compañero debajo de la tuya.
    * - Flecha en el borde de la pantalla hacia los que no se ven, con su nombre
@@ -495,7 +590,9 @@ G.HUD = (() => {
     const t = performance.now() / 1000;
     let y = top;
     ctx.textAlign = 'left';
-    for (const m of G.Coop.mates) {
+    // FORK : une carte de vie par coéquipier (G.FORK.features.coopCards) ; sinon la liste d'origine.
+    if (G.FORK.features.coopCards) drawMateCards(ctx, w, h, pl, px, top, t);
+    else for (const m of G.Coop.mates) {
       if (!m.connected) continue;
       const o = m.pl;
       ctx.font = F(800, 10);

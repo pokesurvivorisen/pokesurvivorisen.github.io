@@ -74,6 +74,9 @@ G.FORK = {
     minimap: { range: 40, size: 150, sizeTouch: 110, step: 3, alpha: 0.85 },
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
-    biomes: { mode: 'spatial' }
+    biomes: { mode: 'spatial' },
+    // Coop : une carte de vie par coéquipier en haut à gauche (portrait, pseudo, niveau, PV,
+    // bouclier, K.O. et relève, distance) ; false = la petite liste du jeu d'origine.
+    coopCards: true
   }
 };

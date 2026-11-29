@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-11-29', title: ['Eventos, jefes y arenas', 'Events, bosses and arenas'], new: [
+    ['Cooperativo: arriba a la izquierda, una ficha por compañero con su retrato, su nombre, el nivel, la vida con los PV, el escudo, si está K.O. (y si le están levantando) y a cuántos metros está si no se ve.',
+     'Co-op: at the top left, a card for each teammate with their portrait, name, level, HP bar with numbers, shield, K.O. state (and revive progress) and how far away they are when off screen.']
+  ] },
   { d: '2026-11-28', title: ['Códigos promocionales', 'Promo codes'], fix: [
     ['Duelo: al cambiar de Pokémon y volver a la sala, la lista de ataques ya es la del Pokémon nuevo.',
      'Duel: after switching Pokémon and coming back to the room, the moves list now matches the new Pokémon.'],

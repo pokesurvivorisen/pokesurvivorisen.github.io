@@ -28,8 +28,25 @@ G.Spawner = (() => {
 
   function reset() {
     acc = 0; bossIdx = 0; surgeT = 32; announce = null; announceT = 0; preloadT = 0;
+    waveT = 0; lull = false;
     G.Enemies.rollRun();
     G.Sprites.preload(G.Enemies.upcomingDex(0, 80));
+  }
+
+  // FORK : vagues et creux (G.DIFFICULTY.waves ; interrupteur G.FORK.features.spawnWaves).
+  // Le débit d'origine ne faisait que monter, sans jamais un moment pour souffler.
+  let waveT = 0, lull = false;
+  /** × débit maintenant : monte pendant une vague, presque rien pendant un creux. */
+  function waveK(dt) {
+    const W = G.FORK.features.spawnWaves && G.DIFFICULTY.waves;
+    if (!W) return 1;
+    waveT += dt;
+    const len = lull ? W.off : W.on;
+    if (waveT >= len) {
+      waveT -= len; lull = !lull;
+      if (!lull && W.say) say(W.say, 2.2);
+    }
+    return lull ? W.low : W.from + (W.peak - W.from) * Math.min(1, waveT / W.on);
   }
 
   /** Enemigos por segundo según el minuto de la run. */
@@ -174,15 +191,16 @@ G.Spawner = (() => {
     const bossFight = G.EnemyMgr.bossAlive();
 
     // --- goteo normal ---
+    const wk = waveK(dt);                                  // FORK : vagues et creux
     if (G.EnemyMgr.count < CAP) {
-      acc += rate(t) * G.Coop.scaleRate(players.length) * (bossFight ? 0.25 : 1) * dt;
+      acc += rate(t) * G.Coop.scaleRate(players.length) * (bossFight ? 0.25 : 1) * wk * dt;
       let n = Math.floor(acc);
       acc -= n;
       while (n-- > 0 && G.EnemyMgr.count < CAP) spawnOne(anchor(), t);
     }
 
     // --- marea ---
-    if (!bossFight) surgeT -= dt;
+    if (!bossFight && !lull) surgeT -= dt;                 // (FORK : pas de marée pendant un creux)
     if (surgeT <= 0) {
       surgeT = G.U.rand(38, 56);
       const base = Math.random() * 6.2832;

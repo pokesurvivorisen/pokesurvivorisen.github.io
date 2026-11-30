@@ -17,11 +17,19 @@ G.DIFFICULTY = {
   // Légendaires des failles : à la place de `base` et du `hp` du niveau (le `mul` du niveau
   // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
   // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
-  // hp 3 : trois fois la vie d'origine (à 1, ils tombaient encore bien trop vite le 30/11/2026).
-  riftBoss: { hp: 3, dmg: 1 },
+  // hp 6 : six fois la vie d'origine (à 1 puis 3, ils tombaient encore bien trop vite le 30/11/2026).
+  riftBoss: { hp: 6, dmg: 1 },
   // Boss ordinaires de la partie (et ceux des événements) : pareil, à la place de `base` et
   // du `hp` du niveau. 1 = vie et dégâts d'origine.
   boss: { hp: 1, dmg: 1 },
+  // Apparitions des Pokémon en vagues, avec des creux pour souffler (js/systems/spawner.js ;
+  // interrupteur : G.FORK.features.spawnWaves). Le jeu d'origine : un débit continu qui ne
+  // fait que monter. Les rythmes sont des × ce débit d'origine (en moyenne ici : ×0,77).
+  //   on / off     durée d'une vague / d'un creux (s)
+  //   from / peak  rythme au début et à la fin d'une vague (il monte entre les deux)
+  //   low          rythme pendant un creux (0 = plus rien) ; pas de marée pendant un creux
+  //   say          annonce au début de chaque nouvelle vague ('' = aucune)
+  waves: { on: 30, off: 14, from: 0.6, peak: 1.6, low: 0.1, say: '¡Llega otra oleada!' },
   unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   // Classement : null = un classement par difficulté (onglets dans l'écran du classement ;

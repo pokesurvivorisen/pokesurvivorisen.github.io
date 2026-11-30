@@ -101,6 +101,9 @@ G.FORK = {
     // Sur un Wi-Fi d'école qui bloque le multicast, c'est ce qui permet aux ordinateurs de se
     // trouver sans serveur TURN (le micro est coupé aussitôt ; détails dans js/net/net.js :
     // lanAccess). Si le micro est déjà autorisé pour le site, c'est fait tout seul.
-    lanMic: true
+    lanMic: true,
+    // Pokémon qui arrivent en vagues avec des creux pour souffler (réglages : waves dans
+    // js/data/difficulty.js) ; false = le débit continu du jeu d'origine.
+    spawnWaves: true
   }
 };

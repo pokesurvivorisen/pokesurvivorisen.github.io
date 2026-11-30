@@ -5,23 +5,27 @@
  *   mul      × vie et × dégâts des ennemis, boss et légendaires (tirs et zones compris)
  *   hp       (facultatif) × vie seulement, à la place de mul
  *   names    nom dans chaque langue (pas de clé de traduction : « Infierno » est aussi une attaque)
- *   reward   × pièces de fin de partie, × expérience des ennemis, × tickets ramassés
+ *   reward   × pièces de fin de partie, × tickets ramassés
  *            (tickets jaunes et ×10 ; les Tickets Légendaires seulement si legendTickets)
+ *   xp       × expérience des ennemis (avec base.xp). Avant : reward, soit ×10 en Enfer, et
+ *            on devenait trop fort trop vite ; si absent, c'est encore reward.
  */
 G.DIFFICULTY = {
   // Base de toutes les difficultés : × vie et × dégâts de TOUS les ennemis (boss, légendaires,
   // tirs et zones compris), avant le `mul` de chaque niveau. 0.25 : Normal est 4 fois plus
   // facile qu'avant le 30/11/2026, et Cauchemar (×4) correspond à l'ancien Normal.
   // 1 = comme le jeu d'origine.
-  base: { hp: 0.25, dmg: 0.25 },
+  // xp : × expérience de tous les ennemis. 0.6 : avec des ennemis qui tombent bien plus vite,
+  // on montait trop vite de niveau, et on faisait trop de dégâts trop tôt (surtout aux boss).
+  base: { hp: 0.25, dmg: 0.25, xp: 0.6 },
   // Légendaires des failles : à la place de `base` et du `hp` du niveau (le `mul` du niveau
   // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
   // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
   // hp 6 : six fois la vie d'origine (à 1 puis 3, ils tombaient encore bien trop vite le 30/11/2026).
   riftBoss: { hp: 6, dmg: 1 },
   // Boss ordinaires de la partie (et ceux des événements) : pareil, à la place de `base` et
-  // du `hp` du niveau. 1 = vie et dégâts d'origine.
-  boss: { hp: 1, dmg: 1 },
+  // du `hp` du niveau. 1 = vie et dégâts d'origine ; 2 : à 1, ils tombaient encore trop vite.
+  boss: { hp: 2, dmg: 1 },
   // Apparitions des Pokémon en vagues, avec des creux pour souffler (js/systems/spawner.js ;
   // interrupteur : G.FORK.features.spawnWaves). Le jeu d'origine : un débit continu qui ne
   // fait que monter. Les rythmes sont des × ce débit d'origine (en moyenne ici : ×0,77).
@@ -45,11 +49,11 @@ G.DIFFICULTY = {
     // ennemis à 15 % de la vie d'origine (encore trop durs à 25 % le 30/11/2026).
     { id: 'normal', mul: 1, hp: 0.6, reward: 1, color: '#cfe0ff',
       names: { es: 'Normal', en: 'Normal', fr: 'Normal', it: 'Normale', 'pt-BR': 'Normal', 'zh-Hans': '普通', 'zh-Hant': '普通' } },
-    { id: 'hard', mul: 2, reward: 2, color: '#ffd23f',
+    { id: 'hard', mul: 2, reward: 2, xp: 1.3, color: '#ffd23f',
       names: { es: 'Difícil', en: 'Hard', fr: 'Difficile', it: 'Difficile', 'pt-BR': 'Difícil', 'zh-Hans': '困难', 'zh-Hant': '困難' } },
-    { id: 'nightmare', mul: 4, reward: 4, color: '#c47bff',
+    { id: 'nightmare', mul: 4, reward: 4, xp: 1.6, color: '#c47bff',
       names: { es: 'Pesadilla', en: 'Nightmare', fr: 'Cauchemar', it: 'Incubo', 'pt-BR': 'Pesadelo', 'zh-Hans': '噩梦', 'zh-Hant': '噩夢' } },
-    { id: 'hell', mul: 10, reward: 10, color: '#ff5f3d',
+    { id: 'hell', mul: 10, reward: 10, xp: 2, color: '#ff5f3d',
       names: { es: 'Infierno', en: 'Hell', fr: 'Enfer', it: 'Inferno', 'pt-BR': 'Inferno', 'zh-Hans': '地狱', 'zh-Hant': '地獄' } }
   ]
 };

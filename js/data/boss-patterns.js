@@ -40,14 +40,18 @@ G.BOSS_PATTERNS = {
     picks: 3,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine)
     rageAt: 0.5,       // part de vie sous laquelle il enrage (jeu d'origine : 0,5)
     rageCd: 0.7,       // × attente entre deux attaques une fois enragé (plus petit = plus rapide)
-    // Légendaires des failles : plusieurs phases au lieu d'une seule rage (les boss ordinaires
-    // gardent rageAt). À chaque phase, sous `at` de sa vie : message `say` ({x} = son nom),
-    // un pattern de plus dans la rotation (celui de rage de son type, puis les autres de ses
-    // types), attente entre deux attaques × `cd`, vitesse × `spd`, et il attaque aussitôt.
+    // Légendaires des failles : combat en trois temps au lieu d'une seule rage (les boss
+    // ordinaires gardent rageAt). À chaque palier, sous `at` de sa vie :
+    //   - il s'arrête `pause` s pour se recharger (animation de charge, aura dorée, énergie
+    //     qui converge) et ne prend AUCUN dégât pendant ce temps ; un gros coup ne fait jamais
+    //     sauter un palier (sa vie s'arrête au seuil) ;
+    //   - puis il repart : message `say` ({x} = son nom), un pattern de plus dans la rotation
+    //     (celui de rage de son type, puis les autres de ses types), attente entre deux
+    //     attaques × `cd`, vitesse × `spd`, et il attaque aussitôt.
     phases: [
-      { at: 0.7,  cd: 0.8,  spd: 1.1, say: '¡{x} se ha enfurecido!' },
-      { at: 0.4,  cd: 0.65, spd: 1.1, say: '¡{x} desata todo su poder!' },
-      { at: 0.15, cd: 0.5,  spd: 1.1, say: '¡{x} lo da todo!' }
+      { at: 0.75, pause: 3, cd: 0.8,  spd: 1.1, say: '¡{x} se ha enfurecido!' },
+      { at: 0.5,  pause: 3, cd: 0.65, spd: 1.1, say: '¡{x} desata todo su poder!' },
+      { at: 0.25, pause: 3, cd: 0.5,  spd: 1.1, say: '¡{x} lo da todo!' }
     ],
     stay: 3,           // durée par défaut d'une zone qui reste au sol (s)
     sdmg: 0.2          // dégâts par demi-seconde dans une zone qui reste, × ceux de l'impact

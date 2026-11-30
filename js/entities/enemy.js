@@ -148,6 +148,8 @@
       if (this.pvp) { G.Duel.hit(this, d); this.showHurt(d, color, dirX, dirY, eff); return; }
       // Copia de un enemigo del anfitrión: el golpe se le manda a él, que es
       // quien decide si cae. Aquí sólo se ve (número, destello y animación).
+      // FORK : légendaire en recharge entre deux phases (data/boss-patterns.js) : aucun dégât.
+      if (this.recharge > 0 || (this.remote && this.net && this.net.st & 32)) { this.immune(); return; }
       if (this.remote) {
         G.Coop.hit(this, d, color, dirX, dirY, knock);
         this.hp = Math.max(1, this.hp - d);
@@ -163,6 +165,9 @@
         amount = d - a;
       }
       this.hp -= Math.max(1, Math.round(amount));
+      // FORK : un gros coup ne fait pas sauter une phase : la vie s'arrête juste sous le palier.
+      const ph = this.ai && this.ai.phases && this.ai.phases[0];
+      if (ph) this.hp = Math.max(this.hp, Math.ceil(this.maxHp * ph.at) - 1);
       G.Judgment.noteDmg(amount, this);
       this.showHurt(d, color, dirX, dirY, eff);
       if (knock > 0 && !this.boss) {
@@ -172,6 +177,14 @@
       }
       if (G.Coop.isHost) G.Coop.hurtShown(this, d, color);
       if (this.hp <= 0) this.die();
+    }
+
+    /** FORK : un coup pendant la recharge : « Inmune », au plus toutes les 0,4 s (pas de pluie de textes). */
+    immune() {
+      const now = performance.now();
+      if (now - (this.immuneAt || 0) < 400) return;
+      this.immuneAt = now;
+      G.FX.dmgText(this.x, this.y - this.bodyH - 6, 'Inmune', '#ffd23f');
     }
 
     /** Lo que se VE al recibir un golpe. */
@@ -486,7 +499,9 @@
       const faceA = this.phase === 'dash' ? Math.atan2(this.dy, this.dx)
                   : moving ? Math.atan2(vy, vx) : Math.atan2(pl.y - this.y, pl.x - this.x);
       this.anim.dir = G.Sprites.dirFromAngle(faceA);
-      this.anim.loop(moving ? animBase : 'Idle', moving ? Math.max(0.6, spd / 70) : 1);
+      // (FORK : la recharge d'un légendaire joue sa charge en boucle, sur place.)
+      const still = animBase === 'Charge';
+      this.anim.loop(moving || still ? animBase : 'Idle', moving ? Math.max(0.6, spd / 70) : 1);
     }
 
     // ---------------- jefes ----------------
@@ -536,20 +551,44 @@
     /** FORK : passe les phases dont le seuil de vie est franchi (légendaires des failles). */
     phaseCheck() {
       const ai = this.ai;
-      while (ai.phases.length && this.hp < this.maxHp * ai.phases[0].at) {
-        const ph = ai.phases.shift();
-        ai.fury = true;
-        ai.cdK = ph.cd || 1;
-        const id = ai.gain.shift();
-        if (id) { ai.rot.push(id); ai.ri = ai.rot.length; }
-        this.spd *= ph.spd || 1;
-        // (En espagnol, comme les autres annonces : chaque joueur le lit traduit dans sa langue.)
-        if (ph.say) G.Spawner.say(ph.say.replace('{x}', this.name), 2.6);
-        G.FX.ring(this.x, this.y, this.r, this.r * 6, '#ff4a4a', 0.7, 6);
-        G.Camera.kick(0.7);
-        G.Audio.sfx('boss');
-        if (!ai.cast) ai.cd = Math.min(ai.cd, 0.35);         // il attaque aussitôt
+      if (ai.next || !ai.phases.length || this.hp >= this.maxHp * ai.phases[0].at) return;
+      // Palier franchi : il s'arrête pour se recharger (invulnérable), la phase vient après.
+      ai.next = ai.phases.shift();
+      ai.cast = null;                                      // il lâche l'attaque en cours
+      this.recharge = this.rechargeMax = ai.next.pause || 0;
+      this.rechargeFx = 0;
+      G.Spawner.say('¡' + this.name + ' se está recargando!', 2.2);
+      G.FX.ring(this.x, this.y, this.r, this.r * 4, '#ffd23f', 0.5, 5);
+      G.Audio.sfx('boss');
+      if (!this.recharge) this.phaseGo();
+    }
+
+    /** FORK : fin de la recharge, la phase commence (plus vite, une attaque de plus). */
+    phaseGo() {
+      const ai = this.ai, ph = ai.next;
+      ai.next = null; this.recharge = 0;
+      ai.fury = true;
+      ai.cdK = ph.cd || 1;
+      const id = ai.gain.shift();
+      if (id) { ai.rot.push(id); ai.ri = ai.rot.length; }
+      this.spd *= ph.spd || 1;
+      // (En espagnol, comme les autres annonces : chaque joueur le lit traduit dans sa langue.)
+      if (ph.say) G.Spawner.say(ph.say.replace('{x}', this.name), 2.6);
+      G.FX.ring(this.x, this.y, this.r, this.r * 7, '#ff4a4a', 0.7, 7);
+      G.Camera.kick(1.0);
+      G.Audio.sfx('boss');
+      ai.cd = Math.min(ai.cd, 0.35);                       // il attaque aussitôt
+    }
+
+    /** FORK : pendant la recharge, immobile, en charge, l'énergie converge vers lui. → [vx, vy, anim] */
+    phaseRecharge(dt) {
+      this.recharge -= dt;
+      if ((this.rechargeFx -= dt) <= 0) {
+        this.rechargeFx = 0.22;
+        G.FX.ring(this.x, this.y - this.bodyH * 0.4, this.r * 5, this.r * 0.8, '#ffd23f', 0.35, 3);
       }
+      if (this.recharge <= 0) this.phaseGo();
+      return [0, 0, 'Charge'];
     }
 
     /** FORK : la prochaine attaque à distance (rotation si patterns, sinon au hasard comme avant). */
@@ -563,8 +602,10 @@
     bossMove(dt, pl, dist, dx, dy, spd) {
       if (!this.ai) this.bossInit();
       const ai = this.ai;
-      if (ai.phases) this.phaseCheck();                   // FORK : légendaires des failles
-      else if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
+      if (ai.phases) {                                     // FORK : légendaires des failles
+        this.phaseCheck();
+        if (ai.next) return this.phaseRecharge(dt);
+      } else if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
       const k = ai.fury ? 1.25 : 1;
       if (ai.cast) return this.bossCast(dt, pl);
       ai.modeT -= dt; ai.cd -= dt * k;
@@ -1094,6 +1135,18 @@
         ctx.restore();
       }
 
+      // FORK : légendaire en recharge entre deux phases : aura dorée qui pulse (invulnérable).
+      if (this.recharge > 0 || (this.net && this.net.st & 32)) {
+        ctx.save();
+        const p = 0.5 + Math.sin(performance.now() / 90) * 0.5;
+        ctx.globalAlpha = 0.25 + p * 0.3;
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3 + p * 2;
+        ctx.fillStyle = 'rgba(255,210,63,.16)';
+        ctx.beginPath(); ctx.ellipse(this.x, this.y - this.bodyH * 0.45, this.r * (1.7 + p * 0.25), this.bodyH * (0.75 + p * 0.1), 0, 0, 6.2832);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
       // Escudo: burbuja azul.
       if (this.shield > 0 || (this.net && this.net.st & 4)) {
         ctx.save();
@@ -1149,7 +1202,7 @@
         const { hp: kh, dmg: kd } = G.Diff.mulsFor(e);
         if (kh !== 1) { e.maxHp = Math.max(1, Math.round(e.maxHp * kh)); e.hp = Math.max(1, Math.round(e.hp * kh)); }
         if (kd !== 1) e.dmg *= kd;
-        e.xp = Math.round(e.xp * G.Diff.reward);
+        e.xp = Math.max(1, Math.round(e.xp * G.Diff.xpMul));   // (FORK : xpMul, plus reward)
       }
       list.push(e);
       byId.set(e.id, e);

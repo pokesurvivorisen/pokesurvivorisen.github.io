@@ -37,9 +37,10 @@ G.Landmarks = (() => {
   let trapSaid = {};
   const seen = new Set();         // brouillard : cases "bx,by" déjà vues
   const anims = new Map();        // id -> Animator (Kecleon des marchands)
+  const pend = [];                // régions en cours de préparation (générateurs de gen)
 
   function reset() {
-    cells.clear(); byId.clear(); st = {};
+    cells.clear(); byId.clear(); st = {}; pend.length = 0;
     ensureT = 0; fogT = 0; trapT = 8; nest = null;
     guard = { key: null, t: 0, done: {} }; touch = {}; trapSaid = {};
     seen.clear(); anims.clear();
@@ -82,7 +83,8 @@ G.Landmarks = (() => {
     return null;
   }
 
-  function gen(gx, gy) {
+  // (Un pas par repère posé : ensure() s'arrête entre deux quand son temps est écoulé.)
+  function* gen(gx, gy) {
     const k = gx + ',' + gy;
     if (cells.has(k)) return;
     const list = [];
@@ -103,6 +105,7 @@ G.Landmarks = (() => {
     if (on('dungeons') && H(gx, gy, s + 101) < M.dungeon.chance) {
       const pk = dungeonPick(bi, gx, gy, s);
       if (pk) add('dungeon', 102, pk);
+      yield;
     }
     if (on('ruins') && H(gx, gy, s + 111) < M.ruins.chance + ((M.ruins.biomes || {})[bid] || 0)) {
       // Lettres toutes différentes (alphabet mélangé), et l'ordre à suivre (indices mélangés).
@@ -115,20 +118,35 @@ G.Landmarks = (() => {
         const a = i / n * TAU + H(gx, gy, s + 119) * TAU;
         return [lm.x + Math.cos(a) * M.ruins.radius, lm.y + Math.sin(a) * M.ruins.radius * 0.7];
       });
+      yield;
     }
     if (on('nests') && H(gx, gy, s + 121) < M.nest.chance) {
       const types = typesOf(bi);
       add('nest', 122, { type: types[Math.floor(H(gx, gy, s + 123) * Math.min(3, types.length))] || 'normal' }, 34);
+      yield;
     }
-    if (on('merchants') && H(gx, gy, s + 131) < M.merchant.chance) add('merchant', 132, {}, 40);
+    if (on('merchants') && H(gx, gy, s + 131) < M.merchant.chance) { add('merchant', 132, {}, 40); yield; }
     // Tunnel : descend dans un labyrinthe souterrain (sa seed vient de la région : même plan pour tous).
     if (on('tunnels') && H(gx, gy, s + 141) < M.tunnel.chance) add('tunnel', 142, { mseed: Math.floor(H(gx, gy, s + 143) * 1e9) + 1 }, 30);
   }
 
   /** Prépare les repères autour du joueur. */
-  function ensure(pl) {
-    const c = G.World.cellAt(pl.x, pl.y), R = C().near;
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) gen(c.gx + i, c.gy + j);
+  //   (Fluidité : chaque région cherche des places libres, donc lit du terrain loin du joueur :
+  //   en passer une colonne entière d'un coup coûtait 10 à 20 ms. Avec `ms`, on s'arrête une fois
+  //   ce temps passé, les plus proches d'abord ; renvoie true s'il en reste.)
+  function ensure(pl, ms = Infinity) {
+    const c = G.World.cellAt(pl.x, pl.y), R = C().near, todo = [];
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) if (!cells.has((c.gx + i) + ',' + (c.gy + j))) todo.push([i * i + j * j, c.gx + i, c.gy + j]);
+    todo.sort((a, b) => a[0] - b[0]);
+    const t0 = performance.now(), over = () => performance.now() - t0 > ms;
+    // D'abord finir les régions commencées, puis les nouvelles (une fois commencée, une région est
+    // dans `cells` : ses repères arrivent au fil des pas).
+    for (;;) {
+      while (pend.length) { if (pend[0].next().done) pend.shift(); if (over()) return true; }
+      const n = todo.shift();
+      if (!n) return false;
+      if (!cells.has(n[1] + ',' + n[2])) pend.push(gen(n[1], n[2]));
+    }
   }
 
   /** Tous les repères préparés (pour le dessin, la minimap, les interactions). */
@@ -142,7 +160,7 @@ G.Landmarks = (() => {
     if (!G.MAP_PLUS || !G.World.spatial()) return;
     const pl = G.Game.player;
     if (!pl || G.Rift.inArena || G.Judgment.active || G.Duel.active) { nest = auth() && nest ? endNest(false) : nest; return; }
-    if ((ensureT -= dt) <= 0) { ensureT = 0.5; ensure(pl); }
+    if ((ensureT -= dt) <= 0) ensureT = ensure(pl, (G.FORK.perf || {}).landmarkMs || 2) ? 0 : 0.5;   // (s'il en reste : à l'image suivante)
     if (on('fog') && (fogT -= dt) <= 0) { fogT = 0.4; markSeen(pl); }
     for (const a of anims.values()) a.update(dt);
 

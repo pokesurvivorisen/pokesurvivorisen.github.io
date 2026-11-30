@@ -47,6 +47,19 @@ G.World = (() => {
   const FADE = 2.6;
   let fade = null;                         // { from, images, t }
   const MAX_IMAGES = 48, MAX_DATA = 400;
+  // FORK (fluidité) : quand un cache est plein, on jette le plus ancien morceau HORS de la zone
+  // autour de la caméra (`keep`, en chunks) : jamais un morceau qu'on voit, qu'il faudrait
+  // repeindre aussitôt. `imgCap` grandit si l'écran (dézoomé) en montre plus que MAX_IMAGES.
+  const keep = { x0: 0, x1: 0, y0: 0, y1: 0 };
+  let imgCap = MAX_IMAGES;
+  function trim(map, max) {
+    if (map.size <= max) return;
+    for (const k of map.keys()) {
+      const i = k.indexOf(','), cx = +k.slice(0, i), cy = +k.slice(i + 1);
+      if (cx < keep.x0 || cx > keep.x1 || cy < keep.y0 || cy > keep.y1) { map.delete(k); return; }
+    }
+    map.delete(map.keys().next().value);
+  }
   const broken = new Set();                // props destruidos: "tx,ty"
   let nextPropId = 1;
 
@@ -81,6 +94,18 @@ G.World = (() => {
     for (const [i, w] of PICK) { r -= w; if (r <= 0) return i; }
     return PICK[PICK.length - 1][0];
   }
+  // FORK (fluidité) : centre et biome de chaque cellule, calculés une fois (regionAt en lit 9 par case).
+  const cells = new Map();
+  function cellInfo(gx, gy) {
+    const k = (gx + 32768) * 65536 + (gy + 32768);
+    let C = cells.get(k);
+    if (!C) {
+      if (cells.size > 4096) cells.clear();
+      const [px, py] = cellPoint(gx, gy);
+      cells.set(k, C = [px, py, cellBiome(gx, gy)]);
+    }
+    return C;
+  }
   /** Les deux régions les plus proches : { b1, b2, edge, cell } ; edge ≈ 2 × distance (tuiles) à la frontière. */
   function regionAt(tx, ty) {
     const gx0 = Math.floor(tx / RC.CELL), gy0 = Math.floor(ty / RC.CELL);
@@ -88,7 +113,7 @@ G.World = (() => {
     // sa « distance » ne compte qu'au-delà de ce rayon (frontière tramée comme les autres).
     let d1 = Math.max(0, Math.hypot(tx, ty) - RC.START_SAFE), d2 = Infinity, b1 = START, b2 = START, c1 = null;
     for (let gy = gy0 - 1; gy <= gy0 + 1; gy++) for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) {
-      const [px, py] = cellPoint(gx, gy), d = Math.hypot(px - tx, py - ty), b = cellBiome(gx, gy);
+      const C = cellInfo(gx, gy), px = C[0], py = C[1], d = Math.hypot(px - tx, py - ty), b = C[2];
       if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = b; c1 = [gx, gy]; } else if (d < d2) { d2 = d; b2 = b; }
     }
     if (!c1) c1 = [gx0, gy0];
@@ -105,13 +130,14 @@ G.World = (() => {
       b.core[j * N + i] = r.b1;
       b.paint[j * N + i] = r.edge < RC.BORDER && H(tx, ty, seed + 17) < 0.5 * (1 - r.edge / RC.BORDER) ? r.b2 : r.b1;
     }
-    if (bio.size > MAX_DATA) bio.delete(bio.keys().next().value);
+    trim(bio, MAX_DATA);
     bio.set(k, b);
     return b;
   }
   function bioAt(tx, ty, key) {
     const cx = Math.floor(tx / N), cy = Math.floor(ty / N);
-    return bioChunk(cx, cy)[key][(ty - cy * N) * N + (tx - cx * N)];
+    if (cx !== bCx || cy !== bCy || !bC) { bC = bioChunk(cx, cy); bCx = cx; bCy = cy; }
+    return bC[key][(ty - cy * N) * N + (tx - cx * N)];
   }
   /** Biome de base d'une tuile (sans l'override) ; 0 hors du mode spatial. */
   const coreBiome = (tx, ty) => spatial() ? bioAt(tx, ty, 'core') : 0;
@@ -273,16 +299,20 @@ G.World = (() => {
       c.terr[j * N + i] = t;
       if (t === LIQUID) c.liquids.push(tx, ty);
     }
-    if (data.size > MAX_DATA) data.delete(data.keys().next().value);
+    trim(data, MAX_DATA);
     data.set(k, c);
     placeProps(c);
     return c;
   }
 
+  // FORK (fluidité) : le dernier chunk lu est gardé sous la main (les lectures se suivent presque
+  // toujours dans le même) : pas de clé texte à fabriquer ni de recherche. Oublié par forget().
+  let tC = null, tCx = NaN, tCy = NaN, bC = null, bCx = NaN, bCy = NaN;
+  function forget() { tC = bC = null; tCx = tCy = bCx = bCy = NaN; }
   function terrainAt(tx, ty) {
     const cx = Math.floor(tx / N), cy = Math.floor(ty / N);
-    const c = data.get(cx + ',' + cy) || chunkData(cx, cy);
-    return c.terr[(ty - cy * N) * N + (tx - cx * N)];
+    if (cx !== tCx || cy !== tCy || !tC) { tC = data.get(cx + ',' + cy) || chunkData(cx, cy); tCx = cx; tCy = cy; }
+    return tC.terr[(ty - cy * N) * N + (tx - cx * N)];
   }
 
   const arena_outer = () => (arena ? arena.r + 7 : 0);
@@ -297,9 +327,13 @@ G.World = (() => {
       if (pathK(tx, ty) > 0) continue;              // FORK : rien sur les chemins
 
       // Necesita suelo alrededor para no pegarse a paredes / agua.
+      // (FORK, fluidité : les voisins du même chunk sont déjà calculés ; seul le bord demande terrainRaw.)
       let open = true;
-      for (let b = -1; b <= 1 && open; b++) for (let a = -1; a <= 1; a++)
-        if (terrainRaw(tx + a, ty + b) !== FLOOR) { open = false; break; }
+      for (let b = -1; b <= 1 && open; b++) for (let a = -1; a <= 1; a++) {
+        const ii = i + a, jj = j + b;
+        const t = ii >= 0 && jj >= 0 && ii < N && jj < N ? c.terr[jj * N + ii] : terrainRaw(tx + a, ty + b);
+        if (t !== FLOOR) { open = false; break; }
+      }
 
       // Dentro de la arena: la decoración de su tipo (y nada en el pasillo).
       const ad = arenaDist(tx, ty);
@@ -698,6 +732,13 @@ G.World = (() => {
     const k = cx + ',' + cy;
     let img = cache.get(k);
     if (img) return img;
+    img = G.Tiles.paintChunk(...paintArgs(cx, cy, bi));
+    trim(cache, imgCap);
+    cache.set(k, img);
+    return img;
+  }
+  /** Ce que tiles.js demande pour peindre un chunk (sauf l'emplacement du tampon). */
+  function paintArgs(cx, cy, bi) {
     const at = (tx, ty) => KIND[terrainAt(tx, ty)];
     // Campo continuo de "tierra"; tiles.js lo muestrea en rejilla y lo
     // interpola por píxel para que las manchas tengan bordes orgánicos.
@@ -707,10 +748,15 @@ G.World = (() => {
       const base = fbm(gx / S, gy / S, seed + 303), pk = override == null ? pathK(Math.floor(gx / G.Tiles.T), Math.floor(gy / G.Tiles.T)) : 0;
       return pk > 0 ? Math.max(base, 0.67 + 0.2 * pk) : base;
     };
-    img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed, decorOn() ? decorAt : null);
-    if (cache.size > MAX_IMAGES) cache.delete(cache.keys().next().value);
+    return [cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed, decorOn() ? decorAt : null];
+  }
+  /** FORK (fluidité) : la même image, peinte par bandes (un pas de G.Tiles.paintSteps à la fois). */
+  function* chunkImageSteps(cx, cy) {
+    const bi = override, cache = images, k = cx + ',' + cy;
+    const img = yield* G.Tiles.paintSteps(...paintArgs(cx, cy, bi), 'b');
+    if (bi !== override || cache !== images || cache.has(k)) return;    // (entre-temps : autre biome, ou déjà peinte)
+    trim(cache, imgCap);
     cache.set(k, img);
-    return img;
   }
 
   /** 0..1 del fundido de bioma (suavizado), o null si no hay. */
@@ -741,22 +787,30 @@ G.World = (() => {
   /** Brillos animados sobre el agua / burbujas de la lava (y del veneno y la electricidad). */
   function drawLiquid(ctx, cam, t) {
     const P = G.Sprites.PX;
+    // FORK (fluidité) : position, phase et biome de chaque reflet calculés une fois par chunk ;
+    // la couleur n'est changée que lorsqu'elle change, et un reflet presque invisible est sauté.
+    const x0 = cam.left() - TS, x1 = cam.left() + cam.w + TS, y0 = cam.top() - TS, y1 = cam.top() + cam.h + TS;
+    let col = null;
     for (const [cx, cy] of visibleChunks(cam)) {
       const c = chunkData(cx, cy);
-      for (let i = 0; i < c.liquids.length; i += 2) {
-        const tx = c.liquids[i], ty = c.liquids[i + 1];
-        const x = tx * TS, y = ty * TS;
-        if (!cam.sees(x + TS / 2, y + TS / 2, TS)) continue;
-        const B = G.Tiles.BIOMES[tileBiome(tx, ty)];      // FORK : le liquide de son biome
+      if (!c.liq) {
+        c.liq = [];
+        for (let i = 0; i < c.liquids.length; i += 2) {
+          const tx = c.liquids[i], ty = c.liquids[i + 1];
+          c.liq.push({ x: tx * TS + Math.floor(H(tx, ty, 78) * 12 + 2) * P, y: ty * TS + Math.floor(H(tx, ty, 79) * 12 + 2) * P,
+                       ph: H(tx, ty, 77) * 6.28, bi: paintBiome(tx, ty) });
+        }
+      }
+      for (const L of c.liq) {
+        if (L.x < x0 || L.x > x1 || L.y < y0 || L.y > y1) continue;
+        const B = G.Tiles.BIOMES[override != null ? override : L.bi];      // FORK : le liquide de son biome
         const lava = B.liquid === 'lava' || B.liquid === 'poison' || B.liquid === 'spark';
-        ctx.fillStyle = B.foam;
-        const ph = H(tx, ty, 77) * 6.28;
-        const k = (Math.sin(t * (lava ? 2.2 : 1.6) + ph) + 1) / 2;
-        ctx.globalAlpha = lava ? 0.35 + k * 0.5 : k * 0.7;
-        const sx = x + Math.floor(H(tx, ty, 78) * 12 + 2) * P;
-        const sy = y + Math.floor(H(tx, ty, 79) * 12 + 2) * P;
-        ctx.fillRect(sx + Math.round(k * 2) * P, sy, P * (lava ? 2 : 3), P);
-        if (lava && k > 0.8) ctx.fillRect(sx, sy - P * 2, P, P);
+        const k = (Math.sin(t * (lava ? 2.2 : 1.6) + L.ph) + 1) / 2, a = lava ? 0.35 + k * 0.5 : k * 0.7;
+        if (a < 0.04) continue;
+        if (B.foam !== col) ctx.fillStyle = col = B.foam;
+        ctx.globalAlpha = a;
+        ctx.fillRect(L.x + Math.round(k * 2) * P, L.y, P * (lava ? 2 : 3), P);
+        if (lava && k > 0.8) ctx.fillRect(L.x, L.y - P * 2, P, P);
       }
     }
     ctx.globalAlpha = 1;
@@ -837,13 +891,88 @@ G.World = (() => {
     for (const [cx, cy] of visibleChunks(cam, 60)) {
       for (const p of chunkData(cx, cy).props) if (p.flash > 0) p.flash -= dt;
     }
+    prebake(cam);
+  }
+
+  /*
+   * FORK (fluidité) : peindre un morceau de carte coûte quelques ms ; en traverser la limite en
+   * faisait peindre toute une rangée d'un coup (des à-coups). On les prépare donc d'avance, un
+   * par un : les images à `ringImg` morceaux autour de l'écran, les données (terrain, objets ; la
+   * minimap les lit) à `ringData`, en priorité du côté où l'on va ; puis les sprites des biomes.
+   * Le travail se fait dans le temps libre du navigateur entre deux images (requestIdleCallback),
+   * seulement s'il en reste `idleMs` ; sans lui (Safari), dans l'image, au plus `bakeMs` ms.
+   * Réglages : G.FORK.perf (data/fork-config.js).
+   */
+  let warm = null;                         // tâches de G.Tiles.warmTasks (la dernière d'abord)
+  let plan = null, bakeKey = '', bakeDone = false, todo = [], cur = null, idleId = 0;   // cur : image en cours (par bandes)
+  let lastMx = 0, lastMy = 0, velX = 0, velY = 0;
+  const idleOK = () => typeof requestIdleCallback === 'function' && (G.FORK.perf || {}).idle !== false;
+  function prebake(cam) {
+    const C = G.FORK.perf || {}, ri = C.ringImg != null ? C.ringImg : 1, rd = Math.max(ri, C.ringData != null ? C.ringData : 2);
+    const x0 = Math.floor(cam.left() / CW), x1 = Math.floor((cam.left() + cam.w) / CW);
+    const y0 = Math.floor(cam.top() / CW), y1 = Math.floor((cam.top() + cam.h) / CW);
+    keep.x0 = x0 - rd - 1; keep.x1 = x1 + rd + 1; keep.y0 = y0 - rd - 1; keep.y1 = y1 + rd + 1;
+    imgCap = Math.max(MAX_IMAGES, (x1 - x0 + 1 + 2 * ri) * (y1 - y0 + 1 + 2 * ri) + 16);
+    // Vers où va la caméra (lissé), pour peindre d'abord ce qui va entrer à l'écran.
+    const mx = (cam.left() + cam.w / 2) / CW, my = (cam.top() + cam.h / 2) / CW;
+    velX = velX * 0.9 + (mx - lastMx) * 0.1; velY = velY * 0.9 + (my - lastMy) * 0.1;
+    if (Math.abs(mx - lastMx) > 2 || Math.abs(my - lastMy) > 2) velX = velY = 0;     // (téléportation)
+    lastMx = mx; lastMy = my;
+    plan = { x0, y0, x1, y1, ri, rd, ax: mx + velX * 40, ay: my + velY * 40, key: x0 + ',' + y0 + ',' + x1 + ',' + y1 + ',' + override };
+    if (fade) return;
+    if (idleOK()) { if (!idleId) idleId = requestIdleCallback(idleBake, { timeout: 250 }); return; }
+    const budget = C.bakeMs != null ? C.bakeMs : 3, t0 = performance.now();
+    if (budget) bakeSteps(() => performance.now() - t0 < budget);
+  }
+  function idleBake(dl) {
+    idleId = 0;
+    if (!plan || fade) return;
+    // Un pas (une bande d'image, un morceau de terrain) coûte 1 à 3 ms : on n'en commence un que s'il reste assez de temps libre
+    // (ou, si le navigateur n'en a pas eu depuis 250 ms, un seul quand même).
+    const need = (G.FORK.perf || {}).idleMs || 3;
+    let first = dl.didTimeout;
+    if (bakeSteps(() => { if (first) { first = false; return true; } return dl.timeRemaining() > need; })) idleId = requestIdleCallback(idleBake, { timeout: 250 });
+  }
+  /** Fait des tâches tant que can() le permet (vérifié avant chacune) ; true s'il en reste. */
+  function bakeSteps(can) {
+    if (!bakeDone || plan.key !== bakeKey) {
+      if (plan.key !== bakeKey) { bakeKey = plan.key; todo = ringTodo(plan); cur = null; }
+      while (cur || todo.length) {
+        if (cur) { if (!can()) return true; if (cur.next().done) cur = null; continue; }   // une bande d'image
+        const [, cx, cy, img] = todo[0];
+        // Le dessin des bords lit le terrain des 8 voisins : on les prépare d'abord, un par un.
+        let nb = null;
+        if (img) for (let j = -1; j <= 1 && !nb; j++) for (let i = -1; i <= 1; i++) if (!data.has((cx + i) + ',' + (cy + j))) { nb = [cx + i, cy + j]; break; }
+        if (!can()) return true;
+        if (nb) { chunkData(nb[0], nb[1]); continue; }
+        todo.shift();
+        if (img) { if (!images.has(cx + ',' + cy)) cur = chunkImageSteps(cx, cy); } else if (!data.has(cx + ',' + cy)) chunkData(cx, cy);
+      }
+      bakeDone = true;
+    }
+    // Rien à peindre : les sprites des biomes (décors, objets), pour qu'entrer dans un biome
+    // jamais vu ne les peigne pas tous d'un coup.
+    if (!warm) { warm = []; for (const bi of [...G.Tiles.BIOMES.keys(), current()]) warm.push(...G.Tiles.warmTasks(bi)); }
+    while (warm.length) { if (!can()) return true; warm.pop()(); }
+    return false;
+  }
+  /** Ce qui manque autour de l'écran : les images d'abord, puis les données, au plus près du point visé. */
+  function ringTodo({ x0, y0, x1, y1, ri, rd, ax, ay }) {
+    const out = [];
+    for (let cy = y0 - rd; cy <= y1 + rd; cy++) for (let cx = x0 - rd; cx <= x1 + rd; cx++) {
+      const k = cx + ',' + cy, img = cx >= x0 - ri && cx <= x1 + ri && cy >= y0 - ri && cy <= y1 + ri;
+      if (img ? images.has(k) : data.has(k)) continue;
+      out.push([(img ? 0 : 1000) + Math.hypot(cx + 0.5 - ax, cy + 0.5 - ay), cx, cy, img]);
+    }
+    bakeDone = false;
+    return out.sort((a, b) => a[0] - b[0]);
   }
 
   // ---------------- control ----------------
 
   function reset(s) {
     seed = (s | 0) || 1;
-    data.clear(); images.clear(); broken.clear(); bio.clear();
+    data.clear(); images.clear(); broken.clear(); bio.clear(); cells.clear(); forget(); bakeKey = '';
     fade = null; arena = null;
     // FORK : la région la plus proche du départ est toujours du biome de départ.
     let best = Infinity;
@@ -881,10 +1010,15 @@ G.World = (() => {
   function biomeName() { return G.Tiles.BIOMES[current()].name; }
 
   /** Viñeta en coordenadas de pantalla. */
+  let vig = null, vigKey = '', vigCtx = null;               // FORK (fluidité) : le dégradé, refait seulement si la taille change
   function drawVignette(ctx, w, h) {
-    const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.78);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,.5)');
+    if (!vig || vigKey !== w + 'x' + h || vigCtx !== ctx) {
+      vigKey = w + 'x' + h; vigCtx = ctx;
+      vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.78);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(0,0,0,.5)');
+    }
+    const g = vig;
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
   }
@@ -909,6 +1043,7 @@ G.World = (() => {
         const [cx, cy] = k.split(',').map(Number);
         if (Math.abs(cx * N + N / 2 - a.tx) < R + N && Math.abs(cy * N + N / 2 - a.ty) < R + N) { data.delete(k); images.delete(k); }
       }
+      forget(); bakeKey = '';
       if (a.decor) a.trapAt = arenaTraps(a);
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,

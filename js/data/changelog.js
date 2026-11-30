@@ -28,6 +28,8 @@ G.CHANGELOG = [
     ['Ranking por dificultad: Difícil, Pesadilla e Infierno tienen ahora su propio ranking (antes sólo contaba Normal), con una pestaña para cada una. El ranking también dice que sólo cuentan las partidas de 2 minutos o más, y lo avisa al acabar una partida más corta.',
      'Ranking by difficulty: Hard, Nightmare and Hell now have their own ranking (before, only Normal counted), with a tab for each. The ranking also says that only runs of 2 minutes or more count, and tells you when a shorter run ends.']
   ], chg: [
+    ['Más fluido: el mapa se prepara poco a poco alrededor de la pantalla, en los momentos libres entre dos imágenes, en vez de dibujarse de golpe al llegar a una zona nueva: se acabaron los tirones al recorrer el mapa.',
+     'Smoother: the map is prepared bit by bit around the screen, in the free time between two frames, instead of being drawn all at once when you reach a new area: no more stutters while exploring.'],
     ['Los Pokémon llegan en oleadas que van a más (unos 30 s), con un respiro de unos 14 s entre una y otra, sin mareas, para recoger y recolocarse.',
      'Pokémon come in waves that build up (about 30 s), with a break of about 14 s between them and no surges, to collect items and reposition.'],
     ['Todas las dificultades son mucho más fáciles: los enemigos (también jefes y legendarios) tienen 4 veces menos vida y hacen 4 veces menos daño. Pesadilla es ahora como el Normal de antes.',

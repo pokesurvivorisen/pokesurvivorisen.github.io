@@ -143,12 +143,23 @@ G.Tiles = (() => {
   }
 
   /** Lienzo de píxeles: set(x,y,color) y canvas() al final. */
-  function Pix(w, h) {
+  // FORK (fluidité) : les morceaux de carte (256×256) se peignent dans un tampon réutilisé,
+  // recopié dans leur canvas par putImageData : 256 Ko de moins à allouer (et à ramasser) chacun.
+  // Deux emplacements : 'a' pour peindre d'un coup, 'b' pour peindre par bandes (paintSteps),
+  // qui peut être interrompu par un 'a' sans que l'un écrase l'autre.
+  const slots = { a: {}, b: {} };
+  function Pix(w, h, slot = null) {
     const cv = document.createElement('canvas');
     cv.width = w; cv.height = h;
     const c = cv.getContext('2d');
-    const img = c.createImageData(w, h);
+    let img;
+    const S = slot && slots[slot];
+    if (S) {
+      if (!S.img || S.w !== w || S.h !== h) { S.img = c.createImageData(w, h); S.w = w; S.h = h; }
+      img = S.img;
+    } else img = c.createImageData(w, h);
     const buf = new Uint32Array(img.data.buffer);
+    if (S) buf.fill(0);
     return {
       w, h,
       set(x, y, col) { if (x >= 0 && y >= 0 && x < w && y < h) buf[y * w + x] = col; },
@@ -171,20 +182,28 @@ G.Tiles = (() => {
    * arriba para detectar bordes). El ruido se evalúa cada 4 px y se interpola:
    * ~30 veces menos llamadas que evaluarlo píxel a píxel.
    */
-  function dirtMask(gx0, gy0, W, field, seed) {
+  function dirtMask(gx0, gy0, W, field, seed, slot = 'a') {
     const S = 4, gw = W / S + 3;
-    const grid = new Float32Array(gw * gw);
+    // (FORK, fluidité : tampons de l'emplacement réutilisés d'un morceau à l'autre ; le masque est entièrement réécrit.)
+    const B = slots[slot];
+    if (!B.mask || B.mask.length !== W * (W + 1)) { B.mask = new Uint8Array(W * (W + 1)); B.grid = new Float32Array(gw * gw); }
+    const grid = B.grid, mask = B.mask;
     for (let j = 0; j < gw; j++) for (let i = 0; i < gw; i++)
       grid[j * gw + i] = field(gx0 + (i - 1) * S, gy0 + (j - 1) * S);
-    const mask = new Uint8Array(W * (W + 1));
+    // FORK (fluidité) : le grain est le même pour chaque carré de 2×2 px : une rangée calculée
+    // une fois pour deux lignes (4 fois moins de hachages).
+    const grain = new Float32Array(W), gxh = gx0 >> 1;
+    let grainRow = NaN;
     for (let y = -1; y < W; y++) {
       const fy = (y + S) / S, j = Math.floor(fy), v = fy - j;
+      const gr = (gy0 + y) >> 1;
+      if (gr !== grainRow) { grainRow = gr; for (let x = 0; x < W; x += 2) grain[x] = (H(gxh + (x >> 1), gr, seed + 9) - 0.5) * 0.05; }
       for (let x = 0; x < W; x++) {
         const fx = (x + S) / S, i = Math.floor(fx), u = fx - i;
         const a = grid[j * gw + i], b = grid[j * gw + i + 1];
         const c = grid[(j + 1) * gw + i], d = grid[(j + 1) * gw + i + 1];
         let val = (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v;
-        val += (H((gx0 + x) >> 1, (gy0 + y) >> 1, seed + 9) - 0.5) * 0.05;
+        val += grain[x & ~1];
         mask[(y + 1) * W + x] = val > 0.64 ? 1 : 0;
       }
     }
@@ -211,14 +230,27 @@ G.Tiles = (() => {
   /** @param bi  índice de bioma, o (FORK) función (tx, ty) -> índice para pintar cada casilla con el suyo */
   /** @param decorAt  (FORK) (tx, ty, bi) -> petit décor à cuire dans l'image, ou null */
   function paintChunk(cx, cy, n, at, dirtField, bi, seed = 0, decorAt = null) {
-    const P = Pix(n * T, n * T);
+    const it = paintSteps(cx, cy, n, at, dirtField, bi, seed, decorAt, 'a');
+    let r;
+    while (!(r = it.next()).done);
+    return r.value;
+  }
+  /**
+   * FORK (fluidité) : le même dessin, en plusieurs pas (le masque de terre, puis 4 rangées de
+   * cases à la fois, puis les décors) : world.js (prebake) en fait un par moment libre.
+   * Renvoie le canvas à la fin.
+   */
+  function* paintSteps(cx, cy, n, at, dirtField, bi, seed = 0, decorAt = null, slot = 'b') {
+    const P = Pix(n * T, n * T, slot);
     const biAt = typeof bi === 'function' ? bi : null;
     const C0 = biAt ? null : colorsOf(bi);
 
     const tx0 = cx * n, ty0 = cy * n;
-    const dirtAt = dirtMask(tx0 * T, ty0 * T, n * T, dirtField, seed);
+    const dirtAt = dirtMask(tx0 * T, ty0 * T, n * T, dirtField, seed, slot);
+    yield;
 
     for (let j = 0; j < n; j++) {
+      if (j && j % 4 === 0) yield;
       for (let i = 0; i < n; i++) {
         const tx = tx0 + i, ty = ty0 + j;
         const ox = i * T, oy = j * T;
@@ -239,7 +271,11 @@ G.Tiles = (() => {
 
   function paintFloor(P, C, ox, oy, tx, ty, dirtAt, at) {
     let dirtCount = 0;
+    // FORK (fluidité) : le tono de fond change par carrés de 8 px : calculé une fois par carré.
+    let bandRow = NaN, b0 = 0, b1 = 0;
     for (let y = 0; y < T; y++) {
+      const by = (ty * T + y) >> 3;
+      if (by !== bandRow) { bandRow = by; b0 = H((tx * T) >> 3, by, 11) * 0.7; b1 = H((tx * T + 8) >> 3, by, 11) * 0.7; }
       for (let x = 0; x < T; x++) {
         const gx = tx * T + x, gy = ty * T + y;
         const lx = ox + x, ly = oy + y;           // coordenadas locales del chunk
@@ -247,7 +283,7 @@ G.Tiles = (() => {
         if (dirt) dirtCount++;
         const pal = dirt ? C.dirt : C.floor;
         // Tono por ruido suave + tramado por píxel.
-        const band = H(gx >> 3, gy >> 3, 11) * 0.7 + H(gx, gy, 12) * 0.5;
+        const band = (x < 8 ? b0 : b1) + H(gx, gy, 12) * 0.5;
         let col = pal[Math.min(pal.length - 1, Math.floor(band * pal.length / 1.2))];
         const r = H(gx, gy, 13);
         if (r < 0.035) col = C.speck;
@@ -525,6 +561,21 @@ G.Tiles = (() => {
     let cv = decorCache.get(k);
     if (!cv) { cv = DECOR[kind](BIOMES[bi], v); decorCache.set(k, cv); }
     return cv;
+  }
+
+  /**
+   * FORK (fluidité) : de quoi préparer d'avance les sprites d'un biome (couleurs, petits décors,
+   * objets du décor), une tâche par sprite : world.js (prebake) en fait quelques-unes par image
+   * quand il n'a rien d'autre à faire. Sans ça, le premier passage dans un biome les peint tous
+   * d'un coup (un à-coup de plusieurs dizaines de ms).
+   */
+  function warmTasks(bi) {
+    const B = BIOMES[bi], D = (B && B.def) || {}, out = [() => colorsOf(bi)];
+    for (const k in D.decor || {}) if (DECOR[k]) out.push(() => decorSprite(bi, k, 0), () => decorSprite(bi, k, 1));
+    const props = [['tree', 0], ['rock', 0], ['rock', 1], ['grass', 0], ['grass', 1], ['chest', 0]];
+    for (const k in D.cover || {}) props.push([k, 0], [k, 1]);
+    for (const [t, v] of props) if (PAINT[t]) out.push(() => propSprite(bi, t, v));
+    return out;
   }
 
   /** Cuit les petits décors d'un morceau de carte dans son image (decorAt(tx, ty, bi) -> sorte ou null). */
@@ -1029,7 +1080,7 @@ G.Tiles = (() => {
 
   function clearProps() { propCache.clear(); }
 
-  return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, propSprite, clearProps,
+  return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, paintSteps, propSprite, clearProps, warmTasks,
            DECOR_KINDS: Object.keys(DECOR),   // FORK : petits décors cuits dans le sol
            /** Índice de bioma de la arena de un tipo. */
            arenaBiome: type => ARENA + Math.max(0, ARENA_TYPES.indexOf(type)) };

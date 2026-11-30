@@ -46,6 +46,13 @@ G.FORK = {
   // marque toute neuve d'un ami restait invisible jusqu'à 2 h. Ici, peu de joueurs : une
   // lecture par onglet du classement ouvert, largement dans le plan gratuit.
   rankingCacheMin: 2,
+  // Fluidité (world/world.js : prebake) : la carte est peinte d'avance autour de l'écran, images
+  // à `ringImg` morceaux (512 px) du bord de l'écran, terrain et objets à `ringData`. Le travail
+  // se fait entre deux images quand il reste au moins `idleMs` ms de libre (`idle: false` = dans
+  // l'image, comme sans requestIdleCallback) ; dans l'image, au plus `bakeMs` ms (0 = comme
+  // l'origine, tout au dernier moment). `landmarkMs` : ms par image pour préparer les repères
+  // des régions voisines (systems/landmarks.js).
+  perf: { idle: true, idleMs: 3, bakeMs: 3, ringImg: 1, ringData: 2, landmarkMs: 2 },
   // UID Firebase des modérateurs du classement (le tien), à mettre aussi dans firestore.rules.
   admins: [],
   // Bouton YouTube : retiré (comme les liens Discord et forum du site d'origine).

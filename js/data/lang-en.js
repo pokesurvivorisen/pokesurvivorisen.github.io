@@ -1259,6 +1259,10 @@ G.I18n.add({
   // FORK : classement par difficulté, durée minimale (js/net/ranking.js, js/ui/ranking-ui.js)
   "Sólo cuentan las partidas de {x} min o más ({x} min en el filtro por Pokémon). Cada dificultad tiene su ranking.": "Only runs of {x} min or more count ({x} min for the Pokémon filter). Each difficulty has its own ranking.",
   "Partida de menos de {x} min: no cuenta para el ranking.": "Run shorter than {x} min: it doesn't count for the ranking.",
+  // FORK : choix du premier objet (js/ui/run-ui.js : showItemChoice)
+  "Equipar": "Equip",
+  "No equiparlo": "Don't equip it",
+  "Sigues sin objeto: podrás llevar el próximo que encuentres.": "You stay without an item: you can hold the next one you find.",
   // FORK : arènes programmées (js/data/biomes.js : G.ARENA_EVENTS)
   "¡El cielo se tiñe de rojo… Eternatus os arrastra a su guarida!": "The sky turns red… Eternatus drags you into its lair!",
   "¡{x} despierta!": "{x} awakens!",

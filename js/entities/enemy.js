@@ -530,7 +530,9 @@
         const pool = [];
         for (const t of T) for (const id of ((BP.types[t] || {}).pool || [])) if (BP.lib[id] && id !== pref && !pool.includes(id)) pool.push(id);
         const picks = [];
-        for (let i = 0; pool.length && picks.length < BP.cfg.picks; i++) {
+        // (FORK : les légendaires des failles en tirent plus : cfg.legendPicks.)
+        const want = this.legend && BP.cfg.legendPicks ? BP.cfg.legendPicks : BP.cfg.picks;
+        for (let i = 0; pool.length && picks.length < want; i++) {
           picks.push(pool.splice(Math.floor(G.U.hash(this.dex, 41 + i, 7) * pool.length) % pool.length, 1)[0]);
         }
         this.ai.ranged = [pref].concat(picks);
@@ -552,43 +554,56 @@
     phaseCheck() {
       const ai = this.ai;
       if (ai.next || !ai.phases.length || this.hp >= this.maxHp * ai.phases[0].at) return;
-      // Palier franchi : il s'arrête pour se recharger (invulnérable), la phase vient après.
+      // Palier franchi : invulnérable pendant `invuln` s (this.recharge) : d'abord `charge` s
+      // sur place à se recharger, puis la phase commence en furie jusqu'à la fin du compte.
       ai.next = ai.phases.shift();
       ai.cast = null;                                      // il lâche l'attaque en cours
-      this.recharge = this.rechargeMax = ai.next.pause || 0;
+      this.recharge = ai.next.invuln || 0;
+      this.chargeT = ai.next.charge || 0;
       this.rechargeFx = 0;
       G.Spawner.say('¡' + this.name + ' se está recargando!', 2.2);
       G.FX.ring(this.x, this.y, this.r, this.r * 4, '#ffd23f', 0.5, 5);
       G.Audio.sfx('boss');
-      if (!this.recharge) this.phaseGo();
+      if (!this.chargeT) this.phaseGo();
     }
 
-    /** FORK : fin de la recharge, la phase commence (plus vite, une attaque de plus). */
+    /** FORK : fin de la charge, la phase commence (une attaque de plus), en furie s'il reste de l'invulnérabilité. */
     phaseGo() {
       const ai = this.ai, ph = ai.next;
-      ai.next = null; this.recharge = 0;
+      ai.next = null; this.chargeT = 0;
       ai.fury = true;
       ai.cdK = ph.cd || 1;
       const id = ai.gain.shift();
       if (id) { ai.rot.push(id); ai.ri = ai.rot.length; }
       this.spd *= ph.spd || 1;
+      // Furie : plus rapide, attaques plus serrées et plus fortes (voir rampTick, bossEnd, shotDmg).
+      if (this.recharge > 0 && ph.fury) { ai.ramp = ph.fury; this.spd *= ph.fury.spd || 1; }
       // (En espagnol, comme les autres annonces : chaque joueur le lit traduit dans sa langue.)
       if (ph.say) G.Spawner.say(ph.say.replace('{x}', this.name), 2.6);
       G.FX.ring(this.x, this.y, this.r, this.r * 7, '#ff4a4a', 0.7, 7);
       G.Camera.kick(1.0);
       G.Audio.sfx('boss');
-      ai.cd = Math.min(ai.cd, 0.35);                       // il attaque aussitôt
+      ai.cd = Math.min(ai.cd, 0.25);                       // il attaque aussitôt
     }
 
-    /** FORK : pendant la recharge, immobile, en charge, l'énergie converge vers lui. → [vx, vy, anim] */
+    /** FORK : la charge, immobile, l'énergie converge vers lui. → [vx, vy, anim] */
     phaseRecharge(dt) {
-      this.recharge -= dt;
+      this.recharge -= dt; this.chargeT -= dt;
       if ((this.rechargeFx -= dt) <= 0) {
-        this.rechargeFx = 0.22;
+        this.rechargeFx = 0.2;
         G.FX.ring(this.x, this.y - this.bodyH * 0.4, this.r * 5, this.r * 0.8, '#ffd23f', 0.35, 3);
       }
-      if (this.recharge <= 0) this.phaseGo();
+      if (this.chargeT <= 0) this.phaseGo();
       return [0, 0, 'Charge'];
+    }
+
+    /** FORK : la furie invulnérable s'écoule ; à la fin il redevient normal (et touchable). */
+    rampTick(dt) {
+      if ((this.recharge -= dt) > 0) return;
+      this.recharge = 0;
+      const ai = this.ai;
+      if (ai.ramp) { this.spd /= ai.ramp.spd || 1; ai.ramp = null; }
+      G.FX.ring(this.x, this.y, this.r * 4, this.r, '#ffffff', 0.4, 4);
     }
 
     /** FORK : la prochaine attaque à distance (rotation si patterns, sinon au hasard comme avant). */
@@ -605,6 +620,7 @@
       if (ai.phases) {                                     // FORK : légendaires des failles
         this.phaseCheck();
         if (ai.next) return this.phaseRecharge(dt);
+        if (this.recharge > 0) this.rampTick(dt);
       } else if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
       const k = ai.fury ? 1.25 : 1;
       if (ai.cast) return this.bossCast(dt, pl);
@@ -723,7 +739,8 @@
       const ai = this.ai;
       ai.cast = null;
       // (FORK : más rápido enfurecido ; légendaires des failles : l'attente de leur phase, cdK)
-      ai.cd = G.U.rand(1.3, 2.0) * (ai.cdK != null ? ai.cdK : ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1);
+      ai.cd = G.U.rand(1.3, 2.0) * (ai.cdK != null ? ai.cdK : ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1)
+            * (ai.ramp ? ai.ramp.cd || 1 : 1);           // (FORK : furie entre deux phases)
       if (ai.fury && Math.random() < 0.35) ai.cd = 0.3;    // encadena otro
       return [0, 0, 'Idle'];
     }
@@ -738,7 +755,7 @@
       const P = Object.assign({}, B.lib[id], B.lib[id].zone ? gr : {});
       const col = (B.lib[id].zone && gr.color) || G.U.TYPE_COLOR[type] || '#ff7a9e';
       const ang = Math.atan2(pl.y - this.y, pl.x - this.x);
-      const dmg = (P.base === 'hit' ? this.dmg : this.shotDmg()) * (P.dmg || 1);
+      const dmg = (P.base === 'hit' ? this.dmg * this.rampDmg() : this.shotDmg()) * (P.dmg || 1);
       const c = ai.cast = { id, pat: P, t: 0, wind: (P.wind || 0.5) * f, end: 0, ang, col, type, dmg, k: 0, acc: 0 };
       const rage = (k, v) => (ai.fury && P[k] != null ? P[k] : v);
       const charge = () => { this.anim.play('Charge', { speed: 1.3 }); G.FX.ring(this.x, this.y, this.r, this.r * 2.6, col, c.wind, 2); };
@@ -828,6 +845,44 @@
           seg(0, g0 - 1); seg(g0 + P.gap, n - 1);
           charge();
           c.end = c.wind + 0.3;
+          break;
+        }
+        // ---- FORK : attaques ajoutées le 30/11/2026 (data/boss-patterns.js) ----
+        case 'cross': {
+          // Rayons en étoile, en `volleys` salves décalées d'un demi-écart.
+          const n = rage('rageN', P.n), off = Math.random() * 6.2832;
+          for (let v = 0; v < P.volleys; v++) {
+            for (let i = 0; i < n; i++) {
+              this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: off + (i + v * 0.5) / n * 6.2832, len: P.len, w: P.w,
+                            delay: c.wind + v * P.gapT, dmg, type, color: col });
+            }
+          }
+          charge();
+          c.end = c.wind + (P.volleys - 1) * P.gapT + 0.3;
+          break;
+        }
+        case 'waves': charge(); c.count = rage('rageCount', P.count); c.end = c.wind + (c.count - 1) * P.every + 0.3; break;
+        case 'rush': c.left = rage('rageN', P.n); c.next = c.wind; c.seg = null; c.end = Infinity; this.anim.play('Charge', { speed: 1.4 }); break;
+        case 'vortex': {
+          // Grande zone autour de lui qui aspire pendant `dur` s, puis éclate.
+          this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.r, delay: c.wind + P.dur, dmg, type, color: col,
+                        pull: P.pull, pullR: P.reach, pullFrom: c.wind });
+          G.FX.ring(this.x, this.y, P.reach, this.r, col, c.wind + P.dur, 3);
+          this.anim.play('Charge', { speed: 1.0 });
+          c.end = c.wind + P.dur + 0.3;
+          break;
+        }
+        case 'fissure': {
+          // Lignes d'impacts qui partent de lui, case après case.
+          const n = rage('rageN', P.n), off = ang + (Math.random() < 0.5 ? 0 : Math.PI / n);
+          for (let i = 0; i < n; i++) {
+            const a = off + i / n * 6.2832;
+            for (let k = 1; k <= P.steps; k++) {
+              this.patZone(c, this.x + Math.cos(a) * k * P.step, this.y + Math.sin(a) * k * P.step * 0.85, P.r, c.wind + k * P.every);
+            }
+          }
+          this.anim.play('Charge', { speed: 1.2 });
+          c.end = c.wind + P.steps * P.every + 0.3;
           break;
         }
       }
@@ -937,6 +992,37 @@
             this.anim.play('Shoot');
           }
           break;
+        // ---- FORK : attaques ajoutées le 30/11/2026 ----
+        case 'waves': {
+          const n = ai.fury ? P.rageN : P.n;
+          while (on && c.k < c.count && c.t >= c.wind + c.k * P.every) {
+            const off = c.k * Math.PI / n;                 // chaque anneau décalé : on passe entre
+            for (let i = 0; i < n; i++) this.shot1(c.ang + off + i / n * 6.2832, P.dmg, P.speed + c.k * P.accel);
+            c.k++;
+            this.anim.play('Shoot');
+          }
+          break;
+        }
+        case 'rush': {
+          // Visée annoncée (trait au sol), puis charge en ligne droite ; `n` fois de suite.
+          if (!c.seg && c.left > 0 && c.t >= c.next) {
+            const a = Math.atan2(pl.y - this.y, pl.x - this.x);
+            c.seg = { a, go: c.t + P.aim };
+            this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: a, len: P.len + this.r, w: this.r * 2 + 16,
+                          delay: P.aim + P.dur, dmg: c.dmg, type: c.type, color: c.col });
+            this.anim.play('Charge', { speed: 1.6 });
+          }
+          if (c.seg && c.t >= c.seg.go) {
+            if (c.t < c.seg.go + P.dur) {
+              if (!c.seg.on) { c.seg.on = true; this.anim.play('Attack', { speed: 1.6 }); }
+              const sp = P.len / P.dur;
+              return [Math.cos(c.seg.a) * sp, Math.sin(c.seg.a) * sp, 'Walk'];
+            }
+            c.seg = null; c.left--; c.next = c.t + P.rest;
+            if (c.left <= 0) c.end = c.t + 0.25;
+          }
+          break;
+        }
       }
       if (c.t >= c.end) { this.hidden = false; return this.bossEnd(); }
       return [0, 0, 'Idle'];
@@ -944,7 +1030,9 @@
 
     keepsDistance() { return ['ranged', 'fan', 'beamer', 'zoner', 'healer', 'summoner'].includes(this.behavior); }
 
-    shotDmg() { return (this.def.shotDmg || 10) * (this.dmg / this.def.dmg); }
+    shotDmg() { return (this.def.shotDmg || 10) * (this.dmg / this.def.dmg) * this.rampDmg(); }
+    /** FORK : × dégâts pendant la furie d'un légendaire (data/boss-patterns.js : phases[].fury.dmg). */
+    rampDmg() { return this.ai && this.ai.ramp ? this.ai.ramp.dmg || 1 : 1; }
 
     /** Disparo normal de enemigo (uno, o varios en abanico). */
     shoot(ax, ay, spread = 0, n = 1, k = 1) {

@@ -528,7 +528,8 @@ G.Game = (() => {
       if (G.Coop.active) G.Coop.holdEnd();
       afterLevelUp();
     };
-    if (!pl.item) { take(id); return; }
+    // FORK : premier objet : équipé d'office, ou au choix (l'équiper ou pas) selon features.firstItemChoice.
+    if (!pl.item && !G.FORK.features.firstItemChoice) { take(id); return; }
     if (pl.item === id) { G.Spawner.say('Ya llevas ' + G.Items.BY[id].name, 2, true); return; }
     // Se para el juego mientras eliges; en grupo, para todos (como con las
     // fusiones). Antes en grupo seguía y te pegaban mientras elegías.

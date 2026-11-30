@@ -107,6 +107,9 @@ G.FORK = {
     spawnWaves: true,
     // Arènes programmées : à 20 min, Éthernatos aspire tout le groupe dans son arène
     // (données : G.ARENA_EVENTS dans js/data/biomes.js ; Arceus reste à 30 min).
-    arenaEvents: true
+    arenaEvents: true,
+    // Premier objet ramassé : on choisit de l'équiper ou pas (false = équipé d'office, comme
+    // le jeu d'origine). Ensuite, comme avant : garder l'actuel ou changer.
+    firstItemChoice: true
   }
 };

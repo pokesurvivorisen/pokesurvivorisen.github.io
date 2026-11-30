@@ -160,16 +160,20 @@ G.RunUI = (() => {
     G.UI.show('scr-over');
   }
 
-  /** Has encontrado un objeto llevando ya otro: ¿con cuál te quedas? */
+  /** Has encontrado un objeto llevando ya otro: ¿con cuál te quedas?
+   *  (FORK : sin ninguno, cur = null : equiparlo o no.) */
   function showItemChoice(cur, next, cb) {
     const box = $('item-cards');
     box.innerHTML = '';
-    [[cur, 'Quedarme con'], [next, 'Cambiar a']].forEach(([id, verb], i) => {
+    [[cur, 'Quedarme con'], [next, cur ? 'Cambiar a' : 'Equipar']].forEach(([id, verb], i) => {
       const it = G.Items.BY[id];
       const el = document.createElement('div');
       el.className = 'card' + (i === 1 ? ' evo' : '');
-      el.innerHTML = `<div class="ico">${G.Icons.html(id, 36)}</div>
+      el.innerHTML = it ? `<div class="ico">${G.Icons.html(id, 36)}</div>
         <div class="txt"><div class="nm">${verb} ${it.name}</div><div class="ds">${it.desc}</div></div>
+        <div class="key">${i + 1}</div>`
+        : `<div class="ico">${G.Icons.html('ban', 36)}</div>
+        <div class="txt"><div class="nm">No equiparlo</div><div class="ds">Sigues sin objeto: podrás llevar el próximo que encuentres.</div></div>
         <div class="key">${i + 1}</div>`;
       el.onclick = () => { if (guarded()) return; G.UI.hide('scr-item'); cb(id); };
       box.appendChild(el);

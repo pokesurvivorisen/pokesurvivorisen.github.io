@@ -23,7 +23,10 @@
 G.Hazards = (() => {
   let list = [];
 
-  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis?, r0?, stay?, slow?, sdmg?, spin?, active?, nohit? } */
+  // FORK : un rayon actif (laser qui tourne) touche au plus une fois toutes les ACTIVE_HIT s.
+  const ACTIVE_HIT = 0.5;
+
+  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis?, r0?, stay?, slow?, sdmg?, spin?, active?, nohit?, pull?, pullR? } */
   function add(h, fromNet = false) {
     const o = Object.assign({ t: 0, hit: false, end: 0.3 }, h);
     if (o.stay) o.end = Math.max(o.end, o.stay);
@@ -34,7 +37,8 @@ G.Hazards = (() => {
                                 delay: o.delay, dmg: Math.round(o.dmg), type: o.type, color: o.color, pct: o.pct, pure: o.pure, vis: o.vis, cat: o.cat,
                                 boom: o.boom ? 1 : 0,
                                 r0: o.r0, stay: o.stay, slow: o.slow ? 1 : 0, sdmg: o.sdmg ? Math.round(o.sdmg) : 0,
-                                spin: o.spin, active: o.active, nohit: o.nohit ? 1 : 0 }]);
+                                spin: o.spin, active: o.active, nohit: o.nohit ? 1 : 0,
+                                pull: o.pull, pullR: o.pullR, pullFrom: o.pullFrom }]);   // (FORK : vortex)
     }
     return o;
   }
@@ -59,6 +63,14 @@ G.Hazards = (() => {
     for (let i = list.length - 1; i >= 0; i--) {
       const h = list[i];
       h.t += dt;
+      // FORK : aspiration (vortex) : avant d'éclater, la zone attire le joueur vers son centre.
+      if (h.pull && !h.hit && h.t >= (h.pullFrom || 0) && pl && !pl.dead) {
+        const dx = h.x - pl.x, dy = h.y - pl.y, d = Math.hypot(dx, dy);
+        if (d > 6 && d < (h.pullR || 400)) {
+          const step = Math.min(d - 6, h.pull * dt), nx = pl.x + dx / d * step, ny = pl.y + dy / d * step;
+          if (G.World.isFree(nx, ny, pl.r)) { pl.x = nx; pl.y = ny; }
+        }
+      }
       if (!h.hit && h.t >= h.delay) {
         h.hit = true;
         h.tickT = h.active ? 0.35 : 0.5;
@@ -67,12 +79,22 @@ G.Hazards = (() => {
         if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !(h.boom && pl.abil && pl.abil.damp)) {
           pl.invuln = 0;
           pl.hurt(h.pct ? Math.max(h.dmg, pl.maxHp * h.pct) : h.dmg, h.type, !!h.pure, h.cat);
+          if (h.active) h.hitCd = ACTIVE_HIT;              // (FORK : pas un 2e coup tout de suite)
         }
       }
       // FORK : lo que sigue activo tras caer (zona que se queda, rayo que gira).
       if (h.hit && (h.stay || h.active) && h.t < h.delay + h.end) {
         if (h.spin) h.angle += h.spin * dt;
-        if ((h.tickT -= dt) <= 0) {
+        if (h.active) {
+          // FORK : rayon actif (laser qui tourne) : contact vérifié à chaque image, coup plein,
+          // au plus un toutes les ACTIVE_HIT s. Avant, un test toutes les 0,35 s à 60 % : le
+          // rayon qui balaie passait sur le joueur entre deux tests et ne faisait presque rien.
+          h.hitCd = (h.hitCd || 0) - dt;
+          if (h.hitCd <= 0 && !h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r)) {
+            h.hitCd = ACTIVE_HIT;
+            pl.invuln = 0; pl.hurt(h.dmg, h.type, false, h.cat);
+          }
+        } else if ((h.tickT -= dt) <= 0) {
           h.tickT = h.active ? 0.35 : 0.5;
           if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r)) {
             if (h.slow) pl.slowT = Math.max(pl.slowT || 0, 0.7);

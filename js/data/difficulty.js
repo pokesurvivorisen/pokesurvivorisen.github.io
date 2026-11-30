@@ -14,6 +14,10 @@ G.DIFFICULTY = {
   // facile qu'avant le 30/11/2026, et Cauchemar (×4) correspond à l'ancien Normal.
   // 1 = comme le jeu d'origine.
   base: { hp: 0.25, dmg: 0.25 },
+  // Légendaires des failles : à la place de `base` et du `hp` du niveau (le `mul` du niveau
+  // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
+  // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
+  riftBoss: { hp: 1, dmg: 1 },
   unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   // Classement : null = un classement par difficulté (onglets dans l'écran du classement ;

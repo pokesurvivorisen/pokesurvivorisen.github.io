@@ -8,7 +8,8 @@
  * ajoute `cfg.picks` patterns tirés dans la liste de ses types (toujours les mêmes pour un
  * même Pokémon). Il les enchaîne en ROTATION (mélangée), pas au hasard.
  * Sous `cfg.rageAt` de sa vie, il enrage (comme avant) : sa rotation va plus vite
- * (`cfg.rageCd`) et gagne le pattern `rage` de son type.
+ * (`cfg.rageCd`) et gagne le pattern `rage` de son type. Les légendaires des failles
+ * passent à la place par les phases de `cfg.phases` (une attaque de plus à chacune).
  * Les légendaires de la Sentence d'Arceus (systems/judgment.js) n'en ont pas.
  *
  * Toutes les attaques sont annoncées (au sol, ou par un cercle de charge) : on peut
@@ -39,6 +40,15 @@ G.BOSS_PATTERNS = {
     picks: 3,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine)
     rageAt: 0.5,       // part de vie sous laquelle il enrage (jeu d'origine : 0,5)
     rageCd: 0.7,       // × attente entre deux attaques une fois enragé (plus petit = plus rapide)
+    // Légendaires des failles : plusieurs phases au lieu d'une seule rage (les boss ordinaires
+    // gardent rageAt). À chaque phase, sous `at` de sa vie : message `say` ({x} = son nom),
+    // un pattern de plus dans la rotation (celui de rage de son type, puis les autres de ses
+    // types), attente entre deux attaques × `cd`, vitesse × `spd`, et il attaque aussitôt.
+    phases: [
+      { at: 0.7,  cd: 0.8,  spd: 1.1, say: '¡{x} se ha enfurecido!' },
+      { at: 0.4,  cd: 0.65, spd: 1.1, say: '¡{x} desata todo su poder!' },
+      { at: 0.15, cd: 0.5,  spd: 1.1, say: '¡{x} lo da todo!' }
+    ],
     stay: 3,           // durée par défaut d'une zone qui reste au sol (s)
     sdmg: 0.2          // dégâts par demi-seconde dans une zone qui reste, × ceux de l'impact
   },

@@ -1259,6 +1259,9 @@ G.I18n.add({
   // FORK : classement par difficulté, durée minimale (js/net/ranking.js, js/ui/ranking-ui.js)
   "Sólo cuentan las partidas de {x} min o más ({x} min en el filtro por Pokémon). Cada dificultad tiene su ranking.": "Only runs of {x} min or more count ({x} min for the Pokémon filter). Each difficulty has its own ranking.",
   "Partida de menos de {x} min: no cuenta para el ranking.": "Run shorter than {x} min: it doesn't count for the ranking.",
+  // FORK : phases des légendaires des failles (js/data/boss-patterns.js : cfg.phases)
+  "¡{x} desata todo su poder!": "{x} unleashes all its power!",
+  "¡{x} lo da todo!": "{x} gives it everything!",
   // FORK : textes restés en espagnol (connexion Gmail, modération)
   "Si vinculaste tu Gmail, pulsa": "If you linked your Gmail, press",
   "con ese Gmail: es tu misma cuenta. Si no lo vinculaste, no se puede recuperar: crea una cuenta nueva (y esta vez vincula tu Gmail desde el aviso que sale al entrar).": "with that Gmail: it's the same account. If you didn't link it, it can't be recovered: create a new account (and this time link your Gmail from the notice shown when you sign in).",

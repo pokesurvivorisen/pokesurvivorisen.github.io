@@ -16,6 +16,8 @@ G.CHANGELOG = [
      'Every difficulty is much easier: enemies (bosses and legendaries too) have 4 times less HP and deal 4 times less damage. Nightmare is now like the old Normal.'],
     ['En Normal, los enemigos tienen todavía menos vida: un 15 % de la de antes.',
      'On Normal, enemies have even less HP: 15% of what they had before.'],
+    ['Grietas: los legendarios vuelven a tener su vida y su daño de antes (también en Normal) y luchan en 3 fases: a un 70 %, un 40 % y un 15 % de vida, cada vez más rápidos y con un ataque más.',
+     'Rifts: legendaries get back their old HP and damage (on Normal too) and fight in 3 phases: at 70%, 40% and 15% HP, faster each time and with one more attack.'],
     ['El ranking se actualiza a los pocos minutos (antes podía tardar hasta 2 horas en enseñar las marcas nuevas de tus amigos).',
      'The ranking updates within a few minutes (before, your friends\' new records could take up to 2 hours to show up).'],
     ['Los Pokémon salvajes tienen menos vida al principio de la partida (un 40 % menos al empezar); la diferencia se va reduciendo hasta el minuto 8. Los jefes y los legendarios no cambian.',

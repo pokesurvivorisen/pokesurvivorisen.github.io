@@ -523,6 +523,32 @@
         this.ai.rage = rg && BP.lib[rg] && !this.ai.ranged.includes(rg) ? rg : pool[0] || null;
         this.ai.rot = G.U.shuffle ? G.U.shuffle(this.ai.ranged.slice()) : this.ai.ranged.slice().sort(() => Math.random() - 0.5);
         this.ai.ri = 0;
+        // FORK : légendaires des failles, plusieurs phases (cfg.phases) ; patterns gagnés en route :
+        // celui de rage, puis le reste de ses types.
+        if (this.legend && BP.cfg.phases && BP.cfg.phases.length) {
+          this.ai.phases = BP.cfg.phases.slice().sort((a, b) => b.at - a.at);
+          this.ai.gain = [this.ai.rage].concat(pool.filter(id => id !== this.ai.rage)).filter(Boolean);
+          this.ai.rage = null;
+        }
+      }
+    }
+
+    /** FORK : passe les phases dont le seuil de vie est franchi (légendaires des failles). */
+    phaseCheck() {
+      const ai = this.ai;
+      while (ai.phases.length && this.hp < this.maxHp * ai.phases[0].at) {
+        const ph = ai.phases.shift();
+        ai.fury = true;
+        ai.cdK = ph.cd || 1;
+        const id = ai.gain.shift();
+        if (id) { ai.rot.push(id); ai.ri = ai.rot.length; }
+        this.spd *= ph.spd || 1;
+        // (En espagnol, comme les autres annonces : chaque joueur le lit traduit dans sa langue.)
+        if (ph.say) G.Spawner.say(ph.say.replace('{x}', this.name), 2.6);
+        G.FX.ring(this.x, this.y, this.r, this.r * 6, '#ff4a4a', 0.7, 6);
+        G.Camera.kick(0.7);
+        G.Audio.sfx('boss');
+        if (!ai.cast) ai.cd = Math.min(ai.cd, 0.35);         // il attaque aussitôt
       }
     }
 
@@ -537,7 +563,8 @@
     bossMove(dt, pl, dist, dx, dy, spd) {
       if (!this.ai) this.bossInit();
       const ai = this.ai;
-      if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
+      if (ai.phases) this.phaseCheck();                   // FORK : légendaires des failles
+      else if (!ai.fury && this.hp < this.maxHp * (ai.rot ? G.BOSS_PATTERNS.cfg.rageAt : 0.5)) this.enrage();
       const k = ai.fury ? 1.25 : 1;
       if (ai.cast) return this.bossCast(dt, pl);
       ai.modeT -= dt; ai.cd -= dt * k;
@@ -654,7 +681,8 @@
     bossEnd() {
       const ai = this.ai;
       ai.cast = null;
-      ai.cd = G.U.rand(1.3, 2.0) * (ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1);   // (FORK : más rápido enfurecido)
+      // (FORK : más rápido enfurecido ; légendaires des failles : l'attente de leur phase, cdK)
+      ai.cd = G.U.rand(1.3, 2.0) * (ai.cdK != null ? ai.cdK : ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1);
       if (ai.fury && Math.random() < 0.35) ai.cd = 0.3;    // encadena otro
       return [0, 0, 'Idle'];
     }
@@ -1118,7 +1146,7 @@
       // une seule fois par ennemi (au retour d'une faille, les ennemis mis de côté reviennent ici).
       if (!e.remote && !e.pvp && !e.arceus && !e.diffDone) {
         e.diffDone = true;
-        const kh = G.Diff.hpMul, kd = G.Diff.dmgMul;
+        const { hp: kh, dmg: kd } = G.Diff.mulsFor(e);
         if (kh !== 1) { e.maxHp = Math.max(1, Math.round(e.maxHp * kh)); e.hp = Math.max(1, Math.round(e.hp * kh)); }
         if (kd !== 1) e.dmg *= kd;
         e.xp = Math.round(e.xp * G.Diff.reward);

@@ -37,6 +37,8 @@ G.CodeUI = (() => {
     // FORK : tours gratuits du casino.
     if (def.spins > 0) h.push(`${G.Icons.html('ball4', 18)} <b>${G.I18n.f('+{x} tiradas gratis en la tragaperras ({x})', def.spins,
       G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
+    if (def.rspins > 0) h.push(`${G.Icons.html('coin', 18)} <b>${G.I18n.f('+{x} giros gratis en la ruleta ({x})', def.rspins,
+      G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
     return h.join(' &nbsp;');
   }
 
@@ -55,6 +57,7 @@ G.CodeUI = (() => {
     s.tickets.t10 += def.t10 || 0;
     s.tickets.tL = (s.tickets.tL || 0) + (def.tL || 0);
     s.casinoFree = (s.casinoFree || 0) + (def.spins || 0);   // FORK : tours gratuits du casino
+    s.casinoFreeR = (s.casinoFreeR || 0) + (def.rspins || 0);
     s.codes[code] = Date.now();
     G.DB.commit(true);
     G.UI.refreshCoins();

@@ -45,8 +45,9 @@ G.ECONOMY = {
   // et Pikachu shiny. Les mises sont en Pokémonedas.
   casino: {
     bets: [1000, 5000, 10000],
-    // FORK : tours gratuits de la machine à sous (save.casinoFree, donnés par un code promo :
-    // js/data/promo-codes.js, champ `spins`) : chacun se joue avec cette mise, sans rien payer.
+    // FORK : tours gratuits de la machine à sous (save.casinoFree) et de la roulette
+    // (save.casinoFreeR), donnés par un code promo (js/data/promo-codes.js : `spins`, `rspins`) :
+    // chacun se joue avec cette mise, sans rien payer.
     freeBet: 10000,
     // Parties par jeu et par visite. null = illimité tant qu'on a des pièces (choix du fork).
     // L'original : { slots: 3, voltorb: 3, race: 3, roulette: 3, pika: 1 }.

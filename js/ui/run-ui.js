@@ -173,7 +173,8 @@ G.RunUI = (() => {
       ? [[null, 'ban', G.T('No equiparlo'), cur.items.length ? G.T('Te quedas con lo que llevas.') : G.T('Sigues sin objeto: podrás llevar el próximo que encuentres.')],
          ['add', next, G.T('Equipar') + ' ' + nx.name, nx.desc]]
       : [[null, 'ban', G.T('Quedarme con lo que llevo'), cur.items.map(id => G.Items.BY[id].name).join(' · ')]]
-          .concat(cur.items.map(id => [id, next, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
+          // (L'icône est celle de l'objet que tu portes et que tu lâcherais, pas celle du nouveau.)
+          .concat(cur.items.map(id => [id, id, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
             + ((cur.perm || []).includes(id) ? ' ' + G.T('(sólo en esta partida)') : ''), nx.desc]));
     opts.forEach(([val, icon, title, desc], i) => {
       const el = document.createElement('div');

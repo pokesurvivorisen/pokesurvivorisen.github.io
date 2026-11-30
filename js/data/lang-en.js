@@ -1331,6 +1331,9 @@ G.I18n.add({
   "+{x} tiradas gratis en la tragaperras ({x})": "+{x} free slot machine spins ({x})",
   "Tirada gratis ({x}) · {x}": "Free spin ({x}) · {x}",
   "Tienes {x} tiradas gratis en la tragaperras ({x} cada una).": "You have {x} free slot machine spins ({x} each).",
+  "+{x} giros gratis en la ruleta ({x})": "+{x} free roulette spins ({x})",
+  "Giro gratis ({x}) · {x}": "Free spin ({x}) · {x}",
+  "Tienes {x} giros gratis en la ruleta ({x} cada uno).": "You have {x} free roulette spins ({x} each).",
   // FORK : Mejoras en onglets, objets de départ, compagnon par Pokémon (30/11/2026)
   "Objetos": "Items",
   "Más objetos iniciales": "More starting items",

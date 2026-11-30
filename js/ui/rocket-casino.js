@@ -36,8 +36,22 @@ G.CasinoUI = (() => {
   const left = game => (!C.limits ? Infinity : Math.max(0, (C.limits[game] != null ? C.limits[game] : 3) - (plays[game] || 0)));
   const fmt = n => Math.floor(n).toLocaleString(G.I18n.locale);
   const bet = () => C.bets[betI];
-  // FORK : tours gratuits de la machine à sous (code promo) : joués à C.freeBet, sans payer.
-  const free = () => (save() && save().casinoFree) || 0;
+  // FORK : tours gratuits (codes promo) de la machine à sous (save.casinoFree) et de la roulette
+  // (save.casinoFreeR) : joués à C.freeBet, sans payer.
+  const FREE = { slots: 'casinoFree', roulette: 'casinoFreeR' };
+  const freeOf = id => (FREE[id] && save() && save()[FREE[id]]) || 0;
+  const free = () => freeOf('slots');
+  /** Consomme un tour gratuit du jeu `id` (comme charge, sans payer). → true s'il y en avait un. */
+  function useFree(id) {
+    const s = save();
+    if (!FREE[id] || freeOf(id) <= 0 || left(id) <= 0) return false;
+    s[FREE[id]]--;
+    plays[id] = (plays[id] || 0) + 1;
+    s.stats.casinoPlays = (s.stats.casinoPlays || 0) + 1;
+    G.DB.commit();
+    say('');
+    return true;
+  }
   /** Bouton de la machine à sous : gratuit s'il en reste, sinon à la mise choisie. */
   const slotBtn = () => (free() > 0 ? [F('Tirada gratis ({x}) · {x}', free(), fmt(C.freeBet)), slotSpin, left('slots') > 0]
                                     : [T('Tirar') + ' · ' + fmt(bet()), slotSpin, left('slots') > 0 && coins() >= bet()]);
@@ -113,6 +127,7 @@ G.CasinoUI = (() => {
       <div class="rc-bet"><span>Tu apuesta:</span>${C.bets.map((v, i) =>
         `<button class="btn small ${i === betI ? 'gold' : 'ghost'}" data-bet="${i}" ${coins() < v ? 'disabled' : ''}><span class="coin"></span> ${fmt(v)}</button>`).join('')}</div>
       ${free() > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('ball4', 16)} ${F('Tienes {x} tiradas gratis en la tragaperras ({x} cada una).', free(), fmt(C.freeBet))}</p>` : ''}
+      ${freeOf('roulette') > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('coin', 16)} ${F('Tienes {x} giros gratis en la ruleta ({x} cada uno).', freeOf('roulette'), fmt(C.freeBet))}</p>` : ''}
       <div class="rc-games">
         ${card('slots', 'Tragaperras Rocket', 'Tres iguales ganan. Tres R: el premio gordo y un Ticket Legendario.')}
         ${card('voltorb', 'Voltorb escondido', 'Abre Poké Balls y el premio sube. Hay 2 Voltorb: plántate antes de que explote uno.')}
@@ -138,7 +153,7 @@ G.CasinoUI = (() => {
   }
 
   function card(id, title, desc) {
-    const off = left(id) <= 0 || (coins() < bet() && !(id === 'slots' && free() > 0));
+    const off = left(id) <= 0 || (coins() < bet() && !(freeOf(id) > 0));
     return `<button class="rc-card rc-${id}" data-game="${id}" ${off ? 'disabled' : ''}>
       <span class="rc-ico" data-ico="${id}"></span><b>${T(title)}</b><small>${T(desc)}</small>
       ${C.limits ? `<em>${F('{x} restantes', left(id))}</em>` : ''}</button>`;
@@ -147,7 +162,7 @@ G.CasinoUI = (() => {
   // ---------------- un juego ----------------
 
   function start(id) {
-    if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || (coins() < bet() && !(id === 'slots' && free() > 0))) { lobby(NO_COINS); return; }
+    if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || (coins() < bet() && !(freeOf(id) > 0))) { lobby(NO_COINS); return; }
     screen = id; g = {}; boomI = -1;
     const msgs = { slots: 'Apuestas {x} por tirada, miau.', voltorb: 'Apuestas {x} por partida, miau. Si sale un Voltorb, lo pierdes todo.',
                    race: 'Apuestas {x} por carrera, miau. ¿Por quién?', roulette: 'Apuestas {x} por tirada, miau. ¿A qué?', pika: 'Tres planes del Team Rocket. Si falla uno, Pikachu os manda volando.' };
@@ -192,15 +207,8 @@ G.CasinoUI = (() => {
   function slotSpin() {
     if (g.spin >= 0) return;
     // FORK : un tour gratuit s'il en reste (mise C.freeBet), sinon on paie la mise choisie.
-    if (free() > 0 && left('slots') > 0) {
-      const s = save();
-      s.casinoFree--;
-      plays.slots = (plays.slots || 0) + 1;
-      s.stats.casinoPlays = (s.stats.casinoPlays || 0) + 1;
-      G.DB.commit();
-      g.bet = C.freeBet;
-      say('');
-    } else if (!charge(bet(), 'slots')) return;
+    if (useFree('slots')) g.bet = C.freeBet;
+    else if (!charge(bet(), 'slots')) return;
     else g.bet = bet();
     g.reels = [slotPick(), slotPick(), slotPick()];
     g.spin = 0;
@@ -494,7 +502,10 @@ G.CasinoUI = (() => {
   const rName = sel => (typeof sel === 'number' ? F('Número {x}', sel) : T(RBETS.find(b => b[0] === sel)[1]));
   function rouletteCtrl() {
     const spinning = g.spin >= 0;
-    ctrl([[T('Girar') + ' · ' + fmt(bet()), rSpin, g.sel != null && !spinning && left('roulette') > 0 && coins() >= bet()]]);
+    // (FORK : giro gratis s'il en reste, à C.freeBet.)
+    const fr = freeOf('roulette');
+    ctrl([fr > 0 ? [F('Giro gratis ({x}) · {x}', fr, fmt(C.freeBet)), rSpin, g.sel != null && !spinning && left('roulette') > 0]
+                 : [T('Girar') + ' · ' + fmt(bet()), rSpin, g.sel != null && !spinning && left('roulette') > 0 && coins() >= bet()]]);
     const row = document.createElement('div');
     row.className = 'rc-rbets';
     for (const [id, label] of RBETS) {
@@ -514,7 +525,11 @@ G.CasinoUI = (() => {
     rouletteCtrl();
   }
   function rSpin() {
-    if (g.spin >= 0 || g.sel == null || !charge(bet(), 'roulette')) return;
+    if (g.spin >= 0 || g.sel == null) return;
+    // FORK : un giro gratis s'il en reste (mise C.freeBet), sinon on paie la mise choisie.
+    if (useFree('roulette')) g.bet = C.freeBet;
+    else if (!charge(bet(), 'roulette')) return;
+    else g.bet = bet();
     g.result = Math.floor(Math.random() * 37);
     // La ruleta da varias vueltas y se para con el número arriba, bajo la flecha.
     const step = 6.2832 / 37, idx = WHEEL.indexOf(g.result);
@@ -539,7 +554,7 @@ G.CasinoUI = (() => {
     const n = g.result;
     rHist = g.hist = [n, ...g.hist].slice(0, 12);
     if (rWins(g.sel, n)) {
-      const prize = bet() * rMult(g.sel);
+      const prize = (g.bet || bet()) * rMult(g.sel);
       pay(prize);
       result(F('¡Sale el {x}! Te llevas {x}.', n, fmt(prize)), true);
       if (typeof g.sel === 'number') G.Audio.sfx('legend');

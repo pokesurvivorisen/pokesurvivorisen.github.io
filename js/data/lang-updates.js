@@ -1045,6 +1045,9 @@
     // FORK : tours gratuits de la machine à sous (code promo, js/ui/rocket-casino.js)
     ["+{x} tiradas gratis en la tragaperras ({x})", "+{x} tours gratuits à la machine à sous ({x})", "+{x} giri gratis alla slot ({x})", "+{x} giros grátis no caça-níquel ({x})", "+{x} 次老虎机免费转动（{x}）", "+{x} 次拉霸機免費轉動（{x}）"],
     ["Tirada gratis ({x}) · {x}", "Tour gratuit ({x}) · {x}", "Giro gratis ({x}) · {x}", "Giro grátis ({x}) · {x}", "免费转动（{x}）· {x}", "免費轉動（{x}）· {x}"],
+    ["+{x} giros gratis en la ruleta ({x})", "+{x} tours gratuits à la roulette ({x})", "+{x} giri gratis alla roulette ({x})", "+{x} giros grátis na roleta ({x})", "+{x} 次轮盘免费旋转（{x}）", "+{x} 次輪盤免費旋轉（{x}）"],
+    ["Giro gratis ({x}) · {x}", "Tour gratuit ({x}) · {x}", "Giro gratis ({x}) · {x}", "Giro grátis ({x}) · {x}", "免费旋转（{x}）· {x}", "免費旋轉（{x}）· {x}"],
+    ["Tienes {x} giros gratis en la ruleta ({x} cada uno).", "Tu as {x} tours gratuits à la roulette ({x} chacun).", "Hai {x} giri gratis alla roulette ({x} ciascuno).", "Você tem {x} giros grátis na roleta ({x} cada).", "你有 {x} 次轮盘免费旋转（每次 {x}）。", "你有 {x} 次輪盤免費旋轉（每次 {x}）。"],
     ["Tienes {x} tiradas gratis en la tragaperras ({x} cada una).", "Tu as {x} tours gratuits à la machine à sous ({x} chacun).", "Hai {x} giri gratis alla slot ({x} ciascuno).", "Você tem {x} giros grátis no caça-níquel ({x} cada).", "你有 {x} 次老虎机免费转动（每次 {x}）。", "你有 {x} 次拉霸機免費轉動（每次 {x}）。"],
     // FORK : Mejoras en onglets, objets de départ, compagnon par Pokémon (30/11/2026)
     ["Objetos", "Objets", "Strumenti", "Itens", "道具", "道具"],

@@ -20,7 +20,8 @@ G.Spawner = (() => {
   const DENSITY = 0.24, DMG_K = 2.4, XP_K = 5.6;
   // La resistencia extra crece con la run: al principio ×3,3 y hasta ×5
   // hacia el minuto 6, cuando ya tienes ataques para tumbarlos.
-  const hpK = t => 3.3 + Math.min(1.7, t / 210);
+  // FORK : valeurs dans js/data/difficulty.js (enemyHp), plus basses au début.
+  const hpK = t => { const h = G.DIFFICULTY.enemyHp; return h.start + Math.min(h.extra, t / h.ramp); };
   const SHINY_RATE = 1 / 4096;
   let acc = 0, bossIdx = 0, surgeT = 32, announce = null, announceT = 0, preloadT = 0;
   let forceShiny = 0;           // para pruebas: los N próximos salen shiny

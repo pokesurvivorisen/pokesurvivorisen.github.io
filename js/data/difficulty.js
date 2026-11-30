@@ -11,6 +11,11 @@ G.DIFFICULTY = {
   unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   rankedOnly: 'normal',       // seule cette difficulté compte pour le classement (temps comparables)
+  // Vie des Pokémon sauvages (pas les boss ni les légendaires) : × (start + min(extra, t / ramp)),
+  // t en secondes, en plus des paliers de js/data/enemies.js et de la difficulté (mul).
+  // Jeu d'origine : 3.3 / 1.7 / 210 (×3,3 au départ, ×5 dès la 6e minute) : trop dur au début.
+  // Ici : ×2 au départ (-40 %), ×2,7 à 2 min, ×3,3 à 4 min, ×4 à 6 min, plafond ×4,6 vers 8 min.
+  enemyHp: { start: 2.0, extra: 2.6, ramp: 180 },
   levels: [
     { id: 'normal', mul: 1, reward: 1, color: '#cfe0ff',
       names: { es: 'Normal', en: 'Normal', fr: 'Normal', it: 'Normale', 'pt-BR': 'Normal', 'zh-Hans': '普通', 'zh-Hant': '普通' } },

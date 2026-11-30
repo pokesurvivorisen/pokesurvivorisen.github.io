@@ -6,6 +6,18 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
+    ['Sala: si no conecta con un amigo de la misma red (escuela, casa), aparece el botón «Red local: permitir el micrófono». Permitidlo en los dos ordenadores y se encuentran; el micrófono se apaga al momento y no se graba nada.',
+     'Room: if you can\'t connect with a friend on the same network (school, home), a "Local network: allow the microphone" button appears. Allow it on both computers and they find each other; the microphone turns off right away and nothing is recorded.']
+  ], chg: [
+    ['Los Pokémon salvajes tienen menos vida al principio de la partida (un 40 % menos al empezar); la diferencia se va reduciendo hasta el minuto 8. Los jefes y los legendarios no cambian.',
+     'Wild Pokémon have less HP early in a run (40% less at the start); the gap shrinks until minute 8. Bosses and legendaries are unchanged.']
+  ], fix: [
+    ['Cooperativo: arreglado un fallo que podía impedir conectarse con un amigo.',
+     'Co-op: fixed a bug that could stop you from connecting with a friend.'],
+    ['Colección: con un filtro que deja pocos Pokémon, las casillas ya no se estiran a lo alto de la lista.',
+     'Collection: with a filter that leaves only a few Pokémon, the tiles no longer stretch to the height of the list.']
+  ] },
   { d: '2026-11-29', title: ['Eventos, jefes y arenas', 'Events, bosses and arenas'], new: [
     ['Cooperativo: arriba a la izquierda, una ficha por compañero con su retrato, su nombre, el nivel, la vida con los PV, el escudo, si está K.O. (y si le están levantando) y a cuántos metros está si no se ve.',
      'Co-op: at the top left, a card for each teammate with their portrait, name, level, HP bar with numbers, shield, K.O. state (and revive progress) and how far away they are when off screen.'],

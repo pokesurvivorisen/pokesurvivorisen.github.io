@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
+    ['Nueva mejora Vista lejana (10 000, 20 000 y 40 000): la cámara se aleja un poco más en cada nivel para ver venir a los enemigos.',
+     'New Far sight upgrade (10,000, 20,000 and 40,000): the camera pulls back a little more at each level so you can see enemies coming.'],
     ['Minuto 20: Eternatus Dinamax Infinito, gigante y mucho más fuerte (vida ×2,5, daño ×1,4, 4 minutos para vencerlo) con cuatro megaataques: Cañón Dinamax, Lluvia de meteoros, Onda Infinita y Rayo Infinito (escóndete detrás de algo). Da dos tickets ×10 y dos Tickets Legendarios de más.',
      'Minute 20: Eternamax Eternatus, giant and much stronger (HP ×2.5, damage ×1.4, 4 minutes to beat it) with four mega attacks: Dynamax Cannon, Meteor shower, Infinite Wave and Eternabeam (hide behind something). It gives two extra ×10 tickets and two extra Legendary Tickets.'],
     ['Grietas: los legendarios tienen menos vida al principio y mucha más después (sube con los minutos de partida), y pegan más fuerte. Sus ataques llegan más lejos y sus zonas son más grandes, atacan más a menudo y a veces encadenan dos. Nuevo ataque, la Deflagración: escóndete detrás de una columna o una roca. Los rayos y las ondas de choque tampoco te dan si estás a cubierto.',

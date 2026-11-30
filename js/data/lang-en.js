@@ -1327,6 +1327,9 @@ G.I18n.add({
   "Dar objeto": "Give item",
   "{x} vuelve a tu Mochila": "{x} goes back to your Bag",
   "{x} llevará {x} en cada partida": "{x} will hold {x} every run",
+  // FORK : mejora « Vista lejana » (data/upgrades.js : view)
+  "Vista lejana": "Far sight",
+  "La cámara se aleja un poco: ves más lejos": "The camera pulls back a bit: you see farther",
   // FORK : Éthernatos Infinimax et ses méga-attaques (data/biomes.js, data/boss-patterns.js)
   "Eternatus Dinamax Infinito": "Eternamax Eternatus",
   "¡Cañón Dinamax!": "Dynamax Cannon!",

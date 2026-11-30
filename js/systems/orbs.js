@@ -150,12 +150,12 @@ G.Orbs = (() => {
   function on(pl, id) {
     if (id === 'focus') pl.critChance += 0.25;
     else if (id === 'quick') pl.spdMul *= 1.4;
-    else if (id === 'luminous') G.Camera.zoomTo = 1.35;
+    else if (id === 'luminous') G.Camera.zoomTo = (G.Camera.baseZoom || 1) * 1.35;   // (FORK : × la Vista lejana)
   }
   function off(pl, id) {
     if (id === 'focus') pl.critChance -= 0.25;
     else if (id === 'quick') pl.spdMul /= 1.4;
-    else if (id === 'luminous') G.Camera.zoomTo = 1;
+    else if (id === 'luminous') G.Camera.zoomTo = G.Camera.baseZoom || 1;
   }
 
   /** Cada fotograma, con tu jugador. */
@@ -168,6 +168,7 @@ G.Orbs = (() => {
   /** Al empezar o acabar una partida: fuera la cámara alejada y lo explicado. */
   function reset() {
     cd = 0; sel = 0; seen.clear();
+    G.Camera.baseZoom = 1;                     // (FORK : la Vista lejana la remet en début de partie, game.js)
     G.Camera.zoomTo = 1;
   }
 

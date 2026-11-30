@@ -18,6 +18,8 @@ G.Camera = {
 
   // Luminosfera: la vista se aleja (zoom > 1 = se ve más mundo); va hacia zoomTo poco a poco.
   zoom: 1, zoomTo: 1, _cw: 0, _ch: 0,
+  // FORK : zoom de base de la partie (mejora « Vista lejana », data/upgrades.js) ; la Luminosfera le multiplie.
+  baseZoom: 1,
 
   resize(cssW, cssH, dpr = 1) {
     this.dpr = dpr;

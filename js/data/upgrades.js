@@ -33,7 +33,9 @@ G.Upgrades = (() => {
     { id: 'revive', icon: 'berry', name: 'Segunda oportunidad', unit: 'Una vez por partida, al caer vuelves con la mitad de la vida', max: 1, base: 8000, grow: 1 },
     { id: 'dodge',  icon: 'shiny', name: 'Evasión', unit: '+2% de esquivar un golpe', max: 5, base: 200, grow: 1.5 },
     { id: 'steal',  icon: 'heart', name: 'Absorción', unit: '+0,5% del daño que haces, en vida', max: 5, base: 250, grow: 1.5 },
-    { id: 'boss',   icon: 'crown', name: 'Cazajefes', unit: '+6% de daño a jefes y legendarios', max: 5, base: 300, grow: 1.5 }
+    { id: 'boss',   icon: 'crown', name: 'Cazajefes', unit: '+6% de daño a jefes y legendarios', max: 5, base: 300, grow: 1.5 },
+    // Vista lejana : la caméra recule un peu à chaque niveau (perks.viewZoom : 1,1 / 1,2 / 1,3).
+    { id: 'view',   icon: 'cursor', name: 'Vista lejana', unit: 'La cámara se aleja un poco: ves más lejos', max: 3, prices: [10000, 20000, 40000] }
   ];
   const BY = {};
   for (const u of LIST) BY[u.id] = u;
@@ -73,7 +75,8 @@ G.Upgrades = (() => {
       revives: L('revive'),
       dodge: L('dodge') * 0.02,
       lifesteal: L('steal') * 0.005,
-      bossMul: 1 + L('boss') * 0.06
+      bossMul: 1 + L('boss') * 0.06,
+      viewZoom: 1 + L('view') * 0.1
     };
   }
 

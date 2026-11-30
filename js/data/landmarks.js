@@ -14,10 +14,12 @@
 G.MAP_PLUS = {
   near: 2,           // régions autour de toi où les repères sont préparés (2 = 5×5 régions)
 
-  // 1. Donjon secret : une entrée de pierre ; on y entre en marchant dedans, tout le groupe
-  //    part dans une petite arène contre un mini-boss (fort, pas légendaire) du type du biome.
-  dungeon: { chance: 0.22, from: 90, minBst: 470, hp: 0.45, dmg: 0.9, time: 100,
-             loot: { coins: 24, items: 1, spheres: 2, t10: 0.35 } },
+  // 1. Donjon secret : une entrée de pierre adossée à un gros rocher ; on y entre en marchant
+  //    dedans, tout le groupe part dans une grotte (thème d'arène 'cave') contre un mini-boss fort
+  //    (pas légendaire) du type du biome. On peut ressortir par où on est entré (sans le butin).
+  //    (30/11/2026 : chance 0,22 → 0,45 ; vie 0,45 → 1,2 ; dégâts 0,9 → 1,25 : trop rares, trop faibles.)
+  dungeon: { chance: 0.45, from: 90, minBst: 470, hp: 1.2, dmg: 1.25, time: 150, theme: 'cave',
+             loot: { coins: 30, items: 1, spheres: 2, t10: 0.5, tL: 0.1 } },
 
   // 2. Ruines Zarbi : `statues` statues avec une lettre ; la tablette au milieu donne l'ordre.
   //    Les toucher dans le bon ordre : butin. Une erreur : tout s'éteint et `unown` Zarbi attaquent.
@@ -42,9 +44,12 @@ G.MAP_PLUS = {
     rock:  { sphere: 0.03, coin: 0.1 }
   },
 
-  // 7. Tunnels : deux entrées reliées entre des régions éloignées ; on marche dedans, on ressort
-  //    de l'autre côté. `hop` : écart en régions entre les deux bouts ; `cd` : secondes d'attente.
-  tunnel: { chance: 0.18, hop: [2, 3], cd: 3 },
+  // 7. Tunnels : un trou avec une échelle ; on y descend (tout le groupe) dans un labyrinthe
+  //    souterrain généré (`cells` cases de large × de haut, `loops` = murs ouverts en plus pour
+  //    avoir des choix), avec `foes` Pokémon de grotte et un coffre au bout (`loot`). Une échelle
+  //    au départ et une au coffre pour remonter. `time` : secondes avant d'être remonté de force.
+  tunnel: { chance: 0.2, from: 45, cells: [9, 6], loops: 0.12, foes: 10, time: 600, theme: 'cave',
+            loot: { coins: 34, items: 1, spheres: 2, t10: 0.4, tL: 0.15 } },
 
   // 8. Gardien de région : rester `stay` s d'affilée dans une région réveille son gardien
   //    (un légendaire, × `hp` la vie d'un légendaire de faille), une fois par biome et par partie.
@@ -62,9 +67,9 @@ G.MAP_PLUS = {
     marsh:   { every: [8, 12], n: [1, 3], r: 50, delay: 0.9, dmgK: 0.4, spread: 240, stay: 4, sdmg: 0.3, color: '#9b6bd1', say: '¡Burbujas tóxicas!' }
   },
 
-  // 9. Météo locale : en entrant dans une région, `chance` que sa météo arrive ; elle s'en va
-  //    quand tu en sors. (La météo au hasard du jeu d'origine continue à côté.)
-  weather: { chance: 0.55, kinds: { forest: 'rain', cave: 'fog', volcano: 'sun', beach: 'rain', tundra: 'snow', marsh: 'fog', ruins: 'sand' } },
+  // 9. Météo locale : en entrant dans une région, `chance` que sa météo arrive, pour `dur` s (ou
+  //    jusqu'à ce que tu en sortes). (30/11/2026 : `dur` 900 → 60, elle durait trop.)
+  weather: { chance: 0.55, dur: 60, kinds: { forest: 'rain', cave: 'fog', volcano: 'sun', beach: 'rain', tundra: 'snow', marsh: 'fog', ruins: 'sand' } },
 
   // 10. Minimap : brouillard sur ce que tu n'as pas encore vu (cases de `block` tuiles), et les
   //     coffres à cadenas vus restent marqués tant qu'ils ne sont pas ouverts.

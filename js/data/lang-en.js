@@ -1327,6 +1327,15 @@ G.I18n.add({
   "Dar objeto": "Give item",
   "{x} vuelve a tu Mochila": "{x} goes back to your Bag",
   "{x} llevará {x} en cada partida": "{x} will hold {x} every run",
+  // FORK : donjons en grotte, labyrinthes souterrains, grandes régions (30/11/2026)
+  "LABERINTO ·": "MAZE ·",
+  "MAZMORRA ·": "DUNGEON ·",
+  "Salida": "Exit",
+  "Subes por la escalera…": "You climb up the ladder…",
+  "Sales por donde entraste…": "You leave the way you came in…",
+  "¡Tesoro encontrado! Sube por la escalera para volver": "Treasure found! Climb the ladder to go back",
+  "Bajas al laberinto subterráneo… ¡el tesoro está al fondo!": "You go down into the underground maze… the treasure is at the very end!",
+  "Gruta Profunda": "Deep Grotto",
   // FORK : vie de la carte (data/landmarks.js, systems/landmarks.js)
   "Mazmorra secreta": "Secret dungeon",
   "Ruinas Unown": "Unown ruins",

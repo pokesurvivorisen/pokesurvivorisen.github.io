@@ -7,15 +7,15 @@
  *   ruins     ruines Zarbi : statues à toucher dans l'ordre de la tablette
  *   nest      nid Pokémon : vagues d'un seul type, puis butin
  *   merchant  Kecleon posé là : ouvre sa boutique (event-engine.js : startAt)
- *   tunnel    deux entrées reliées entre régions éloignées
+ *   tunnel    descente vers un labyrinthe souterrain, coffre au bout (rift.js : startCustom + maze)
  * Et pour la carte entière : gardiens de région (rester longtemps dans une région), pièges de
  * biome (zones qui tombent autour de toi), brouillard de la minimap (cases déjà vues).
  * La météo locale est dans weather.js ; le butin des décors cassés, dans world.js (lootOf).
  *
  * Coop : l'hôte décide (nids, ruines, marchand, donjon, gardien, pièges) et prévient avec
  *   ['lm', id, clé, valeur]      état d'un repère (used, done, prog, on)
- * Un invité qui entre dans un donjon le demande avec ['lme', id]. Les tunnels et le brouillard
- * sont locaux (chacun déplace son Pokémon, chacun a sa carte).
+ * Un invité qui entre dans un donjon ou un tunnel le demande avec ['lme', id]. Le brouillard
+ * est local (chacun a sa carte).
  */
 G.Landmarks = (() => {
   const C = () => G.MAP_PLUS;
@@ -29,9 +29,8 @@ G.Landmarks = (() => {
 
   let cells = new Map();          // "gx,gy" -> [repères de la région]
   let byId = new Map();           // id -> repère
-  let tunnels = new Map();        // id de la paire -> [bout A, bout B]
   let st = {};                    // id -> { used, done, prog, on } (état partagé en coop)
-  let ensureT = 0, fogT = 0, trapT = 8, tunnelCd = 0;
+  let ensureT = 0, fogT = 0, trapT = 8;
   let nest = null;                // nid en cours (hôte) : { id, t, acc, type }
   let guard = { key: null, t: 0, done: {} };
   let touch = {};                 // ruines : dernier statue touchée par chaque joueur
@@ -40,8 +39,8 @@ G.Landmarks = (() => {
   const anims = new Map();        // id -> Animator (Kecleon des marchands)
 
   function reset() {
-    cells.clear(); byId.clear(); tunnels.clear(); st = {};
-    ensureT = 0; fogT = 0; trapT = 8; tunnelCd = 0; nest = null;
+    cells.clear(); byId.clear(); st = {};
+    ensureT = 0; fogT = 0; trapT = 8; nest = null;
     guard = { key: null, t: 0, done: {} }; touch = {}; trapSaid = {};
     seen.clear(); anims.clear();
   }
@@ -122,52 +121,19 @@ G.Landmarks = (() => {
       add('nest', 122, { type: types[Math.floor(H(gx, gy, s + 123) * Math.min(3, types.length))] || 'normal' }, 34);
     }
     if (on('merchants') && H(gx, gy, s + 131) < M.merchant.chance) add('merchant', 132, {}, 40);
-  }
-
-  /** Tunnel dont la région (gx, gy) est la source (ou null). Les deux bouts : [région A, région B]. */
-  function tunnelOf(gx, gy) {
-    const s = G.World.seed, M = C().tunnel;
-    if (H(gx, gy, s + 141) >= M.chance) return null;
-    const hop = M.hop[0] + Math.floor(H(gx, gy, s + 142) * (M.hop[1] - M.hop[0] + 1));
-    const a = Math.floor(H(gx, gy, s + 143) * 8) / 8 * TAU;
-    return [[gx, gy], [gx + Math.round(Math.cos(a) * hop), gy + Math.round(Math.sin(a) * hop)]];
-  }
-
-  function genTunnel(id, ends) {
-    if (tunnels.has(id)) return;
-    tunnels.set(id, null);
-    const s = G.World.seed, pair = [];
-    for (let e = 0; e < 2; e++) {
-      const [gx, gy] = ends[e], [cx, cy] = G.World.cellCenter(gx, gy);
-      const a = H(gx + e * 7, gy, s + 145) * TAU, d = (0.15 + 0.25 * H(gx, gy + e * 5, s + 146)) * G.BIOME_CFG.CELL * TS();
-      const x0 = cx + Math.cos(a) * d, y0 = cy + Math.sin(a) * d;
-      const p = !nearStart(x0, y0) && spot(x0, y0, 30);
-      if (!p) return;
-      pair.push({ id: id + ':' + e, kind: 'tunnel', x: p[0], y: p[1], gx, gy, bi: G.World.cellBiome(gx, gy), pair: id, end: e });
-    }
-    tunnels.set(id, pair);
-    for (const lm of pair) byId.set(lm.id, lm);
+    // Tunnel : descend dans un labyrinthe souterrain (sa seed vient de la région : même plan pour tous).
+    if (on('tunnels') && H(gx, gy, s + 141) < M.tunnel.chance) add('tunnel', 142, { mseed: Math.floor(H(gx, gy, s + 143) * 1e9) + 1 }, 30);
   }
 
   /** Prépare les repères autour du joueur. */
   function ensure(pl) {
     const c = G.World.cellAt(pl.x, pl.y), R = C().near;
     for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) gen(c.gx + i, c.gy + j);
-    if (on('tunnels')) {
-      const R2 = R + C().tunnel.hop[1];
-      for (let j = -R2; j <= R2; j++) for (let i = -R2; i <= R2; i++) {
-        const t = tunnelOf(c.gx + i, c.gy + j);
-        if (!t) continue;
-        const near = t.some(([gx, gy]) => Math.abs(gx - c.gx) <= R && Math.abs(gy - c.gy) <= R);
-        if (near) genTunnel('tunnel:' + (c.gx + i) + ',' + (c.gy + j), t);
-      }
-    }
   }
 
   /** Tous les repères préparés (pour le dessin, la minimap, les interactions). */
   function* all() {
     for (const l of cells.values()) yield* l;
-    for (const p of tunnels.values()) if (p) yield* p;
   }
 
   // ---------------- partie ----------------
@@ -179,16 +145,16 @@ G.Landmarks = (() => {
     if ((ensureT -= dt) <= 0) { ensureT = 0.5; ensure(pl); }
     if (on('fog') && (fogT -= dt) <= 0) { fogT = 0.4; markSeen(pl); }
     for (const a of anims.values()) a.update(dt);
-    tunnelCd = Math.max(0, tunnelCd - dt);
 
     for (const lm of all()) {
       const d2 = G.U.dist2(pl.x, pl.y, lm.x, lm.y);
       if (d2 > 900 * 900) continue;
-      // Local : tunnel et entrée de donjon (chacun son Pokémon).
-      if (lm.kind === 'tunnel' && on('tunnels') && tunnelCd <= 0 && !pl.dead && d2 < 26 * 26) useTunnel(pl, lm);
-      if (lm.kind === 'dungeon' && on('dungeons') && !S(lm.id).used && !pl.dead && d2 < 30 * 30 && time >= C().dungeon.from) {
+      // Entrée de donjon ou de tunnel : tout le groupe y part (l'hôte décide).
+      const kindOn = lm.kind === 'dungeon' ? on('dungeons') && time >= C().dungeon.from
+                   : lm.kind === 'tunnel' ? on('tunnels') && time >= C().tunnel.from : false;
+      if (kindOn && !S(lm.id).used && !pl.dead && d2 < 30 * 30) {
         // (Un invité le demande à l'hôte ; si rien ne se passe, il redemande 3 s plus tard.)
-        if (auth()) enterDungeon(lm); else if (!(time < (S(lm.id).asked || 0))) { S(lm.id).asked = time + 3; G.Coop.toHost(['lme', lm.id]); }
+        if (auth()) enter(lm); else if (!(time < (S(lm.id).asked || 0))) { S(lm.id).asked = time + 3; G.Coop.toHost(['lme', lm.id]); }
       }
     }
     if (!auth()) return;
@@ -206,35 +172,27 @@ G.Landmarks = (() => {
 
   const anyNear = (ps, lm, r) => ps.some(p => G.U.dist2(p.x, p.y, lm.x, lm.y) < r * r);
 
-  // ---- tunnels ----
-  function useTunnel(pl, lm) {
-    const pair = tunnels.get(lm.pair);
-    if (!pair) return;
-    const to = pair[1 - lm.end];
-    const p = spot(to.x, to.y + 52, pl.r) || [to.x, to.y + 52];
-    G.FX.ring(pl.x, pl.y, 6, 60, '#c8a27a', 0.4, 4);
-    pl.x = p[0]; pl.y = p[1];
-    G.Camera.x = pl.x; G.Camera.y = pl.y;
-    G.FX.ring(pl.x, pl.y, 6, 60, '#c8a27a', 0.4, 4);
-    G.Game.flash('#2a1a10', 0.35);
-    G.Audio.sfx('rift');
-    tunnelCd = C().tunnel.cd;
-  }
-
-  // ---- donjon secret ----
-  function enterDungeon(lm) {
+  // ---- donjon secret et tunnel (labyrinthe) : arènes sur mesure de rift.js ----
+  function enter(lm) {
     if (S(lm.id).used || G.Rift.inArena || G.Judgment.active) return;
-    const M = C().dungeon;
-    const ok = G.Rift.startCustom({
-      id: 'dungeon', dex: lm.dex, type: lm.type, mini: true, hp: M.hp, dmg: M.dmg, time: M.time, noBond: true,
-      flash: G.U.TYPE_COLOR[lm.type] || '#8a6ad0', loot: M.loot,
-      say: '¡Has encontrado una mazmorra secreta!', boss: '¡{x} guarda la mazmorra!'
-    });
-    if (ok) set(lm.id, 'used', 1);
+    let spec;
+    if (lm.kind === 'dungeon') {
+      const M = C().dungeon;
+      // Le mini-boss est du type du biome ; la salle, une grotte (M.theme). On ressort par la porte (exit).
+      spec = { id: 'dungeon', dex: lm.dex, type: M.theme || 'cave', mini: true, exit: true, hp: M.hp, dmg: M.dmg, time: M.time, noBond: true,
+               flash: G.U.TYPE_COLOR[lm.type] || '#8a6ad0', loot: M.loot,
+               say: '¡Has encontrado una mazmorra secreta!', boss: '¡{x} guarda la mazmorra!' };
+    } else {
+      const M = C().tunnel;
+      spec = { id: 'maze', type: M.theme || 'cave', time: M.time, foes: M.foes, noBond: true, flash: '#2a1a10', loot: M.loot,
+               maze: { cw: M.cells[0], ch: M.cells[1], loops: M.loops, seed: lm.mseed },
+               say: 'Bajas al laberinto subterráneo… ¡el tesoro está al fondo!' };
+    }
+    if (G.Rift.startCustom(spec)) set(lm.id, 'used', 1);
   }
   function onGuest(from, ev) {
     const lm = byId.get(ev[1]);
-    if (ev[0] === 'lme' && lm && lm.kind === 'dungeon') enterDungeon(lm);
+    if (ev[0] === 'lme' && lm && (lm.kind === 'dungeon' || lm.kind === 'tunnel')) enter(lm);
   }
 
   // ---- nid ----
@@ -390,38 +348,107 @@ G.Landmarks = (() => {
   const COLOR = { dungeon: '#b48aff', ruins: '#ffd23f', merchant: '#7ee07a', tunnel: '#c8a27a' };
   const colorOf = lm => (lm.kind === 'nest' ? G.U.TYPE_COLOR[lm.type] || '#fff' : COLOR[lm.kind]);
   /** Fini (on ne le montre plus, ou éteint) ? */
-  const gone = lm => { const s = st[lm.id] || {}; return lm.kind === 'merchant' ? !!s.used : lm.kind === 'tunnel' ? false : !!(s.done || s.used); };
+  const gone = lm => { const s = st[lm.id] || {}; return !!(s.done || s.used); };
 
   function fakeProp(type, x, y, bi) {
     return { type, x, y, bi, kind: 0, r: 12, hp: Infinity, maxHp: Infinity, flat: false, flash: 0, wiggle: 0 };
   }
-  function label(ctx, lm, text) {
+  function label(ctx, lm, text, dy = 58) {
     const pl = G.Game.player;
-    if (!pl || G.U.dist2(pl.x, pl.y, lm.x, lm.y) > 240 * 240) return;
+    if (!pl || G.U.dist2(pl.x, pl.y, lm.x, lm.y) > 260 * 260) return;
     ctx.save();
     ctx.font = '700 10px Pixelify, monospace'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(text, lm.x, lm.y - 58);
-    ctx.fillStyle = colorOf(lm); ctx.fillText(text, lm.x, lm.y - 58);
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(text, lm.x, lm.y - dy);
+    ctx.fillStyle = colorOf(lm); ctx.fillText(text, lm.x, lm.y - dy);
     ctx.restore();
   }
 
+  /** Couleurs de roche d'un biome (data/biomes.js : palette). */
+  function rockCols(bi) {
+    const B = G.Tiles.BIOMES[bi] || G.Tiles.BIOMES[0], pick = (v, d) => (Array.isArray(v) ? v[0] : v) || d;
+    return { top: pick(B.wallTop, '#6b6358'), face: pick(B.wallFace, '#4a443c'), dark: pick(B.wallEdge, '#24201c'),
+             light: pick(B.wallLight, '#8f877a'), moss: pick(B.leaf, null) };
+  }
+  /** Arche (demi-cercle sur deux montants) : chemin, sans le remplir. */
+  function archPath(ctx, x, y, hw, h) {
+    ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x - hw, y - h + hw); ctx.arc(x, y - h + hw, hw, Math.PI, 0); ctx.lineTo(x + hw, y); ctx.closePath();
+  }
+
+  /*
+   * Entrée de donjon : la paroi d'une colline rocheuse (aux couleurs du biome) dans laquelle
+   * s'enfonce une arche de pierre maçonnée, avec des marches qui descendent dans le noir, une
+   * gemme de la couleur du type et deux torches. Éteinte (porte noire) une fois visitée.
+   */
   function drawDungeon(ctx, lm, t) {
-    const used = !!S(lm.id).used, col = G.U.TYPE_COLOR[lm.type] || '#b48aff';
+    const used = !!S(lm.id).used, col = G.U.TYPE_COLOR[lm.type] || '#b48aff', R = rockCols(lm.bi);
+    const x = lm.x, y = lm.y, h = (i, s) => H(lm.gx * 31 + i, lm.gy, s);
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,.35)';
-    ctx.beginPath(); ctx.ellipse(lm.x, lm.y, 40, 13, 0, 0, TAU); ctx.fill();
-    // Porte : arche sombre, lueur du type qui bat (éteinte une fois visité).
-    ctx.fillStyle = '#5b5368';
-    ctx.beginPath(); ctx.moveTo(lm.x - 26, lm.y); ctx.lineTo(lm.x - 26, lm.y - 34); ctx.arc(lm.x, lm.y - 34, 26, Math.PI, 0); ctx.lineTo(lm.x + 26, lm.y); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = used ? '#1a1620' : '#0c0814';
-    ctx.beginPath(); ctx.moveTo(lm.x - 17, lm.y); ctx.lineTo(lm.x - 17, lm.y - 32); ctx.arc(lm.x, lm.y - 32, 17, Math.PI, 0); ctx.lineTo(lm.x + 17, lm.y); ctx.closePath(); ctx.fill();
-    if (!used) {
-      ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.15;
-      ctx.fillStyle = col;
-      ctx.beginPath(); ctx.ellipse(lm.x, lm.y - 18, 12, 16, 0, 0, TAU); ctx.fill();
+    // Ombre au sol.
+    ctx.fillStyle = 'rgba(0,0,0,.32)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 104, 22, 0, 0, TAU); ctx.fill();
+    // La colline : face sombre, puis le dessus éclairé, puis des facettes.
+    ctx.fillStyle = R.face;
+    ctx.beginPath(); ctx.moveTo(x - 104, y + 2);
+    ctx.bezierCurveTo(x - 112, y - 60, x - 70, y - 118, x - 18, y - 132);
+    ctx.bezierCurveTo(x + 30, y - 144, x + 92, y - 104, x + 106, y - 46);
+    ctx.lineTo(x + 104, y + 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = R.top;
+    ctx.beginPath(); ctx.moveTo(x - 96, y - 52);
+    ctx.bezierCurveTo(x - 92, y - 96, x - 60, y - 124, x - 16, y - 132);
+    ctx.bezierCurveTo(x + 28, y - 142, x + 86, y - 106, x + 100, y - 56);
+    ctx.bezierCurveTo(x + 60, y - 84, x - 40, y - 92, x - 96, y - 52); ctx.closePath(); ctx.fill();
+    for (let i = 0; i < 16; i++) {                       // pierres et fissures
+      const px = x + (h(i, 1) - 0.5) * 170, py = y - 14 - h(i, 2) * 105, r = 4 + h(i, 3) * 9;
+      if (Math.abs(px - x) < 44 && py > y - 82) continue;            // pas sur l'arche
+      ctx.fillStyle = h(i, 4) < 0.5 ? R.dark : R.light;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.ellipse(px, py, r, r * 0.6, h(i, 5) * 3, 0, TAU); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (R.moss) {                                        // un peu de mousse sur le dessus
+      ctx.fillStyle = R.moss; ctx.globalAlpha = 0.55;
+      for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(x - 70 + i * 24 + h(i, 6) * 10, y - 112 - Math.sin(i / 6 * Math.PI) * 18, 14, 6, 0, 0, TAU); ctx.fill(); }
+      ctx.globalAlpha = 1;
+    }
+    // L'arche de pierre maçonnée.
+    const hw = 34, ah = 84;
+    ctx.fillStyle = R.light; archPath(ctx, x, y, hw + 10, ah + 10); ctx.fill();
+    ctx.strokeStyle = R.dark; ctx.lineWidth = 2;
+    for (let k = 0; k <= 8; k++) {                       // joints des pierres de l'arc
+      const a = Math.PI + k / 8 * Math.PI, cx = x, cy = y - ah + hw;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * hw, cy + Math.sin(a) * hw); ctx.lineTo(cx + Math.cos(a) * (hw + 10), cy + Math.sin(a) * (hw + 10)); ctx.stroke();
+    }
+    for (let k = 0; k < 4; k++) for (const s of [-1, 1]) {   // joints des montants
+      ctx.beginPath(); ctx.moveTo(x + s * hw, y - 12 - k * 13); ctx.lineTo(x + s * (hw + 10), y - 12 - k * 13); ctx.stroke();
+    }
+    // L'intérieur : noir au fond, lueur du type au centre ; des marches qui descendent.
+    archPath(ctx, x, y, hw, ah);
+    const g = ctx.createRadialGradient(x, y - 30, 4, x, y - 30, 60);
+    g.addColorStop(0, used ? '#1d1a24' : col); g.addColorStop(used ? 0.2 : 0.18, used ? '#141118' : '#2a1f3a'); g.addColorStop(1, '#050308');
+    ctx.globalAlpha = used ? 1 : 0.92 + Math.sin(t * 3) * 0.06;
+    ctx.fillStyle = g; ctx.fill();
+    ctx.globalAlpha = 1;
+    for (let k = 0; k < 4; k++) {
+      ctx.fillStyle = 'rgba(160,150,140,' + (0.42 - k * 0.09) + ')';
+      ctx.fillRect(x - hw + 5 + k * 4, y - 6 - k * 9, (hw - 5 - k * 4) * 2, 4);
+    }
+    // Clé de voûte avec la gemme du type.
+    ctx.fillStyle = R.light;
+    ctx.beginPath(); ctx.moveTo(x - 9, y - ah - 10); ctx.lineTo(x + 9, y - ah - 10); ctx.lineTo(x + 6, y - ah + 4); ctx.lineTo(x - 6, y - ah + 4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = used ? '#4a4450' : col;
+    ctx.beginPath(); ctx.arc(x, y - ah - 3, 4, 0, TAU); ctx.fill();
+    // Deux torches qui vacillent.
+    for (const s of [-1, 1]) {
+      const tx = x + s * (hw + 20), ty = y - 46;
+      ctx.fillStyle = '#5a3a20'; ctx.fillRect(tx - 2, ty, 4, 16);
+      if (used) continue;
+      const f = 1 + Math.sin(t * 13 + s) * 0.18 + Math.sin(t * 7.3 + s * 2) * 0.1;
+      ctx.globalAlpha = 0.3; ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(tx, ty - 4, 14 * f, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.ellipse(tx, ty - 4, 4 * f, 7 * f, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ffe38a'; ctx.beginPath(); ctx.ellipse(tx, ty - 2, 2 * f, 3.5 * f, 0, 0, TAU); ctx.fill();
     }
     ctx.restore();
-    if (!used) label(ctx, lm, NAME.dungeon);
+    if (!used) label(ctx, lm, NAME.dungeon, 150);
   }
 
   function drawRuins(ctx, lm, t) {
@@ -483,22 +510,36 @@ G.Landmarks = (() => {
     label(ctx, lm, NAME.merchant);
   }
 
+  /*
+   * Entrée de tunnel : un puits cerclé de pierres, avec le haut d'une échelle qui descend dans le
+   * noir. Fermé par des planches une fois visité.
+   */
   function drawTunnel(ctx, lm, t) {
-    const B = G.Tiles.BIOMES[lm.bi] || G.Tiles.BIOMES[0], pair = tunnels.get(lm.pair), to = pair && pair[1 - lm.end];
+    const R = rockCols(lm.bi), used = !!S(lm.id).used, x = lm.x, y = lm.y - 4;
     ctx.save();
-    ctx.fillStyle = (B.wallTop && B.wallTop[0]) || '#6a5a4a';
-    ctx.beginPath(); ctx.ellipse(lm.x, lm.y - 4, 30, 14, 0, 0, TAU); ctx.fill();
-    ctx.fillStyle = '#0d0907';
-    ctx.beginPath(); ctx.ellipse(lm.x, lm.y - 4, 21, 9, 0, 0, TAU); ctx.fill();
-    if (to) {
-      // Petite flèche vers l'autre bout.
-      const a = Math.atan2(to.y - lm.y, to.x - lm.x), ax = lm.x + Math.cos(a) * 40, ay = lm.y - 4 + Math.sin(a) * 18;
-      ctx.translate(ax, ay); ctx.rotate(a);
-      ctx.globalAlpha = 0.6 + Math.sin(t * 4) * 0.25;
-      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-5, -6); ctx.lineTo(-5, 6); ctx.closePath(); ctx.fill();
+    // Cercle de pierres.
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU, px = x + Math.cos(a) * 32, py = y + Math.sin(a) * 15;
+      ctx.fillStyle = i % 2 ? R.top : R.light;
+      ctx.beginPath(); ctx.ellipse(px, py, 9, 6, 0, 0, TAU); ctx.fill();
+    }
+    // Le trou, plus sombre au fond.
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 26);
+    g.addColorStop(0, '#000'); g.addColorStop(1, '#1b130d');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 25, 11, 0, 0, TAU); ctx.fill();
+    if (used) {
+      ctx.fillStyle = '#8a6238';
+      for (let k = -1; k <= 1; k++) ctx.fillRect(x - 26, y - 4 + k * 7, 52, 5);
+    } else {
+      // Le haut de l'échelle.
+      ctx.fillStyle = '#8a6238';
+      ctx.fillRect(x - 9, y - 22, 3, 26); ctx.fillRect(x + 6, y - 22, 3, 26);
+      for (let k = 0; k < 3; k++) ctx.fillRect(x - 7, y - 18 + k * 7, 14, 2);
+      ctx.globalAlpha = 0.25 + Math.sin(t * 2) * 0.1;
+      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(x, y, 28, 13, 0, 0, TAU); ctx.fill();
     }
     ctx.restore();
-    label(ctx, lm, NAME.tunnel);
+    if (!used) label(ctx, lm, NAME.tunnel);
   }
 
   /** Pour l'ordre d'affichage de la scène (par Y). Les repères plats (nid, tunnel) sous tout le reste. */

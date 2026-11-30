@@ -103,9 +103,10 @@ G.Weather = (() => {
     if (cur && cur.local != null && cur.local !== b) { stop(); if (G.Coop.isHost) G.Coop.broadcast(['wx', null]); }
     const B = G.Tiles.BIOMES[b], kind = B && B.def && LW.kinds[B.def.id];
     if (!kind || (cur && cur.t < cur.dur - 3) || Math.random() >= LW.chance) return;
-    start(kind, 900);
+    const dur = LW.dur || 60;
+    start(kind, dur);
     cur.local = b;
-    if (G.Coop.isHost) G.Coop.broadcast(['wx', kind, 900]);
+    if (G.Coop.isHost) G.Coop.broadcast(['wx', kind, dur]);
   }
 
   function update(dt, time, pl) {
@@ -118,7 +119,8 @@ G.Weather = (() => {
       if (checkT <= 0) {
         checkT = CHECK;
         if (Math.random() < CHANCE) {
-          const kind = pick(G.World.current), dur = Math.round(G.U.rand(55, 75));
+          // (FORK, 30/11/2026 : 60 s ; avant 55 à 75 s.)
+          const kind = pick(G.World.current), dur = 60;
           start(kind, dur);
           if (G.Coop.isHost) G.Coop.broadcast(['wx', kind, dur]);
         }

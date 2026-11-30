@@ -144,7 +144,87 @@ G.World = (() => {
            (arena.th.clear > 0 && Math.hypot(lx, ly + 5) < arena.th.clear);
   }
 
+  /*
+   * FORK : labyrinthe souterrain (systems/landmarks.js : tunnels), posé comme une arène loin de
+   * la carte. Cases de 3 tuiles (couloir de 2, mur de 1), creusé par un parcours en profondeur
+   * (même tirage chez tout le monde : sa seed), plus quelques murs ouverts (`loops`) pour avoir
+   * des choix. Départ en bas à gauche ; l'arrivée (le coffre) est la case la plus loin à pied.
+   */
+  function buildMaze(m, cx, cy) {
+    const CW = m.cw, CH = m.ch, W = CW * 3 + 1, Hh = CH * 3 + 1;
+    const tiles = new Uint8Array(W * Hh).fill(WALL);
+    let s = (m.seed | 0) || 1;
+    const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+    const open = (x, y) => { tiles[y * W + x] = FLOOR; };
+    const cellOpen = (i, j) => { for (let b = 1; b <= 2; b++) for (let a = 1; a <= 2; a++) open(i * 3 + a, j * 3 + b); };
+    const link = (i, j, di, dj) => {
+      if (di) for (let b = 1; b <= 2; b++) open(i * 3 + (di > 0 ? 3 : 0), j * 3 + b);
+      else for (let a = 1; a <= 2; a++) open(i * 3 + a, j * 3 + (dj > 0 ? 3 : 0));
+    };
+    const seen = new Uint8Array(CW * CH), stack = [[0, CH - 1]];
+    seen[(CH - 1) * CW] = 1; cellOpen(0, CH - 1);
+    const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    while (stack.length) {
+      const [i, j] = stack[stack.length - 1];
+      const nb = DIRS.filter(([a, b]) => i + a >= 0 && i + a < CW && j + b >= 0 && j + b < CH && !seen[(j + b) * CW + i + a]);
+      if (!nb.length) { stack.pop(); continue; }
+      const [a, b] = nb[Math.floor(rnd() * nb.length)];
+      link(i, j, a, b); cellOpen(i + a, j + b); seen[(j + b) * CW + i + a] = 1; stack.push([i + a, j + b]);
+    }
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+      if (i < CW - 1 && rnd() < (m.loops || 0)) link(i, j, 1, 0);
+      if (j < CH - 1 && rnd() < (m.loops || 0)) link(i, j, 0, 1);
+    }
+    // La case la plus loin du départ, à pied (parcours en largeur sur les cases).
+    const dist = new Int16Array(CW * CH).fill(-1), q = [[0, CH - 1]];
+    dist[(CH - 1) * CW] = 0;
+    let far = [0, CH - 1];
+    while (q.length) {
+      const [i, j] = q.shift();
+      for (const [a, b] of DIRS) {
+        const ni = i + a, nj = j + b;
+        if (ni < 0 || nj < 0 || ni >= CW || nj >= CH || dist[nj * CW + ni] >= 0) continue;
+        const wx = a ? i * 3 + (a > 0 ? 3 : 0) : i * 3 + 1, wy = b ? j * 3 + (b > 0 ? 3 : 0) : j * 3 + 1;
+        if (tiles[wy * W + wx] !== FLOOR) continue;
+        dist[nj * CW + ni] = dist[j * CW + i] + 1;
+        if (dist[nj * CW + ni] > dist[far[1] * CW + far[0]]) far = [ni, nj];
+        q.push([ni, nj]);
+      }
+    }
+    const x0 = cx - Math.floor(W / 2), y0 = cy - Math.floor(Hh / 2);
+    /** Centre (px) d'une case du labyrinthe. */
+    const at = (i, j) => [(x0 + i * 3 + 2) * TS, (y0 + j * 3 + 2) * TS];
+    return Object.assign({}, m, { W, H: Hh, x0, y0, tiles, start: [0, CH - 1], end: far, at });
+  }
+  /** Tuile dans la zone du labyrinthe (avec une marge de mur) : sa valeur, sinon -1. */
+  function mazeTile(tx, ty) {
+    const m = arena && arena.maze;
+    if (!m) return -1;
+    const lx = tx - m.x0, ly = ty - m.y0;
+    if (lx < -10 || ly < -10 || lx >= m.W + 10 || ly >= m.H + 10) return -1;
+    return lx >= 0 && ly >= 0 && lx < m.W && ly < m.H ? m.tiles[ly * m.W + lx] : WALL;
+  }
+
+  // FORK : rivières, grands lacs et chemins (data/biomes.js : BIOME_CFG.lake / river / path et,
+  // par biome, terrain.river / terrain.paths). Seulement en mode régions.
+  const lakeScale = () => (spatial() && RC.lake) || 13;
+  function riverAt(tx, ty, k) {
+    const R = RC.river;
+    return !!(k > 0 && R && spatial()) && Math.abs(fbm(tx / R.scale, ty / R.scale, seed + 311) - 0.5) < R.width * k;
+  }
+  /** 0 hors d'un chemin ; vers 1 au milieu du chemin. */
+  function pathK(tx, ty) {
+    const R = RC.path;
+    if (!R || !spatial()) return 0;
+    const k = terrainOf(tx, ty).paths || 0;
+    if (!k || Math.hypot(tx, ty) < 9) return 0;
+    const d = Math.abs(fbm(tx / R.scale, ty / R.scale, seed + 313) - 0.5), w = R.width * k;
+    return d < w ? 1 - d / w : 0;
+  }
+
   function terrainRaw(tx, ty) {
+    const mt = mazeTile(tx, ty);
+    if (mt >= 0) return mt;                          // FORK : labyrinthe souterrain
     const ad = arenaDist(tx, ty);
     if (ad < arena_outer()) {
       if (ad >= arena.r) return WALL;
@@ -160,7 +240,10 @@ G.World = (() => {
     const ramp = G.U.clamp((d - 9) / 8, 0, 1);       // aparición suave
     // FORK : les proportions d'eau et de rochers sont celles du biome de la tuile (biomes.js).
     const P = terrainOf(tx, ty);
-    if (fbm(tx / 13, ty / 13, seed + 101) < 0.04 + P.liquid * ramp) return LIQUID;
+    if (riverAt(tx, ty, (P.river || 0) * ramp)) return LIQUID;          // FORK : rivières
+    const LS = lakeScale();                                              // FORK : lacs plus grands
+    if (fbm(tx / LS, ty / LS, seed + 101) < 0.04 + P.liquid * ramp) return LIQUID;
+    if (pathK(tx, ty) > 0) return FLOOR;                                 // FORK : les chemins restent libres
     if (fbm(tx / 8, ty / 8, seed + 202) > 1 - P.wall * ramp) return WALL;
     if (P.style === 'blocks') {                       // pâtés de maisons, avec des rues entre eux
       const [px, py] = P.period, [sx, sy] = P.size;
@@ -207,6 +290,8 @@ G.World = (() => {
       const tx = c.cx * N + i, ty = c.cy * N + j;
       if (Math.hypot(tx, ty) < 7) continue;
       if (broken.has(tx + ',' + ty)) continue;
+      if (mazeTile(tx, ty) >= 0) continue;          // FORK : rien dans le labyrinthe (ses objets sont à part)
+      if (pathK(tx, ty) > 0) continue;              // FORK : rien sur les chemins
 
       // Necesita suelo alrededor para no pegarse a paredes / agua.
       let open = true;
@@ -614,7 +699,11 @@ G.World = (() => {
     // Campo continuo de "tierra"; tiles.js lo muestrea en rejilla y lo
     // interpola por píxel para que las manchas tengan bordes orgánicos.
     const S = 6 * G.Tiles.T;
-    const dirtField = (gx, gy) => fbm(gx / S, gy / S, seed + 303);
+    // FORK : les chemins (pathK) sont en terre, plus marquée au milieu.
+    const dirtField = (gx, gy) => {
+      const base = fbm(gx / S, gy / S, seed + 303), pk = override == null ? pathK(Math.floor(gx / G.Tiles.T), Math.floor(gy / G.Tiles.T)) : 0;
+      return pk > 0 ? Math.max(base, 0.67 + 0.2 * pk) : base;
+    };
     img = G.Tiles.paintChunk(cx, cy, N, at, dirtField, bi != null ? bi : paintBiome, seed, decorOn() ? decorAt : null);
     if (cache.size > MAX_IMAGES) cache.delete(cache.keys().next().value);
     cache.set(k, img);
@@ -809,6 +898,8 @@ G.World = (() => {
       if (!a) return;
       a.th = G.Tiles.ARENA_THEMES[a.type] || G.Tiles.ARENA_THEMES.normal;
       if (a.decor) a.decor = Object.assign({}, G.ARENA_CFG.types[a.type] || {});   // FORK : décor de la grande arène
+      // FORK : labyrinthe souterrain : son plan (même tirage chez tout le monde), centré sur (tx, ty).
+      if (a.maze) { a.maze = buildMaze(a.maze, a.tx, a.ty); a.r = Math.ceil(Math.hypot(a.maze.W, a.maze.H) / 2) + 2; }
       // Olvida los chunks de esa zona (si se hubieran generado antes).
       const R = a.r + 9;
       for (const k of [...data.keys(), ...images.keys()]) {

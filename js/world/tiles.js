@@ -85,6 +85,11 @@ G.Tiles = (() => {
     fairy:    { name: 'Bosque Encantado', floor: '#4f7f5a', wall: '#7a5a8a', liquid: 'water', liq: '#8fd8ff', foam: '#ffe0f4', prop: 'tree',
                 leaf: '#e08ad0', trunk: '#6b4a5a', flowers: ['#ff8ad8', '#ffffff', '#c9a6ff'], grass: '#c48ad8', rock: '#9a8aa8',
                 pools: 0.16, pillars: 0, props: { tree: 0.05, grass: 0.1 }, weather: null },
+    // FORK : intérieur des donjons secrets et des labyrinthes souterrains (systems/landmarks.js) :
+    // roche sombre, flaques et cristaux qui luisent. N'est d'aucune faille.
+    cave:     { name: 'Gruta Profunda', floor: '#3b3531', wall: '#1d1917', liquid: 'water', liq: '#2a5878', foam: '#9fd8ff', prop: 'crystal',
+                leaf: '#5fd0c0', trunk: '#3a3430', flowers: ['#5fd0c0', '#9fd8ff', '#c9a6ff'], grass: '#46564a', rock: '#6a625c',
+                pools: 0.07, pillars: 0.04, props: { rock: 0.025, tree: 0.015 }, weather: null },
     // La arena de Arceus al minuto 30 (systems/judgment.js): ceniza, ruinas y
     // árboles muertos, con un claro donde aterriza (clear). No es de ninguna grieta.
     judgment: { name: 'Ruinas del Juicio', floor: '#4a4240', wall: '#2e2829', liquid: 'lava', liq: '#e8a82a', foam: '#fff1b8', prop: 'dead',
@@ -117,6 +122,7 @@ G.Tiles = (() => {
   function arenaBiome(th) { return Object.assign(expand(th), { name: 'Grieta · ' + th.name, liquid: th.liquid }); }
   for (const t of ARENA_TYPES) BIOMES.push(arenaBiome(ARENA_THEMES[t]));
   BIOMES[ARENA + ARENA_TYPES.indexOf('judgment')].name = ARENA_THEMES.judgment.name;
+  BIOMES[ARENA + ARENA_TYPES.indexOf('cave')].name = ARENA_THEMES.cave.name;   // (FORK : pas une « Grieta »)
 
   // ---------------- utilidades de color / píxel ----------------
 

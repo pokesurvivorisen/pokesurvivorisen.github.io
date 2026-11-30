@@ -65,16 +65,31 @@ G.Rift = (() => {
    * spec : { id, dex, type, mini, hp, dmg, time, flash, say, boss, loot, noBond }. → true si lancée.
    */
   function startCustom(spec) {
-    if (arena || G.Judgment.active || !G.DEX_BY[spec.dex]) return false;
+    if (arena || G.Judgment.active || (!spec.maze && !G.DEX_BY[spec.dex])) return false;
     if (rift) { rift = null; if (G.Coop.isHost) G.Coop.broadcast(['riftx']); }
+    // (Labyrinthe : spec.maze = { cw, ch, loops, seed } ; son rayon englobe tout le plan.)
+    const mz = spec.maze, r = mz ? Math.ceil(Math.hypot(mz.cw * 3 + 1, mz.ch * 3 + 1) / 2) + 2 : arenaR(spec.type);
     const cfg = {
-      tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000), r: arenaR(spec.type),
-      dex: spec.dex, shiny: false, type: spec.type, spec
+      tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000), r,
+      dex: spec.dex || 0, shiny: false, type: spec.type, spec, maze: mz || null
     };
     if (G.Coop.isHost) G.Coop.broadcast(['arena', cfg]);
     begin(cfg);
-    spawnLegend();
+    if (mz) mazeFoes(spec); else spawnLegend();
     return true;
+  }
+
+  /** FORK : labyrinthe : des Pokémon de grotte dans les couloirs, loin du départ. */
+  function mazeFoes(spec) {
+    const M = G.World.arena.maze, bag = G.Enemies.bagAt(G.Game.st.time);
+    const pool = bag.filter(d => ((G.DEX_BY[d.dex] || {}).types || []).some(t => ['rock', 'ground', 'dark', 'poison', 'ghost', 'bug'].includes(t)));
+    const list = pool.length ? pool : bag;
+    for (let k = 0; k < (spec.foes || 0) && list.length; k++) {
+      const i = Math.floor(Math.random() * M.cw), j = Math.floor(Math.random() * M.ch);
+      if (i + (M.ch - 1 - j) < 3) continue;                       // pas collé au départ
+      const [x, y] = M.at(i, j);
+      G.Spawner.spawnAt(G.U.pick(list), x, y);
+    }
   }
 
   /**
@@ -183,14 +198,28 @@ G.Rift = (() => {
     G.Projectiles.clear();
     G.Combat.clearFields();
     G.Hazards.clear();
-    G.World.setArena({ tx: cfg.tx, ty: cfg.ty, r: cfg.r, type: cfg.type, decor: big() && cfg.r !== ARENA_R, spawnY: spawnY(cfg.r) });
+    G.World.setArena({ tx: cfg.tx, ty: cfg.ty, r: cfg.r, type: cfg.type, decor: !cfg.maze && big() && cfg.r !== ARENA_R, spawnY: spawnY(cfg.r),
+                       maze: cfg.maze ? Object.assign({}, cfg.maze) : null });
     G.World.setBiome(G.Tiles.arenaBiome(cfg.type), true);
     // Cada arena trae su clima (el volcán, sol; el glaciar, nieve...).
     const th = G.Tiles.ARENA_THEMES[cfg.type];
     if (th && th.weather) G.Weather.force(th.weather, arena.time + 15);
-    // Todos al sur de la arena, en fila; el legendario aparece al norte.
     const ps = G.Game.everyone();
-    ps.forEach((p, i) => { p.x = arena.x + (i - (ps.length - 1) / 2) * 34; p.y = arena.y + ts * spawnY(cfg.r); });
+    // FORK : sorties (on ressort par où on est entré) et coffre du labyrinthe.
+    //   labyrinthe : échelle au départ (et une au coffre) ; donjon : porte derrière l'arrivée.
+    arena.exits = []; arena.away = {};
+    const M = G.World.arena && G.World.arena.maze;
+    if (M) {
+      // (Une case de couloir fait 2×2 tuiles autour de son centre : tout tient à ±20 px.)
+      const [sx, sy] = M.at(...M.start), [ex, ey] = M.at(...M.end);
+      arena.exits.push([sx - 16, sy - 12], [ex + 16, ey - 12]);
+      arena.chest = [ex - 12, ey + 10];
+      ps.forEach((p, i) => { p.x = sx + 12 + (i - (ps.length - 1) / 2) * 6; p.y = sy + 10; });
+    } else {
+      // Todos al sur de la arena, en fila; el legendario aparece al norte.
+      ps.forEach((p, i) => { p.x = arena.x + (i - (ps.length - 1) / 2) * 34; p.y = arena.y + ts * spawnY(cfg.r); });
+      if (S && S.exit) arena.exits.push([arena.x, arena.y + ts * (spawnY(cfg.r) + 2.6)]);
+    }
     G.Camera.x = pl.x; G.Camera.y = pl.y;
     G.Game.flash((S && S.flash) || '#c9a6ff', 0.9);
     G.Audio.sfx('rift');
@@ -258,9 +287,14 @@ G.Rift = (() => {
     arena.t += dt;
     if (arena.phase === 'fight') {
       if (!authority()) return;
-      keepInside();
+      if (!arena.maze) keepInside();
+      // FORK : sortie (par où on est entré) et coffre du labyrinthe : un joueur dessus suffit.
+      const ps = G.Game.everyone().filter(p => p && !p.dead);
+      const onIt = (x, y, r) => ps.some(p => G.U.dist2(p.x, p.y, x, y) < r * r);
+      if (arena.t > 1.5 && arena.exits && arena.exits.some(([x, y]) => onIt(x, y, 24))) { G.Coop.isHost && G.Coop.broadcast(['ax']); left(); return; }
+      if (arena.chest && !arena.chestDone && onIt(arena.chest[0], arena.chest[1], 40)) { G.Coop.isHost && G.Coop.broadcast(['mc']); chestOpen(); }
       const boss = G.EnemyMgr.get(arena.bossId);
-      if (!boss || boss.dead) { G.Coop.isHost && G.Coop.broadcast(['aw']); won(); return; }
+      if (!arena.maze && (!boss || boss.dead)) { G.Coop.isHost && G.Coop.broadcast(['aw']); won(); return; }
       const allDown = G.Game.everyone().every(p => p.dead);
       downT = allDown ? downT + dt : 0;
       if (downT > 1.4 || arena.t > arena.time) { G.Coop.isHost && G.Coop.broadcast(['al']); lost(); }
@@ -276,16 +310,7 @@ G.Rift = (() => {
     G.Progress.event('rift', { type: arena.type });
     // FORK : arène programmée : butin en plus (le reste tombe du légendaire, comme d'habitude).
     const S = specOf(arena);
-    if (S && S.loot && authority()) {
-      // (Valeurs entières : autant ; avec des décimales, la partie décimale est une chance d'un de plus.)
-      const n = v => Math.floor(v || 0) + (Math.random() < (v || 0) % 1 ? 1 : 0);
-      const at = () => [arena.x + G.U.rand(-34, 34), arena.y + G.U.rand(-22, 22)];
-      for (let i = n(S.loot.t10); i > 0; i--) G.Pickups.drop('ticket10', ...at(), 1);
-      for (let i = n(S.loot.tL); i > 0; i--) G.Pickups.drop('ticketL', ...at(), 1);
-      for (let i = n(S.loot.items); i > 0; i--) G.Pickups.drop('item', ...at(), G.Items.roll());       // (FORK : donjons)
-      for (let i = n(S.loot.spheres); i > 0; i--) G.Pickups.drop('sphere', ...at(), G.Orbs.roll());
-      for (let i = n(S.loot.coins); i > 0; i--) G.Pickups.drop('coin', ...at(), 4);
-    }
+    if (S && S.loot && authority()) dropLoot(S.loot, arena.x, arena.y);
     G.Pickups.pullAll();
     G.Spawner.say('¡Has vencido a ' + G.DEX_BY[arena.dex].name + '! Recoge el premio…', 3.4, true);
     G.Audio.sfx('legend');
@@ -302,6 +327,37 @@ G.Rift = (() => {
     arena.phase = 'lost'; arena.endT = 1.2;
     G.Spawner.say('La grieta os ha expulsado…', 2.6, true);
     G.Audio.sfx('back');
+  }
+
+  /** FORK : on ressort par où on est entré (échelle du labyrinthe, porte du donjon), sans perdre. */
+  function left() {
+    if (!arena || arena.phase !== 'fight') return;
+    arena.phase = 'left'; arena.endT = 0.5;
+    G.Spawner.say(arena.maze ? 'Subes por la escalera…' : 'Sales por donde entraste…', 2.2, true);
+    G.Audio.sfx('back');
+  }
+
+  /** FORK : le coffre au bout du labyrinthe (le butin tombe chez l'hôte). */
+  function chestOpen() {
+    if (!arena || arena.chestDone) return;
+    arena.chestDone = true;
+    const S = specOf(arena), [x, y] = arena.chest;
+    if (S && S.loot && authority()) dropLoot(S.loot, x, y);
+    G.FX.burst(x, y - 12, '#f2c443', 30, 200);
+    G.FX.ring(x, y - 8, 6, 70, '#f2c443', 0.6, 5);
+    G.Spawner.say('¡Tesoro encontrado! Sube por la escalera para volver', 3, true);
+    G.Audio.sfx('legend');
+  }
+
+  /** Butin (data : coins, items, spheres, t10, tL ; décimale = chance d'un de plus) autour de (x, y). */
+  function dropLoot(L, cx, cy) {
+    const n = v => Math.floor(v || 0) + (Math.random() < (v || 0) % 1 ? 1 : 0);
+    const at = () => [cx + G.U.rand(-34, 34), cy + G.U.rand(-22, 22)];
+    for (let i = n(L.t10); i > 0; i--) G.Pickups.drop('ticket10', ...at(), 1);
+    for (let i = n(L.tL); i > 0; i--) G.Pickups.drop('ticketL', ...at(), 1);
+    for (let i = n(L.items); i > 0; i--) G.Pickups.drop('item', ...at(), G.Items.roll());
+    for (let i = n(L.spheres); i > 0; i--) G.Pickups.drop('sphere', ...at(), G.Orbs.roll());
+    for (let i = n(L.coins); i > 0; i--) G.Pickups.drop('coin', ...at(), 4);
   }
 
   /** En cada ordenador: vuelta al mapa. */
@@ -330,6 +386,45 @@ G.Rift = (() => {
   // ---------------- dibujo ----------------
 
   /** La grieta, para ordenarla por Y con el resto de la escena. */
+  /** FORK : sorties (échelle, porte) et coffre du labyrinthe, pour la scène (par Y). */
+  function arenaDrawables() {
+    const out = [];
+    if (!arena || arena.phase !== 'fight') return out;
+    const t = performance.now() / 1000;
+    for (const [x, y] of arena.exits || []) {
+      out.push({ y: y + (arena.maze ? 0 : -4000), draw(ctx) {
+        ctx.save();
+        if (arena.maze) {
+          // Trou de lumière et échelle qui remonte.
+          ctx.fillStyle = 'rgba(255,240,190,' + (0.18 + Math.sin(t * 2) * 0.06) + ')';
+          ctx.beginPath(); ctx.ellipse(x, y, 24, 10, 0, 0, 6.2832); ctx.fill();
+          ctx.fillStyle = '#8a6238';
+          ctx.fillRect(x - 11, y - 58, 4, 60); ctx.fillRect(x + 7, y - 58, 4, 60);
+          for (let k = 0; k < 6; k++) ctx.fillRect(x - 9, y - 52 + k * 10, 18, 3);
+        } else {
+          // Porte de sortie du donjon : un seuil qui luit, avec une flèche.
+          ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.12;
+          ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(x, y, 30, 12, 0, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffd23f';
+          ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x - 7, y - 4); ctx.lineTo(x + 7, y - 4); ctx.closePath(); ctx.fill();
+        }
+        ctx.font = '700 10px Pixelify, monospace'; ctx.textAlign = 'center'; ctx.globalAlpha = 1;
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('Salida', x, y - (arena.maze ? 64 : 18));
+        ctx.fillStyle = '#ffe9a8'; ctx.fillText('Salida', x, y - (arena.maze ? 64 : 18));
+        ctx.restore();
+      } });
+    }
+    if (arena.chest && !arena.chestDone) {
+      const [x, y] = arena.chest;
+      out.push({ y, draw(ctx) {
+        try { G.World.drawProp(ctx, { type: 'bigchest', x, y, bi: 0, kind: 0, r: 14, hp: Infinity, maxHp: Infinity, flat: false, flash: 0, wiggle: 0, open: 0 }, t); }
+        catch (e) { ctx.fillStyle = '#c08a10'; ctx.fillRect(x - 14, y - 22, 28, 22); }
+        if (Math.random() < 0.08) G.FX.twinkle(x + G.U.rand(-16, 16), y - G.U.rand(10, 30));
+      } });
+    }
+    return out;
+  }
+
   function drawable() {
     if (!rift) return null;
     return {
@@ -360,6 +455,8 @@ G.Rift = (() => {
       case 'arena': begin(ev[1]); break;
       case 'aw': won(); break;
       case 'al': lost(); break;
+      case 'ax': left(); break;                            // FORK : sortie (labyrinthe, donjon)
+      case 'mc': if (arena) chestOpen(); break;            // FORK : coffre du labyrinthe
     }
   }
 
@@ -370,7 +467,7 @@ G.Rift = (() => {
     get timeLeft() { return arena ? Math.max(0, arena.time - arena.t) : 0; },
     /** FORK, pour tester : l'arène programmée `id` tout de suite (ex. G.Rift.debugSpecial('eternatus')). */
     debugSpecial(id) { const s = specials().find(x => x.id === id); if (s && !arena) startSpecial(s); },
-    startCustom, legendDef,                    // FORK : donjons secrets et gardiens (systems/landmarks.js)
+    startCustom, legendDef, arenaDrawables,    // FORK : donjons, labyrinthes et gardiens (systems/landmarks.js)
     debugOpen() { open(); },
     /** Para pruebas: arena de un tipo ya. */
     debugArena(type) { start(type); },

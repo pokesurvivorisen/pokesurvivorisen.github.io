@@ -199,6 +199,10 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
 .grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 8px; max-height: 56vh; overflow-y: auto; padding: 4px;
+  /* FORK : quand la grille est plus haute que son contenu (liste du Pokédex étirée à la
+   * hauteur de la fiche, filtre qui ne laisse que quelques Pokémon), les lignes restent
+   * en haut au lieu de s'étirer sur toute la hauteur. */
+  align-content: start;
 }
 .cell {
   position: relative; cursor: pointer; text-align: center;

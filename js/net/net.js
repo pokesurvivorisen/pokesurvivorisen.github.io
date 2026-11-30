@@ -143,7 +143,12 @@ G.Net = (() => {
     // oferta). Así, si no llega nunca, se sigue por el relé y se sabe cuándo se va.
     if (!isHost) {
       const p = { pc: null, dc: null, mode: 'connecting', timer: 0 };
-      p.timer = setTimeout(() => { if (p.mode === 'connecting') { p.mode = ALLOW_RELAY ? 'relay' : 'failed'; emitPeer(hostId); } }, DIRECT_TIMEOUT + TURN_TIMEOUT + 3000);
+      p.timer = setTimeout(() => {
+        if (p.mode !== 'connecting') return;
+        // FORK : diagnostic (voir report()).
+        console.warn('[Net] échec : aucune offre de connexion reçue de l\'hôte par Firebase.');
+        p.mode = ALLOW_RELAY ? 'relay' : 'failed'; emitPeer(hostId);
+      }, DIRECT_TIMEOUT + TURN_TIMEOUT + 3000);
       peers.set(hostId, p);
     }
   }
@@ -169,14 +174,38 @@ G.Net = (() => {
 
   // ---------------- WebRTC ----------------
 
+  // FORK : diagnostic des échecs, écrit dans la console (F12) de chaque côté. Il dit si
+  // l'autre a répondu par Firebase et quelles adresses chacun a trouvées : `host` = adresse
+  // sur le réseau local (`.local` = masquée par le navigateur), `srflx` = adresse publique
+  // vue par le STUN de Google, `relay` = serveur TURN. Voir docs/HEBERGEMENT.md.
+  function candKind(c) {
+    const f = String((c && c.candidate) || '').split(' ');   // … protocole priorité adresse port typ type
+    return f.length > 7 ? f[7] + '/' + f[2].toLowerCase() + (f[4].endsWith('.local') ? ' (.local)' : '') : '?';
+  }
+  function report(u, p) {
+    const pc = p.pc, d = p.diag, count = l => l.reduce((o, k) => (o[k] = (o[k] || 0) + 1, o), {});
+    console.warn('[Net] échec de connexion avec ' + u, {
+      role: isHost ? 'hôte' : 'invité', avecTurn: p.turn,
+      reponseRecue: d.sdp,
+      adressesLocales: count(d.local), adressesDeLAutre: count(d.remote),
+      etat: pc && pc.connectionState, ice: pc && pc.iceConnectionState, collecte: pc && pc.iceGatheringState
+    });
+  }
+  function addCand(p, c) { p.diag.remote.push(candKind(c)); return p.pc.addIceCandidate(c).catch(() => {}); }
+
   function newPeer(u, turnIce) {
-    const p = { pc: null, dc: null, mode: 'connecting', timer: 0, viaTurn: false, turn: !!(turnIce && turnIce.length) };
+    const p = { pc: null, dc: null, mode: 'connecting', timer: 0, viaTurn: false, turn: !!(turnIce && turnIce.length),
+      diag: { sdp: false, local: [], remote: [] } };
     peers.set(u, p);
     // Sin WebRTC (navegador antiguo o bloqueado): directamente por el relé.
     let pc;
     try { pc = p.pc = new RTCPeerConnection({ iceServers: ICE.concat(turnIce || []) }); }
     catch (e) { p.mode = 'relay'; emitPeer(u); return p; }
-    pc.onicecandidate = e => { if (e.candidate) signal(u, { c: e.candidate.toJSON() }); };
+    pc.onicecandidate = e => {
+      if (!e.candidate) return;
+      p.diag.local.push(candKind(e.candidate));
+      signal(u, { c: e.candidate.toJSON() });
+    };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'failed' && p.mode !== 'closed') useRelay(u);
     };
@@ -226,6 +255,7 @@ G.Net = (() => {
     if (ALLOW_RELAY) { p.mode = 'relay'; emitPeer(u); return; }
     // Sin relé: no se puede jugar con esa persona por ahora. El anfitrión reintenta.
     clearTimeout(p.timer);
+    if (p.pc) report(u, p);
     p.mode = 'failed';
     try { if (p.pc) p.pc.close(); } catch (e) { /* nada */ }
     emitPeer(u);
@@ -273,15 +303,24 @@ G.Net = (() => {
         if (!p.pc) return;
         p.pc.ondatachannel = e => wireChannel(from, p, e.channel);
         await p.pc.setRemoteDescription(sig.sdp);
+        p.diag.sdp = true;
         const ans = await p.pc.createAnswer();
         await p.pc.setLocalDescription(ans);
         signal(from, { sdp: p.pc.localDescription.toJSON() });
-        for (const c of pendingIce.get(from) || []) await p.pc.addIceCandidate(c).catch(() => {});
+        for (const c of pendingIce.get(from) || []) await addCand(p, c);
         pendingIce.delete(from);
       } else if (sig.sdp && sig.sdp.type === 'answer') {
-        if (p && p.pc) await p.pc.setRemoteDescription(sig.sdp);
+        if (p && p.pc) {
+          await p.pc.setRemoteDescription(sig.sdp);
+          p.diag.sdp = true;
+          // FORK : les candidats de l'invité arrivés pendant que la réponse s'appliquait
+          // (souvent dans le même lot que la réponse) attendaient ici et étaient perdus :
+          // l'hôte ne connaissait alors aucune adresse de l'invité.
+          for (const c of pendingIce.get(from) || []) await addCand(p, c);
+          pendingIce.delete(from);
+        }
       } else if (sig.c) {
-        if (p && p.pc && p.pc.remoteDescription) await p.pc.addIceCandidate(sig.c).catch(() => {});
+        if (p && p.pc && p.pc.remoteDescription) await addCand(p, sig.c);
         else { if (!pendingIce.has(from)) pendingIce.set(from, []); pendingIce.get(from).push(sig.c); }
       }
     } catch (e) {

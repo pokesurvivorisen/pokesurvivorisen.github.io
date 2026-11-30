@@ -540,6 +540,8 @@
         this.ai.rage = rg && BP.lib[rg] && !this.ai.ranged.includes(rg) ? rg : pool[0] || null;
         // FORK : les légendaires ont tous en plus les patterns de cfg.legend.extra (Déflagration...).
         if (this.legend && BP.cfg.legend) for (const x of BP.cfg.legend.extra || []) if (BP.lib[x] && !this.ai.ranged.includes(x)) this.ai.ranged.push(x);
+        // FORK : méga-attaques d'un boss d'arène programmée (G.ARENA_EVENTS : mega), dès le début.
+        for (const x of this.megaIds || []) if (BP.lib[x] && !this.ai.ranged.includes(x)) this.ai.ranged.push(x);
         this.ai.rot = G.U.shuffle ? G.U.shuffle(this.ai.ranged.slice()) : this.ai.ranged.slice().sort(() => Math.random() - 0.5);
         this.ai.ri = 0;
         // FORK : légendaires des failles, plusieurs phases (cfg.phases) ; patterns gagnés en route :
@@ -770,6 +772,7 @@
         if (P.speed != null) P.speed *= LG.speed;
       }
       const los = !!P.los;                                  // un décor entre lui et toi te protège
+      if (P.say) G.Spawner.say(P.say, 1.8);                 // (FORK : annonce : déflagration, méga-attaques)
       const col = (B.lib[id].zone && gr.color) || G.U.TYPE_COLOR[type] || '#ff7a9e';
       const ang = Math.atan2(pl.y - this.y, pl.x - this.x);
       const dmg = (P.base === 'hit' ? this.dmg * this.rampDmg() : this.shotDmg()) * (P.dmg || 1);
@@ -907,8 +910,30 @@
           this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.r, delay: c.wind, dmg, type, color: col, los });
           G.FX.ring(this.x, this.y, this.r, P.r, col, c.wind, 4);
           this.anim.play('Charge', { speed: 0.9 });
-          G.Spawner.say('¡Escóndete detrás de algo!', 1.8);
           c.end = c.wind + 0.4;
+          break;
+        }
+        case 'storm': {
+          // Pluie de météores : la moitié sur toi (un peu à côté), le reste n'importe où autour de lui.
+          const n = rage('rageN', P.n);
+          for (let i = 0; i < n; i++) {
+            const onYou = i % 2 === 0, a = Math.random() * 6.2832;
+            const d = onYou ? G.U.rand(0, 90) : G.U.rand(60, P.spread);
+            const ox = onYou ? pl.x : this.x, oy = onYou ? pl.y : this.y;
+            this.hazard({ kind: 'zone', x: ox + Math.cos(a) * d, y: oy + Math.sin(a) * d * 0.85, r: P.r,
+                          delay: c.wind + i * P.every + P.delay, dmg, type, color: col, vis: 'meteor' });
+          }
+          this.anim.play('Charge', { speed: 1.2 });
+          c.end = c.wind + n * P.every + 0.5;
+          break;
+        }
+        case 'implode': {
+          // Anneaux qui se resserrent du bord vers lui (le plus large d'abord).
+          for (let i = 0, r = P.reach; r > 40; i++, r -= P.step) {
+            this.hazard({ kind: 'ring', x: this.x, y: this.y, r0: Math.max(0, r - P.width), r, delay: c.wind + i * P.every, dmg, type, color: col, los });
+          }
+          this.anim.play('Charge', { speed: 1.0 });
+          c.end = c.wind + Math.ceil(P.reach / P.step) * P.every + 0.3;
           break;
         }
       }
@@ -1251,6 +1276,15 @@
         ctx.restore();
       }
 
+      // FORK : boss d'arène programmée (Éthernatos Infinimax) : aura de sa couleur, en permanence.
+      if (this.aura) {
+        ctx.save();
+        const q = 0.5 + Math.sin(performance.now() / 160) * 0.5;
+        ctx.globalAlpha = 0.18 + q * 0.14;
+        ctx.fillStyle = this.aura;
+        ctx.beginPath(); ctx.ellipse(this.x, this.y, this.r * (2.2 + q * 0.3), this.r * (0.9 + q * 0.12), 0, 0, 6.2832); ctx.fill();
+        ctx.restore();
+      }
       // FORK : légendaire en recharge entre deux phases : aura dorée qui pulse (invulnérable).
       if (this.recharge > 0 || (this.net && this.net.st & 32)) {
         ctx.save();
@@ -1337,7 +1371,7 @@
       if (o.shiny) e.makeShiny();
       e.maxHp = o.hp; e.hp = o.hp;
       if (o.beh === 'arceus') G.Judgment.dress(e);
-      if (o.sc && !o.boss) e.resize(o.sc);           // FORK : taille donnée par un événement
+      if (o.sc) e.resize(o.sc);                      // FORK : taille donnée par un événement (ou boss géant)
       e.net = { x: o.x, y: o.y, vx: 0, vy: 0, age: 0, dir: 0, anim: 0, st: 0 };
       list.push(e);
       byId.set(e.id, e);

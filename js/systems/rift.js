@@ -194,9 +194,9 @@ G.Rift = (() => {
       dex: mon.dex, name: mon.name,
       hp: Math.round(cv('hp', 3200, 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * ((S && S.hp) || 1)),
       spd: Math.round(G.U.clamp(48 + (mon.spd - 78) * 0.6, 48, 105)),
-      dmg: Math.round(cv('dmg', 36, 1 / 20)), xp: Math.round(500 + t * 1.2),
+      dmg: Math.round(cv('dmg', 36, 1 / 20) * ((S && S.dmg) || 1)), xp: Math.round(500 + t * 1.2),
       behavior: mon.types.some(x => ['psychic', 'electric', 'ghost', 'fairy', 'fire', 'water', 'ice', 'dragon'].includes(x)) ? 'ranged' : 'charger',
-      shotDmg: Math.round(cv('shot', 18, 1 / 40)), shotCd: 0.9, range: 300
+      shotDmg: Math.round(cv('shot', 18, 1 / 40) * ((S && S.dmg) || 1)), shotCd: 0.9, range: 300
     };
     const e = new G.Enemy(def, arena.x, arena.y - ts * (spawnY(arena.r) + 0.5), { hp: 1, spd: 1, dmg: 1 }, true);
     e.legend = true;
@@ -204,6 +204,13 @@ G.Rift = (() => {
     // rocas, tus disparos no podrían alcanzarle (bug de Celebi).
     e.flying = false;
     if (arena.shiny) e.makeShiny();
+    // FORK : boss d'arène programmée : géant (Dynamax), méga-attaques, aura et nom à lui.
+    if (S) {
+      if (S.scale) e.resize(e.scale * S.scale);
+      if (S.mega) { e.mega = true; e.megaIds = S.mega.slice(); }
+      if (S.aura) e.aura = S.aura;
+      if (S.name) e.name = S.name;
+    }
     G.EnemyMgr.add(e);
     arena.bossId = e.id;
     if (S && S.boss) G.Spawner.say(S.boss.replace('{x}', e.name), 3.2);

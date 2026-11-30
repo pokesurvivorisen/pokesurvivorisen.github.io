@@ -185,9 +185,15 @@ G.ARENA_CFG = {
 //   flash  couleur de l'écran à l'aspiration
 //   say    annonce de l'aspiration ; boss  annonce à son arrivée ({x} = son nom)
 //   loot   en plus du butin d'un légendaire : t10 tickets ×10, tL Tickets Légendaires
+//   name   son nom pendant le combat (clé de traduction) ; scale  × sa taille de boss (Dynamax)
+//   dmg    × ses dégâts (contact et tirs) ; mega  ses méga-attaques en plus des autres
+//          (js/data/boss-patterns.js : lib, avec `mega: true`) ; aura  couleur de son aura
 // La Sentence d'Arceus (minute 30) reste dans js/systems/judgment.js.
 G.ARENA_EVENTS = [
-  { id: 'eternatus', at: 20 * 60, dex: 890, type: 'poison', hp: 1.5, time: 180, calm: 120, flash: '#ff2a55',
+  // Éthernatos Infinimax (30/11/2026 : « beaucoup plus puissant, avec des méga-attaques »).
+  { id: 'eternatus', at: 20 * 60, dex: 890, type: 'poison', hp: 2.5, dmg: 1.4, scale: 2, time: 240, calm: 120, flash: '#ff2a55',
+    name: 'Eternatus Dinamax Infinito', aura: '#ff2a55',
+    mega: ['dynacannon', 'storm', 'implode', 'eternabeam'],
     say: '¡El cielo se tiñe de rojo… Eternatus os arrastra a su guarida!', boss: '¡{x} despierta!',
-    loot: { t10: 1, tL: 1 } }
+    loot: { t10: 2, tL: 2 } }
 ];

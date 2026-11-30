@@ -1327,6 +1327,12 @@ G.I18n.add({
   "Dar objeto": "Give item",
   "{x} vuelve a tu Mochila": "{x} goes back to your Bag",
   "{x} llevará {x} en cada partida": "{x} will hold {x} every run",
+  // FORK : Éthernatos Infinimax et ses méga-attaques (data/biomes.js, data/boss-patterns.js)
+  "Eternatus Dinamax Infinito": "Eternamax Eternatus",
+  "¡Cañón Dinamax!": "Dynamax Cannon!",
+  "¡Lluvia de meteoros!": "Meteor shower!",
+  "¡Onda Infinita!": "Infinite Wave!",
+  "¡Rayo Infinito! ¡Escóndete!": "Eternabeam! Hide!",
   // FORK : combats des légendaires des failles revus (data/boss-patterns.js : cfg.legend, blast)
   "¡A cubierto!": "In cover!",
   "¡Escóndete detrás de algo!": "Hide behind something!",

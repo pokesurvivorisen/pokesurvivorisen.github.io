@@ -41,6 +41,10 @@
  *   fissure   n lignes d'impacts depuis lui : `steps` zones (rayon r) tous les `step` px, une tous les `every` s
  *   rageCount : valeur une fois enragé (waves)
  *   blast     énorme zone (rayon r) centrée sur lui, longue annonce (wind)
+ *   storm     n grosses zones (rayon r, alerte delay) : moitié sur toi, moitié dans `spread` px autour de lui
+ *   implode   anneaux de `width` px qui se resserrent depuis `reach` px, de `step` px tous les `every` s
+ *   say       annonce à l'écran quand il la lance
+ *   mega      méga-attaque : jamais tirée au sort, seulement pour les boss qui l'ont (ARENA_EVENTS)
  *   los       true = un mur ou un décor solide entre le boss et toi te protège (rayons,
  *             ondes de choc, déflagration ; js/systems/hazards.js). Ses tirs, eux, s'arrêtent
  *             déjà sur les décors (js/systems/combat.js).
@@ -96,7 +100,18 @@ G.BOSS_PATTERNS = {
     fissure:  { kind: 'fissure', zone: true, wind: 0.6, n: 4, rageN: 6, steps: 6, step: 58, every: 0.12, r: 30, dmg: 0.9 },
     // Déflagration (légendaires, cfg.legend.extra) : énorme zone autour de lui, annoncée
     // longtemps ; seul un décor solide entre lui et toi te protège (los).
-    blast:    { kind: 'blast', base: 'hit', wind: 1.8, r: 380, dmg: 2.2, los: true }
+    blast:    { kind: 'blast', base: 'hit', wind: 1.8, r: 380, dmg: 2.2, los: true, say: '¡Escóndete detrás de algo!' },
+    // ---- Méga-attaques (mega: true) : seulement les boss qui les ont (G.ARENA_EVENTS : mega,
+    // Éthernatos Infinimax). Les tailles s'ajoutent à celles de cfg.legend (×1,6 / ×1,4). ----
+    // Canon Dynamax : laser énorme qui balaie un grand arc.
+    dynacannon: { kind: 'laser', mega: true, wind: 1.4, active: 3.0, spin: 1.3, len: 600, w: 60, dmg: 1.8, los: true, say: '¡Cañón Dinamax!' },
+    // Pluie de météores : n grosses zones sur toute l'arène, une moitié sur toi, une toutes les `every` s.
+    storm:      { kind: 'storm', mega: true, wind: 0.8, n: 22, rageN: 30, every: 0.12, r: 60, spread: 520, delay: 1.0, dmg: 1.5, say: '¡Lluvia de meteoros!' },
+    // Onde Infinie : anneaux qui se resserrent du bord (reach) vers lui ; se mettre dans un
+    // anneau déjà passé, ou à couvert.
+    implode:    { kind: 'implode', mega: true, base: 'hit', wind: 1.0, reach: 560, step: 70, width: 50, every: 0.35, dmg: 1.4, los: true, say: '¡Onda Infinita!' },
+    // Rayon Infini : déflagration qui couvre presque toute l'arène ; il FAUT se cacher.
+    eternabeam: { kind: 'blast', mega: true, base: 'hit', wind: 2.4, r: 520, dmg: 3.2, los: true, say: '¡Rayo Infinito! ¡Escóndete!' }
   },
 
   // Par type : patterns possibles, celui qu'il gagne en rage, et la variante de sol de ses

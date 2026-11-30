@@ -86,7 +86,26 @@ G.GachaUI = (() => {
     $('pull-10b').disabled = !G.Gacha.costOf(s, 10, 't10');
     $('pull-100').disabled = !G.Gacha.costOf(s, 100, 't1');
     $('pull-100b').disabled = !G.Gacha.costOf(s, 100, 't10');
+    renderBuy(s);
     G.UI.refreshCoins();
+  }
+
+  /** FORK : acheter des tickets avec des Pokémonedas, ici aussi (prix : data/shop.js, TICKETS). */
+  function renderBuy(s) {
+    const box = $('gacha-buy');
+    if (!box || !G.Shop.TICKETS) return;
+    box.innerHTML = `<span class="sub">${G.T('Comprar con Pokémonedas:')}</span>` + G.Shop.TICKET_ORDER.map(id => {
+      const T = G.Shop.TICKETS[id];
+      return `<button class="btn small" data-tk="${id}" data-sfx="none" ${s.coins < T.price ? 'disabled' : ''}>${G.Icons.html(T.icon, 16)} +1 · <span class="coin"></span> ${T.price.toLocaleString(G.I18n.locale)}</button>`;
+    }).join('');
+    box.querySelectorAll('[data-tk]').forEach(b => {
+      b.onclick = () => {
+        const r = G.Shop.buy('tk:' + b.dataset.tk);
+        if (!r.ok) { if (r.error) G.UI.toast(r.error); G.Audio.sfx('error'); return; }
+        G.Audio.sfx('buy');
+        refresh();
+      };
+    });
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));

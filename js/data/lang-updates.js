@@ -999,6 +999,7 @@
     ["(sólo en esta partida)", "(seulement pour cette partie)", "(solo in questa partita)", "(só nesta partida)", "（仅限本局）", "（僅限本局）"],
     ["permanente", "permanent", "permanente", "permanente", "永久", "永久"],
     ["Tickets", "Tickets", "Ticket", "Tickets", "券", "券"],
+    ["Comprar con Pokémonedas:", "Acheter avec des Pokédollars :", "Compra con Pokémonete:", "Comprar com Pokémoedas:", "用宝可梦币购买：", "用寶可夢幣購買："],
     ["Ticket", "Ticket", "Ticket", "Ticket", "券", "券"],
     ["Ticket ×10", "Ticket ×10", "Ticket ×10", "Ticket ×10", "×10 券", "×10 券"],
     ["Ticket Legendario", "Ticket Légendaire", "Ticket Leggendario", "Ticket Lendário", "传说券", "傳說券"],

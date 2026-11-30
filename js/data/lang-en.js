@@ -1286,6 +1286,7 @@ G.I18n.add({
   "(sólo en esta partida)": "(this run only)",
   "permanente": "permanent",
   "Tickets": "Tickets",
+  "Comprar con Pokémonedas:": "Buy with Pokécoins:",
   "Ticket": "Ticket",
   "Ticket ×10": "Ticket ×10",
   "Ticket Legendario": "Legendary Ticket",

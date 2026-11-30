@@ -193,6 +193,29 @@ G.Net = (() => {
   }
   function addCand(p, c) { p.diag.remote.push(candKind(c)); return p.pc.addIceCandidate(c).catch(() => {}); }
 
+  // FORK : réseau local (école). Le navigateur cache l'adresse locale de l'ordinateur sous
+  // un nom « xxx.local » que l'autre doit retrouver par multicast ; beaucoup de Wi-Fi d'école
+  // bloquent le multicast, et deux ordinateurs voisins ne se trouvent plus (diagnostic :
+  // `host/udp (.local)` des deux côtés, ICE bloqué en `checking`). Un site qui a le droit
+  // d'utiliser le micro voit les vraies adresses : on ouvre le micro et on le coupe aussitôt
+  // (rien n'est enregistré). L'hôte relance alors tout de suite les connexions ratées.
+  let lan = false;
+  async function lanAccess() {
+    const md = navigator.mediaDevices;
+    if (lan) return true;
+    if (!md || !md.getUserMedia) return false;
+    try { (await md.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); }
+    catch (e) { console.warn('[Net] micro refusé :', e.name); return false; }
+    lan = true;
+    if (isHost) for (const [u, p] of [...peers]) if (p.mode === 'failed') { drop(u, true); connect(u); }
+    return true;
+  }
+  /** Le micro est-il déjà autorisé pour ce site ? (alors lanAccess() ne demande rien) */
+  async function micGranted() {
+    try { return (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; }
+    catch (e) { return false; }
+  }
+
   function newPeer(u, turnIce) {
     const p = { pc: null, dc: null, mode: 'connecting', timer: 0, viaTurn: false, turn: !!(turnIce && turnIce.length),
       diag: { sdp: false, local: [], remote: [] } };
@@ -394,7 +417,9 @@ G.Net = (() => {
     },
     /** FORK, tests : un message arrive de `from`. */
     inject(from, msg) { deliver(from, msg); },
-    open, close, syncMembers, send, toHost, broadcast,
+    open, close, syncMembers, send, toHost, broadcast, lanAccess, micGranted,
+    /** FORK : les vraies adresses locales sont-elles visibles ? (voir lanAccess) */
+    get lan() { return lan; },
     on(fn) { handlers.add(fn); }, off(fn) { handlers.delete(fn); },
     onPeer(fn) { peerHandlers.add(fn); },
     mode(u) { const p = peers.get(u); return p ? p.mode : 'closed'; },

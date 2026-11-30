@@ -127,6 +127,13 @@ Le coop et le duel relient les ordinateurs **directement** (WebRTC) : Firebase n
 se trouver. Sur un même réseau, cela marche en général. Mais certains Wi-Fi d'école isolent
 les appareils entre eux, ou bloquent ces connexions. Si la salle affiche « No se pudo
 conectar » / « Impossible de se connecter » :
+- clique sur **« Réseau local : autoriser le micro »** (dans la salle, sur les deux
+  ordinateurs). Le navigateur cache l'adresse locale de l'ordinateur sous un nom `xxx.local`,
+  que beaucoup de Wi-Fi d'école empêchent de retrouver ; un site autorisé à utiliser le
+  micro voit les vraies adresses. Le micro est coupé aussitôt. Testé à l'école : ça suffit.
+  Dans la console (F12), chaque échec écrit `[Net] échec de connexion…` : `host/udp (.local)`
+  des deux côtés = ce cas-là ; `host/udp` sans `.local` et toujours un échec = Wi-Fi qui isole
+  les appareils (il faut alors un TURN ou un partage de connexion) ;
 - essaie un partage de connexion 4G/5G pour l'un des joueurs ;
 - ou ajoute un serveur relais **TURN**. Certains services ont une offre gratuite limitée
   (par exemple Metered, « Open Relay »). Crée un compte, récupère l'adresse, le nom

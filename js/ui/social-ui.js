@@ -164,7 +164,14 @@
         }
         if (G.UI.isOpen('scr-lobby')) render();
       });
-      G.Net.onPeer(() => {
+      // FORK : réseau local (G.FORK.features.lanMic, voir G.Net.lanAccess).
+      $('lobby-lan-btn').onclick = async () => {
+        if (await G.Net.lanAccess()) G.UI.toast('Red local activada: conectando…', 2600);
+        else G.UI.toast('Sin permiso para el micrófono: no se puede activar la red local.', 3200);
+        renderLan();
+      };
+      G.Net.onPeer((u, state) => {
+        if (state === 'failed') lanFailed();
         // FORK : un invité qui (re)se connecte reçoit le mode choisi par l'hôte.
         const room = G.Social.room;
         if (room && room.isHost) G.Net.broadcast({ k: 'lmode', mode, lvl: duelLvl });
@@ -191,6 +198,18 @@
     }
 
     function close() { G.UI.hide('scr-lobby'); }
+
+    // FORK : après un premier échec de connexion, propose le « réseau local ». Si le micro est
+    // déjà autorisé pour le site (une autre fois), il s'active tout seul, sans bouton.
+    let lanHint = false;
+    async function lanFailed() {
+      const f = G.FORK && G.FORK.features;
+      if (!f || !f.lanMic || G.Net.lan || lanHint) return;
+      lanHint = true;
+      if (await G.Net.micGranted()) await G.Net.lanAccess();
+      renderLan();
+    }
+    function renderLan() { $('lobby-lan').classList.toggle('hidden', !lanHint || G.Net.lan || !G.Social.room); }
 
     function connText(m, room) {
       if (m.uid === room.host) return 'Anfitrión';
@@ -256,6 +275,7 @@
 
       // FORK : modo de juego (lo elige el anfitrión) y ataques para el duelo (cada uno los suyos).
       renderMode(room);
+      renderLan();
       const duel = mode === 'duel';
       const btn = $('lobby-start');
       btn.classList.toggle('hidden', !room.isHost);

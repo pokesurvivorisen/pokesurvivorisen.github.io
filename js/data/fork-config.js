@@ -91,6 +91,11 @@ G.FORK = {
     // Décors propres à chaque biome sur toute la carte : petits décors cuits dans le sol
     // (fleurs, coquillages, os, nénuphars...) et quelques décors hauts (souches, statues Zarbi,
     // pics de glace...) ; densités dans js/data/biomes.js (decor, cover).
-    decor: true
+    decor: true,
+    // Salle coop/duel : si la connexion échoue, bouton « Réseau local : autoriser le micro ».
+    // Sur un Wi-Fi d'école qui bloque le multicast, c'est ce qui permet aux ordinateurs de se
+    // trouver sans serveur TURN (le micro est coupé aussitôt ; détails dans js/net/net.js :
+    // lanAccess). Si le micro est déjà autorisé pour le site, c'est fait tout seul.
+    lanMic: true
   }
 };

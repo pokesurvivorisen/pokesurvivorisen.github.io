@@ -79,9 +79,9 @@ G.Diff = (() => {
            /** × vie et × dégâts réels des ennemis : la base commune (data : base) × le niveau. */
            get hpMul() { return ((C.base && C.base.hp) || 1) * (cur.hp != null ? cur.hp : cur.mul); },
            get dmgMul() { return ((C.base && C.base.dmg) || 1) * cur.mul; },
-           /** × vie et × dégâts d'un ennemi précis : les légendaires des failles ont leur base (riftBoss). */
+           /** × vie et × dégâts d'un ennemi précis : légendaires des failles (riftBoss) et boss (boss) ont leur base. */
            mulsFor(e) {
-             const rb = e && e.legend && !e.judge && C.riftBoss;
+             const rb = e && !e.judge && (e.legend ? C.riftBoss : e.boss ? C.boss : null);
              if (!rb) return { hp: this.hpMul, dmg: this.dmgMul };
              return { hp: (rb.hp != null ? rb.hp : 1) * cur.mul, dmg: (rb.dmg != null ? rb.dmg : 1) * cur.mul };
            } };

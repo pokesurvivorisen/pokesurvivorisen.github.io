@@ -17,7 +17,11 @@ G.DIFFICULTY = {
   // Légendaires des failles : à la place de `base` et du `hp` du niveau (le `mul` du niveau
   // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
   // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
-  riftBoss: { hp: 1, dmg: 1 },
+  // hp 3 : trois fois la vie d'origine (à 1, ils tombaient encore bien trop vite le 30/11/2026).
+  riftBoss: { hp: 3, dmg: 1 },
+  // Boss ordinaires de la partie (et ceux des événements) : pareil, à la place de `base` et
+  // du `hp` du niveau. 1 = vie et dégâts d'origine.
+  boss: { hp: 1, dmg: 1 },
   unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   // Classement : null = un classement par difficulté (onglets dans l'écran du classement ;

@@ -18,9 +18,10 @@ G.MAP_PLUS = {
   //    dedans, tout le groupe part dans une grotte (thème d'arène 'cave') contre un mini-boss fort
   //    (pas légendaire) du type du biome. On peut ressortir par où on est entré (sans le butin).
   //    (30/11/2026 : chance 0,22 → 0,45 ; vie 0,45 → 1,2 ; dégâts 0,9 → 1,25 : trop rares, trop faibles.)
+  //    (30/11/2026 : from 90 → 0 : ouverts dès le début de la partie.)
   //    `door` : on arrive (et on ressort) par un passage creusé dans le mur sud de la grotte,
   //    les joueurs à `door` cases du mur (0 = arrivée classique au milieu, sortie juste derrière).
-  dungeon: { chance: 0.45, from: 90, minBst: 470, hp: 1.2, dmg: 1.25, time: 150, theme: 'cave', door: 3,
+  dungeon: { chance: 0.45, from: 0, minBst: 470, hp: 1.2, dmg: 1.25, time: 150, theme: 'cave', door: 3,
              loot: { coins: 30, items: 1, spheres: 2, t10: 0.5, tL: 0.1 } },
 
   // 2. Ruines Zarbi : `statues` statues avec une lettre ; la tablette au milieu donne l'ordre.

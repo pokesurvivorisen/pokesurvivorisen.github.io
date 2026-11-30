@@ -14,6 +14,8 @@ G.CHANGELOG = [
   ], chg: [
     ['Todas las dificultades son mucho más fáciles: los enemigos (también jefes y legendarios) tienen 4 veces menos vida y hacen 4 veces menos daño. Pesadilla es ahora como el Normal de antes.',
      'Every difficulty is much easier: enemies (bosses and legendaries too) have 4 times less HP and deal 4 times less damage. Nightmare is now like the old Normal.'],
+    ['En Normal, los enemigos tienen todavía menos vida: un 15 % de la de antes.',
+     'On Normal, enemies have even less HP: 15% of what they had before.'],
     ['El ranking se actualiza a los pocos minutos (antes podía tardar hasta 2 horas en enseñar las marcas nuevas de tus amigos).',
      'The ranking updates within a few minutes (before, your friends\' new records could take up to 2 hours to show up).'],
     ['Los Pokémon salvajes tienen menos vida al principio de la partida (un 40 % menos al empezar); la diferencia se va reduciendo hasta el minuto 8. Los jefes y los legendarios no cambian.',

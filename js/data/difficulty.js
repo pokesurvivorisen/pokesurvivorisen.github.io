@@ -3,6 +3,7 @@
  * survivant `unlockTime` secondes dans le précédent. Logique : js/systems/difficulty.js.
  *
  *   mul      × vie et × dégâts des ennemis, boss et légendaires (tirs et zones compris)
+ *   hp       (facultatif) × vie seulement, à la place de mul
  *   names    nom dans chaque langue (pas de clé de traduction : « Infierno » est aussi une attaque)
  *   reward   × pièces de fin de partie, × expérience des ennemis, × tickets ramassés
  *            (tickets jaunes et ×10 ; les Tickets Légendaires seulement si legendTickets)
@@ -24,7 +25,9 @@ G.DIFFICULTY = {
   // Ici : ×2 au départ (-40 %), ×2,7 à 2 min, ×3,3 à 4 min, ×4 à 6 min, plafond ×4,6 vers 8 min.
   enemyHp: { start: 2.0, extra: 2.6, ramp: 180 },
   levels: [
-    { id: 'normal', mul: 1, reward: 1, color: '#cfe0ff',
+    // hp (facultatif) : × vie de ce niveau à la place de mul. Normal : 0.6 → avec la base,
+    // ennemis à 15 % de la vie d'origine (encore trop durs à 25 % le 30/11/2026).
+    { id: 'normal', mul: 1, hp: 0.6, reward: 1, color: '#cfe0ff',
       names: { es: 'Normal', en: 'Normal', fr: 'Normal', it: 'Normale', 'pt-BR': 'Normal', 'zh-Hans': '普通', 'zh-Hant': '普通' } },
     { id: 'hard', mul: 2, reward: 2, color: '#ffd23f',
       names: { es: 'Difícil', en: 'Hard', fr: 'Difficile', it: 'Difficile', 'pt-BR': 'Difícil', 'zh-Hans': '困难', 'zh-Hant': '困難' } },

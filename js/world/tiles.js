@@ -806,6 +806,85 @@ G.Tiles = (() => {
         'kkkkkkkkkkkkkk'], { a: '#a8743e', b: '#7a5028', k: '#3a2410' });
     },
 
+    /**
+     * FORK : entrée de donjon (systems/landmarks.js) : grosse masse de roche grise, entrée noire
+     * cerclée au pied. variante 0 = ouverte · 1 = visitée (éboulis dedans).
+     */
+    cavemouth(B, variant) {
+      const W = 88, Hh = 60, P = Pix(W, Hh);
+      const Gr = ['#34343c', '#4c4c56', '#686874', '#8a8a96'].map(h => pack(h));
+      // La masse : un dôme irrégulier, éclairé d'en haut à gauche.
+      for (let y = 3; y < Hh; y++) for (let x = 1; x < W - 1; x++) {
+        const nx = (x - (W - 1) / 2) / (W / 2 - 1), ny = (y - Hh + 1) / (Hh - 5);
+        if (nx * nx + ny * ny + (H(x >> 1, y >> 1, 171) - 0.5) * 0.14 > 1) continue;
+        const lit = -nx * 0.5 - ny * 0.9 + (H(x >> 2, y >> 2, 172) - 0.5) * 0.28 - 0.45;   // (bruit par blocs de 4 px : aplats nets)
+        P.set(x, y, Gr[lit > 0.35 ? 3 : lit > -0.05 ? 2 : lit > -0.45 ? 1 : 0]);
+      }
+      // L'entrée : une arche (demi-disque sur deux montants) au pied, cerclée de sombre.
+      const cx = W / 2, hw = 11, top = Hh - 30, ring = pack('#1c1c22');
+      const inArch = (x, y, k) => (y >= top + hw && y < Hh && Math.abs(x + 0.5 - cx) <= hw + k) ||
+                                  (y < top + hw && Math.hypot(x + 0.5 - cx, y - (top + hw)) <= hw + k);
+      const black = pack('#06060a');
+      for (let y = top - 3; y < Hh; y++) for (let x = cx - hw - 3; x <= cx + hw + 3; x++) {
+        if (inArch(x, y, 0)) P.set(x, y, black);
+        else if (inArch(x, y, 1.6)) P.set(x, y, ring);
+      }
+      if (variant === 1) for (const [x, y, r] of [[cx - 5, Hh - 5, 4.5], [cx + 3, Hh - 4, 4], [cx - 1, Hh - 9, 3.5]]) {
+        disc(P, x, y, r, (px, py) => Gr[(px - x) + (py - y) < 0 ? 2 : 1]);
+      }
+      outline(P, pack('#141418'));
+      return P.canvas();
+    },
+
+    /** FORK : entrée de tunnel : un puits cerclé de pierres, le haut d'une échelle ; variante 1 = planches. */
+    pit(B, variant) {
+      const W = 36, Hh = 28, P = Pix(W, Hh), cx = 17.5, cy = 20;
+      const S = ['#4c4c56', '#6c6c78', '#8e8e9a'].map(h => pack(h)), black = pack('#06060a');
+      const wood = ['#5a3a20', '#8a6238', '#a87c48'].map(h => pack(h));
+      for (let y = cy - 8; y <= cy + 7; y++) for (let x = 1; x < W - 1; x++) {
+        const nx = (x - cx) / 16.5, ny = (y - cy) / 7.5, d = nx * nx + ny * ny;
+        if (d > 1) continue;
+        if (d < 0.45) { P.set(x, y, black); continue; }
+        P.set(x, y, S[ny < -0.25 ? 2 : H(x >> 2, y >> 1, 181) > 0.5 ? 1 : 0]);
+      }
+      if (variant === 1) {
+        for (let k = 0; k < 3; k++) for (let x = 7; x <= 28; x++) for (let y = 15 + k * 4; y <= 17 + k * 4; y++) P.set(x, y, wood[y === 15 + k * 4 ? 2 : 1]);
+      } else {
+        for (let y = 1; y <= cy + 2; y++) { P.set(13, y, wood[1]); P.set(14, y, wood[0]); P.set(21, y, wood[1]); P.set(22, y, wood[0]); }
+        for (let y = 3; y <= cy; y += 4) for (let x = 15; x <= 20; x++) P.set(x, y, wood[2]);
+      }
+      outline(P, pack('#141418'));
+      return P.canvas();
+    },
+
+    /** FORK : sortie du donjon (passage du mur sud) : une flaque de jour au sol, avec une flèche. */
+    daylight() {
+      const W = 40, Hh = 18, P = Pix(W, Hh);
+      const L = [pack('#fff6d8', 230), pack('#f4e2a8', 170), pack('#d8c080', 110)], arrow = pack('#ffd23f');
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+        const nx = (x + 0.5 - W / 2) / (W / 2), ny = (y + 0.5 - Hh / 2) / (Hh / 2), d = nx * nx + ny * ny;
+        if (d <= 1) P.set(x, y, L[d < 0.3 ? 0 : d < 0.65 ? 1 : 2]);
+      }
+      // Flèche vers le bas (la sortie).
+      for (let k = 0; k < 5; k++) for (let x = 20 - 5 + k; x < 20 + 5 - k; x++) P.set(x, 9 + k, arrow);
+      for (let y = 3; y < 9; y++) for (let x = 18; x < 22; x++) P.set(x, y, arrow);
+      return P.canvas();
+    },
+
+    /** FORK : échelle de sortie du labyrinthe : barreaux de bois, un rond de jour à son pied. */
+    ladder() {
+      const W = 22, Hh = 42, P = Pix(W, Hh), wood = ['#5a3a20', '#8a6238', '#a87c48'].map(h => pack(h));
+      const light = ['#fff1c0', '#e8d090'].map(h => pack(h));
+      for (let y = 34; y < Hh; y++) for (let x = 1; x < W - 1; x++) {
+        const nx = (x - 10.5) / 10, ny = (y - 38) / 3.8;
+        if (nx * nx + ny * ny <= 1) P.set(x, y, light[nx * nx + ny * ny < 0.4 ? 0 : 1]);
+      }
+      for (let y = 0; y <= 37; y++) { P.set(5, y, wood[1]); P.set(6, y, wood[0]); P.set(15, y, wood[1]); P.set(16, y, wood[0]); }
+      for (let y = 3; y <= 35; y += 5) for (let x = 7; x <= 14; x++) P.set(x, y, wood[2]);
+      outline(P, pack('#141418'));
+      return P.canvas();
+    },
+
     /** Statue Zarbi (ruines) : un œil sur un socle. variante 1 = mousse. */
     statue(B, variant) {
       const P = Pix(18, 32), R = B.rock.map(h => pack(h));

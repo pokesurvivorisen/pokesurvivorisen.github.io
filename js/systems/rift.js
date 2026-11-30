@@ -29,6 +29,8 @@ G.Rift = (() => {
   const arenaR = type => (big() ? (G.ARENA_CFG.types[type] || {}).r || G.ARENA_CFG.r : ARENA_R);
   /** Cases entre le centre et les points d'arrivée (joueurs au sud, légendaire au nord). */
   const spawnY = r => (big() ? Math.round(r * G.ARENA_CFG.spawnK) : 3);
+  /** FORK : là où arrivent les joueurs ; avec une porte au sud (spec.door), contre elle. */
+  const arriveY = (r, S) => (S && S.door ? r - S.door : spawnY(r));
   let rift = null;          // { x, y, ttl, t }
   let arena = null;         // { tx, ty, r, dex, shiny, x, y, back, biome, t, phase, endT, bossId }
   let zone = null;          // dónde estaba la última arena { x, y, r } (ver leftBehind)
@@ -198,7 +200,8 @@ G.Rift = (() => {
     G.Projectiles.clear();
     G.Combat.clearFields();
     G.Hazards.clear();
-    G.World.setArena({ tx: cfg.tx, ty: cfg.ty, r: cfg.r, type: cfg.type, decor: !cfg.maze && big() && cfg.r !== ARENA_R, spawnY: spawnY(cfg.r),
+    G.World.setArena({ tx: cfg.tx, ty: cfg.ty, r: cfg.r, type: cfg.type, decor: !cfg.maze && big() && cfg.r !== ARENA_R,
+                       spawnY: arriveY(cfg.r, S), bossY: spawnY(cfg.r), door: (S && S.door) || 0,
                        maze: cfg.maze ? Object.assign({}, cfg.maze) : null });
     G.World.setBiome(G.Tiles.arenaBiome(cfg.type), true);
     // Cada arena trae su clima (el volcán, sol; el glaciar, nieve...).
@@ -217,8 +220,9 @@ G.Rift = (() => {
       ps.forEach((p, i) => { p.x = sx + 12 + (i - (ps.length - 1) / 2) * 6; p.y = sy + 10; });
     } else {
       // Todos al sur de la arena, en fila; el legendario aparece al norte.
-      ps.forEach((p, i) => { p.x = arena.x + (i - (ps.length - 1) / 2) * 34; p.y = arena.y + ts * spawnY(cfg.r); });
-      if (S && S.exit) arena.exits.push([arena.x, arena.y + ts * (spawnY(cfg.r) + 2.6)]);
+      // FORK : avec une porte (spec.door), on arrive devant elle et on ressort par elle, au fond du passage du mur sud.
+      ps.forEach((p, i) => { p.x = arena.x + (i - (ps.length - 1) / 2) * 34; p.y = arena.y + ts * arriveY(cfg.r, S); });
+      if (S && S.exit) arena.exits.push([arena.x, arena.y + ts * (S.door ? cfg.r + 0.6 : spawnY(cfg.r) + 2.6)]);
     }
     G.Camera.x = pl.x; G.Camera.y = pl.y;
     G.Game.flash((S && S.flash) || '#c9a6ff', 0.9);
@@ -393,24 +397,14 @@ G.Rift = (() => {
     const t = performance.now() / 1000;
     for (const [x, y] of arena.exits || []) {
       out.push({ y: y + (arena.maze ? 0 : -4000), draw(ctx) {
+        // Sprites pixel (tiles.js) : l'échelle qui remonte (labyrinthe), le jour au bout du passage (donjon).
+        const p = { type: arena.maze ? 'ladder' : 'daylight', x, y: arena.maze ? y : y + 8, bi: 0, kind: 0, r: arena.maze ? 10 : 0,
+                    hp: Infinity, maxHp: Infinity, flat: !arena.maze, flash: 0, wiggle: 0 };
+        try { G.World.drawProp(ctx, p, t); } catch (e) { /* sprite absent */ }
         ctx.save();
-        if (arena.maze) {
-          // Trou de lumière et échelle qui remonte.
-          ctx.fillStyle = 'rgba(255,240,190,' + (0.18 + Math.sin(t * 2) * 0.06) + ')';
-          ctx.beginPath(); ctx.ellipse(x, y, 24, 10, 0, 0, 6.2832); ctx.fill();
-          ctx.fillStyle = '#8a6238';
-          ctx.fillRect(x - 11, y - 58, 4, 60); ctx.fillRect(x + 7, y - 58, 4, 60);
-          for (let k = 0; k < 6; k++) ctx.fillRect(x - 9, y - 52 + k * 10, 18, 3);
-        } else {
-          // Porte de sortie du donjon : un seuil qui luit, avec une flèche.
-          ctx.globalAlpha = 0.35 + Math.sin(t * 3) * 0.12;
-          ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(x, y, 30, 12, 0, 0, 6.2832); ctx.fill();
-          ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffd23f';
-          ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x - 7, y - 4); ctx.lineTo(x + 7, y - 4); ctx.closePath(); ctx.fill();
-        }
         ctx.font = '700 10px Pixelify, monospace'; ctx.textAlign = 'center'; ctx.globalAlpha = 1;
-        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('Salida', x, y - (arena.maze ? 64 : 18));
-        ctx.fillStyle = '#ffe9a8'; ctx.fillText('Salida', x, y - (arena.maze ? 64 : 18));
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('Salida', x, y - (arena.maze ? 92 : 24));
+        ctx.fillStyle = '#ffe9a8'; ctx.fillText('Salida', x, y - (arena.maze ? 92 : 24));
         ctx.restore();
       } });
     }

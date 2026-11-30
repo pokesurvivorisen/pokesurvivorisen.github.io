@@ -127,6 +127,8 @@ G.World = (() => {
 
   /** Terreno "puro" de un tile (sin caché). */
   function arenaDist(tx, ty) { return arena ? Math.hypot(tx - arena.tx, ty - arena.ty) : Infinity; }
+  /** FORK : porte du donjon (rift.js : spec.door) : un passage de 3 cases creusé dans le mur sud. */
+  const doorAt = (lx, ly) => !!(arena && arena.door) && Math.abs(lx) <= 1.5 && ly > 0 && ly <= arena.r + 1.5;
 
   /**
    * Pasillo libre de la arena: donde aparecéis (sur) y el legendario (norte).
@@ -136,9 +138,10 @@ G.World = (() => {
     const lx = tx - arena.tx, ly = ty - arena.ty;
     // FORK (grande arène décorée) : le centre, les deux points d'arrivée et le couloir entre eux.
     if (arena.decor) {
-      const s = arena.spawnY, A = G.ARENA_CFG;
-      return (Math.abs(lx) <= 1.5 && ly >= -s - 3 && ly <= s + 2) || Math.hypot(lx, ly) < A.safe ||
-             Math.hypot(lx, ly - s) < 3 || Math.hypot(lx, ly + s + 0.5) < 3.5;
+      const s = arena.spawnY, b = arena.bossY != null ? arena.bossY : s, A = G.ARENA_CFG;
+      // (Avec une porte au sud, on arrive contre le mur : pas de couloir à travers toute la grotte.)
+      return (!arena.door && Math.abs(lx) <= 1.5 && ly >= -b - 3 && ly <= s + 2) || Math.hypot(lx, ly) < A.safe ||
+             Math.hypot(lx, ly - s) < 3 || Math.hypot(lx, ly + b + 0.5) < 3.5 || doorAt(lx, ly);
     }
     return (Math.abs(lx) <= 2 && ly >= -6 && ly <= 5) || Math.hypot(lx, ly) < 2.5 ||
            (arena.th.clear > 0 && Math.hypot(lx, ly + 5) < arena.th.clear);
@@ -227,7 +230,7 @@ G.World = (() => {
     if (mt >= 0) return mt;                          // FORK : labyrinthe souterrain
     const ad = arenaDist(tx, ty);
     if (ad < arena_outer()) {
-      if (ad >= arena.r) return WALL;
+      if (ad >= arena.r && !doorAt(tx - arena.tx, ty - arena.ty)) return WALL;
       if (arenaSafe(tx, ty)) return FLOOR;
       const th = arena.th;
       // Columnas de 2×2 (cobertura) y charcos según el tipo de la arena.

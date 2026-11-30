@@ -179,7 +179,7 @@ G.Landmarks = (() => {
     if (lm.kind === 'dungeon') {
       const M = C().dungeon;
       // Le mini-boss est du type du biome ; la salle, une grotte (M.theme). On ressort par la porte (exit).
-      spec = { id: 'dungeon', dex: lm.dex, type: M.theme || 'cave', mini: true, exit: true, hp: M.hp, dmg: M.dmg, time: M.time, noBond: true,
+      spec = { id: 'dungeon', dex: lm.dex, type: M.theme || 'cave', mini: true, exit: true, door: M.door || 0, hp: M.hp, dmg: M.dmg, time: M.time, noBond: true,
                flash: G.U.TYPE_COLOR[lm.type] || '#8a6ad0', loot: M.loot,
                say: '¡Has encontrado una mazmorra secreta!', boss: '¡{x} guarda la mazmorra!' };
     } else {
@@ -363,92 +363,15 @@ G.Landmarks = (() => {
     ctx.restore();
   }
 
-  /** Couleurs de roche d'un biome (data/biomes.js : palette). */
-  function rockCols(bi) {
-    const B = G.Tiles.BIOMES[bi] || G.Tiles.BIOMES[0], pick = (v, d) => (Array.isArray(v) ? v[0] : v) || d;
-    return { top: pick(B.wallTop, '#6b6358'), face: pick(B.wallFace, '#4a443c'), dark: pick(B.wallEdge, '#24201c'),
-             light: pick(B.wallLight, '#8f877a'), moss: pick(B.leaf, null) };
-  }
-  /** Arche (demi-cercle sur deux montants) : chemin, sans le remplir. */
-  function archPath(ctx, x, y, hw, h) {
-    ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x - hw, y - h + hw); ctx.arc(x, y - h + hw, hw, Math.PI, 0); ctx.lineTo(x + hw, y); ctx.closePath();
-  }
-
   /*
-   * Entrée de donjon : la paroi d'une colline rocheuse (aux couleurs du biome) dans laquelle
-   * s'enfonce une arche de pierre maçonnée, avec des marches qui descendent dans le noir, une
-   * gemme de la couleur du type et deux torches. Éteinte (porte noire) une fois visitée.
+   * Entrée de donjon : sprite pixel (tiles.js : PAINT.cavemouth), une grosse masse de roche
+   * grise avec une entrée noire cerclée au pied. Des éboulis dedans une fois visitée.
    */
   function drawDungeon(ctx, lm, t) {
-    const used = !!S(lm.id).used, col = G.U.TYPE_COLOR[lm.type] || '#b48aff', R = rockCols(lm.bi);
-    const x = lm.x, y = lm.y, h = (i, s) => H(lm.gx * 31 + i, lm.gy, s);
-    ctx.save();
-    // Ombre au sol.
-    ctx.fillStyle = 'rgba(0,0,0,.32)';
-    ctx.beginPath(); ctx.ellipse(x, y + 2, 104, 22, 0, 0, TAU); ctx.fill();
-    // La colline : face sombre, puis le dessus éclairé, puis des facettes.
-    ctx.fillStyle = R.face;
-    ctx.beginPath(); ctx.moveTo(x - 104, y + 2);
-    ctx.bezierCurveTo(x - 112, y - 60, x - 70, y - 118, x - 18, y - 132);
-    ctx.bezierCurveTo(x + 30, y - 144, x + 92, y - 104, x + 106, y - 46);
-    ctx.lineTo(x + 104, y + 2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = R.top;
-    ctx.beginPath(); ctx.moveTo(x - 96, y - 52);
-    ctx.bezierCurveTo(x - 92, y - 96, x - 60, y - 124, x - 16, y - 132);
-    ctx.bezierCurveTo(x + 28, y - 142, x + 86, y - 106, x + 100, y - 56);
-    ctx.bezierCurveTo(x + 60, y - 84, x - 40, y - 92, x - 96, y - 52); ctx.closePath(); ctx.fill();
-    for (let i = 0; i < 16; i++) {                       // pierres et fissures
-      const px = x + (h(i, 1) - 0.5) * 170, py = y - 14 - h(i, 2) * 105, r = 4 + h(i, 3) * 9;
-      if (Math.abs(px - x) < 44 && py > y - 82) continue;            // pas sur l'arche
-      ctx.fillStyle = h(i, 4) < 0.5 ? R.dark : R.light;
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath(); ctx.ellipse(px, py, r, r * 0.6, h(i, 5) * 3, 0, TAU); ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-    if (R.moss) {                                        // un peu de mousse sur le dessus
-      ctx.fillStyle = R.moss; ctx.globalAlpha = 0.55;
-      for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.ellipse(x - 70 + i * 24 + h(i, 6) * 10, y - 112 - Math.sin(i / 6 * Math.PI) * 18, 14, 6, 0, 0, TAU); ctx.fill(); }
-      ctx.globalAlpha = 1;
-    }
-    // L'arche de pierre maçonnée.
-    const hw = 34, ah = 84;
-    ctx.fillStyle = R.light; archPath(ctx, x, y, hw + 10, ah + 10); ctx.fill();
-    ctx.strokeStyle = R.dark; ctx.lineWidth = 2;
-    for (let k = 0; k <= 8; k++) {                       // joints des pierres de l'arc
-      const a = Math.PI + k / 8 * Math.PI, cx = x, cy = y - ah + hw;
-      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * hw, cy + Math.sin(a) * hw); ctx.lineTo(cx + Math.cos(a) * (hw + 10), cy + Math.sin(a) * (hw + 10)); ctx.stroke();
-    }
-    for (let k = 0; k < 4; k++) for (const s of [-1, 1]) {   // joints des montants
-      ctx.beginPath(); ctx.moveTo(x + s * hw, y - 12 - k * 13); ctx.lineTo(x + s * (hw + 10), y - 12 - k * 13); ctx.stroke();
-    }
-    // L'intérieur : noir au fond, lueur du type au centre ; des marches qui descendent.
-    archPath(ctx, x, y, hw, ah);
-    const g = ctx.createRadialGradient(x, y - 30, 4, x, y - 30, 60);
-    g.addColorStop(0, used ? '#1d1a24' : col); g.addColorStop(used ? 0.2 : 0.18, used ? '#141118' : '#2a1f3a'); g.addColorStop(1, '#050308');
-    ctx.globalAlpha = used ? 1 : 0.92 + Math.sin(t * 3) * 0.06;
-    ctx.fillStyle = g; ctx.fill();
-    ctx.globalAlpha = 1;
-    for (let k = 0; k < 4; k++) {
-      ctx.fillStyle = 'rgba(160,150,140,' + (0.42 - k * 0.09) + ')';
-      ctx.fillRect(x - hw + 5 + k * 4, y - 6 - k * 9, (hw - 5 - k * 4) * 2, 4);
-    }
-    // Clé de voûte avec la gemme du type.
-    ctx.fillStyle = R.light;
-    ctx.beginPath(); ctx.moveTo(x - 9, y - ah - 10); ctx.lineTo(x + 9, y - ah - 10); ctx.lineTo(x + 6, y - ah + 4); ctx.lineTo(x - 6, y - ah + 4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = used ? '#4a4450' : col;
-    ctx.beginPath(); ctx.arc(x, y - ah - 3, 4, 0, TAU); ctx.fill();
-    // Deux torches qui vacillent.
-    for (const s of [-1, 1]) {
-      const tx = x + s * (hw + 20), ty = y - 46;
-      ctx.fillStyle = '#5a3a20'; ctx.fillRect(tx - 2, ty, 4, 16);
-      if (used) continue;
-      const f = 1 + Math.sin(t * 13 + s) * 0.18 + Math.sin(t * 7.3 + s * 2) * 0.1;
-      ctx.globalAlpha = 0.3; ctx.fillStyle = '#ffb347'; ctx.beginPath(); ctx.arc(tx, ty - 4, 14 * f, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.ellipse(tx, ty - 4, 4 * f, 7 * f, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#ffe38a'; ctx.beginPath(); ctx.ellipse(tx, ty - 2, 2 * f, 3.5 * f, 0, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
-    if (!used) label(ctx, lm, NAME.dungeon, 150);
+    const used = !!S(lm.id).used, p = fakeProp('cavemouth', lm.x, lm.y, lm.bi);
+    p.kind = used ? 1 : 0; p.r = 70;
+    G.World.drawProp(ctx, p, t);
+    if (!used) label(ctx, lm, NAME.dungeon, 130);
   }
 
   function drawRuins(ctx, lm, t) {
@@ -511,34 +434,13 @@ G.Landmarks = (() => {
   }
 
   /*
-   * Entrée de tunnel : un puits cerclé de pierres, avec le haut d'une échelle qui descend dans le
-   * noir. Fermé par des planches une fois visité.
+   * Entrée de tunnel : sprite pixel (tiles.js : PAINT.pit), un puits cerclé de pierres avec le
+   * haut d'une échelle. Fermé par des planches une fois visité.
    */
   function drawTunnel(ctx, lm, t) {
-    const R = rockCols(lm.bi), used = !!S(lm.id).used, x = lm.x, y = lm.y - 4;
-    ctx.save();
-    // Cercle de pierres.
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * TAU, px = x + Math.cos(a) * 32, py = y + Math.sin(a) * 15;
-      ctx.fillStyle = i % 2 ? R.top : R.light;
-      ctx.beginPath(); ctx.ellipse(px, py, 9, 6, 0, 0, TAU); ctx.fill();
-    }
-    // Le trou, plus sombre au fond.
-    const g = ctx.createRadialGradient(x, y, 2, x, y, 26);
-    g.addColorStop(0, '#000'); g.addColorStop(1, '#1b130d');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, 25, 11, 0, 0, TAU); ctx.fill();
-    if (used) {
-      ctx.fillStyle = '#8a6238';
-      for (let k = -1; k <= 1; k++) ctx.fillRect(x - 26, y - 4 + k * 7, 52, 5);
-    } else {
-      // Le haut de l'échelle.
-      ctx.fillStyle = '#8a6238';
-      ctx.fillRect(x - 9, y - 22, 3, 26); ctx.fillRect(x + 6, y - 22, 3, 26);
-      for (let k = 0; k < 3; k++) ctx.fillRect(x - 7, y - 18 + k * 7, 14, 2);
-      ctx.globalAlpha = 0.25 + Math.sin(t * 2) * 0.1;
-      ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.ellipse(x, y, 28, 13, 0, 0, TAU); ctx.fill();
-    }
-    ctx.restore();
+    const used = !!S(lm.id).used, p = fakeProp('pit', lm.x, lm.y + 8, lm.bi);
+    p.kind = used ? 1 : 0; p.r = 0;
+    G.World.drawProp(ctx, p, t);
     if (!used) label(ctx, lm, NAME.tunnel);
   }
 

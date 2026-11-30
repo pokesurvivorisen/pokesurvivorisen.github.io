@@ -174,3 +174,20 @@ G.ARENA_CFG = {
     fairy:    { r: 21, cover: 'crystal', coverD: 0.18, grass: 0.1, traps: 1, trap: 1 }
   }
 };
+
+// FORK : arènes programmées (js/systems/rift.js ; interrupteur G.FORK.features.arenaEvents).
+// À la minute `at`, tout le groupe est aspiré dans une arène contre `dex`, sans portail
+// (si une faille est en cours à ce moment-là, juste après). Aucune faille ne s'ouvre dans
+// les `calm` s d'avant. C'est un légendaire de faille : combat en trois temps avec recharges
+// (js/data/boss-patterns.js : cfg.phases), vie et dégâts de riftBoss (js/data/difficulty.js).
+//   type   thème de l'arène (ARENA_THEMES dans js/world/tiles.js)
+//   hp     × sa vie de légendaire de faille ; time  secondes pour le battre
+//   flash  couleur de l'écran à l'aspiration
+//   say    annonce de l'aspiration ; boss  annonce à son arrivée ({x} = son nom)
+//   loot   en plus du butin d'un légendaire : t10 tickets ×10, tL Tickets Légendaires
+// La Sentence d'Arceus (minute 30) reste dans js/systems/judgment.js.
+G.ARENA_EVENTS = [
+  { id: 'eternatus', at: 20 * 60, dex: 890, type: 'poison', hp: 1.5, time: 180, calm: 120, flash: '#ff2a55',
+    say: '¡El cielo se tiñe de rojo… Eternatus os arrastra a su guarida!', boss: '¡{x} despierta!',
+    loot: { t10: 1, tL: 1 } }
+];

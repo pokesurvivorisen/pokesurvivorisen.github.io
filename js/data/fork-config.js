@@ -104,6 +104,9 @@ G.FORK = {
     lanMic: true,
     // Pokémon qui arrivent en vagues avec des creux pour souffler (réglages : waves dans
     // js/data/difficulty.js) ; false = le débit continu du jeu d'origine.
-    spawnWaves: true
+    spawnWaves: true,
+    // Arènes programmées : à 20 min, Éthernatos aspire tout le groupe dans son arène
+    // (données : G.ARENA_EVENTS dans js/data/biomes.js ; Arceus reste à 30 min).
+    arenaEvents: true
   }
 };

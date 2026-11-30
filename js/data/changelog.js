@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
+    ['Minuto 20: el cielo se tiñe de rojo y Eternatus arrastra a todo el grupo a su guarida. Es un legendario más fuerte que los de las grietas, con sus tres tiempos y sus recargas, y da un ticket ×10 y un Ticket Legendario de más. Arceus sigue llegando en el minuto 30.',
+     'Minute 20: the sky turns red and Eternatus drags the whole group into its lair. It is a stronger legendary than the rift ones, with its three stages and recharges, and gives an extra ×10 ticket and Legendary Ticket. Arceus still arrives at minute 30.'],
     ['Sala: si no conecta con un amigo de la misma red (escuela, casa), aparece el botón «Red local: permitir el micrófono». Permitidlo en los dos ordenadores y se encuentran; el micrófono se apaga al momento y no se graba nada.',
      'Room: if you can\'t connect with a friend on the same network (school, home), a "Local network: allow the microphone" button appears. Allow it on both computers and they find each other; the microphone turns off right away and nothing is recorded.'],
     ['Ranking por dificultad: Difícil, Pesadilla e Infierno tienen ahora su propio ranking (antes sólo contaba Normal), con una pestaña para cada una. El ranking también dice que sólo cuentan las partidas de 2 minutos o más, y lo avisa al acabar una partida más corta.',

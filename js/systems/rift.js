@@ -36,7 +36,28 @@ G.Rift = (() => {
   const authority = () => !G.Coop.active || G.Coop.isHost;
   const TS = () => G.Tiles.T * G.Sprites.PX;
 
-  function reset() { rift = null; arena = null; zone = null; checkT = CHECK; asked = false; downT = 0; misses = 0; }
+  function reset() { rift = null; arena = null; zone = null; checkT = CHECK; asked = false; downT = 0; misses = 0; done = {}; }
+
+  // ---------------- FORK : arènes programmées (data/biomes.js : G.ARENA_EVENTS) ----------------
+  let done = {};                // id -> déjà lancée dans cette partie
+  const specials = () => (G.FORK.features.arenaEvents && G.ARENA_EVENTS) || [];
+  const specOf = cfg => (cfg && cfg.sp ? specials().find(s => s.id === cfg.sp) || null : null);
+  /** Celle qui doit commencer maintenant (time passé `at`, pas encore lancée). */
+  const dueSpecial = time => specials().find(s => !done[s.id] && time >= s.at) || null;
+  /** Une arène programmée arrive bientôt : pas de faille ordinaire (on n'y serait pas à l'heure). */
+  const calmBefore = time => specials().some(s => !done[s.id] && time >= s.at - (s.calm || 0));
+
+  function startSpecial(s) {
+    done[s.id] = true;
+    if (rift) { rift = null; if (G.Coop.isHost) G.Coop.broadcast(['riftx']); }
+    const cfg = {
+      tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000), r: arenaR(s.type),
+      dex: s.dex, shiny: false, type: s.type, sp: s.id
+    };
+    if (G.Coop.isHost) G.Coop.broadcast(['arena', cfg]);
+    begin(cfg);
+    spawnLegend();
+  }
 
   /**
    * ¿Sigue este jugador en la arena aunque aquí ya se haya vuelto al mapa?
@@ -51,12 +72,15 @@ G.Rift = (() => {
   // ---------------- grieta en el mapa ----------------
 
   function update(dt, pl, time) {
+    // FORK : arène programmée (Éthernatos...) : elle passe avant tout, sauf une arène en cours.
+    const sp = !arena && authority() && dueSpecial(time);
+    if (sp) startSpecial(sp);
     if (rift) {
       rift.t += dt;
       rift.ttl -= dt;
       if (rift.ttl <= 0) { rift = null; return; }
       if (!arena && !pl.dead && G.U.dist2(pl.x, pl.y, rift.x, rift.y - 10) < 30 * 30) enter();
-    } else if (!arena && authority() && time > FROM && time < G.Judgment.AT - 120) {
+    } else if (!arena && authority() && time > FROM && time < G.Judgment.AT - 120 && !calmBefore(time)) {
       checkT -= dt;
       if (checkT <= 0) {
         checkT = CHECK;
@@ -128,9 +152,12 @@ G.Rift = (() => {
   function begin(cfg) {
     const pl = G.Game.player;
     const ts = TS();
+    const S = specOf(cfg);                                 // FORK : arène programmée
+    if (S) done[S.id] = true;                              // (invité : il le sait aussi)
     arena = Object.assign({}, cfg, {
       x: cfg.tx * ts + ts / 2, y: cfg.ty * ts + ts / 2,
-      back: { x: pl.x, y: pl.y }, biome: G.World.biome, t: 0, phase: 'fight', endT: 0, bossId: 0
+      back: { x: pl.x, y: pl.y }, biome: G.World.biome, t: 0, phase: 'fight', endT: 0, bossId: 0,
+      time: (S && S.time) || ARENA_TIME
     });
     zone = { x: arena.x, y: arena.y, r: (cfg.r + 10) * ts };
     rift = null; asked = false; downT = 0;
@@ -142,14 +169,15 @@ G.Rift = (() => {
     G.World.setBiome(G.Tiles.arenaBiome(cfg.type), true);
     // Cada arena trae su clima (el volcán, sol; el glaciar, nieve...).
     const th = G.Tiles.ARENA_THEMES[cfg.type];
-    if (th && th.weather) G.Weather.force(th.weather, ARENA_TIME + 15);
+    if (th && th.weather) G.Weather.force(th.weather, arena.time + 15);
     // Todos al sur de la arena, en fila; el legendario aparece al norte.
     const ps = G.Game.everyone();
     ps.forEach((p, i) => { p.x = arena.x + (i - (ps.length - 1) / 2) * 34; p.y = arena.y + ts * spawnY(cfg.r); });
     G.Camera.x = pl.x; G.Camera.y = pl.y;
-    G.Game.flash('#c9a6ff', 0.9);
+    G.Game.flash((S && S.flash) || '#c9a6ff', 0.9);
     G.Audio.sfx('rift');
-    G.Spawner.say('Has entrado en la grieta…', 2.4, true);
+    if (S) { G.Spawner.say(S.say, 3.6, true); G.Camera.kick(1.2); }
+    else G.Spawner.say('Has entrado en la grieta…', 2.4, true);
   }
 
   function spawnLegend() {
@@ -157,9 +185,10 @@ G.Rift = (() => {
     const t = G.Game.st.time;
     const n = G.Game.everyone().length;
     const ts = TS();
+    const S = specOf(arena);                               // FORK : arène programmée (× sa vie)
     const def = {
       dex: mon.dex, name: mon.name,
-      hp: Math.round((3200 + t * 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1)),
+      hp: Math.round((3200 + t * 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * ((S && S.hp) || 1)),
       spd: Math.round(G.U.clamp(48 + (mon.spd - 78) * 0.6, 48, 105)),
       dmg: Math.round(36 + t / 20), xp: Math.round(500 + t * 1.2),
       behavior: mon.types.some(x => ['psychic', 'electric', 'ghost', 'fairy', 'fire', 'water', 'ice', 'dragon'].includes(x)) ? 'ranged' : 'charger',
@@ -173,7 +202,8 @@ G.Rift = (() => {
     if (arena.shiny) e.makeShiny();
     G.EnemyMgr.add(e);
     arena.bossId = e.id;
-    G.Spawner.say('¡' + e.name + (e.shiny ? ' shiny' : '') + ' te esperaba en la grieta!', 3.2);
+    if (S && S.boss) G.Spawner.say(S.boss.replace('{x}', e.name), 3.2);
+    else G.Spawner.say('¡' + e.name + (e.shiny ? ' shiny' : '') + ' te esperaba en la grieta!', 3.2);
     G.Camera.kick(1.1);
     G.Audio.sfx('boss');
   }
@@ -197,7 +227,7 @@ G.Rift = (() => {
       if (!boss || boss.dead) { G.Coop.isHost && G.Coop.broadcast(['aw']); won(); return; }
       const allDown = G.Game.everyone().every(p => p.dead);
       downT = allDown ? downT + dt : 0;
-      if (downT > 1.4 || arena.t > ARENA_TIME) { G.Coop.isHost && G.Coop.broadcast(['al']); lost(); }
+      if (downT > 1.4 || arena.t > arena.time) { G.Coop.isHost && G.Coop.broadcast(['al']); lost(); }
       return;
     }
     arena.endT -= dt;
@@ -208,6 +238,12 @@ G.Rift = (() => {
     if (!arena || arena.phase !== 'fight') return;
     arena.phase = 'won'; arena.endT = 5;
     G.Progress.event('rift', { type: arena.type });
+    // FORK : arène programmée : butin en plus (le reste tombe du légendaire, comme d'habitude).
+    const S = specOf(arena);
+    if (S && S.loot && authority()) {
+      for (let i = 0; i < (S.loot.t10 || 0); i++) G.Pickups.drop('ticket10', arena.x + G.U.rand(-30, 30), arena.y + G.U.rand(-20, 20), 1);
+      for (let i = 0; i < (S.loot.tL || 0); i++) G.Pickups.drop('ticketL', arena.x + G.U.rand(-30, 30), arena.y + G.U.rand(-20, 20), 1);
+    }
     G.Pickups.pullAll();
     G.Spawner.say('¡Has vencido a ' + G.DEX_BY[arena.dex].name + '! Recoge el premio…', 3.4, true);
     G.Audio.sfx('legend');
@@ -289,7 +325,9 @@ G.Rift = (() => {
     reset, update, drawable, onEvent, leftBehind, enterRequest() { if (!arena) start(); },
     get rift() { return rift; }, get arena() { return arena; },
     get inArena() { return !!arena; },
-    get timeLeft() { return arena ? Math.max(0, ARENA_TIME - arena.t) : 0; },
+    get timeLeft() { return arena ? Math.max(0, arena.time - arena.t) : 0; },
+    /** FORK, pour tester : l'arène programmée `id` tout de suite (ex. G.Rift.debugSpecial('eternatus')). */
+    debugSpecial(id) { const s = specials().find(x => x.id === id); if (s && !arena) startSpecial(s); },
     debugOpen() { open(); },
     /** Para pruebas: arena de un tipo ya. */
     debugArena(type) { start(type); },

@@ -1259,6 +1259,9 @@ G.I18n.add({
   // FORK : classement par difficulté, durée minimale (js/net/ranking.js, js/ui/ranking-ui.js)
   "Sólo cuentan las partidas de {x} min o más ({x} min en el filtro por Pokémon). Cada dificultad tiene su ranking.": "Only runs of {x} min or more count ({x} min for the Pokémon filter). Each difficulty has its own ranking.",
   "Partida de menos de {x} min: no cuenta para el ranking.": "Run shorter than {x} min: it doesn't count for the ranking.",
+  // FORK : arènes programmées (js/data/biomes.js : G.ARENA_EVENTS)
+  "¡El cielo se tiñe de rojo… Eternatus os arrastra a su guarida!": "The sky turns red… Eternatus drags you into its lair!",
+  "¡{x} despierta!": "{x} awakens!",
   // FORK : recharge des légendaires des failles entre deux phases (js/entities/enemy.js)
   "¡{x} se está recargando!": "{x} is recharging!",
   "Inmune": "Immune",

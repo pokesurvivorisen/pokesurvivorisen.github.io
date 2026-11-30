@@ -1327,6 +1327,10 @@ G.I18n.add({
   "Dar objeto": "Give item",
   "{x} vuelve a tu Mochila": "{x} goes back to your Bag",
   "{x} llevará {x} en cada partida": "{x} will hold {x} every run",
+  // FORK : tours gratuits de la machine à sous (code promo, js/ui/rocket-casino.js)
+  "+{x} tiradas gratis en la tragaperras ({x})": "+{x} free slot machine spins ({x})",
+  "Tirada gratis ({x}) · {x}": "Free spin ({x}) · {x}",
+  "Tienes {x} tiradas gratis en la tragaperras ({x} cada una).": "You have {x} free slot machine spins ({x} each).",
   // FORK : Mejoras en onglets, objets de départ, compagnon par Pokémon (30/11/2026)
   "Objetos": "Items",
   "Más objetos iniciales": "More starting items",

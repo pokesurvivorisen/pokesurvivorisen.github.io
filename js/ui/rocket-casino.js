@@ -36,6 +36,11 @@ G.CasinoUI = (() => {
   const left = game => (!C.limits ? Infinity : Math.max(0, (C.limits[game] != null ? C.limits[game] : 3) - (plays[game] || 0)));
   const fmt = n => Math.floor(n).toLocaleString(G.I18n.locale);
   const bet = () => C.bets[betI];
+  // FORK : tours gratuits de la machine à sous (code promo) : joués à C.freeBet, sans payer.
+  const free = () => (save() && save().casinoFree) || 0;
+  /** Bouton de la machine à sous : gratuit s'il en reste, sinon à la mise choisie. */
+  const slotBtn = () => (free() > 0 ? [F('Tirada gratis ({x}) · {x}', free(), fmt(C.freeBet)), slotSpin, left('slots') > 0]
+                                    : [T('Tirar') + ' · ' + fmt(bet()), slotSpin, left('slots') > 0 && coins() >= bet()]);
   const nameOf = dex => (G.DEX_BY[dex] ? G.DEX_BY[dex].name : '?');
   const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -107,6 +112,7 @@ G.CasinoUI = (() => {
     b.innerHTML = `
       <div class="rc-bet"><span>Tu apuesta:</span>${C.bets.map((v, i) =>
         `<button class="btn small ${i === betI ? 'gold' : 'ghost'}" data-bet="${i}" ${coins() < v ? 'disabled' : ''}><span class="coin"></span> ${fmt(v)}</button>`).join('')}</div>
+      ${free() > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('ball4', 16)} ${F('Tienes {x} tiradas gratis en la tragaperras ({x} cada una).', free(), fmt(C.freeBet))}</p>` : ''}
       <div class="rc-games">
         ${card('slots', 'Tragaperras Rocket', 'Tres iguales ganan. Tres R: el premio gordo y un Ticket Legendario.')}
         ${card('voltorb', 'Voltorb escondido', 'Abre Poké Balls y el premio sube. Hay 2 Voltorb: plántate antes de que explote uno.')}
@@ -132,7 +138,7 @@ G.CasinoUI = (() => {
   }
 
   function card(id, title, desc) {
-    const off = left(id) <= 0 || coins() < bet();
+    const off = left(id) <= 0 || (coins() < bet() && !(id === 'slots' && free() > 0));
     return `<button class="rc-card rc-${id}" data-game="${id}" ${off ? 'disabled' : ''}>
       <span class="rc-ico" data-ico="${id}"></span><b>${T(title)}</b><small>${T(desc)}</small>
       ${C.limits ? `<em>${F('{x} restantes', left(id))}</em>` : ''}</button>`;
@@ -141,7 +147,7 @@ G.CasinoUI = (() => {
   // ---------------- un juego ----------------
 
   function start(id) {
-    if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || coins() < bet()) { lobby(NO_COINS); return; }
+    if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || (coins() < bet() && !(id === 'slots' && free() > 0))) { lobby(NO_COINS); return; }
     screen = id; g = {}; boomI = -1;
     const msgs = { slots: 'Apuestas {x} por tirada, miau.', voltorb: 'Apuestas {x} por partida, miau. Si sale un Voltorb, lo pierdes todo.',
                    race: 'Apuestas {x} por carrera, miau. ¿Por quién?', roulette: 'Apuestas {x} por tirada, miau. ¿A qué?', pika: 'Tres planes del Team Rocket. Si falla uno, Pikachu os manda volando.' };
@@ -149,7 +155,7 @@ G.CasinoUI = (() => {
     $('rc-body').innerHTML = `<div class="rc-field rc-f-${id}"><canvas id="rc-cv" width="${W}" height="${H}"></canvas></div><div class="rc-ctrl" id="rc-ctrl"></div>`;
     cv = $('rc-cv'); ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     cv.onpointerdown = tap;
-    if (id === 'slots') { g = { reels: ['ball', 'ball2', 'ball'], spin: -1 }; ctrl([[T('Tirar') + ' · ' + fmt(bet()), slotSpin, left('slots') > 0]]); }
+    if (id === 'slots') { g = { reels: ['ball', 'ball2', 'ball'], spin: -1 }; ctrl([slotBtn()]); }
     else if (id === 'voltorb') { g = { board: [], open: {}, safe: 0, live: false, boom: -1 }; ctrl([[T('Empezar') + ' · ' + fmt(bet()), voltBegin, left('voltorb') > 0]]); }
     else if (id === 'race') { g = { pick: -1, t: -1, win: -1 }; raceMenu(); }
     else if (id === 'roulette') { g = { sel: null, spin: -1, angle: 0, ball: -Math.PI / 2, hist: rHist }; rouletteCtrl(); }
@@ -184,14 +190,25 @@ G.CasinoUI = (() => {
     return 'ball';
   }
   function slotSpin() {
-    if (g.spin >= 0 || !charge(bet(), 'slots')) return;
+    if (g.spin >= 0) return;
+    // FORK : un tour gratuit s'il en reste (mise C.freeBet), sinon on paie la mise choisie.
+    if (free() > 0 && left('slots') > 0) {
+      const s = save();
+      s.casinoFree--;
+      plays.slots = (plays.slots || 0) + 1;
+      s.stats.casinoPlays = (s.stats.casinoPlays || 0) + 1;
+      G.DB.commit();
+      g.bet = C.freeBet;
+      say('');
+    } else if (!charge(bet(), 'slots')) return;
+    else g.bet = bet();
     g.reels = [slotPick(), slotPick(), slotPick()];
     g.spin = 0;
     G.Audio.sfx('select');
-    ctrl([[T('Tirar') + ' · ' + fmt(bet()), slotSpin, false]]);
+    ctrl([[T('Tirar') + ' · ' + fmt(g.bet), slotSpin, false]]);
   }
   function slotDone() {
-    const r = g.reels, b = bet();
+    const r = g.reels, b = g.bet || bet();
     let k = 0;
     if (r[0] === r[1] && r[1] === r[2]) k = C.slotPay3[r[0]];
     else if (r[0] === r[1] || r[1] === r[2] || r[0] === r[2]) k = 1;
@@ -205,7 +222,7 @@ G.CasinoUI = (() => {
     } else if (k >= 3) result(F('¡Tres iguales! +{x}', fmt(b * k)), true);
     else if (k === 1) result('Pareja: recuperas tu apuesta, miau.', true);
     else result('La casa gana, miau.', false);
-    ctrl([[T('Tirar') + ' · ' + fmt(b), slotSpin, left('slots') > 0 && coins() >= b]]);
+    ctrl([slotBtn()]);
   }
 
   // --- Voltorb escondido ---

@@ -32,8 +32,12 @@ G.CodeUI = (() => {
 
   /** Lo que da un código, con sus iconos (para el mensaje). */
   function giftsHtml(def) {
-    return GIFTS.filter(([k]) => def[k] > 0)
-      .map(([k, ico]) => `${G.Icons.html(ico, 18)} <b>+${def[k].toLocaleString(G.I18n.locale)}</b>`).join(' &nbsp;');
+    const h = GIFTS.filter(([k]) => def[k] > 0)
+      .map(([k, ico]) => `${G.Icons.html(ico, 18)} <b>+${def[k].toLocaleString(G.I18n.locale)}</b>`);
+    // FORK : tours gratuits du casino.
+    if (def.spins > 0) h.push(`${G.Icons.html('ball4', 18)} <b>${G.I18n.f('+{x} tiradas gratis en la tragaperras ({x})', def.spins,
+      G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
+    return h.join(' &nbsp;');
   }
 
   function redeem(raw) {
@@ -50,6 +54,7 @@ G.CodeUI = (() => {
     s.tickets.t1 += def.t1 || 0;
     s.tickets.t10 += def.t10 || 0;
     s.tickets.tL = (s.tickets.tL || 0) + (def.tL || 0);
+    s.casinoFree = (s.casinoFree || 0) + (def.spins || 0);   // FORK : tours gratuits du casino
     s.codes[code] = Date.now();
     G.DB.commit(true);
     G.UI.refreshCoins();

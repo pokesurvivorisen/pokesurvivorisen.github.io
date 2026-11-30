@@ -27,6 +27,11 @@ G.Player = class Player {
     this.magnet = 78 * (perks.magnetMul || 1);
     this.xpMul = perks.xpMul || 1;
     this.coinMul = perks.coinMul || 1;
+    // FORK : mejoras de plus (data/upgrades.js) : esquive, vol de vie, × dégâts aux boss, seconde chance.
+    this.dodge = perks.dodge || 0;
+    this.lifesteal = perks.lifesteal || 0;
+    this.bossMul = perks.bossMul || 1;
+    this.revives = perks.revives || 0;
 
     this.maxHp = mon.hp + (perks.hp || 0);
     this.hp = this.maxHp;
@@ -74,7 +79,11 @@ G.Player = class Player {
     this.dead = false;
     this.power = null;         // poder de altar activo: { def, t, dur }
     this.slowT = 0;            // pegado por una trampa
-    this.item = null;          // objeto equipado (data/items.js), uno por run
+    // FORK : objetos equipados (data/items.js) : hasta itemCap a la vez (mejora « Bolsa de objetos »).
+    // `item` (el primero) sigue existiendo para lo que sólo mira si llevas alguno.
+    this.items = [];
+    this.itemCap = perks.itemSlots || 1;
+    this.permItem = null;      // FORK : el objeto permanente de este Pokémon (tienda), si lo lleva
     this.sashT = -999;         // última vez que salvó la Banda Focus
     this.bellHeal = 0;         // curación pendiente del Cascabel Concha
     this.statsTaken = {};      // mejoras de stat cogidas (condición de evolución)
@@ -259,6 +268,12 @@ G.Player = class Player {
   /** @param cat  'physical' | 'special': con qué defensa tuya se para (la del enemigo que pega). */
   hurt(amount, type = null, pure = false, cat = null) {
     if (this.invuln > 0 || this.dead || this.god) return;   // god : menu debug (F3)
+    // FORK : esquive (Mejora « Evasión » et Polvo Brillo), sauf les dégâts purs (Arceus).
+    if (!pure && this.dodge > 0 && Math.random() < Math.min(0.5, this.dodge)) {
+      this.invuln = 0.3;
+      G.FX.dmgText(this.x, this.y - this.bodyH - 4, '¡Esquiva!', '#bfe8ff');
+      return;
+    }
     // Habilidad (data/ability-fx.js): absorber un tipo, esquivar o recibir menos.
     const ab = this.abil, cls = cat === 'physical' ? 'p' : cat === 'special' ? 's' : '';
     if (ab && !pure) {
@@ -307,6 +322,14 @@ G.Player = class Player {
       G.FX.dmgText(this.x, this.y - this.bodyH - 16, '¡Robustez!', '#c9b48a', true);
       G.FX.ring(this.x, this.y, 6, 70, '#c9b48a', 0.5, 4);
     }
+    // FORK : Mejora « Segunda oportunidad » : una vez por partida, vuelves con la mitad de la vida.
+    if (this.hp <= 0 && this.revives > 0) {
+      this.revives--;
+      this.hp = Math.round(this.maxHp * 0.5); this.invuln = 2;
+      G.FX.dmgText(this.x, this.y - this.bodyH - 16, '¡Segunda oportunidad!', '#5fe08a', true);
+      G.FX.ring(this.x, this.y, 6, 110, '#5fe08a', 0.7, 6);
+      G.Audio.sfx('legend');
+    }
     if (ab && ab.hurt && this.hp > 0) ab.hurt(this, type, cls);
     if (this.hp <= 0) {
       this.hp = 0; this.dead = true;
@@ -341,19 +364,44 @@ G.Player = class Player {
     return leveled;
   }
 
-  // ---------------- objeto equipado ----------------
-  hasItem(id) { return this.item === id; }
+  // ---------------- objetos equipados (FORK : varios) ----------------
+  get item() { return this.items[0] || null; }
+  hasItem(id) { return this.items.includes(id); }
+  /** ¿Queda hueco para otro objeto? */
+  get itemFree() { return this.items.length < this.itemCap; }
 
-  /** Se pone un objeto (y se quita el que llevara). */
+  /** Se pone un objeto en un hueco libre. */
+  addItem(id) {
+    if (!G.Items.BY[id] || this.hasItem(id) || !this.itemFree) return false;
+    this.items.push(id);
+    G.Items.BY[id].on(this);
+    return true;
+  }
+  /** Cambia `old` por `id` (en su mismo hueco). */
+  swapItem(old, id) {
+    const i = this.items.indexOf(old);
+    if (i < 0 || !G.Items.BY[id] || this.hasItem(id)) return false;
+    G.Items.BY[old].off(this);
+    this.items[i] = id;
+    G.Items.BY[id].on(this);
+    if (this.permItem === old) this.permItem = null;
+    return true;
+  }
+  /** Se quita todos (la Sentencia de Arceus los rompe). */
+  clearItems() {
+    for (const id of this.items) G.Items.BY[id].off(this);
+    this.items = []; this.permItem = null;
+  }
+  /** Como antes : null quita todo ; un objeto, en un hueco libre o en lugar del primero. */
   equip(id) {
-    if (this.item) G.Items.BY[this.item].off(this);
-    this.item = id;
-    if (id) G.Items.BY[id].on(this);
+    if (!id) { this.clearItems(); return; }
+    if (!this.addItem(id) && this.item) this.swapItem(this.item, id);
   }
 
-  /** Cascabel Concha: un poco de vida por el daño que haces (tope 4/s). */
+  /** Cascabel Concha: un poco de vida por el daño que haces (tope 4/s). FORK : + vol de vie (Mejoras). */
   onDealt(dmg) {
-    if (this.item === 'shellbell') this.bellHeal = Math.min(4, this.bellHeal + dmg * 0.04);
+    if (this.hasItem('shellbell')) this.bellHeal = Math.min(4, this.bellHeal + dmg * 0.04);
+    if (this.lifesteal > 0) this.bellHeal = Math.min(6, this.bellHeal + dmg * this.lifesteal);
   }
 
   /** Poder de un altar (ver systems/interact.js): se aplica y se quita solo. */
@@ -384,7 +432,7 @@ G.Player = class Player {
       if (b.n > 0) { b.t -= dt; if (b.t <= 0) b.n = 0; }
     }
     if (this.slowT > 0) this.slowT -= dt;
-    if (this.bellHeal > 0) { const h = Math.min(this.bellHeal, 4 * dt); this.hp = Math.min(this.maxHp, this.hp + h); this.bellHeal -= h; }
+    if (this.bellHeal > 0) { const h = Math.min(this.bellHeal, (this.lifesteal > 0 ? 6 : 4) * dt); this.hp = Math.min(this.maxHp, this.hp + h); this.bellHeal -= h; }
     if (this.power && (this.power.t -= dt) <= 0) { this.power.def.off(this); this.power = null; }
     if (this.regen > 0) this.hp = Math.min(this.maxHp, this.hp + this.regen * dt);
     if (this.abil && this.abil.tick) this.abil.tick(this, dt);

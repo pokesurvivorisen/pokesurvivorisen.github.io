@@ -554,6 +554,23 @@ G.ShopUI = (() => {
       const it = G.Shop.ITEMS[id];
       h += row(G.Icons.html(it.icon, 32), G.T(it.name) + mine(G.Shop.count(id)), G.T(it.desc), buyBtn(id, it.price));
     }
+    // FORK : tickets du gacha.
+    h += `</div><h3 style="margin:14px 0 6px">${G.T('Tickets')}</h3><div class="upg">`;
+    for (const id of G.Shop.TICKET_ORDER) {
+      const T = G.Shop.TICKETS[id];
+      h += row(G.Icons.html(T.icon, 32), G.T(T.name) + mine((s.tickets || {})[id] || 0), G.T(T.desc), buyBtn('tk:' + id, T.price));
+    }
+    // FORK : objet permanent pour le compagnon actuel (save.pitem).
+    if (partner && G.DEX_BY[partner]) {
+      const pname = G.DEX_BY[partner].name, cur = G.Shop.permOf(partner);
+      h += `</div><h3 style="margin:14px 0 6px">${G.I18n.f('Objeto permanente para {x}', pname)}</h3>
+        <p class="sub" style="margin:0 0 8px">${G.T('Lo lleva al empezar cada partida (en uno de sus huecos de objeto). Comprar otro lo sustituye.')}</p><div class="upg">`;
+      for (const it of G.Items.LIST) {
+        const on = cur === it.id;
+        h += row(G.Icons.html(G.Items.icon(it.id), 32), G.T(it.name) + (on ? ` <small class="gold">· ${G.T('lo lleva')}</small>` : ''), G.T(it.desc),
+          on ? `<b class="gold">${G.Icons.html('crown', 14)}</b>` : buyBtn('perm:' + it.id, G.Shop.PERM_PRICE));
+      }
+    }
     h += `</div><h3 style="margin:14px 0 6px">${G.T('MT de hoy')}</h3>
       <p class="sub" style="margin:0 0 8px">${G.T('Cada día hay otras 8. Una MT enseña su ataque a un Pokémon que lo aprenda en los juegos, para siempre (se gasta al usarla).')}</p><div class="upg">`;
     for (const id of G.Shop.dailyTms()) {

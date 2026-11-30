@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
+    ['Bolsa de objetos (en Mejoras, para cada Pokémon): lleva 2 y luego 3 objetos a la vez. Mejoras nuevas: Segunda oportunidad, Evasión, Absorción y Cazajefes. 5 objetos nuevos: Periscopio, Polvo Brillo, Raíz Grande, Cinta Fuerte e Imán. En la Tienda Kecleon: tickets del gacha y, por 100 000 Pokémonedas, un objeto permanente para tu compañero, que lleva en cada partida.',
+     'Item bag (in Upgrades, for each Pokémon): hold 2 and then 3 items at once. New upgrades: Second chance, Evasion, Absorption and Boss hunter. 5 new items: Scope Lens, Bright Powder, Big Root, Muscle Band and Magnet. In the Kecleon Shop: gacha tickets and, for 100,000 Pokécoins, a permanent item for your partner that it holds in every run.'],
     ['Minuto 20: el cielo se tiñe de rojo y Eternatus arrastra a todo el grupo a su guarida. Es un legendario más fuerte que los de las grietas, con sus tres tiempos y sus recargas, y da un ticket ×10 y un Ticket Legendario de más. Arceus sigue llegando en el minuto 30.',
      'Minute 20: the sky turns red and Eternatus drags the whole group into its lair. It is a stronger legendary than the rift ones, with its three stages and recharges, and gives an extra ×10 ticket and Legendary Ticket. Arceus still arrives at minute 30.'],
     ['Sala: si no conecta con un amigo de la misma red (escuela, casa), aparece el botón «Red local: permitir el micrófono». Permitidlo en los dos ordenadores y se encuentran; el micrófono se apaga al momento y no se graba nada.',

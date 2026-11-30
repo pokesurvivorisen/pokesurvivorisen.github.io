@@ -19,7 +19,14 @@ G.Upgrades = (() => {
     // 19-10-2026: se compra una vez y luego se elige gratis (save.pstart, ver G.startMoveOf).
     { id: 'start',  icon: 'cursor', name: 'Movimiento inicial', unit: 'Eliges con qué ataque empiezas la partida', max: 1, base: 400, grow: 1 },
     // 20-10-2026: igual, para el segundo de Repertorio (save.pstart2, ver G.startMove2Of). Sin Repertorio no se compra.
-    { id: 'start2', icon: 'cursor', name: 'Segundo movimiento inicial', unit: 'Eliges el segundo ataque con el que empiezas (necesita Repertorio)', max: 1, base: 400, grow: 1, needs: 'moves' }
+    { id: 'start2', icon: 'cursor', name: 'Segundo movimiento inicial', unit: 'Eliges el segundo ataque con el que empiezas (necesita Repertorio)', max: 1, base: 400, grow: 1, needs: 'moves' },
+    // FORK (30/11/2026), comme les autres : par Pokémon (save.pupg[dex]).
+    // Bolsa de objetos : 5 000 pour un 2e objet à la fois, 15 000 pour un 3e (grow 3).
+    { id: 'items',  icon: 'bag', name: 'Bolsa de objetos', unit: '+1 objeto a la vez (2, luego 3)', max: 2, base: 5000, grow: 3 },
+    { id: 'revive', icon: 'berry', name: 'Segunda oportunidad', unit: 'Una vez por partida, al caer vuelves con la mitad de la vida', max: 1, base: 8000, grow: 1 },
+    { id: 'dodge',  icon: 'shiny', name: 'Evasión', unit: '+2% de esquivar un golpe', max: 5, base: 200, grow: 1.5 },
+    { id: 'steal',  icon: 'heart', name: 'Absorción', unit: '+0,5% del daño que haces, en vida', max: 5, base: 250, grow: 1.5 },
+    { id: 'boss',   icon: 'crown', name: 'Cazajefes', unit: '+6% de daño a jefes y legendarios', max: 5, base: 300, grow: 1.5 }
   ];
   const BY = {};
   for (const u of LIST) BY[u.id] = u;
@@ -46,7 +53,13 @@ G.Upgrades = (() => {
       startMoves: 1 + L('moves'),
       crit: L('crit') * 0.03,
       rerolls: L('reroll'),
-      bans: L('ban')
+      bans: L('ban'),
+      // FORK : voir js/entities/player.js
+      itemSlots: 1 + L('items'),
+      revives: L('revive'),
+      dodge: L('dodge') * 0.02,
+      lifesteal: L('steal') * 0.005,
+      bossMul: 1 + L('boss') * 0.06
     };
   }
 

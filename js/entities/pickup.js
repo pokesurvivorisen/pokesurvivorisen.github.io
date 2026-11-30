@@ -210,7 +210,7 @@ G.Pickups = (() => {
           ctx.beginPath(); ctx.arc(p.x, y, 18, 0, 6.2832); ctx.fill();
           ctx.globalAlpha = 1;
         }
-        G.Icons.draw(ctx, p.kind === 'item' ? p.value : ICON[p.kind], p.x - sz / 2, y - sz / 2 - 1, sz);
+        G.Icons.draw(ctx, p.kind === 'item' ? G.Items.icon(p.value) : ICON[p.kind], p.x - sz / 2, y - sz / 2 - 1, sz);   // (FORK : icon)
         continue;
       }
       ctx.fillStyle = 'rgba(255,255,255,.8)';

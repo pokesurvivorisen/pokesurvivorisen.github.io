@@ -383,21 +383,24 @@ G.HUD = (() => {
       }
     }
 
-    // ---------- objeto equipado (a la izquierda de los movimientos) ----------
-    {
-      const ix = sx - S - 18, iy = sy;
+    // ---------- objetos equipados (a la izquierda de los movimientos ; FORK : uno por hueco) ----------
+    for (let k = 0; k < (pl.itemCap || 1); k++) {
+      const id = pl.items ? pl.items[k] : null;
+      let ix = sx - (S + 18) * (k + 1) + (k ? 8 * k : 0), iy = sy;
+      if (ix < 4) { ix = sx - S - 18; iy = sy - (S + 26) * k; }     // écran étroit : empilés vers le haut
       roundRect(ctx, ix, iy, S, S, 12);
-      ctx.fillStyle = pl.item ? 'rgba(40,30,10,.9)' : 'rgba(10,16,28,.55)';
+      ctx.fillStyle = id ? 'rgba(40,30,10,.9)' : 'rgba(10,16,28,.55)';
       ctx.fill();
-      ctx.lineWidth = pl.item ? 2 : 1;
-      ctx.strokeStyle = pl.item ? '#ffd23f' : 'rgba(140,170,210,.18)';
+      ctx.lineWidth = id ? 2 : 1;
+      // (L'objet permanent de la boutique : bord vert.)
+      ctx.strokeStyle = id ? (id === pl.permItem ? '#5fe08a' : '#ffd23f') : 'rgba(140,170,210,.18)';
       ctx.stroke();
-      if (pl.item) {
-        G.Icons.draw(ctx, pl.item, ix + (S - 36) / 2, iy + (S - 36) / 2, 36);
+      if (id) {
+        G.Icons.draw(ctx, G.Items.icon(id), ix + (S - 36) / 2, iy + (S - 36) / 2, 36);
         ctx.font = F(700, 9);
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffd23f';
-        ctx.fillText(G.Items.BY[pl.item].name, ix + S / 2, iy - 6);
+        ctx.fillStyle = id === pl.permItem ? '#5fe08a' : '#ffd23f';
+        ctx.fillText(G.Items.BY[id].name, ix + S / 2, iy - 6 - (iy === sy ? (k % 2) * 11 : 0));
       }
     }
 

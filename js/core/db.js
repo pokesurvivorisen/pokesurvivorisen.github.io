@@ -91,6 +91,7 @@ G.DB = (() => {
       ptm: {},                // dex -> [movimientos aprendidos con MT] (para siempre)
       pnat: {},               // dex -> [naturaleza, fecha]: la cambiada con Menta (si no, la que le tocó)
       pabil: {},              // dex -> [0|1|2, fecha]: la habilidad cambiada con Cápsula (2 = oculta)
+      pitem: {},              // FORK : dex -> [objeto, fecha]: objeto permanente acheté (data/shop.js), équipé à chaque partie
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
@@ -179,7 +180,9 @@ G.DB = (() => {
       if (!s.ptm[d].length || (G.DEX_BY && !G.DEX_BY[d])) delete s.ptm[d];
     }
     // Naturaleza y habilidad elegidas: [valor, fecha].
-    for (const [k, ok] of [['pnat', v => typeof v === 'string' && (!G.NATURE_BY || G.NATURE_BY[v])], ['pabil', v => v === 0 || v === 1 || v === 2]]) {
+    // (FORK : pitem, l'objet permanent de chaque Pokémon, pareil.)
+    for (const [k, ok] of [['pnat', v => typeof v === 'string' && (!G.NATURE_BY || G.NATURE_BY[v])], ['pabil', v => v === 0 || v === 1 || v === 2],
+                           ['pitem', v => typeof v === 'string' && (!G.Items || !!G.Items.BY[v])]]) {
       if (!isObj(s[k])) s[k] = {};
       for (const d of Object.keys(s[k])) {
         const e = s[k][d];
@@ -326,7 +329,7 @@ G.DB = (() => {
     r.diffs = Object.assign({}, older.diffs || {}, r.diffs || {});   // FORK : dificultades desbloqueadas (unión)
     r.ptm = r.ptm || {};
     for (const d in older.ptm || {}) r.ptm[d] = [...new Set((r.ptm[d] || []).concat(older.ptm[d] || []))];
-    for (const k of ['pnat', 'pabil']) {
+    for (const k of ['pnat', 'pabil', 'pitem']) {         // (FORK : pitem, le plus récent gagne)
       r[k] = r[k] || {};
       for (const d in older[k] || {}) if (!r[k][d] || (+older[k][d][1] || 0) > (+r[k][d][1] || 0)) r[k][d] = older[k][d];
     }

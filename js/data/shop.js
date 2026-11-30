@@ -22,6 +22,21 @@ G.Shop = (() => {
   const ORDER = ['mint', 'cap', 'caph'];
   const DAILY = 8;
 
+  // FORK (30/11/2026) : tickets du gacha à acheter avec des Pokémonedas (vont droit dans
+  // save.tickets, comptés dans la libreta comme les autres).
+  const TICKETS = {
+    t1:  { name: 'Ticket', icon: 'ticket', price: 1500, desc: 'Una tirada del gacha.' },
+    t10: { name: 'Ticket ×10', icon: 'ticket10', price: 13000, desc: 'Diez tiradas del gacha de golpe.' },
+    tL:  { name: 'Ticket Legendario', icon: 'ticketL', price: 40000, desc: 'Muchas tiradas del gacha de golpe con un solo ticket.' }
+  };
+  const TICKET_ORDER = ['t1', 't10', 'tL'];
+  // FORK : objet permanent : n'importe quel objet, donné au compagnon actuel (save.pitem[dex]) ;
+  // il le porte au début de chaque partie (dans un de ses emplacements). En acheter un autre
+  // pour le même Pokémon remplace le premier.
+  const PERM_PRICE = 100000;
+  /** L'objet permanent d'un Pokémon (id) ou null. */
+  const permOf = dex => { const s = save(), p = s && s.pitem && s.pitem[dex]; return p && G.Items.BY[p[0]] ? p[0] : null; };
+
   const save = () => G.DB.save;
 
   // ---------------- Mochila ----------------
@@ -74,6 +89,27 @@ G.Shop = (() => {
   function buy(key) {
     const s = save();
     if (!s) return { ok: false };
+    // FORK : tickets ('tk:t1'...) et objet permanent pour le compagnon ('perm:leftovers'...).
+    if (key.startsWith('tk:')) {
+      const id = key.slice(3), T = TICKETS[id];
+      if (!T) return { ok: false };
+      if (s.coins < T.price) return { ok: false, error: 'No tienes Pokémonedas suficientes.' };
+      s.coins -= T.price;
+      s.tickets[id] = (s.tickets[id] || 0) + 1;
+      G.DB.commit();
+      return { ok: true };
+    }
+    if (key.startsWith('perm:')) {
+      const id = key.slice(5), dex = s.partner;
+      if (!G.Items.BY[id] || !dex) return { ok: false };
+      if (permOf(dex) === id) return { ok: false, error: 'Ya lo lleva.' };
+      if (s.coins < PERM_PRICE) return { ok: false, error: 'No tienes Pokémonedas suficientes.' };
+      s.coins -= PERM_PRICE;
+      s.pitem = s.pitem || {};
+      s.pitem[dex] = [id, Date.now()];
+      G.DB.commit();
+      return { ok: true };
+    }
     const tm = key.startsWith('tm:') ? key.slice(3) : null;
     if (tm && !dailyTms().includes(tm)) return { ok: false, error: 'Esa MT ya no está a la venta.' };
     if (!tm && !ITEMS[key]) return { ok: false };
@@ -86,5 +122,6 @@ G.Shop = (() => {
     return { ok: true };
   }
 
-  return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today };
+  return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today,
+           TICKETS, TICKET_ORDER, PERM_PRICE, permOf };
 })();

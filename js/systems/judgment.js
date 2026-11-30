@@ -243,7 +243,8 @@ G.Judgment = (() => {
     G.Audio.sfx('land');
     if (A) G.FX.ring(A.x, A.y, 10, 1400, GOLD, 0.7, 8);
     if (!pl || !pl.item) return;
-    G.FX.dmgText(pl.x, pl.y - pl.bodyH - 16, '¡Objeto roto: ' + G.Items.BY[pl.item].name + '!', '#ffd25e', true);
+    // (FORK : il les casse tous, s'il y en a plusieurs.)
+    pl.items.forEach((id, i) => G.FX.dmgText(pl.x, pl.y - pl.bodyH - 16 - i * 16, '¡Objeto roto: ' + G.Items.BY[id].name + '!', '#ffd25e', true));
     G.FX.burst(pl.x, pl.y - pl.bodyH * 0.5, '#fff3c8', 26, 220);
     pl.equip(null);
   }

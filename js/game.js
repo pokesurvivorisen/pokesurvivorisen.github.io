@@ -139,6 +139,9 @@ G.Game = (() => {
     pl = new G.Player(mon, perks, !!save.partnerShiny && G.DB.ownsShiny(mon.dex));
     G.Orbs.reset();
     pl.setAbility(G.Mons.abilityOf(mon.dex).id);
+    // FORK : objet permanent de ce Pokémon (boutique, save.pitem), porté dès le début (pas en duel).
+    const pit = !duel && save.pitem && save.pitem[mon.dex];
+    if (pit && pl.addItem(pit[0])) pl.permItem = pit[0];
     banked = { t1: 0, t10: 0, tL: 0 };
     caught = [];
     // Atajos: movimientos con hueco fijo (save.pbind[dex] = [id del 1, id del 2, ...]),
@@ -511,26 +514,30 @@ G.Game = (() => {
     if (laterItems.length) offerItem(laterItems.shift());
   }
 
-  /** Has cogido un objeto: si no llevas ninguno te lo pones; si no, eliges. */
+  /**
+   * Has cogido un objeto. FORK : se pueden llevar varios (pl.itemCap) :
+   *   - con hueco libre : equiparlo o no (o directamente, sin features.firstItemChoice) ;
+   *   - sin hueco : cambiar uno de los que llevas por él, o dejarlo.
+   * La elección (take) recibe 'add', el objeto que se cambia, o null (no se pone).
+   */
   function offerItem(id) {
     if (!pl || !G.Items.BY[id]) return;
     if (state === 'levelup' || G.UI.isOpen('scr-levelup')) { laterItems.push(id); return; }
     let mine = false;            // esta elección es la que ha parado el juego
     const take = got => {
       openItem = null;
-      if (got !== pl.item) {
-        pl.equip(got);
-        G.Spawner.say('¡Llevas ' + G.Items.BY[got].name + '!', 2.6, true);
-        G.Progress.event('item', { id: got });
+      const ok = got === 'add' ? pl.addItem(id) : got ? pl.swapItem(got, id) : false;
+      if (ok) {
+        G.Spawner.say('¡Llevas ' + G.Items.BY[id].name + '!', 2.6, true);
+        G.Progress.event('item', { id });
       }
       if (!mine) { afterLevelUp(); return; }
       if (state === 'choice') state = holdBy.length ? 'held' : 'playing';
       if (G.Coop.active) G.Coop.holdEnd();
       afterLevelUp();
     };
-    // FORK : premier objet : équipé d'office, ou au choix (l'équiper ou pas) selon features.firstItemChoice.
-    if (!pl.item && !G.FORK.features.firstItemChoice) { take(id); return; }
-    if (pl.item === id) { G.Spawner.say('Ya llevas ' + G.Items.BY[id].name, 2, true); return; }
+    if (pl.hasItem(id)) { G.Spawner.say('Ya llevas ' + G.Items.BY[id].name, 2, true); return; }
+    if (pl.itemFree && !G.FORK.features.firstItemChoice) { take('add'); return; }
     // Se para el juego mientras eliges; en grupo, para todos (como con las
     // fusiones). Antes en grupo seguía y te pegaban mientras elegías.
     if (state === 'playing' || state === 'held') {
@@ -538,8 +545,10 @@ G.Game = (() => {
       state = 'choice';
       if (G.Coop.active) G.Coop.holdStart();
     }
-    openItem = { cur: pl.item, next: id, take, get mine() { return mine; } };
-    G.RunUI.showItemChoice(pl.item, id, take);
+    // cur : lo que llevas ahora (para la pantalla de elección).
+    const cur = { items: pl.items.slice(), free: pl.itemFree, perm: pl.permItem };
+    openItem = { cur, next: id, take, get mine() { return mine; } };
+    G.RunUI.showItemChoice(cur, id, take);
   }
 
   /** @param who  quien lo ha cogido (en cooperativo puede ser un compañero) */
@@ -629,8 +638,10 @@ G.Game = (() => {
       return;
     }
     if (G.UI.isOpen('scr-item')) {
-      for (let i = 0; i < 2; i++) {
-        if (G.Input.tap('digit' + (i + 1)) || G.Input.tap('numpad' + (i + 1))) document.querySelectorAll('#item-cards .card')[i].click();
+      // (FORK : jusqu'à 4 cartes avec plusieurs objets : garder, ou changer l'un des 3.)
+      const cards = document.querySelectorAll('#item-cards .card');
+      for (let i = 0; i < cards.length; i++) {
+        if (G.Input.tap('digit' + (i + 1)) || G.Input.tap('numpad' + (i + 1))) cards[i].click();
       }
       return;
     }

@@ -160,22 +160,28 @@ G.RunUI = (() => {
     G.UI.show('scr-over');
   }
 
-  /** Has encontrado un objeto llevando ya otro: ¿con cuál te quedas?
-   *  (FORK : sin ninguno, cur = null : equiparlo o no.) */
+  /**
+   * Has encontrado un objeto. FORK (varios objetos) : cur = { items, free, perm } :
+   *   con hueco : « Equipar » o « No equiparlo » ; sin hueco : « Cambiar X por él » por cada
+   *   uno que llevas, o « Quedarme con lo que llevo ». cb('add' | objeto cambiado | null).
+   */
   function showItemChoice(cur, next, cb) {
     const box = $('item-cards');
     box.innerHTML = '';
-    [[cur, 'Quedarme con'], [next, cur ? 'Cambiar a' : 'Equipar']].forEach(([id, verb], i) => {
-      const it = G.Items.BY[id];
+    const nx = G.Items.BY[next], ico = id => G.Icons.html(G.Items.icon(id), 36);
+    const opts = cur.free
+      ? [[null, 'ban', G.T('No equiparlo'), cur.items.length ? G.T('Te quedas con lo que llevas.') : G.T('Sigues sin objeto: podrás llevar el próximo que encuentres.')],
+         ['add', next, G.T('Equipar') + ' ' + nx.name, nx.desc]]
+      : [[null, 'ban', G.T('Quedarme con lo que llevo'), cur.items.map(id => G.Items.BY[id].name).join(' · ')]]
+          .concat(cur.items.map(id => [id, next, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
+            + (id === cur.perm ? ' ' + G.T('(sólo en esta partida)') : ''), nx.desc]));
+    opts.forEach(([val, icon, title, desc], i) => {
       const el = document.createElement('div');
-      el.className = 'card' + (i === 1 ? ' evo' : '');
-      el.innerHTML = it ? `<div class="ico">${G.Icons.html(id, 36)}</div>
-        <div class="txt"><div class="nm">${verb} ${it.name}</div><div class="ds">${it.desc}</div></div>
-        <div class="key">${i + 1}</div>`
-        : `<div class="ico">${G.Icons.html('ban', 36)}</div>
-        <div class="txt"><div class="nm">No equiparlo</div><div class="ds">Sigues sin objeto: podrás llevar el próximo que encuentres.</div></div>
+      el.className = 'card' + (val ? ' evo' : '');
+      el.innerHTML = `<div class="ico">${icon === 'ban' ? G.Icons.html('ban', 36) : ico(icon)}</div>
+        <div class="txt"><div class="nm">${title}</div><div class="ds">${desc}</div></div>
         <div class="key">${i + 1}</div>`;
-      el.onclick = () => { if (guarded()) return; G.UI.hide('scr-item'); cb(id); };
+      el.onclick = () => { if (guarded()) return; G.UI.hide('scr-item'); cb(val); };
       box.appendChild(el);
     });
     G.UI.show('scr-item');
@@ -278,7 +284,8 @@ G.RunUI = (() => {
       ['Recarga', pl.cdMul < 0.995 ? '−' + pct(1 - pl.cdMul) : '0 %'],
       ['Regeneración', pl.regen.toFixed(1).replace('.', ',') + ' /s']
     ].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
-    const it = pl.item && G.Items.BY[pl.item];
+    // (FORK : tous les objets portés, et lequel est l'objet permanent de la boutique.)
+    const its = (pl.items || []).map(id => `${G.Icons.html(G.Items.icon(id), 18)} <b>${G.Items.BY[id].name}</b>${id === pl.permItem ? ' <span class="gold">(' + G.T('permanente') + ')</span>' : ''}: ${G.Items.BY[id].desc}`);
     const cards = Object.entries(pl.statsTaken || {}).map(([id, c]) => {
       const s = G.LevelUp.STATS.find(x => x.id === id);
       return s ? `<span class="chip">${G.Icons.html(s.icon, 12)} ${s.title} ×${c}</span>` : '';
@@ -287,7 +294,7 @@ G.RunUI = (() => {
       <table class="sum-moves"><tr><th></th><th></th><th class="num">Daño</th><th class="num">Por segundo</th></tr>${moves}</table>
       <h3>Tus estadísticas</h3><div class="sum-stats">${st}</div>
       <h3>Objeto y cartas</h3>
-      <p class="sub">${it ? G.Icons.html(pl.item, 18) + ' <b>' + it.name + '</b>: ' + it.desc : 'Sin objeto.'}</p>
+      <p class="sub">${its.length ? its.join('<br>') : 'Sin objeto.'}${(pl.itemCap || 1) > 1 ? ' <span class="gold">(' + (pl.items || []).length + '/' + pl.itemCap + ')</span>' : ''}</p>
       <div class="chips">${cards || '<span class="sub">Aún no has cogido cartas de mejora.</span>'}</div>
       <h3>Tus esferas</h3>${orbsSummary(pl)}`;
   }

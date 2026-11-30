@@ -21,8 +21,15 @@ G.Upgrades = (() => {
     // 20-10-2026: igual, para el segundo de Repertorio (save.pstart2, ver G.startMove2Of). Sin Repertorio no se compra.
     { id: 'start2', icon: 'cursor', name: 'Segundo movimiento inicial', unit: 'Eliges el segundo ataque con el que empiezas (necesita Repertorio)', max: 1, base: 400, grow: 1, needs: 'moves' },
     // FORK (30/11/2026), comme les autres : par Pokémon (save.pupg[dex]).
+    // `tab` : onglet de l'écran Mejoras ('items' Objetos, 'buddy' Compañero ; sinon le premier).
+    // `prices` : prix fixes de chaque niveau (sans PRICE_K), à la place de base/grow.
     // Bolsa de objetos : 5 000 pour un 2e objet à la fois, 15 000 pour un 3e (grow 3), × PRICE_K.
-    { id: 'items',  icon: 'bag', name: 'Bolsa de objetos', unit: '+1 objeto a la vez (2, luego 3)', max: 2, base: 5000, grow: 3 },
+    { id: 'items',  tab: 'items', icon: 'bag', name: 'Bolsa de objetos', unit: '+1 objeto a la vez (2, luego 3)', max: 2, base: 5000, grow: 3 },
+    // Objets de départ : le 1er est toujours là ; le 2e (500 000) et le 3e (1 000 000) s'achètent.
+    // On les choisit parmi les objets permanents de la Mochila (data/shop.js : startItemsOf).
+    { id: 'startItems', tab: 'items', icon: 'bag', name: 'Más objetos iniciales', unit: 'Un objeto inicial más (el 2.º, luego el 3.º)', max: 2, prices: [500000, 1000000], needs: 'items' },
+    // Petit compagnon (data/buddy.js) : 200 000 pour ce Pokémon ; on le choisit et l'améliore dans l'onglet.
+    { id: 'buddy',  tab: 'buddy', icon: 'ball2', name: 'Compañero', unit: 'Un Pokémon pequeño te sigue y dispara solo', max: 1, prices: [200000] },
     { id: 'revive', icon: 'berry', name: 'Segunda oportunidad', unit: 'Una vez por partida, al caer vuelves con la mitad de la vida', max: 1, base: 8000, grow: 1 },
     { id: 'dodge',  icon: 'shiny', name: 'Evasión', unit: '+2% de esquivar un golpe', max: 5, base: 200, grow: 1.5 },
     { id: 'steal',  icon: 'heart', name: 'Absorción', unit: '+0,5% del daño que haces, en vida', max: 5, base: 250, grow: 1.5 },
@@ -37,6 +44,7 @@ G.Upgrades = (() => {
 
   function cost(id, lvl) {
     const u = BY[id];
+    if (u.prices) return u.prices[Math.min(lvl, u.prices.length - 1)];   // (FORK : prix fixes)
     return Math.round(u.base * PRICE_K * Math.pow(u.grow, lvl) / 10) * 10;
   }
 
@@ -60,6 +68,8 @@ G.Upgrades = (() => {
       bans: L('ban'),
       // FORK : voir js/entities/player.js
       itemSlots: 1 + L('items'),
+      startItems: 1 + L('startItems'),
+      buddy: L('buddy'),
       revives: L('revive'),
       dodge: L('dodge') * 0.02,
       lifesteal: L('steal') * 0.005,

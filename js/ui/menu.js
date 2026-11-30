@@ -10,7 +10,7 @@ G.MenuUI = (() => {
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
-    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', rank: 'trophy', settings: 'gear', buddy: 'ball2' };   // (FORK : buddy)
+    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', rank: 'trophy', settings: 'gear' };
     document.querySelectorAll('#scr-menu [data-go]').forEach(b => {
       b.insertAdjacentHTML('afterbegin', `<span class="mi-ico">${G.Icons.html(ICON[b.dataset.go], 26)}</span>`);
       b.dataset.sfx = b.dataset.go === 'play' ? 'confirm' : 'click';
@@ -27,7 +27,6 @@ G.MenuUI = (() => {
         else if (go === 'friends') G.FriendsUI.open();
         else if (go === 'rank') G.RankingUI.open();
         else if (go === 'settings') G.SettingsUI.open();
-        else if (go === 'buddy') G.BuddyUI.open();             // FORK : petit compagnon
       };
     });
     document.querySelectorAll('[data-back]').forEach(b => { b.onclick = open; });
@@ -387,35 +386,14 @@ G.MenuUI = (() => {
         ? `<span class="move-icons">${taught.map(id => `<span title="${G.T(G.Moves.BY_ID[id].name, 'move')}">${G.Icons.html('move:' + id, 16)}</span>`).join('')}</span>`
         : `<small>${G.T('Aún no ha aprendido ninguna')}</small>`}
         ${btn('tm', 'tm', 'Enseñar MT', tmsHere.length)}</div>
-      ${permRow(dex)}
       <div id="mx-picker"></div>
     </div>`;
-  }
-
-  /** FORK : objet permanent (data/shop.js) : celui qu'il porte, le donner ou le reprendre. */
-  function permRow(dex) {
-    const cur = G.Shop.permOf(dex), owned = G.Shop.permOwned().filter(id => id !== cur);
-    if (!cur && !owned.length) return '';
-    const it = cur && G.Items.BY[cur];
-    return `<div class="mx-row"><span>${G.T('Objeto')}</span>${it
-      ? `<b>${G.Icons.html(G.Items.icon(cur), 14)} ${it.name}</b><small>${G.T('permanente')}</small>
-         <button class="btn small" data-perm-take>${G.T('Quitar')}</button>` : `<small>${G.T('Ninguno')}</small>`}
-      ${owned.length ? `<button class="btn small" data-extra="perm">${G.Icons.html('bag', 14)} <span>${G.T('Dar objeto')}</span> <small>×${owned.reduce((a, id) => a + G.Shop.count(id), 0)}</small></button>` : ''}</div>`;
   }
 
   function wireExtras(dex, box) {
     box.querySelectorAll('[data-extra]').forEach(b => {
       b.onclick = () => { extraOpen = extraOpen === b.dataset.extra ? '' : b.dataset.extra; G.Audio.sfx('select'); showDetail(dex); };
     });
-    // FORK : reprendre l'objet permanent (il revient dans la Mochila).
-    const tk = box.querySelector('[data-perm-take]');
-    if (tk) tk.onclick = () => {
-      const id = G.Shop.permOf(dex);
-      if (!G.Shop.takePerm(dex)) return;
-      extraOpen = ''; G.DB.commit(); G.Audio.sfx('select');
-      G.UI.toast(G.I18n.f('{x} vuelve a tu Mochila', G.Items.BY[id].name), 2400);
-      showDetail(dex);
-    };
     const host = box.querySelector('#mx-picker');
     if (!host || !extraOpen) return;
     const s = G.DB.save, mon = G.DEX_BY[dex];
@@ -438,13 +416,6 @@ G.MenuUI = (() => {
         G.Mons.setAbility(dex, +v);
         done(G.I18n.f('{x} ahora tiene la habilidad {x}', mon.name, G.Mons.abilityName(l[+v])));
       });
-    } else if (extraOpen === 'perm') {
-      // FORK : donner un objet permanent de la Mochila.
-      const list = G.Shop.permOwned().filter(id => id !== G.Shop.permOf(dex));
-      chips(list.map(id => ({ v: id, html: `${G.Icons.html(G.Items.icon(id), 16)} <b>${G.Items.BY[id].name}</b> <small>×${G.Shop.count(id)}</small>` })), '', id => {
-        if (!G.Shop.givePerm(dex, id)) return;
-        done(G.I18n.f('{x} llevará {x} en cada partida', mon.name, G.Items.BY[id].name));
-      });
     } else if (extraOpen === 'tm') {
       const list = G.Mons.learnable(dex).filter(id => G.Shop.tmCount(id) > 0);
       chips(list.map(id => ({ v: id, html: `${G.Icons.html('move:' + id, 16)} ${G.T(G.Moves.BY_ID[id].name, 'move')} <small>×${G.Shop.tmCount(id)}</small>` })), '', id => {
@@ -457,6 +428,7 @@ G.MenuUI = (() => {
   // ---------------- mejoras ----------------
 
   let upgDex = null, upgPartner = null;
+  let upgTab = 'stats';         // FORK : onglet de l'écran Mejoras ('stats' | 'items' | 'buddy')
 
   function openUpgrades() {
     G.UI.show('scr-upgrades', true);
@@ -484,7 +456,19 @@ G.MenuUI = (() => {
     $('upg-stage').style.setProperty('--stage-c', shiny ? '#9ae6ff' : G.U.TYPE_COLOR[mon.types[0]]);
     const box = $('upg-list');
     box.innerHTML = '';
-    for (const u of G.Upgrades.LIST) {
+    // FORK : onglets : Mejoras (les stats), Objetos (Bolsa et objets de départ), Compañero.
+    const TABS = [['stats', G.T('Mejoras')], ['items', G.T('Objetos')]].concat(G.FORK.features.buddy ? [['buddy', G.T('Compañero')]] : []);
+    if (!TABS.some(t => t[0] === upgTab)) upgTab = 'stats';
+    const tabs = $('upg-tabs');
+    tabs.innerHTML = '';
+    for (const [k, label] of TABS) {
+      const t = document.createElement('button');
+      t.className = 'gen-tab' + (k === upgTab ? ' on' : '');
+      t.innerHTML = `<b>${label}</b>`;
+      t.onclick = () => { upgTab = k; G.Audio.sfx('select'); renderUpgrades(); };
+      tabs.appendChild(t);
+    }
+    for (const u of G.Upgrades.LIST.filter(x => (x.tab || 'stats') === upgTab)) {
       const lvl = levels[u.id] || 0;
       const maxed = lvl >= u.max;
       const cost = maxed ? 0 : G.Upgrades.cost(u.id, lvl);
@@ -504,8 +488,8 @@ G.MenuUI = (() => {
           ${u.id === 'start' && lvl > 0 ? `<button class="btn small" data-start>Elegir: ${G.Moves.BY_ID[G.startMoveOf(upgDex)].name}</button>` : ''}
           ${u.id === 'start2' && lvl > 0 ? `<button class="btn small" data-start2>Elegir: ${pick2 ? G.Moves.BY_ID[pick2].name : G.T('Al azar')}</button>` : ''}
           <button class="btn small ${maxed ? '' : 'gold'}" data-buy data-sfx="none" ${maxed || locked || s.coins < cost ? 'disabled' : ''}
-            ${locked ? `title="${G.T('Primero compra Repertorio')}"` : ''}>
-          ${maxed ? 'Máx.' : locked ? G.T('Necesita Repertorio') : `<span class="coin"></span> ${cost}`}</button></div>`;
+            ${locked ? `title="${u.needs === 'moves' ? G.T('Primero compra Repertorio') : G.I18n.f('Necesita {x}', G.Upgrades.BY[u.needs].name)}"` : ''}>
+          ${maxed ? 'Máx.' : locked ? (u.needs === 'moves' ? G.T('Necesita Repertorio') : G.I18n.f('Necesita {x}', G.Upgrades.BY[u.needs].name)) : `<span class="coin"></span> ${cost.toLocaleString(G.I18n.locale)}`}</button></div>`;
       if (u.id === 'ban' && lvl > 0) el.querySelector('[data-ban]').onclick = () => { banOpen = !banOpen; renderUpgrades(); };
       if (u.id === 'start' && lvl > 0) el.querySelector('[data-start]').onclick = () => { startOpen = !startOpen; renderUpgrades(); };
       if (u.id === 'start2' && lvl > 0) el.querySelector('[data-start2]').onclick = () => { start2Open = !start2Open; renderUpgrades(); };
@@ -528,7 +512,57 @@ G.MenuUI = (() => {
       if (u.id === 'start' && lvl > 0 && startOpen) box.appendChild(startPicker());
       if (u.id === 'start2' && lvl > 0 && start2Open) box.appendChild(start2Picker());
     }
-    box.appendChild(bindPanel());
+    // FORK : ce qui va avec chaque onglet.
+    if (upgTab === 'stats') box.appendChild(bindPanel());
+    else if (upgTab === 'items') box.appendChild(startItemsPanel(levels));
+    else if (upgTab === 'buddy') {
+      if (levels.buddy) box.appendChild(G.BuddyUI.panel(upgDex, renderUpgrades));
+      else box.insertAdjacentHTML('beforeend', `<p class="sub" style="margin:8px 0">${G.T('Un Pokémon de tu colección, en pequeño, te sigue en cada partida y dispara solo al enemigo más cercano. No recibe golpes.')}</p>`);
+    }
+  }
+
+  // ---------------- FORK : objets de départ (Mejoras > Objetos) ----------------
+  // Jusqu'à 3 emplacements (le 1er toujours, puis mejora « Más objetos iniciales »), remplis avec
+  // les objets permanents de la Mochila (data/shop.js : setStart / clearStart).
+  let startOpen2 = -1;          // emplacement dont le choix est ouvert
+  function startItemsPanel(levels) {
+    const s = G.DB.save, slots = 1 + (levels.startItems || 0), cap = 1 + (levels.items || 0);
+    const cur = G.Shop.startItemsOf(upgDex), owned = G.Shop.permOwned();
+    const el = document.createElement('div');
+    el.className = 'panel bind-panel';
+    let h = `<b>${G.T('Objetos iniciales')}</b>
+      <p class="sub" style="margin:2px 0 8px">${G.T('Los lleva al empezar cada partida. Se eligen entre los objetos permanentes de tu Mochila (Tienda Kecleon). Sólo se ponen los que caben en su Bolsa de objetos.')}</p>`;
+    for (let i = 0; i < 3; i++) {
+      const id = cur[i], it = id && G.Items.BY[id], open = i < slots;
+      h += `<div class="mx-row"><span>${i + 1}.</span>`;
+      if (!open) h += `<small>${G.T('Bloqueado: Más objetos iniciales')}</small>`;
+      else {
+        h += it ? `<b>${G.Icons.html(G.Items.icon(id), 16)} ${it.name}</b>` : `<small>${G.T('Ninguno')}</small>`;
+        if (i >= cap) h += ` <small class="gold">${G.T('(no cabe en su Bolsa)')}</small>`;
+        if (owned.some(x => !cur.includes(x))) h += ` <button class="btn small" data-slot-pick="${i}">${G.T('Elegir')}</button>`;
+        if (it) h += ` <button class="btn small" data-slot-clear="${i}">${G.T('Quitar')}</button>`;
+      }
+      h += `</div>`;
+      if (open && startOpen2 === i) {
+        h += `<div class="ban-moves" style="margin:4px 0 8px">${owned.filter(x => !cur.includes(x)).map(x =>
+          `<button class="chip" data-slot-set="${i}" data-id="${x}">${G.Icons.html(G.Items.icon(x), 16)} ${G.Items.BY[x].name} <small>×${G.Shop.count(x)}</small></button>`).join('')}</div>`;
+      }
+    }
+    if (!owned.length && !cur.some(Boolean)) h += `<p class="note">${G.T('Aún no tienes objetos permanentes: cómpralos en la Tienda Kecleon.')}</p>`;
+    el.innerHTML = h;
+    el.querySelectorAll('[data-slot-pick]').forEach(b => { b.onclick = () => { const i = +b.dataset.slotPick; startOpen2 = startOpen2 === i ? -1 : i; G.Audio.sfx('select'); renderUpgrades(); }; });
+    el.querySelectorAll('[data-slot-clear]').forEach(b => {
+      b.onclick = () => { if (G.Shop.clearStart(upgDex, +b.dataset.slotClear)) { G.DB.commit(); G.Audio.sfx('select'); } startOpen2 = -1; renderUpgrades(); };
+    });
+    el.querySelectorAll('[data-slot-set]').forEach(b => {
+      b.onclick = () => {
+        if (!G.Shop.setStart(upgDex, +b.dataset.slotSet, b.dataset.id)) { G.Audio.sfx('error'); return; }
+        G.DB.commit(); G.Audio.sfx('buy'); startOpen2 = -1;
+        G.UI.toast(G.I18n.f('{x} llevará {x} en cada partida', G.DEX_BY[upgDex].name, G.Items.BY[b.dataset.id].name), 2400);
+        renderUpgrades();
+      };
+    });
+    return el;
   }
 
   // ---------------- atajos: hueco fijo para cada movimiento ----------------

@@ -30,31 +30,42 @@ G.Shop = (() => {
     tL:  { name: 'Ticket Legendario', icon: 'ticketL', price: 40000, desc: 'Muchas tiradas del gacha de golpe con un solo ticket.' }
   };
   const TICKET_ORDER = ['t1', 't10', 'tL'];
-  // FORK : objet permanent : n'importe quel objet. Acheté, un exemplaire va dans la Mochila
-  // (save.bag[id], dans la libreta comme le reste) ; on le DONNE ensuite au Pokémon de son
-  // choix depuis sa fiche (save.pitem[dex]), qui le porte au début de chaque partie (dans un de
-  // ses emplacements). Un exemplaire = un Pokémon : pour plusieurs, il en faut plusieurs.
-  // Le reprendre le remet dans la Mochila ('none' : plus d'objet, gardé pour la fusion).
+  // FORK : objets permanents : n'importe quel objet. Acheté, un exemplaire va dans la Mochila
+  // (save.bag[id], dans la libreta comme le reste). Dans Mejoras > Objetos, on le met dans un
+  // des OBJETS DE DÉPART d'un Pokémon (save.pitems[dex] : jusqu'à 3, selon sa mejora « Más
+  // objetos iniciales ») : il le porte au début de chaque partie, dans la limite de sa Bolsa de
+  // objetos. Un exemplaire = un emplacement : pour plusieurs, il en faut plusieurs.
+  // Le retirer le remet dans la Mochila ('none' : emplacement vide, gardé pour la fusion).
   const PERM_PRICE = 100000;
-  /** L'objet permanent d'un Pokémon (id) ou null. */
-  const permOf = dex => { const s = save(), p = s && s.pitem && s.pitem[dex]; return p && G.Items.BY[p[0]] ? p[0] : null; };
-  /** Donne un exemplaire de la Mochila à `dex` (l'ancien, s'il en avait un, revient dans la Mochila). */
-  function givePerm(dex, id) {
+  /** Ses objets de départ : [id | null, id | null, id | null]. */
+  function startItemsOf(dex) {
+    const s = save(), p = s && s.pitems && s.pitems[dex], l = p && Array.isArray(p[0]) ? p[0] : [];
+    return [0, 1, 2].map(i => (G.Items.BY[l[i]] ? l[i] : null));
+  }
+  /** Le premier (compatibilité). */
+  const permOf = dex => startItemsOf(dex).find(Boolean) || null;
+  function setStarts(dex, l) {
     const s = save();
-    if (!s || !G.Items.BY[id] || !G.DEX_BY[dex] || permOf(dex) === id || !take(id)) return false;
-    const old = permOf(dex);
-    if (old) s.bag[old] = Math.min(999, (s.bag[old] || 0) + 1);
-    s.pitem = s.pitem || {};
-    s.pitem[dex] = [id, Date.now()];
+    s.pitems = s.pitems || {};
+    s.pitems[dex] = [l.map(v => v || 'none'), Date.now()];
+  }
+  /** Met un exemplaire de la Mochila dans l'emplacement `slot` (l'ancien revient dans la Mochila). */
+  function setStart(dex, slot, id) {
+    const s = save(), l = startItemsOf(dex);
+    if (!s || !G.Items.BY[id] || !G.DEX_BY[dex] || slot < 0 || slot > 2 || l.includes(id) || !take(id)) return false;
+    if (l[slot]) s.bag[l[slot]] = Math.min(999, (s.bag[l[slot]] || 0) + 1);
+    l[slot] = id;
+    setStarts(dex, l);
     return true;
   }
-  /** Reprend l'objet permanent de `dex` (retour dans la Mochila). */
-  function takePerm(dex) {
-    const s = save(), old = permOf(dex);
+  /** Vide l'emplacement `slot` (l'objet revient dans la Mochila). */
+  function clearStart(dex, slot) {
+    const s = save(), l = startItemsOf(dex), old = l[slot];
     if (!old) return false;
     s.bag = s.bag || {};
     s.bag[old] = Math.min(999, (s.bag[old] || 0) + 1);
-    s.pitem[dex] = ['none', Date.now()];
+    l[slot] = null;
+    setStarts(dex, l);
     return true;
   }
   /** Objets permanents rangés dans la Mochila (pas encore donnés). */
@@ -145,5 +156,5 @@ G.Shop = (() => {
   }
 
   return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today,
-           TICKETS, TICKET_ORDER, PERM_PRICE, permOf, givePerm, takePerm, permOwned };
+           TICKETS, TICKET_ORDER, PERM_PRICE, permOf, startItemsOf, setStart, clearStart, permOwned };
 })();

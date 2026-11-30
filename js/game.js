@@ -139,10 +139,10 @@ G.Game = (() => {
     pl = new G.Player(mon, perks, !!save.partnerShiny && G.DB.ownsShiny(mon.dex));
     G.Orbs.reset();
     pl.setAbility(G.Mons.abilityOf(mon.dex).id);
-    // FORK : objet permanent de ce Pokémon (boutique, save.pitem), porté dès le début (pas en duel).
-    const pit = !duel && G.Shop.permOf(mon.dex);
-    if (pit && pl.addItem(pit)) pl.permItem = pit;
-    G.Buddy.reset(pl, duel);                   // FORK : petit compagnon (data/buddy.js)
+    // FORK : ses objets de départ (Mejoras > Objetos, save.pitems), autant qu'il en a débloqué
+    // (perks.startItems) et que sa Bolsa en porte ; pas en duel.
+    if (!duel) for (const id of G.Shop.startItemsOf(mon.dex).slice(0, perks.startItems)) if (id && pl.addItem(id)) pl.permItems.add(id);
+    G.Buddy.reset(pl, duel, mon.dex, perks);   // FORK : petit compagnon (data/buddy.js)
     banked = { t1: 0, t10: 0, tL: 0 };
     caught = [];
     // Atajos: movimientos con hueco fijo (save.pbind[dex] = [id del 1, id del 2, ...]),
@@ -547,7 +547,7 @@ G.Game = (() => {
       if (G.Coop.active) G.Coop.holdStart();
     }
     // cur : lo que llevas ahora (para la pantalla de elección).
-    const cur = { items: pl.items.slice(), free: pl.itemFree, perm: pl.permItem };
+    const cur = { items: pl.items.slice(), free: pl.itemFree, perm: [...pl.permItems] };
     openItem = { cur, next: id, take, get mine() { return mine; } };
     G.RunUI.showItemChoice(cur, id, take);
   }
@@ -1075,9 +1075,7 @@ G.Flow = {
   boot() {
     G.UI.initChrome();
     G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init();
-    G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();
-    G.BuddyUI.init();                          // FORK : petit compagnon
-    // Tu nombre arriba a la derecha abre tu perfil.
+    G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();    // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');
     G.Audio.music('village');     // suena tras el primer clic (lo exige el navegador)
     G.Game.init();

@@ -83,7 +83,7 @@ G.Player = class Player {
     // `item` (el primero) sigue existiendo para lo que sólo mira si llevas alguno.
     this.items = [];
     this.itemCap = perks.itemSlots || 1;
-    this.permItem = null;      // FORK : el objeto permanente de este Pokémon (tienda), si lo lleva
+    this.permItems = new Set(); // FORK : sus objetos iniciales (Mejoras > Objetos) que aún lleva
     this.sashT = -999;         // última vez que salvó la Banda Focus
     this.bellHeal = 0;         // curación pendiente del Cascabel Concha
     this.statsTaken = {};      // mejoras de stat cogidas (condición de evolución)
@@ -384,13 +384,13 @@ G.Player = class Player {
     G.Items.BY[old].off(this);
     this.items[i] = id;
     G.Items.BY[id].on(this);
-    if (this.permItem === old) this.permItem = null;
+    this.permItems.delete(old);
     return true;
   }
   /** Se quita todos (la Sentencia de Arceus los rompe). */
   clearItems() {
     for (const id of this.items) G.Items.BY[id].off(this);
-    this.items = []; this.permItem = null;
+    this.items = []; this.permItems.clear();
   }
   /** Como antes : null quita todo ; un objeto, en un hueco libre o en lugar del primero. */
   equip(id) {

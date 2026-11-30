@@ -1,14 +1,14 @@
 /* ============ buddy.js — le petit compagnon qui te suit (données) ============
  * FORK PokéSurvivor ISEN. Interrupteur : G.FORK.features.buddy. Code : js/entities/buddy.js ;
- * menu (le débloquer, le choisir, l'améliorer) : js/ui/buddy-ui.js.
+ * menu (Mejoras > Compañero : le choisir, l'améliorer) : js/ui/buddy-ui.js.
  *
- * Débloqué une fois pour le compte (`price`), le compagnon est un de tes Pokémon, en tout
- * petit, qui suit ton Pokémon pendant la partie et tire tout seul sur l'ennemi le plus proche
- * (un projectile de son premier type). Il ne prend pas de coups. Sauvegarde : save.buddy
- * { on, dex, upg: { id -> niveau } } (core/db.js). Pas en duel. En coop, seul toi le vois
- * (ses tirs, eux, touchent pour tout le monde, comme les tiens).
+ * Débloqué pour un Pokémon par sa mejora « Compañero » (js/data/upgrades.js, 200 000), le
+ * compagnon est un de tes Pokémon, en tout petit, qui suit ce Pokémon pendant la partie et
+ * tire tout seul sur l'ennemi le plus proche (un projectile de son premier type). Il ne prend
+ * pas de coups. Sauvegarde : save.pbuddy[dex] { dex, on, upg: { id -> niveau } } (core/db.js).
+ * Pas en duel. En coop, seul toi le vois (ses tirs, eux, touchent pour tout le monde).
  *
- *   price        Pokémonedas pour le débloquer
+ *   price        (plus utilisé : le prix est celui de la mejora « Compañero »)
  *   scale        × la taille d'un Pokémon joueur
  *   follow       dist : distance à laquelle il suit ; speed : × la vitesse de ton Pokémon
  *   atk          dmg : dégâts de base d'un tir, × l'Attaque de base de SON Pokémon et

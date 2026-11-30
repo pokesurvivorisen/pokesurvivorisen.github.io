@@ -174,7 +174,7 @@ G.RunUI = (() => {
          ['add', next, G.T('Equipar') + ' ' + nx.name, nx.desc]]
       : [[null, 'ban', G.T('Quedarme con lo que llevo'), cur.items.map(id => G.Items.BY[id].name).join(' · ')]]
           .concat(cur.items.map(id => [id, next, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
-            + (id === cur.perm ? ' ' + G.T('(sólo en esta partida)') : ''), nx.desc]));
+            + ((cur.perm || []).includes(id) ? ' ' + G.T('(sólo en esta partida)') : ''), nx.desc]));
     opts.forEach(([val, icon, title, desc], i) => {
       const el = document.createElement('div');
       el.className = 'card' + (val ? ' evo' : '');
@@ -285,7 +285,7 @@ G.RunUI = (() => {
       ['Regeneración', pl.regen.toFixed(1).replace('.', ',') + ' /s']
     ].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
     // (FORK : tous les objets portés, et lequel est l'objet permanent de la boutique.)
-    const its = (pl.items || []).map(id => `${G.Icons.html(G.Items.icon(id), 18)} <b>${G.Items.BY[id].name}</b>${id === pl.permItem ? ' <span class="gold">(' + G.T('permanente') + ')</span>' : ''}: ${G.Items.BY[id].desc}`);
+    const its = (pl.items || []).map(id => `${G.Icons.html(G.Items.icon(id), 18)} <b>${G.Items.BY[id].name}</b>${pl.permItems && pl.permItems.has(id) ? ' <span class="gold">(' + G.T('permanente') + ')</span>' : ''}: ${G.Items.BY[id].desc}`);
     const cards = Object.entries(pl.statsTaken || {}).map(([id, c]) => {
       const s = G.LevelUp.STATS.find(x => x.id === id);
       return s ? `<span class="chip">${G.Icons.html(s.icon, 12)} ${s.title} ×${c}</span>` : '';

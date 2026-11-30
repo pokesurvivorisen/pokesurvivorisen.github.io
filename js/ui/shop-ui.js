@@ -562,7 +562,7 @@ G.ShopUI = (() => {
     }
     // FORK : objets permanents : un exemplaire dans la Mochila, à donner depuis la fiche d'un Pokémon.
     h += `</div><h3 style="margin:14px 0 6px">${G.T('Objetos permanentes')}</h3>
-      <p class="sub" style="margin:0 0 8px">${G.T('Van a tu Mochila. Dáselo al Pokémon que quieras desde su ficha (colección): lo llevará al empezar cada partida. Uno por Pokémon: para varios, compra varios.')}</p><div class="upg">`;
+      <p class="sub" style="margin:0 0 8px">${G.T('Van a tu Mochila. Ponlos como objetos iniciales de un Pokémon en Mejoras > Objetos: los llevará al empezar cada partida. Uno por hueco: para varios, compra varios.')}</p><div class="upg">`;
     for (const it of G.Items.LIST) {
       h += row(G.Icons.html(G.Items.icon(it.id), 32), G.T(it.name) + mine(G.Shop.count(it.id)), G.T(it.desc), buyBtn('perm:' + it.id, G.Shop.PERM_PRICE));
     }
@@ -598,7 +598,7 @@ G.ShopUI = (() => {
     for (const id of perms) {
       const it = G.Items.BY[id];
       h += row(G.Icons.html(G.Items.icon(id), 32), G.T(it.name) + ` <small class="gold">· ${G.T('objeto permanente')}</small>`,
-        G.T('Dáselo a un Pokémon desde su ficha (colección).'), `<b class="gold">×${G.Shop.count(id)}</b>`);
+        G.T('Ponlo como objeto inicial de un Pokémon en Mejoras > Objetos.'), `<b class="gold">×${G.Shop.count(id)}</b>`);
     }
     for (const id of tms) {
       // Cuántos de tus Pokémon la pueden aprender.

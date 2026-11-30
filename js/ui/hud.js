@@ -393,13 +393,13 @@ G.HUD = (() => {
       ctx.fill();
       ctx.lineWidth = id ? 2 : 1;
       // (L'objet permanent de la boutique : bord vert.)
-      ctx.strokeStyle = id ? (id === pl.permItem ? '#5fe08a' : '#ffd23f') : 'rgba(140,170,210,.18)';
+      ctx.strokeStyle = id ? (pl.permItems && pl.permItems.has(id) ? '#5fe08a' : '#ffd23f') : 'rgba(140,170,210,.18)';
       ctx.stroke();
       if (id) {
         G.Icons.draw(ctx, G.Items.icon(id), ix + (S - 36) / 2, iy + (S - 36) / 2, 36);
         ctx.font = F(700, 9);
         ctx.textAlign = 'center';
-        ctx.fillStyle = id === pl.permItem ? '#5fe08a' : '#ffd23f';
+        ctx.fillStyle = pl.permItems && pl.permItems.has(id) ? '#5fe08a' : '#ffd23f';
         ctx.fillText(G.Items.BY[id].name, ix + S / 2, iy - 6 - (iy === sy ? (k % 2) * 11 : 0));
       }
     }

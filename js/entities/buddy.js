@@ -1,7 +1,8 @@
 /* ============ buddy.js — le petit compagnon qui te suit (en partie) ============
  * FORK PokéSurvivor ISEN. Valeurs : js/data/buddy.js (G.BUDDY). Menu : js/ui/buddy-ui.js.
  *
- * Un seul compagnon, le tien, géré sur ton écran : il suit ton Pokémon à distance
+ * Chaque Pokémon a le sien (mejora « Compañero », réglé dans Mejoras > Compañero :
+ * save.pbuddy[dex]). Un seul en partie, le tien, géré sur ton écran : il suit ton Pokémon à distance
  * (`follow.dist`), le rejoint d'un coup s'il est trop loin (faille, Sentence d'Arceus...) et
  * tire tout seul sur l'ennemi le plus proche à portée. Ses tirs sont des projectiles comme les
  * tiens (owner = ton Pokémon) : ils passent par combat.js (types, coop, ce que tu infliges).
@@ -10,25 +11,30 @@
 G.Buddy = (() => {
   let b = null;
 
-  /** Niveaux achetés de ses améliorations (save.buddy.upg). */
-  const lv = id => { const s = G.DB.save, u = s && s.buddy && s.buddy.upg; return Math.max(0, Math.floor((u && +u[id]) || 0)); };
+  /** Le compagnon du Pokémon `main` (save.pbuddy[main]) : { dex, on, upg } ou null. */
+  const cfgOf = main => { const s = G.DB.save; return (s && s.pbuddy && s.pbuddy[main]) || null; };
+  /** Niveau acheté d'une de ses améliorations, pour le compagnon du Pokémon `main`. */
+  const lv = (id, main) => { const c = cfgOf(main); return Math.max(0, Math.floor((c && c.upg && +c.upg[id]) || 0)); };
 
-  /** Début de partie : le compagnon choisi (s'il est débloqué et activé), sauf en duel. */
-  function reset(pl, duel) {
+  /**
+   * Début de partie : le compagnon de ton Pokémon (`main`), s'il l'a débloqué (mejora
+   * « Compañero », perks.buddy) et activé ; pas en duel.
+   */
+  function reset(pl, duel, main, perks) {
     b = null;
-    const s = G.DB.save, B = G.BUDDY, bd = s && s.buddy;
-    if (!G.FORK.features.buddy || !B || duel || !pl || !bd || !bd.unlocked || !bd.on) return;
-    const mon = G.DEX_BY[bd.dex];
-    if (!mon || !s.owned[bd.dex] || !G.SPRITE_META[bd.dex]) return;
+    const s = G.DB.save, B = G.BUDDY, c = cfgOf(main);
+    if (!G.FORK.features.buddy || !B || duel || !pl || !perks || !perks.buddy || !c || !c.on) return;
+    const mon = G.DEX_BY[c.dex];
+    if (!mon || !s.owned[c.dex] || !G.SPRITE_META[c.dex]) return;
     const type = mon.types[0], move = G.Moves.BY_ID[G.Moves.startFor(mon)];
     b = {
       dex: mon.dex, mon, type, cat: (move && move.cat) || 'special',
       x: pl.x - B.follow.dist, y: pl.y + 8, cd: 1.5,
       anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, false),
-      dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow') * 0.2),
-      every: B.atk.cd * Math.max(0.3, 1 - lv('rate') * 0.06),
-      range: B.atk.range * (1 + lv('range') * 0.12),
-      shots: 1 + lv('multi')
+      dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow', main) * 0.2),
+      every: B.atk.cd * Math.max(0.3, 1 - lv('rate', main) * 0.06),
+      range: B.atk.range * (1 + lv('range', main) * 0.12),
+      shots: 1 + lv('multi', main)
     };
   }
 
@@ -80,5 +86,5 @@ G.Buddy = (() => {
     return { y: b.y, draw(ctx) { b.anim.draw(ctx, b.x, b.y, {}); } };
   }
 
-  return { reset, update, drawable, lv, get active() { return !!b; } };
+  return { reset, update, drawable, lv, cfgOf, get active() { return !!b; } };
 })();

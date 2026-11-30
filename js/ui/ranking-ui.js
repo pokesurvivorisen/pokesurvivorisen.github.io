@@ -1,7 +1,7 @@
 /* ============ ranking-ui.js — pantalla del ranking ============
  * Pestañas Solo / Grupo, periodo (diario ... histórico), todos o sólo amigos,
  * filtro por Pokémon (sólo en el histórico) y tu puesto abajo aunque no salgas
- * en el top. Lo leído se guarda 2 h (ver ranking.js).
+ * en el top. Lo leído se guarda un rato (ver ranking.js ; FORK : rankingCacheMin).
  * Dos mitades (23-10-2026): a la izquierda el daño a Arceus y a la derecha el
  * tiempo aguantado. Salen de la misma lectura (el mismo resumen).
  */
@@ -9,6 +9,8 @@ G.RankingUI = (() => {
   const $ = G.UI.$;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let mode = 's', period = 'w', scope = 'all', dex = null;
+  // FORK : classement de quelle difficulté (null = celle choisie dans le menu, à l'ouverture).
+  let diff = null;
   let token = 0;
 
   function init() {
@@ -38,6 +40,10 @@ G.RankingUI = (() => {
     G.UI.show('scr-rank', true);
     if (!G.Social.started) G.Social.start();
     $('rk-mod').classList.toggle('hidden', !G.Ranking.isAdmin());
+    if (!diff) diff = G.Diff.selected();
+    // FORK : ce qui compte pour le classement (avant, une partie trop courte disparaissait sans un mot).
+    $('rk-rules').textContent = G.I18n.f('Sólo cuentan las partidas de {x} min o más ({x} min en el filtro por Pokémon). Cada dificultad tiene su ranking.',
+      G.Ranking.MIN_T / 60, G.Ranking.MIN_T_MON / 60);
     tabs();
     load();
   }
@@ -60,6 +66,14 @@ G.RankingUI = (() => {
       if (k !== 'a' && dex) { dex = null; $('rk-poke').value = ''; $('rk-clear').classList.add('hidden'); }
     }, 'chip');
     mk($('rk-scope'), [['all', 'Todos'], ['friends', 'Sólo amigos']], scope, k => { scope = k; }, 'chip');
+    // FORK : une puce par difficulté, à sa couleur ; cachée s'il n'y a qu'un classement.
+    const dbox = $('rk-diff');
+    dbox.classList.toggle('hidden', !!G.DIFFICULTY.rankedOnly);
+    if (G.DIFFICULTY.rankedOnly) diff = G.DIFFICULTY.rankedOnly;
+    else {
+      mk(dbox, G.DIFFICULTY.levels.map(l => [l.id, esc(G.Diff.nameOf(l))]), diff, k => { diff = k; }, 'chip');
+      [...dbox.children].forEach((b, i) => b.style.setProperty('--dc', G.DIFFICULTY.levels[i].color));
+    }
   }
 
   const fmt = t => t >= 3600 ? Math.floor(t / 3600) + ':' + G.U.mmss(t % 3600).padStart(5, '0') : G.U.mmss(t);
@@ -72,9 +86,9 @@ G.RankingUI = (() => {
     let rows = [], me = null, dmg = { rows: [], me: null };
     try {
       [rows, me, dmg] = await Promise.all([
-        G.Ranking.top(mode, period, dex, scope === 'friends'),
-        G.Social.me ? G.Ranking.myRank(mode, period, dex) : Promise.resolve(null),
-        dex ? Promise.resolve(dmg) : G.Ranking.topDmg(mode, period, scope === 'friends')
+        G.Ranking.top(mode, period, dex, scope === 'friends', diff),
+        G.Social.me ? G.Ranking.myRank(mode, period, dex, diff) : Promise.resolve(null),
+        dex ? Promise.resolve(dmg) : G.Ranking.topDmg(mode, period, scope === 'friends', diff)
       ]);
     } catch (e) {
       if (my !== token) return;
@@ -87,13 +101,13 @@ G.RankingUI = (() => {
       list.innerHTML = '<p class="sub">Todavía no hay marcas aquí. ¡Sé el primero!</p>';
     }
     const uid = G.Social.uid;
-    const b = G.Ranking.board(mode, period, dex), done = G.Ranking.reported();
+    const b = G.Ranking.board(mode, period, dex, diff), done = G.Ranking.reported();
     rows.forEach((r, i) => list.appendChild(rowEl(r, i + 1, r.uids.includes(uid), b, done)));
 
     // Daño a Arceus (no hay por Pokémon).
     if (dex) dlist.innerHTML = '<p class="sub">El daño a Arceus no tiene ranking por Pokémon.</p>';
     else if (!dmg.rows.length) dlist.innerHTML = '<p class="sub">Todavía nadie le ha hecho daño a Arceus aquí. ¡Llega al minuto 30 y pégale!</p>';
-    const db = G.Ranking.board(mode, period);
+    const db = G.Ranking.board(mode, period, null, diff);
     dmg.rows.forEach((r, i) => dlist.appendChild(rowEl(r, i + 1, r.uids.includes(uid), db, done, true)));
     const dme = $('rk-dme');
     dme.setAttribute('translate', 'no');

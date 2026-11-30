@@ -1256,6 +1256,9 @@ G.I18n.add({
   "¿Estáis en la misma red (escuela, casa) y no conecta? Permite el micrófono en los dos ordenadores: así se encuentran. Se apaga al momento y no se graba nada.": "On the same network (school, home) and it won't connect? Allow the microphone on both computers so they can find each other. It turns off right away and nothing is recorded.",
   "Red local activada: conectando…": "Local network on: connecting…",
   "Sin permiso para el micrófono: no se puede activar la red local.": "No microphone permission: the local network can't be turned on.",
+  // FORK : classement par difficulté, durée minimale (js/net/ranking.js, js/ui/ranking-ui.js)
+  "Sólo cuentan las partidas de {x} min o más ({x} min en el filtro por Pokémon). Cada dificultad tiene su ranking.": "Only runs of {x} min or more count ({x} min for the Pokémon filter). Each difficulty has its own ranking.",
+  "Partida de menos de {x} min: no cuenta para el ranking.": "Run shorter than {x} min: it doesn't count for the ranking.",
   // FORK : décors des biomes (js/data/biomes.js : decor, cover)
   "Más decorado en todo el mapa según el bioma: flores, setas, hojas, conchas, estrellas de mar, huesos, nenúfares, juncos, escombros y cristales en el suelo, y arbustos, tocones, estalagmitas, pinchos de obsidiana o de hielo, barcas varadas, farolas, cajas y estatuas Unown, algunos para cubrirse.": "More scenery across the map depending on the biome: flowers, mushrooms, leaves, shells, starfish, bones, lily pads, reeds, rubble and crystals on the ground, plus bushes, stumps, stalagmites, obsidian or ice spikes, stranded boats, street lamps, crates and Unown statues, some of which give cover."
 });

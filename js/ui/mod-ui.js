@@ -53,8 +53,11 @@ G.ModUI = (() => {
 
   /** "s_w2026-42" -> "Solo · Semana" */
   function boardName(b) {
-    const [m, p] = b.split('_');
-    const mode = m === 'g' ? 'Grupo' : 'Solo';
+    let [m, p, p2] = b.split('_');
+    // FORK : "s_hard_w2026-42" = classement d'une autre difficulté (js/net/ranking.js : diffTag).
+    const lv = G.DIFFICULTY.levels.find(l => l.id === p);
+    if (lv) p = p2;
+    const mode = (m === 'g' ? 'Grupo' : 'Solo') + (lv ? ' · ' + G.Diff.nameOf(lv) : '');
     const per = p.startsWith('d') ? 'Hoy' : p.startsWith('w') ? 'Semana' : p.startsWith('m') ? 'Mes' : 'Histórico';
     const dex = (b.match(/_p(\d+)$/) || [])[1];
     return mode + ' · ' + per + (dex && G.DEX_BY[dex] ? ' · sólo ' + G.DEX_BY[dex].name : '');

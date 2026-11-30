@@ -8,8 +8,12 @@
 G.CHANGELOG = [
   { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
     ['Sala: si no conecta con un amigo de la misma red (escuela, casa), aparece el botón «Red local: permitir el micrófono». Permitidlo en los dos ordenadores y se encuentran; el micrófono se apaga al momento y no se graba nada.',
-     'Room: if you can\'t connect with a friend on the same network (school, home), a "Local network: allow the microphone" button appears. Allow it on both computers and they find each other; the microphone turns off right away and nothing is recorded.']
+     'Room: if you can\'t connect with a friend on the same network (school, home), a "Local network: allow the microphone" button appears. Allow it on both computers and they find each other; the microphone turns off right away and nothing is recorded.'],
+    ['Ranking por dificultad: Difícil, Pesadilla e Infierno tienen ahora su propio ranking (antes sólo contaba Normal), con una pestaña para cada una. El ranking también dice que sólo cuentan las partidas de 2 minutos o más, y lo avisa al acabar una partida más corta.',
+     'Ranking by difficulty: Hard, Nightmare and Hell now have their own ranking (before, only Normal counted), with a tab for each. The ranking also says that only runs of 2 minutes or more count, and tells you when a shorter run ends.']
   ], chg: [
+    ['El ranking se actualiza a los pocos minutos (antes podía tardar hasta 2 horas en enseñar las marcas nuevas de tus amigos).',
+     'The ranking updates within a few minutes (before, your friends\' new records could take up to 2 hours to show up).'],
     ['Los Pokémon salvajes tienen menos vida al principio de la partida (un 40 % menos al empezar); la diferencia se va reduciendo hasta el minuto 8. Los jefes y los legendarios no cambian.',
      'Wild Pokémon have less HP early in a run (40% less at the start); the gap shrinks until minute 8. Bosses and legendaries are unchanged.']
   ], fix: [

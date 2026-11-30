@@ -280,6 +280,8 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
   text-shadow: 1px 1px 0 var(--shadow);
 }
 .chip.on { border-color: var(--gold); color: var(--gold); }
+/* FORK : puces des difficultés du classement, à la couleur de chacune (js/ui/ranking-ui.js). */
+#rk-diff .chip.on { border-color: var(--dc); color: var(--dc); }
 
 /* ---------- menú principal ---------- */
 #scr-menu { justify-content: space-between; align-items: stretch; padding: 0; }

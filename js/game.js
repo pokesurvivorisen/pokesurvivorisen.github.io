@@ -392,7 +392,13 @@ G.Game = (() => {
     // Ranking: en solitario cada uno lo suyo; en grupo lo sube el anfitrión.
     const mark = { t: Math.floor(time), lv: pl.level, kills: pl.kills, dmg: judge ? judge.dmg : 0 };   // dmg: a Arceus
     // Si la partida se ha tocado (ver clean()), no sube al ranking (sin avisar); lo demás, sí.
-    const ok = clean() && G.Diff.current.id === G.DIFFICULTY.rankedOnly;   // FORK : classement en Normal seulement
+    // FORK : un classement par difficulté (diff), ou une seule si rankedOnly (js/data/difficulty.js).
+    const only = G.DIFFICULTY.rankedOnly, diff = G.Diff.current.id;
+    const ok = clean() && (!only || diff === only);
+    mark.diff = diff;
+    // FORK : partie trop courte pour le classement : on le dit (avant, rien ne s'affichait).
+    if (ok && G.DB.online && G.Social.me && mark.t < G.Ranking.MIN_T)
+      G.UI.toast(G.I18n.f('Partida de menos de {x} min: no cuenta para el ranking.', G.Ranking.MIN_T / 60), 3400);
     const sent = ok && !coop ? G.Ranking.submitSolo(Object.assign(mark, { dex: pl.dex, shiny: pl.shiny }))
                : ok && wasHost ? G.Ranking.submitGroup(Object.assign(mark, { members: team })) : null;
     if (sent) sent.then(b => { if (b && b.some(p => p !== 'a')) G.DB.commit(true); }).catch(() => {});

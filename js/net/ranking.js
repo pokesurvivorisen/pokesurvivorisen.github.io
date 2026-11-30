@@ -62,7 +62,8 @@ G.Ranking = (() => {
   const MIN_T_MON = 300;
   // Caché de lo leído: 2 h (era 30 min hasta el 20-10-2026). Tu marca nueva se
   // ve al momento igual (al subirla se guarda en la caché lo que se escribió).
-  const TTL = 2 * 3600 * 1000;
+  // FORK : réglable dans js/data/fork-config.js (rankingCacheMin) ; 2 h si absent.
+  const TTL = (G.FORK && G.FORK.rankingCacheMin != null ? G.FORK.rankingCacheMin * 60 : 2 * 3600) * 1000;
 
   const fbx = () => G.DB.online ? G.DB.fb : null;
 
@@ -103,9 +104,18 @@ G.Ranking = (() => {
     return Object.assign({}, p, { d: p.d + GEN, w: p.w + GEN, m: p.m + GEN, y: p.y + GEN });
   }
 
+  /*
+   * FORK : un classement par difficulté (js/data/difficulty.js). La première (Normal)
+   * garde les noms de tables d'origine, sans rien perdre ; les autres ont leur nom
+   * devant : s_hard_w2026-48a, g_hell_all4… (les règles ne regardent que s_ / g_).
+   */
+  const DIFF0 = G.DIFFICULTY.levels[0].id;
+  const diffTag = diff => (!diff || diff === DIFF0 ? '' : diff + '_');
+  const DIFF_TAGS = G.DIFFICULTY.levels.map(l => diffTag(l.id));
+
   /** El filtro por Pokémon sólo existe en el histórico. */
-  function board(mode, period, dex) {
-    return mode + '_' + boardIds()[period] + (dex && period === 'a' ? '_p' + dex : '');
+  function board(mode, period, dex, diff) {
+    return mode + '_' + diffTag(diff) + boardIds()[period] + (dex && period === 'a' ? '_p' + dex : '');
   }
 
   const col = b => fbx().fs.collection('lb').doc(b).collection('e');
@@ -353,10 +363,10 @@ G.Ranking = (() => {
     const fb = fbx();
     if (!fb || !G.Social.me || r.t < MIN_T) return [];
     flushDeferred();
-    const ids = boardIds();
+    const ids = boardIds(), dt = diffTag(r.diff);
     const entry = { t: r.t, uids: [fb.uid], names: [G.Social.me.name], dex: [r.dex], shiny: [!!r.shiny], lv: r.lv, kills: r.kills, dmg: Math.max(0, Math.floor(r.dmg || 0)) };
-    const boards = PERIODS.map(([p]) => ['s_' + ids[p], p]);
-    if (r.t >= MIN_T_MON) boards.push(['s_' + ALL + '_p' + r.dex, 'p']);
+    const boards = PERIODS.map(([p]) => ['s_' + dt + ids[p], p]);
+    if (r.t >= MIN_T_MON) boards.push(['s_' + dt + ALL + '_p' + r.dex, 'p']);
     const better = await store(boards, fb.uid, entry);
     announce(better);
     return better;
@@ -371,9 +381,9 @@ G.Ranking = (() => {
     const id = ms.map(m => m.uid).join('_');
     const entry = { t: r.t, uids: ms.map(m => m.uid), names: ms.map(m => m.name), dex: ms.map(m => m.dex),
                     shiny: ms.map(m => !!m.shiny), lv: r.lv, kills: r.kills, dmg: Math.max(0, Math.floor(r.dmg || 0)) };
-    const ids = boardIds();
-    const boards = PERIODS.map(([p]) => ['g_' + ids[p], p]);
-    if (r.t >= MIN_T_MON) for (const d of new Set(entry.dex)) boards.push(['g_' + ALL + '_p' + d, 'p']);
+    const ids = boardIds(), dt = diffTag(r.diff);
+    const boards = PERIODS.map(([p]) => ['g_' + dt + ids[p], p]);
+    if (r.t >= MIN_T_MON) for (const d of new Set(entry.dex)) boards.push(['g_' + dt + ALL + '_p' + d, 'p']);
     const better = await store(boards, id, entry);
     announce(better);
     return better;
@@ -410,10 +420,10 @@ G.Ranking = (() => {
    * Daño a Arceus: el top 50 de una tabla (de la misma lectura que el de
    * tiempo) y tu puesto en él. No hay por Pokémon. → { rows, me: { pos, d } | { out } | null }
    */
-  async function topDmg(mode, period, friendsOnly) {
+  async function topDmg(mode, period, friendsOnly, diff) {
     const fb = fbx();
     if (!fb) return { rows: [], me: null };
-    let rows = sortedD((await sumOf(board(mode, period))).dtop);
+    let rows = sortedD((await sumOf(board(mode, period, null, diff))).dtop);
     const i = rows.findIndex(r => r.uids.includes(fb.uid));
     const me = !G.Social.me ? null : i >= 0 ? { pos: i + 1, d: rows[i].d } : { out: true };
     if (friendsOnly) { const circle = await circleOf(fb); rows = rows.filter(r => r.uids.some(u => circle.includes(u))); }
@@ -424,10 +434,10 @@ G.Ranking = (() => {
    * Mejores marcas de una tabla.
    * @param friendsOnly  sólo tú y tus amigos
    */
-  async function top(mode, period, dex, friendsOnly) {
+  async function top(mode, period, dex, friendsOnly, diff) {
     const fb = fbx();
     if (!fb) return [];
-    const b = board(mode, period, dex);
+    const b = board(mode, period, dex, diff);
     const rows = sorted(await summary(b));
     if (!friendsOnly) return rows.slice(0, TOP);
     const circle = await circleOf(fb);
@@ -454,10 +464,10 @@ G.Ranking = (() => {
   }
 
   /** Tu puesto en la tabla (aunque no salgas en el top). → { pos, t, row } | null */
-  async function myRank(mode, period, dex) {
+  async function myRank(mode, period, dex, diff) {
     const fb = fbx();
     if (!fb) return null;
-    const b = board(mode, period, dex);
+    const b = board(mode, period, dex, diff);
     // ¿Estás en el top 50? Entonces el puesto sale del resumen, sin gastar nada.
     const rows = sorted(await summary(b));
     const i = rows.findIndex(r => r.uids.includes(fb.uid));
@@ -520,7 +530,7 @@ G.Ranking = (() => {
     if (!fb) return;
     const ids = boardIds();
     const boards = new Set();
-    for (const m of ['s', 'g']) for (const [p] of PERIODS) boards.add(m + '_' + ids[p]);
+    for (const m of ['s', 'g']) for (const dt of DIFF_TAGS) for (const [p] of PERIODS) boards.add(m + '_' + dt + ids[p]);
     for (const k of Object.keys(bests())) boards.add(k.split(':')[0]);
     // Una fila por escritura (las reglas sólo dejan quitar una cada vez): se
     // repite mientras quede alguna tuya (de tiempo o de daño).
@@ -607,8 +617,9 @@ G.Ranking = (() => {
   /** Admin: quita la marca de un jugador o equipo de todas las tablas de ahora (y de `also`). */
   async function removeEverywhere(e, mode, dexes = [], also = null) {
     const ids = boardIds();
-    const boards = new Set(PERIODS.map(([p]) => mode + '_' + ids[p]));
-    for (const d of dexes) boards.add(mode + '_' + ALL + '_p' + d);
+    const boards = new Set();
+    for (const dt of DIFF_TAGS) for (const [p] of PERIODS) boards.add(mode + '_' + dt + ids[p]);
+    for (const dt of DIFF_TAGS) for (const d of dexes) boards.add(mode + '_' + dt + ALL + '_p' + d);
     if (also) boards.add(also);
     await Promise.all([...boards].map(b => removeEntry(b, e)));
   }
@@ -641,7 +652,7 @@ G.Ranking = (() => {
       mem.delete('S:' + d.id); try { localStorage.removeItem('ps.rk.c.S:' + d.id); } catch (e) { /* nada */ }
     }
     // Las marcas del histórico que no están en el top 50 (sirven para el puesto exacto).
-    for (const b of ['s_' + ALL, 'g_' + ALL]) {
+    for (const b of DIFF_TAGS.flatMap(dt => ['s_' + dt + ALL, 'g_' + dt + ALL])) {
       const q = await col(b).where('t', '>', maxT).get();
       await Promise.all(q.docs.map(e => e.ref.delete().catch(() => {})));
       rows += q.size;
@@ -660,6 +671,6 @@ G.Ranking = (() => {
       t1: (v.tickets || {}).t1 || 0, t10: (v.tickets || {}).t10 || 0, owned: Object.keys(v.owned || {}).length }; });
   }
 
-  return { PERIODS, periodIds, board, runStarted, submitSolo, submitGroup, top, topDmg, myRank, removeMine,
+  return { PERIODS, MIN_T, MIN_T_MON, periodIds, board, runStarted, submitSolo, submitGroup, top, topDmg, myRank, removeMine,
            report, reported, isAdmin, reports, entryInfo, removeEntry, purgeAbove, removeEverywhere, setMarked, dismiss, markedAccounts };
 })();

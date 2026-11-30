@@ -41,6 +41,11 @@ G.FORK = {
   // Serveurs STUN/TURN en plus de ceux de Google, si le réseau (école...) bloque la connexion
   // directe entre joueurs. Ex. : [{ urls: 'turn:…:443', username: '…', credential: '…' }]
   iceServers: [],
+  // Classement : minutes pendant lesquelles le navigateur garde ce qu'il a lu avant de relire
+  // Firestore. Le jeu d'origine : 120 (fait pour des milliers de joueurs), mais alors une
+  // marque toute neuve d'un ami restait invisible jusqu'à 2 h. Ici, peu de joueurs : une
+  // lecture par onglet du classement ouvert, largement dans le plan gratuit.
+  rankingCacheMin: 2,
   // UID Firebase des modérateurs du classement (le tien), à mettre aussi dans firestore.rules.
   admins: [],
   // Bouton YouTube : retiré (comme les liens Discord et forum du site d'origine).

@@ -339,7 +339,7 @@ G.World = (() => {
     pillar:   { solid: true,  hp: Infinity, r: 12 },
     crystal:  { solid: true,  hp: Infinity, r: 13 },
     // FORK : décors hauts des biomes (data/biomes.js : cover). Le buisson ne bloque pas ; la caisse se casse.
-    bush:       { solid: false, hp: Infinity, r: 12 },
+    bush:       { solid: false, hp: 14, r: 12 },      // (FORK, 30/11/2026 : se coupe, et peut donner une baie)
     stump:      { solid: true,  hp: Infinity, r: 11 },
     stalagmite: { solid: true,  hp: Infinity, r: 10 },
     obsidian:   { solid: true,  hp: Infinity, r: 10 },
@@ -545,7 +545,16 @@ G.World = (() => {
       c.propAt.delete(p.tx + ',' + p.ty);
     }
     const B = G.Tiles.BIOMES[override != null ? override : p.bi || 0];
-    G.Audio.sfx(p.type === 'grass' ? 'grass' : p.type === 'chest' ? 'chest' : 'break');
+    G.Audio.sfx(p.type === 'grass' || p.type === 'bush' ? 'grass' : p.type === 'chest' ? 'chest' : 'break');
+    // FORK : butin en plus des décors (data/landmarks.js : loot ; interrupteur mapPlus.loot).
+    const XL = (G.FORK.features.mapPlus || {}).loot && G.MAP_PLUS && G.MAP_PLUS.loot[p.type];
+    if (XL) {
+      if (XL.heal && Math.random() < XL.heal) G.Pickups.drop('heal', p.x - 6, p.y);
+      if (XL.coin && Math.random() < XL.coin) G.Pickups.drop('coin', p.x + 6, p.y, 2);
+      if (XL.sphere && Math.random() < XL.sphere) G.Pickups.drop('sphere', p.x, p.y - 10, G.Orbs.roll());
+      if (XL.item && Math.random() < XL.item) G.Pickups.drop('item', p.x, p.y - 12, G.Items.roll());
+    }
+    if (p.type === 'bush') { G.FX.burst(p.x, p.y - 8, B.grass ? B.grass[1] : '#5a9a40', 10, 90); return; }
     if (p.type === 'grass') {
       G.FX.burst(p.x, p.y - 6, B.grass[1], 6, 70);
       const r = Math.random();
@@ -825,6 +834,12 @@ G.World = (() => {
       }
       return null;
     },
-    get seed() { return seed; }
+    get seed() { return seed; },
+    // FORK : régions, pour les repères de la carte (systems/landmarks.js).
+    /** Région (cellule) d'un point du monde : { gx, gy, bi }. */
+    cellAt(x, y) { const c = regionAt(tileOf(x), tileOf(y)).cell; return { gx: c[0], gy: c[1], bi: cellBiome(c[0], c[1]) }; },
+    /** Centre (px) d'une région. */
+    cellCenter(gx, gy) { const [px, py] = cellPoint(gx, gy); return [px * TS, py * TS]; },
+    cellBiome(gx, gy) { return cellBiome(gx, gy); }
   };
 })();

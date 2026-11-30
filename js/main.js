@@ -6,7 +6,8 @@
                 'World', 'FX', 'Projectiles', 'EnemyMgr', 'Pickups', 'Player', 'Combat', 'Spawner', 'LevelUp', 'Gacha',
                 'Rift', 'Weather', 'Progress', 'Hazards', 'EventEngine', 'Social', 'NetCodec', 'Net', 'Coop', 'Ranking', 'Icons', 'UI', 'HUD',
                 'MenuUI', 'RunUI', 'SettingsUI', 'Funding', 'SupportUI', 'Game', 'Flow',
-                'Buddy', 'BuddyUI'];   // FORK : petit compagnon (game.js les appelle toujours)
+                'Buddy', 'BuddyUI',    // FORK : petit compagnon (game.js les appelle toujours)
+                'Landmarks'];          // FORK : repères de la carte (game.js, minimap)
   function broken() {
     // (En la versión publicada G no está en window: va encerrado, ver tools/build.js.)
     const miss = NEED.filter(k => typeof G !== 'object' || !G[k]);

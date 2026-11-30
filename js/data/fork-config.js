@@ -113,6 +113,20 @@ G.FORK = {
     firstItemChoice: true,
     // Petit compagnon qui te suit et tire (à débloquer dans le menu « Compañero ») :
     // valeurs dans js/data/buddy.js ; false = pas de compagnon ni d'entrée dans le menu.
-    buddy: true
+    buddy: true,
+    // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
+    // biomes 'spatial' seulement. Chaque idée s'active à part :
+    //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)
+    //   ruins      ruines Zarbi (statues à toucher dans l'ordre)
+    //   nests      nids Pokémon (vagues d'un seul type, plus d'XP et de shiny, butin)
+    //   merchants  Kecleon posés sur la carte (sa boutique de partie)
+    //   loot       décors utiles quand on les casse (buissons, caisses, rochers)
+    //   tunnels    tunnels entre régions éloignées
+    //   guardians  gardiens de région (rester longtemps dans une région réveille son légendaire)
+    //   traps      pièges de biome (géysers de lave, sables mouvants, stalactites...)
+    //   weather    météo locale (chaque région a sa météo, qui part quand on en sort)
+    //   fog        minimap : brouillard sur ce que tu n'as pas vu, coffres à cadenas gardés
+    mapPlus: { dungeons: true, ruins: true, nests: true, merchants: true, loot: true, tunnels: true,
+               guardians: true, traps: true, weather: true, fog: true }
   }
 };

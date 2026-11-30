@@ -41,7 +41,8 @@ G.Rift = (() => {
   // ---------------- FORK : arènes programmées (data/biomes.js : G.ARENA_EVENTS) ----------------
   let done = {};                // id -> déjà lancée dans cette partie
   const specials = () => (G.FORK.features.arenaEvents && G.ARENA_EVENTS) || [];
-  const specOf = cfg => (cfg && cfg.sp ? specials().find(s => s.id === cfg.sp) || null : null);
+  // (FORK : une arène sur mesure, le donjon secret, porte son spec dans cfg.spec.)
+  const specOf = cfg => (cfg && cfg.spec ? cfg.spec : cfg && cfg.sp ? specials().find(s => s.id === cfg.sp) || null : null);
   /** Celle qui doit commencer maintenant (time passé `at`, pas encore lancée). */
   const dueSpecial = time => specials().find(s => !done[s.id] && time >= s.at) || null;
   /** Une arène programmée arrive bientôt : pas de faille ordinaire (on n'y serait pas à l'heure). */
@@ -57,6 +58,23 @@ G.Rift = (() => {
     if (G.Coop.isHost) G.Coop.broadcast(['arena', cfg]);
     begin(cfg);
     spawnLegend();
+  }
+
+  /**
+   * FORK (systems/landmarks.js : donjons secrets) : arène sur mesure, tout de suite.
+   * spec : { id, dex, type, mini, hp, dmg, time, flash, say, boss, loot, noBond }. → true si lancée.
+   */
+  function startCustom(spec) {
+    if (arena || G.Judgment.active || !G.DEX_BY[spec.dex]) return false;
+    if (rift) { rift = null; if (G.Coop.isHost) G.Coop.broadcast(['riftx']); }
+    const cfg = {
+      tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000), r: arenaR(spec.type),
+      dex: spec.dex, shiny: false, type: spec.type, spec
+    };
+    if (G.Coop.isHost) G.Coop.broadcast(['arena', cfg]);
+    begin(cfg);
+    spawnLegend();
+    return true;
   }
 
   /**
@@ -180,26 +198,33 @@ G.Rift = (() => {
     else G.Spawner.say('Has entrado en la grieta…', 2.4, true);
   }
 
+  /**
+   * Stats d'un légendaire de faille (aussi les gardiens de région : systems/landmarks.js).
+   * FORK : vie et dégâts selon une courbe des minutes de jeu (data/difficulty.js : riftBoss.curve) ;
+   * sans courbe, ceux d'origine (3200 + 9/s, 36 + t/20, 18 + t/40). k = { hp, dmg } en plus.
+   */
+  function legendDef(mon, k = {}) {
+    const t = G.Game.st.time, n = G.Game.everyone().length;
+    const CV = G.DIFFICULTY.riftBoss && G.DIFFICULTY.riftBoss.curve, m = t / 60;
+    const cv = (key, a, b) => (CV && CV[key] ? CV[key][0] + CV[key][1] * Math.pow(m, CV[key][2]) : a + t * b);
+    return {
+      dex: mon.dex, name: mon.name,
+      hp: Math.round(cv('hp', 3200, 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * (k.hp || 1)),
+      spd: Math.round(G.U.clamp(48 + (mon.spd - 78) * 0.6, 48, 105)),
+      dmg: Math.round(cv('dmg', 36, 1 / 20) * (k.dmg || 1)), xp: Math.round(500 + t * 1.2),
+      behavior: mon.types.some(x => ['psychic', 'electric', 'ghost', 'fairy', 'fire', 'water', 'ice', 'dragon'].includes(x)) ? 'ranged' : 'charger',
+      shotDmg: Math.round(cv('shot', 18, 1 / 40) * (k.dmg || 1)), shotCd: 0.9, range: 300
+    };
+  }
+
   function spawnLegend() {
     const mon = G.DEX_BY[arena.dex];
-    const t = G.Game.st.time;
-    const n = G.Game.everyone().length;
     const ts = TS();
-    const S = specOf(arena);                               // FORK : arène programmée (× sa vie)
-    // FORK : vie et dégâts selon une courbe des minutes de jeu (data/difficulty.js : riftBoss.curve) ;
-    // sans courbe, ceux d'origine (3200 + 9/s, 36 + t/20, 18 + t/40).
-    const CV = G.DIFFICULTY.riftBoss && G.DIFFICULTY.riftBoss.curve, m = t / 60;
-    const cv = (k, a, b) => (CV && CV[k] ? CV[k][0] + CV[k][1] * Math.pow(m, CV[k][2]) : a + t * b);
-    const def = {
-      dex: mon.dex, name: mon.name,
-      hp: Math.round(cv('hp', 3200, 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * ((S && S.hp) || 1)),
-      spd: Math.round(G.U.clamp(48 + (mon.spd - 78) * 0.6, 48, 105)),
-      dmg: Math.round(cv('dmg', 36, 1 / 20) * ((S && S.dmg) || 1)), xp: Math.round(500 + t * 1.2),
-      behavior: mon.types.some(x => ['psychic', 'electric', 'ghost', 'fairy', 'fire', 'water', 'ice', 'dragon'].includes(x)) ? 'ranged' : 'charger',
-      shotDmg: Math.round(cv('shot', 18, 1 / 40) * ((S && S.dmg) || 1)), shotCd: 0.9, range: 300
-    };
+    const S = specOf(arena);                               // FORK : arène programmée / sur mesure
+    const def = legendDef(mon, { hp: S && S.hp, dmg: S && S.dmg });
     const e = new G.Enemy(def, arena.x, arena.y - ts * (spawnY(arena.r) + 0.5), { hp: 1, spd: 1, dmg: 1 }, true);
-    e.legend = true;
+    // FORK : un mini-boss (donjon secret : S.mini) n'est pas un légendaire (pas de phases).
+    e.legend = !(S && S.mini);
     // Choca con las paredes y columnas como tú: si volara por encima de las
     // rocas, tus disparos no podrían alcanzarle (bug de Celebi).
     e.flying = false;
@@ -252,14 +277,20 @@ G.Rift = (() => {
     // FORK : arène programmée : butin en plus (le reste tombe du légendaire, comme d'habitude).
     const S = specOf(arena);
     if (S && S.loot && authority()) {
-      for (let i = 0; i < (S.loot.t10 || 0); i++) G.Pickups.drop('ticket10', arena.x + G.U.rand(-30, 30), arena.y + G.U.rand(-20, 20), 1);
-      for (let i = 0; i < (S.loot.tL || 0); i++) G.Pickups.drop('ticketL', arena.x + G.U.rand(-30, 30), arena.y + G.U.rand(-20, 20), 1);
+      // (Valeurs entières : autant ; avec des décimales, la partie décimale est une chance d'un de plus.)
+      const n = v => Math.floor(v || 0) + (Math.random() < (v || 0) % 1 ? 1 : 0);
+      const at = () => [arena.x + G.U.rand(-34, 34), arena.y + G.U.rand(-22, 22)];
+      for (let i = n(S.loot.t10); i > 0; i--) G.Pickups.drop('ticket10', ...at(), 1);
+      for (let i = n(S.loot.tL); i > 0; i--) G.Pickups.drop('ticketL', ...at(), 1);
+      for (let i = n(S.loot.items); i > 0; i--) G.Pickups.drop('item', ...at(), G.Items.roll());       // (FORK : donjons)
+      for (let i = n(S.loot.spheres); i > 0; i--) G.Pickups.drop('sphere', ...at(), G.Orbs.roll());
+      for (let i = n(S.loot.coins); i > 0; i--) G.Pickups.drop('coin', ...at(), 4);
     }
     G.Pickups.pullAll();
     G.Spawner.say('¡Has vencido a ' + G.DEX_BY[arena.dex].name + '! Recoge el premio…', 3.4, true);
     G.Audio.sfx('legend');
     const pl = G.Game.player;
-    if (pl) {
+    if (pl && !(S && S.noBond)) {                          // (FORK : pas de vínculo après un donjon)
       pl.bonds++;
       G.FX.dmgText(pl.x, pl.y - pl.bodyH - 10, '¡Vínculo!', '#ff8ad8', true);
       G.FX.ring(pl.x, pl.y, 8, 90, '#ff8ad8', 0.7, 5);
@@ -339,6 +370,7 @@ G.Rift = (() => {
     get timeLeft() { return arena ? Math.max(0, arena.time - arena.t) : 0; },
     /** FORK, pour tester : l'arène programmée `id` tout de suite (ex. G.Rift.debugSpecial('eternatus')). */
     debugSpecial(id) { const s = specials().find(x => x.id === id); if (s && !arena) startSpecial(s); },
+    startCustom, legendDef,                    // FORK : donjons secrets et gardiens (systems/landmarks.js)
     debugOpen() { open(); },
     /** Para pruebas: arena de un tipo ya. */
     debugArena(type) { start(type); },

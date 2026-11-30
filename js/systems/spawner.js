@@ -255,6 +255,9 @@ G.Spawner = (() => {
     e.dmg *= DMG_K; e.xp = Math.round(e.xp * XP_K);
     if (opts.scale && opts.scale !== 1) e.resize(opts.scale);
     if (opts.tag) e.evTag = opts.tag;
+    // FORK (systems/landmarks.js : nids) : plus d'XP, et shiny avant d'être annoncé aux invités.
+    if (opts.xpK) e.xp = Math.round(e.xp * opts.xpK);
+    if (opts.shiny && G.Sprites.hasShiny(def.dex)) e.makeShiny();
     return G.EnemyMgr.add(e);
   }
 

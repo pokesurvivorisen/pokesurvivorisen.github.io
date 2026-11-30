@@ -124,6 +124,7 @@ G.Game = (() => {
     G.Judgment.reset();
     G.Events.reset();
     G.EventEngine.reset();                     // FORK : petits événements (data/events.js)
+    G.Landmarks.reset();                       // FORK : repères de la carte (data/landmarks.js)
     G.Duel.reset();
     G.Diff.begin(coop && coop.mode !== 'duel' ? coop.diff : duel ? 'normal' : null);   // FORK : difficulté
     G.Weather.reset();
@@ -811,6 +812,7 @@ G.Game = (() => {
       G.Judgment.update(dt, pl, time);
       G.Events.update(dt, all, time);
       G.EventEngine.update(dt, all, time);
+      G.Landmarks.update(dt, all, time);       // FORK : repères de la carte
       G.Weather.update(dt, time, pl);
     }
     G.FX.update(dt);
@@ -868,6 +870,7 @@ G.Game = (() => {
     if (arceus) items.push({ y: arceus.y, ent: arceus });
     if (pl && state !== 'ui') for (const d of G.Events.drawables()) items.push({ y: d.y, ent: d });
     if (pl && state !== 'ui') for (const d of G.EventEngine.drawables()) items.push({ y: d.y, ent: d });
+    if (pl && state !== 'ui') for (const d of G.Landmarks.drawables(cam)) items.push({ y: d.y, ent: d });   // FORK
     if (pl && state !== 'ui') for (const d of G.Duel.drawables()) items.push({ y: d.y, ent: d });
     const buddy = pl && state !== 'ui' ? G.Buddy.drawable() : null;   // FORK : petit compagnon
     if (buddy) items.push({ y: buddy.y, ent: buddy });

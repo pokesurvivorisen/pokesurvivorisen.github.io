@@ -13,6 +13,10 @@ G.Minimap = (() => {
   const cfg = () => G.FORK.features.minimap;
   let bg = null, bctx = null, img = null, cx0 = 0, cy0 = 0, RB = 0, key = '';
   let pois = [], poiT = 0;
+  // FORK : coffres à cadenas vus (mémoire), repères de la carte (systems/landmarks.js), brouillard.
+  const chests = new Map();
+  let marks = [], fogT = 0, lastT = 0;
+  const fogOn = () => !!((G.FORK.features.mapPlus || {}).fog && G.MAP_PLUS && G.MAP_PLUS.fog && G.World.spatial());
 
   const rgbs = new Map();
   function rgb(hex, k = 1) {
@@ -39,11 +43,14 @@ G.Minimap = (() => {
       bctx = bg.getContext('2d'); img = bctx.createImageData(n, n);
     }
     const d = img.data, pal = {};
+    // FORK : brouillard (systems/landmarks.js : isSeen) : ce que tu n'as pas encore vu, assombri.
+    const FG = !G.World.arena && fogOn() && G.MAP_PLUS.fog, fk = FG ? FG.alpha : 1;
     let k = 0;
     for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
       const x = tx + i, y = ty + j, bi = G.World.tileBiome(x, y);
       const C = pal[bi] || (pal[bi] = colors(bi)), c = C[G.World.terrainAt(x, y)] || C[0];
-      d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; k += 4;
+      const f = FG && !G.Landmarks.isSeen(x, y) ? fk : 1;
+      d[k] = c[0] * f; d[k + 1] = c[1] * f; d[k + 2] = c[2] * f; d[k + 3] = 255; k += 4;
     }
     bctx.putImageData(img, 0, 0);
     cx0 = tx; cy0 = ty; RB = R;
@@ -59,10 +66,23 @@ G.Minimap = (() => {
       key = k2; rebuild(tx, ty, R + C.step);
     }
     const now = performance.now();
+    // Nouvelle partie (le temps repart à zéro) : on oublie les coffres de la précédente.
+    const gt = G.Game.st.time;
+    if (gt < lastT) chests.clear();
+    lastT = gt;
     if (now - poiT > 500) {
       poiT = now;
-      pois = W.specialsNear(pl.x, pl.y, R * TS * 1.5).filter(p => p.type !== 'trap' && !(p.type === 'altar' && p.used));
+      const scanR = R * TS * 1.5;
+      pois = W.specialsNear(pl.x, pl.y, scanR).filter(p => p.type !== 'trap' && !(p.type === 'altar' && p.used));
+      // FORK : les coffres à cadenas vus restent en mémoire (au bord de la carte) jusqu'à leur ouverture.
+      if (!W.arena) {
+        for (const [kk, c] of chests) if (G.U.dist2(c.x, c.y, pl.x, pl.y) < scanR * scanR && !pois.some(p => p.type === 'bigchest' && p.x === c.x && p.y === c.y)) chests.delete(kk);
+        for (const p of pois) if (p.type === 'bigchest') chests.set(p.x + ',' + p.y, { x: p.x, y: p.y });
+      }
+      marks = G.Landmarks.markers();
     }
+    // Le brouillard se dissipe en marchant : on redessine le fond de temps en temps.
+    if (fogOn() && now - fogT > 1500) { fogT = now; key = ''; }
 
     const S = touch ? C.sizeTouch : C.size, k = S / (2 * R + 1);
     const x0 = w - S - 16 - sa.right - (touch ? 56 : 0), y0 = 14 + sa.top + (G.Weather.current ? 34 : 0);
@@ -101,6 +121,25 @@ G.Minimap = (() => {
       const col = p.type === 'bigchest' ? '#ffd23f' : p.type === 'spring' ? '#5fd0ff' : '#ff8ad8';
       ctx.fillStyle = '#0b1020'; ctx.fillRect(q[0] - 3.5, q[1] - 3.5, 7, 7);
       ctx.fillStyle = col; ctx.fillRect(q[0] - 2.5, q[1] - 2.5, 5, 5);
+    }
+
+    // FORK : coffres à cadenas déjà vus, au bord s'ils sont loin.
+    for (const c of chests.values()) {
+      const q = at(c.x, c.y);
+      if (inside(q)) continue;                            // (déjà dessiné avec les objets à utiliser)
+      const e = edge(q);
+      ctx.fillStyle = '#0b1020'; ctx.fillRect(e[0] - 3, e[1] - 3, 6, 6);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(e[0] - 2, e[1] - 2, 4, 4);
+    }
+    // FORK : repères de la carte : donjon, ruines, nid, marchand (losanges), tunnels (ronds).
+    for (const m of marks) {
+      const q = at(m.x, m.y);
+      if (!inside(q)) continue;
+      if (m.kind === 'tunnel') { dot(q, 3, m.col, '#1a1008'); continue; }
+      ctx.save(); ctx.translate(q[0], q[1]); ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#0b1020'; ctx.fillRect(-4.5, -4.5, 9, 9);
+      ctx.fillStyle = m.col; ctx.fillRect(-3.2, -3.2, 6.4, 6.4);
+      ctx.restore();
     }
 
     // Ennemis (les boss restent au bord s'ils sont loin).

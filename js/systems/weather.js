@@ -41,7 +41,7 @@ G.Weather = (() => {
   let parts = [];
   const authority = () => !G.Coop.active || G.Coop.isHost;
 
-  function reset() { cur = null; checkT = CHECK; chipT = 0; parts = []; }
+  function reset() { cur = null; checkT = CHECK; chipT = 0; parts = []; lastBiome = null; }
 
   function def() { return cur ? KINDS[cur.kind] : null; }
 
@@ -91,7 +91,25 @@ G.Weather = (() => {
     return 'rain';
   }
 
+  // FORK : météo locale (data/landmarks.js : weather ; interrupteur mapPlus.weather). En entrant
+  // dans une région, sa météo peut arriver (et dure tant qu'on y reste) ; en sortant, elle s'en va.
+  let lastBiome = null;
+  function localTick(time) {
+    const LW = (G.FORK.features.mapPlus || {}).weather && G.MAP_PLUS && G.MAP_PLUS.weather;
+    if (!LW || !authority() || !G.World.spatial() || G.Rift.inArena || G.Judgment.active || time < 30) return;
+    const b = G.World.current;
+    if (b === lastBiome) return;
+    lastBiome = b;
+    if (cur && cur.local != null && cur.local !== b) { stop(); if (G.Coop.isHost) G.Coop.broadcast(['wx', null]); }
+    const B = G.Tiles.BIOMES[b], kind = B && B.def && LW.kinds[B.def.id];
+    if (!kind || (cur && cur.t < cur.dur - 3) || Math.random() >= LW.chance) return;
+    start(kind, 900);
+    cur.local = b;
+    if (G.Coop.isHost) G.Coop.broadcast(['wx', kind, 900]);
+  }
+
   function update(dt, time, pl) {
+    localTick(time);
     if (cur) {
       cur.t += dt;
       if (cur.t >= cur.dur) cur = null;

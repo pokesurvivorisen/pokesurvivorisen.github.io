@@ -353,6 +353,7 @@ G.Coop = (() => {
         case 'he': holdOff(from); break;
         case 're': G.Rift.enterRequest(); break;
         case 'xe': G.EventEngine.onGuest(from, ev); break;   // FORK : achat chez Kecleon (event-engine.js)
+        case 'lme': G.Landmarks.onGuest(from, ev); break;    // FORK : entrée de donjon (landmarks.js)
         case 'bye': mateGone(from); break;
       }
     }
@@ -457,6 +458,7 @@ G.Coop = (() => {
       case 'wx': G.Weather.onEvent(ev); break;
       case 'ev': G.Events.onNet(ev); break;
       case 'xv': G.EventEngine.onNet(ev); break;          // FORK : événements du moteur (event-engine.js)
+      case 'lm': G.Landmarks.onNet(ev); break;            // FORK : repères de la carte (landmarks.js)
       case 'hz': G.Hazards.add(ev[1], true); break;
       case 'fxr':
         if (typeof ev[4] === 'string') G.FX.ring(num(ev[1], 0, -1e6, 1e6), num(ev[2], 0, -1e6, 1e6), 8, num(ev[3], 8, 0, 2000), ev[4], 0.5, 3);

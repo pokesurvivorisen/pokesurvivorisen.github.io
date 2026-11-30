@@ -96,9 +96,9 @@ G.EventEngine = (() => {
     if (!def || !start(def, pl)) nextT = 8;
   }
 
-  function start(def, pl) {
+  function start(def, pl, at = null) {
     const c = { def, t: 0, dur: def.dur, ents: [], chief: null, chiefId: 0, obj: {}, sched: [], anchor: pl,
-                side: Math.random() * TAU, extra: 0, bought: {} };
+                side: Math.random() * TAU, extra: 0, bought: {}, at };
     const M = MECH[def.mech];
     cur = c;
     if (M.start && M.start(c, pl) === false) { cur = null; return false; }
@@ -400,7 +400,8 @@ G.EventEngine = (() => {
     shop: {
       own: true, win: true,
       start(c, pl) {
-        const at = freeSpot(pl, 170, 60);
+        // (FORK : un marchand fixe de la carte, systems/landmarks.js, l'ouvre là où il est : c.at.)
+        const at = c.at || freeSpot(pl, 170, 60);
         if (!at) return false;
         const n = c.def.stock.length;
         c.obj = { x: at[0], y: at[1], pads: c.def.stock.map((s, i) => [Math.round(at[0] + (i - (n - 1) / 2) * 60), Math.round(at[1] + 56)]) };
@@ -768,6 +769,11 @@ G.EventEngine = (() => {
   return {
     reset, update, onNet, onGuest, drawables, drawWorld, drawScreen, drawHud,
     get busy() { return !!cur; },
+    /** FORK (systems/landmarks.js : marchand fixe) : lance `id` à (x, y), s'il n'y a rien en cours. → true si lancé. */
+    startAt(id, x, y) {
+      if (!on() || !auth() || cur || !BY[id] || G.Events.current) return false;
+      return start(BY[id], G.Game.player, [x, y]);
+    },
     get current() { return cur ? cur.def.id : null; },
     /** Menu debug (F3) : lance cet événement tout de suite (sans les conditions). */
     debugStart(id) {

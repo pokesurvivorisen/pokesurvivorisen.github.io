@@ -70,6 +70,11 @@ G.Debug = (() => {
         ['Boss à 45 % (rage)', () => { const b = bossNear(); b.hp = Math.min(b.hp, b.maxHp * 0.45); }]
       ]],
       ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
+      // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
+      ['Carte', [
+        ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),
+        ['Réveiller le gardien de la région', () => G.Landmarks.debugGuardian()]
+      ]],
       // Mode 'spatial' : téléporte dans la région la plus proche de ce biome ; 'rotation' : change la palette.
       ['Biome', G.Tiles.BIOMES.slice(0, G.Tiles.NORMAL).map((b, i) => [b.name, () => G.World.spatial() ? teleportTo(i) : G.World.setBiome(i)])]
     ];

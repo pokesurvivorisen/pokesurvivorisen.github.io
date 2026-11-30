@@ -26,7 +26,7 @@ G.Hazards = (() => {
   // FORK : un rayon actif (laser qui tourne) touche au plus une fois toutes les ACTIVE_HIT s.
   const ACTIVE_HIT = 0.5;
 
-  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis?, r0?, stay?, slow?, sdmg?, spin?, active?, nohit?, pull?, pullR? } */
+  /** h: { kind, x, y, r | angle, len, w, delay, dmg, type, color, pct?, pure?, vis?, r0?, stay?, slow?, sdmg?, spin?, active?, nohit?, pull?, pullR?, los?, ox?, oy? } */
   function add(h, fromNet = false) {
     const o = Object.assign({ t: 0, hit: false, end: 0.3 }, h);
     if (o.stay) o.end = Math.max(o.end, o.stay);
@@ -38,12 +38,31 @@ G.Hazards = (() => {
                                 boom: o.boom ? 1 : 0,
                                 r0: o.r0, stay: o.stay, slow: o.slow ? 1 : 0, sdmg: o.sdmg ? Math.round(o.sdmg) : 0,
                                 spin: o.spin, active: o.active, nohit: o.nohit ? 1 : 0,
-                                pull: o.pull, pullR: o.pullR, pullFrom: o.pullFrom }]);   // (FORK : vortex)
+                                pull: o.pull, pullR: o.pullR, pullFrom: o.pullFrom,       // (FORK : vortex)
+                                los: o.los ? 1 : 0, ox: o.ox, oy: o.oy }]);              // (FORK : à couvert)
     }
     return o;
   }
 
   function clear() { list = []; }
+
+  /*
+   * FORK : à couvert. Pour une attaque marquée `los` (rayons, ondes de choc, déflagration des
+   * boss), un mur ou un décor solide sur la ligne entre son origine (le boss : h.ox/h.oy, sinon
+   * h.x/h.y) et le joueur le protège. Même test que les tirs (World.projectileBlock).
+   */
+  function covered(h, pl) {
+    if (!h.los) return false;
+    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y;
+    const dx = pl.x - ox, dy = pl.y - oy, d = Math.hypot(dx, dy);
+    for (let s = 30; s < d - pl.r; s += 12) {
+      if (G.World.projectileBlock(ox + dx / d * s, oy + dy / d * s, 2)) {
+        if (!h.coverShown) { h.coverShown = true; G.FX.dmgText(pl.x, pl.y - pl.bodyH - 4, '¡A cubierto!', '#9fd8ff'); }
+        return true;
+      }
+    }
+    return false;
+  }
 
   function inside(h, x, y, r) {
     if (h.kind === 'zone') return G.U.dist2(x, y, h.x, h.y) < (h.r + r * 0.6) ** 2;
@@ -76,7 +95,7 @@ G.Hazards = (() => {
         h.tickT = h.active ? 0.35 : 0.5;
         detonate(h);
         // (Humedad: la explosión de un kamikaze no le daña, ver data/ability-fx.js.)
-        if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !(h.boom && pl.abil && pl.abil.damp)) {
+        if (!h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !(h.boom && pl.abil && pl.abil.damp) && !covered(h, pl)) {
           pl.invuln = 0;
           pl.hurt(h.pct ? Math.max(h.dmg, pl.maxHp * h.pct) : h.dmg, h.type, !!h.pure, h.cat);
           if (h.active) h.hitCd = ACTIVE_HIT;              // (FORK : pas un 2e coup tout de suite)
@@ -90,7 +109,7 @@ G.Hazards = (() => {
           // au plus un toutes les ACTIVE_HIT s. Avant, un test toutes les 0,35 s à 60 % : le
           // rayon qui balaie passait sur le joueur entre deux tests et ne faisait presque rien.
           h.hitCd = (h.hitCd || 0) - dt;
-          if (h.hitCd <= 0 && !h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r)) {
+          if (h.hitCd <= 0 && !h.nohit && pl && !pl.dead && inside(h, pl.x, pl.y, pl.r) && !covered(h, pl)) {
             h.hitCd = ACTIVE_HIT;
             pl.invuln = 0; pl.hurt(h.dmg, h.type, false, h.cat);
           }

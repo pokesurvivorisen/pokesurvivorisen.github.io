@@ -538,6 +538,8 @@
         this.ai.ranged = [pref].concat(picks);
         const rg = (BP.types[this.atkType] || {}).rage;
         this.ai.rage = rg && BP.lib[rg] && !this.ai.ranged.includes(rg) ? rg : pool[0] || null;
+        // FORK : les légendaires ont tous en plus les patterns de cfg.legend.extra (Déflagration...).
+        if (this.legend && BP.cfg.legend) for (const x of BP.cfg.legend.extra || []) if (BP.lib[x] && !this.ai.ranged.includes(x)) this.ai.ranged.push(x);
         this.ai.rot = G.U.shuffle ? G.U.shuffle(this.ai.ranged.slice()) : this.ai.ranged.slice().sort(() => Math.random() - 0.5);
         this.ai.ri = 0;
         // FORK : légendaires des failles, plusieurs phases (cfg.phases) ; patterns gagnés en route :
@@ -639,12 +641,14 @@
       }
       if (ai.cd <= 0) {
         let id = null;
+        const LG = this.legend && G.BOSS_PATTERNS && G.BOSS_PATTERNS.cfg.legend, R = LG ? LG.range : 1;
         if (ai.mode === 'close') {
           const ok = ai.melee.filter(m => m === 'slam' ? dist < 125 : dist < 320);
           // De vez en cuando, aunque esté cerca, también dispara.
-          id = ok.length && Math.random() < 0.8 ? G.U.pick(ok) : dist < 480 ? this.nextRanged() : null;
+          // (FORK : un légendaire utilise moins son corps à corps et attaque de plus loin : cfg.legend.)
+          id = ok.length && Math.random() < (LG ? LG.melee : 0.8) ? G.U.pick(ok) : dist < 480 * R ? this.nextRanged() : null;
         } else {
-          id = dist < 115 ? 'slam' : dist < 430 ? this.nextRanged() : null;
+          id = dist < 115 ? 'slam' : dist < 430 * R ? this.nextRanged() : null;
         }
         if (id) this.bossStart(id, pl);
       }
@@ -741,6 +745,9 @@
       // (FORK : más rápido enfurecido ; légendaires des failles : l'attente de leur phase, cdK)
       ai.cd = G.U.rand(1.3, 2.0) * (ai.cdK != null ? ai.cdK : ai.fury && ai.rot ? G.BOSS_PATTERNS.cfg.rageCd : 1)
             * (ai.ramp ? ai.ramp.cd || 1 : 1);           // (FORK : furie entre deux phases)
+      // FORK : un légendaire attaque plus souvent et enchaîne parfois deux attaques (cfg.legend).
+      const LG = this.legend && G.BOSS_PATTERNS && G.BOSS_PATTERNS.cfg.legend;
+      if (LG) { ai.cd *= LG.cd; if (Math.random() < LG.combo) ai.cd = 0.25; }
       if (ai.fury && Math.random() < 0.35) ai.cd = 0.3;    // encadena otro
       return [0, 0, 'Idle'];
     }
@@ -753,6 +760,16 @@
       const B = G.BOSS_PATTERNS, ai = this.ai, f = ai.fury ? 0.8 : 1, type = this.atkType;
       const gr = ((B.types[type] || {}).ground) || {};
       const P = Object.assign({}, B.lib[id], B.lib[id].zone ? gr : {});
+      // FORK : légendaires des failles : attaques plus longues, zones plus larges, tirs plus vifs
+      // (cfg.legend). P est une copie : la bibliothèque ne change pas.
+      const LG = this.legend && B.cfg.legend;
+      if (LG) {
+        for (const k of ['len', 'reach', 'spread', 'step', 'spacing']) if (P[k] != null) P[k] *= LG.range;
+        if (Array.isArray(P.dist)) P.dist = P.dist.map(v => v * LG.range); else if (P.dist != null) P.dist *= LG.range;
+        for (const k of ['r', 'width', 'w']) if (P[k] != null) P[k] *= LG.zone;
+        if (P.speed != null) P.speed *= LG.speed;
+      }
+      const los = !!P.los;                                  // un décor entre lui et toi te protège
       const col = (B.lib[id].zone && gr.color) || G.U.TYPE_COLOR[type] || '#ff7a9e';
       const ang = Math.atan2(pl.y - this.y, pl.x - this.x);
       const dmg = (P.base === 'hit' ? this.dmg * this.rampDmg() : this.shotDmg()) * (P.dmg || 1);
@@ -774,7 +791,7 @@
           const dir = Math.random() < 0.5 ? -1 : 1;
           // Il commence un peu à côté du joueur et balaie vers lui (et au-delà).
           this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: ang - dir * 0.6, len: P.len, w: P.w, delay: c.wind, dmg, type, color: col,
-                        spin: dir * P.spin * (ai.fury ? 1.25 : 1), active: P.active });
+                        spin: dir * P.spin * (ai.fury ? 1.25 : 1), active: P.active, los });
           this.anim.play('Charge', { speed: 1.1 });
           c.end = c.wind + P.active + 0.2;
           break;
@@ -789,7 +806,7 @@
           this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.step * 0.6, delay: c.wind, dmg, type, color: col });
           for (let i = 1; i <= n; i++) {
             const r0 = i * P.step;
-            this.hazard({ kind: 'ring', x: this.x, y: this.y, r0, r: r0 + P.width, delay: c.wind + i * P.every, dmg, type, color: col });
+            this.hazard({ kind: 'ring', x: this.x, y: this.y, r0, r: r0 + P.width, delay: c.wind + i * P.every, dmg, type, color: col, los });
           }
           this.anim.play('Charge', { speed: 1.2 });
           c.end = c.wind + n * P.every + 0.3;
@@ -854,7 +871,7 @@
           for (let v = 0; v < P.volleys; v++) {
             for (let i = 0; i < n; i++) {
               this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: off + (i + v * 0.5) / n * 6.2832, len: P.len, w: P.w,
-                            delay: c.wind + v * P.gapT, dmg, type, color: col });
+                            delay: c.wind + v * P.gapT, dmg, type, color: col, los });
             }
           }
           charge();
@@ -885,6 +902,15 @@
           c.end = c.wind + P.steps * P.every + 0.3;
           break;
         }
+        case 'blast': {
+          // Déflagration : énorme zone autour de lui ; un décor entre lui et toi te protège (los).
+          this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.r, delay: c.wind, dmg, type, color: col, los });
+          G.FX.ring(this.x, this.y, this.r, P.r, col, c.wind, 4);
+          this.anim.play('Charge', { speed: 0.9 });
+          G.Spawner.say('¡Escóndete detrás de algo!', 1.8);
+          c.end = c.wind + 0.4;
+          break;
+        }
       }
     }
 
@@ -898,7 +924,9 @@
     /** Un projectile de boss dans la direction a (k = × dégâts du tir, sp = vitesse). */
     shot1(a, k = 1, sp = 190, x = this.x, y = this.y) {
       const type = this.atkType;
-      const s = G.Projectiles.spawn({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg: this.shotDmg() * k, r: 7, life: 2.8,
+      // (FORK : un légendaire tire plus loin : durée de vie × range / speed de cfg.legend.)
+      const LG = this.legend && G.BOSS_PATTERNS && G.BOSS_PATTERNS.cfg.legend;
+      const s = G.Projectiles.spawn({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg: this.shotDmg() * k, r: 7, life: 2.8 * (LG ? LG.range / LG.speed : 1),
                                       friendly: false, color: '#ff7a9e', mtype: type, cat: this.cat, vis: G.VFX.forType(type) });
       if (G.Coop.isHost) G.Coop.enemyShot(s, type);
     }

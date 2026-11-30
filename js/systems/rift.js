@@ -186,13 +186,17 @@ G.Rift = (() => {
     const n = G.Game.everyone().length;
     const ts = TS();
     const S = specOf(arena);                               // FORK : arène programmée (× sa vie)
+    // FORK : vie et dégâts selon une courbe des minutes de jeu (data/difficulty.js : riftBoss.curve) ;
+    // sans courbe, ceux d'origine (3200 + 9/s, 36 + t/20, 18 + t/40).
+    const CV = G.DIFFICULTY.riftBoss && G.DIFFICULTY.riftBoss.curve, m = t / 60;
+    const cv = (k, a, b) => (CV && CV[k] ? CV[k][0] + CV[k][1] * Math.pow(m, CV[k][2]) : a + t * b);
     const def = {
       dex: mon.dex, name: mon.name,
-      hp: Math.round((3200 + t * 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * ((S && S.hp) || 1)),
+      hp: Math.round(cv('hp', 3200, 9) * G.Coop.scaleHp(n) * (n > 1 ? 1.4 : 1) * ((S && S.hp) || 1)),
       spd: Math.round(G.U.clamp(48 + (mon.spd - 78) * 0.6, 48, 105)),
-      dmg: Math.round(36 + t / 20), xp: Math.round(500 + t * 1.2),
+      dmg: Math.round(cv('dmg', 36, 1 / 20)), xp: Math.round(500 + t * 1.2),
       behavior: mon.types.some(x => ['psychic', 'electric', 'ghost', 'fairy', 'fire', 'water', 'ice', 'dragon'].includes(x)) ? 'ranged' : 'charger',
-      shotDmg: Math.round(18 + t / 40), shotCd: 0.9, range: 300
+      shotDmg: Math.round(cv('shot', 18, 1 / 40)), shotCd: 0.9, range: 300
     };
     const e = new G.Enemy(def, arena.x, arena.y - ts * (spawnY(arena.r) + 0.5), { hp: 1, spd: 1, dmg: 1 }, true);
     e.legend = true;

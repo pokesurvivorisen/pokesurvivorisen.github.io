@@ -1327,6 +1327,9 @@ G.I18n.add({
   "Dar objeto": "Give item",
   "{x} vuelve a tu Mochila": "{x} goes back to your Bag",
   "{x} llevará {x} en cada partida": "{x} will hold {x} every run",
+  // FORK : combats des légendaires des failles revus (data/boss-patterns.js : cfg.legend, blast)
+  "¡A cubierto!": "In cover!",
+  "¡Escóndete detrás de algo!": "Hide behind something!",
   // FORK : tours gratuits de la machine à sous (code promo, js/ui/rocket-casino.js)
   "+{x} tiradas gratis en la tragaperras ({x})": "+{x} free slot machine spins ({x})",
   "Tirada gratis ({x}) · {x}": "Free spin ({x}) · {x}",

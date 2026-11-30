@@ -40,11 +40,21 @@
  *   vortex    grande zone (rayon r) qui aspire le joueur (pull px/s, jusqu'à reach px) pendant dur s, puis éclate
  *   fissure   n lignes d'impacts depuis lui : `steps` zones (rayon r) tous les `step` px, une tous les `every` s
  *   rageCount : valeur une fois enragé (waves)
+ *   blast     énorme zone (rayon r) centrée sur lui, longue annonce (wind)
+ *   los       true = un mur ou un décor solide entre le boss et toi te protège (rayons,
+ *             ondes de choc, déflagration ; js/systems/hazards.js). Ses tirs, eux, s'arrêtent
+ *             déjà sur les décors (js/systems/combat.js).
  */
 G.BOSS_PATTERNS = {
   cfg: {
     picks: 3,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine)
     legendPicks: 4,    // pareil pour un légendaire des failles (plus varié)
+    // Légendaires des failles (30/11/2026 : trop faciles, attaques trop courtes) :
+    //   range  × longueur des rayons, portée des tirs, distances (len, reach, dist, step, spread...)
+    //   zone   × rayon et largeur des zones (r, width)        speed  × vitesse des tirs
+    //   cd     × attente entre deux attaques                  melee  part du corps à corps de près
+    //   combo  chance d'enchaîner une 2e attaque aussitôt     extra  patterns qu'ils ont tous en plus
+    legend: { range: 1.6, zone: 1.4, speed: 1.15, cd: 0.75, melee: 0.4, combo: 0.3, extra: ['blast'] },
     rageAt: 0.5,       // part de vie sous laquelle il enrage (jeu d'origine : 0,5)
     rageCd: 0.7,       // × attente entre deux attaques une fois enragé (plus petit = plus rapide)
     // Légendaires des failles : combat en trois temps au lieu d'une seule rage (les boss
@@ -69,9 +79,9 @@ G.BOSS_PATTERNS = {
     ring:     { kind: 'ring', wind: 0.7, n: 14, rageN: 18, dmg: 0.7, speed: 190 },
     spiral:   { kind: 'spiral', wind: 0.6, dur: 2.0, rate: 0.12, arms: 2, rageArms: 3, step: 0.38, dmg: 0.5, speed: 170 },
     sweep:    { kind: 'sweep', wind: 0.6, shots: 9, rageShots: 13, arc: 1.7, every: 0.07, dmg: 0.6, speed: 230 },
-    laser:    { kind: 'laser', wind: 1.2, active: 2.0, spin: 1.0, len: 440, w: 24, dmg: 1.2 },
+    laser:    { kind: 'laser', wind: 1.2, active: 2.0, spin: 1.0, len: 440, w: 24, dmg: 1.2, los: true },
     trail:    { kind: 'trail', zone: true, base: 'hit', wind: 0.8, len: 360, dur: 0.4, dmg: 1.2, r: 30, every: 44, stay: 3 },
-    quake:    { kind: 'quake', base: 'hit', wind: 0.7, rings: 3, rageRings: 4, step: 80, width: 44, every: 0.4, dmg: 1.0 },
+    quake:    { kind: 'quake', base: 'hit', wind: 0.7, rings: 3, rageRings: 4, step: 80, width: 44, every: 0.4, dmg: 1.0, los: true },
     rain:     { kind: 'rain', zone: true, wind: 0.5, n: 5, rageN: 8, r: 48, delay: 1.1, spread: 150, dmg: 1.1 },
     stalker:  { kind: 'stalker', zone: true, wind: 0.3, n: 5, rageN: 7, every: 0.45, r: 46, delay: 0.95, dmg: 0.9 },
     summon:   { kind: 'summon', wind: 0.3, n: 3, rageN: 4, dist: 70, warn: 0.8 },
@@ -79,11 +89,14 @@ G.BOSS_PATTERNS = {
     wall:     { kind: 'wall', wind: 0.9, n: 15, gap: 3, spacing: 30, speed: 165, dmg: 0.7 },
     // (30/11/2026) laser : dmg 1.0 → 1.2 ; il touche maintenant à chaque passage (js/systems/hazards.js).
     // Ajoutées le 30/11/2026 :
-    cross:    { kind: 'cross', wind: 0.9, n: 4, rageN: 6, volleys: 2, gapT: 0.75, len: 480, w: 30, dmg: 1.1 },
+    cross:    { kind: 'cross', wind: 0.9, n: 4, rageN: 6, volleys: 2, gapT: 0.75, len: 480, w: 30, dmg: 1.1, los: true },
     waves:    { kind: 'waves', wind: 0.6, count: 3, rageCount: 4, every: 0.55, n: 12, rageN: 16, speed: 150, accel: 35, dmg: 0.6 },
     rush:     { kind: 'rush', base: 'hit', wind: 0.4, n: 3, rageN: 4, aim: 0.55, dur: 0.35, len: 300, rest: 0.25, dmg: 1.0 },
     vortex:   { kind: 'vortex', base: 'hit', wind: 0.4, dur: 1.6, r: 120, reach: 420, pull: 95, dmg: 1.4 },
-    fissure:  { kind: 'fissure', zone: true, wind: 0.6, n: 4, rageN: 6, steps: 6, step: 58, every: 0.12, r: 30, dmg: 0.9 }
+    fissure:  { kind: 'fissure', zone: true, wind: 0.6, n: 4, rageN: 6, steps: 6, step: 58, every: 0.12, r: 30, dmg: 0.9 },
+    // Déflagration (légendaires, cfg.legend.extra) : énorme zone autour de lui, annoncée
+    // longtemps ; seul un décor solide entre lui et toi te protège (los).
+    blast:    { kind: 'blast', base: 'hit', wind: 1.8, r: 380, dmg: 2.2, los: true }
   },
 
   // Par type : patterns possibles, celui qu'il gagne en rage, et la variante de sol de ses

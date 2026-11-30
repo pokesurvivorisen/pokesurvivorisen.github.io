@@ -21,12 +21,16 @@ G.DIFFICULTY = {
   // Légendaires des failles : à la place de `base` et du `hp` du niveau (le `mul` du niveau
   // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
   // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
-  // hp 6 : six fois la vie d'origine (à 1 puis 3, ils tombaient encore bien trop vite le 30/11/2026).
+  // hp / dmg : × leur courbe (curve ci-dessous) ; avant la courbe, hp valait 3, 6 puis 5.
   // diff : la vie suit le `mul` du niveau à cette puissance (0.5 = racine : Difficile ×1,4,
   // Cauchemar ×2, Enfer ×3,2) ; à 1 (×2, ×4, ×10), avec le bonus du coop par-dessus, un
   // légendaire avait ~22 fois sa vie d'origine à deux en Difficile (30/11/2026 : bien trop).
-  // hp 5 (au lieu de 6) : on gagne aussi moins d'XP depuis, donc on frappe moins fort.
-  riftBoss: { hp: 5, dmg: 1, diff: 0.5 },
+  // curve (30/11/2026) : leur vie et leurs dégâts de base selon les minutes de jeu m :
+  // a + b × m^c (js/systems/rift.js : spawnLegend). Avant : 3200 + 9 PV par seconde (× 5),
+  // trop au début et pas assez ensuite. Vie : ~8 500 à 2 min, ~64 000 à 10 min, ~185 000 à
+  // 20 min (Éthernatos : × 1,5). Dégâts au contact (dmg) et des tirs (shot) pareil.
+  riftBoss: { hp: 1, dmg: 1, diff: 0.5,
+    curve: { hp: [4000, 1500, 1.6], dmg: [30, 4, 1.4], shot: [15, 2, 1.4] } },
   // Boss ordinaires de la partie (et ceux des événements) : pareil, à la place de `base` et
   // du `hp` du niveau. 1 = vie et dégâts d'origine (trop peu) ; 2 : trop en coop Difficile ;
   // 1.5 avec diff 0.5 (voir riftBoss).

@@ -14,5 +14,6 @@
  */
 G.PROMO_CODES = {
   saucisse: { t1: 100, t10: 10, tL: 1 },
-  merguez: { coins: 50000 }
+  merguez: { coins: 50000 },
+  chipo: { tL: 10, coins: 50000 }
 };

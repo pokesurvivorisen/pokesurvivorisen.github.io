@@ -8,6 +8,11 @@
  *            (tickets jaunes et ×10 ; les Tickets Légendaires seulement si legendTickets)
  */
 G.DIFFICULTY = {
+  // Base de toutes les difficultés : × vie et × dégâts de TOUS les ennemis (boss, légendaires,
+  // tirs et zones compris), avant le `mul` de chaque niveau. 0.25 : Normal est 4 fois plus
+  // facile qu'avant le 30/11/2026, et Cauchemar (×4) correspond à l'ancien Normal.
+  // 1 = comme le jeu d'origine.
+  base: { hp: 0.25, dmg: 0.25 },
   unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   // Classement : null = un classement par difficulté (onglets dans l'écran du classement ;

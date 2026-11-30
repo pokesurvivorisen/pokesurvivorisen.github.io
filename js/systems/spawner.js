@@ -246,7 +246,7 @@ G.Spawner = (() => {
     let tr = T[0];
     for (const x of T) if (t >= x.from) tr = x;
     const sc = G.Enemies.scale(t);
-    return { dmg: tr.dmg * sc.dmg * DMG_K * G.Diff.mul, xp: tr.xp * XP_K * G.Diff.reward, tier: tr };
+    return { dmg: tr.dmg * sc.dmg * DMG_K * G.Diff.dmgMul, xp: tr.xp * XP_K * G.Diff.reward, tier: tr };
   }
 
   return { reset, update, ahead, burst, tickBanner, banner, say, rate, SHINY_RATE, CAP, spawnAt, ref,

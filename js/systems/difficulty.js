@@ -75,5 +75,8 @@ G.Diff = (() => {
   }
 
   return { begin, tick, select, selected, renderMenu, drawHud, isUnlocked, nameOf,
-           get current() { return cur; }, get mul() { return cur.mul; }, get reward() { return cur.reward; } };
+           get current() { return cur; }, get mul() { return cur.mul; }, get reward() { return cur.reward; },
+           /** × vie et × dégâts réels des ennemis : la base commune (data : base) × le niveau. */
+           get hpMul() { return ((C.base && C.base.hp) || 1) * cur.mul; },
+           get dmgMul() { return ((C.base && C.base.dmg) || 1) * cur.mul; } };
 })();

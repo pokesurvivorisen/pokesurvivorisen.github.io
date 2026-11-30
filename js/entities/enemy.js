@@ -1118,8 +1118,9 @@
       // une seule fois par ennemi (au retour d'une faille, les ennemis mis de côté reviennent ici).
       if (!e.remote && !e.pvp && !e.arceus && !e.diffDone) {
         e.diffDone = true;
-        const k = G.Diff.mul;
-        if (k !== 1) { e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); e.dmg *= k; }
+        const kh = G.Diff.hpMul, kd = G.Diff.dmgMul;
+        if (kh !== 1) { e.maxHp = Math.max(1, Math.round(e.maxHp * kh)); e.hp = Math.max(1, Math.round(e.hp * kh)); }
+        if (kd !== 1) e.dmg *= kd;
         e.xp = Math.round(e.xp * G.Diff.reward);
       }
       list.push(e);

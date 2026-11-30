@@ -12,6 +12,8 @@ G.CHANGELOG = [
     ['Ranking por dificultad: Difícil, Pesadilla e Infierno tienen ahora su propio ranking (antes sólo contaba Normal), con una pestaña para cada una. El ranking también dice que sólo cuentan las partidas de 2 minutos o más, y lo avisa al acabar una partida más corta.',
      'Ranking by difficulty: Hard, Nightmare and Hell now have their own ranking (before, only Normal counted), with a tab for each. The ranking also says that only runs of 2 minutes or more count, and tells you when a shorter run ends.']
   ], chg: [
+    ['Todas las dificultades son mucho más fáciles: los enemigos (también jefes y legendarios) tienen 4 veces menos vida y hacen 4 veces menos daño. Pesadilla es ahora como el Normal de antes.',
+     'Every difficulty is much easier: enemies (bosses and legendaries too) have 4 times less HP and deal 4 times less damage. Nightmare is now like the old Normal.'],
     ['El ranking se actualiza a los pocos minutos (antes podía tardar hasta 2 horas en enseñar las marcas nuevas de tus amigos).',
      'The ranking updates within a few minutes (before, your friends\' new records could take up to 2 hours to show up).'],
     ['Los Pokémon salvajes tienen menos vida al principio de la partida (un 40 % menos al empezar); la diferencia se va reduciendo hasta el minuto 8. Los jefes y los legendarios no cambian.',

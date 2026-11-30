@@ -55,6 +55,8 @@ G.Debug = (() => {
         ...['horde', 'gold', 'lost'].map(id => [id, () => G.Events.debugStart(id)]),
         ...Object.keys(G.Weather.KINDS).map(k => ['météo ' + k, () => G.Weather.debugStart(k, 60)]),
         ['Faille', () => G.Rift.debugOpen()],
+        // Arènes programmées (js/data/biomes.js : G.ARENA_EVENTS), ex. Éthernatos Infinimax.
+        ...(G.ARENA_EVENTS || []).map(s => ['Arène : ' + s.id, () => G.Rift.debugSpecial(s.id)]),
         ['Sentence d\'Arceus', () => G.Judgment.debugStart()]
       ]],
       // Moteur d'événements (js/data/events.js) : chacun se lance tout de suite, sans ses conditions.

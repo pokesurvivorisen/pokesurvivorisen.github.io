@@ -18,10 +18,10 @@ G.MAP_PLUS = {
   //    dedans, tout le groupe part dans une grotte (thème d'arène 'cave') contre un mini-boss fort
   //    (pas légendaire) du type du biome. On peut ressortir par où on est entré (sans le butin).
   //    (30/11/2026 : chance 0,22 → 0,45 ; vie 0,45 → 1,2 ; dégâts 0,9 → 1,25 : trop rares, trop faibles.)
-  //    (30/11/2026 : from 90 → 0 : ouverts dès le début de la partie.)
+  //    (30/11/2026 : from 90 → 0 : ouverts dès le début de la partie ; chance 0,45 → 0,75.)
   //    `door` : on arrive (et on ressort) par un passage creusé dans le mur sud de la grotte,
   //    les joueurs à `door` cases du mur (0 = arrivée classique au milieu, sortie juste derrière).
-  dungeon: { chance: 0.45, from: 0, minBst: 470, hp: 1.2, dmg: 1.25, time: 150, theme: 'cave', door: 3,
+  dungeon: { chance: 0.75, from: 0, minBst: 470, hp: 1.2, dmg: 1.25, time: 150, theme: 'cave', door: 3,
              loot: { coins: 30, items: 1, spheres: 2, t10: 0.5, tL: 0.1 } },
 
   // 2. Ruines Zarbi : `statues` statues avec une lettre ; la tablette au milieu donne l'ordre.
@@ -51,7 +51,8 @@ G.MAP_PLUS = {
   //    souterrain généré (`cells` cases de large × de haut, `loops` = murs ouverts en plus pour
   //    avoir des choix), avec `foes` Pokémon de grotte et un coffre au bout (`loot`). Une échelle
   //    au départ et une au coffre pour remonter. `time` : secondes avant d'être remonté de force.
-  tunnel: { chance: 0.2, from: 45, cells: [9, 6], loops: 0.12, foes: 10, time: 600, theme: 'cave',
+  //    (30/11/2026 : chance 0,2 → 0,5 ; from 45 → 0 : plus nombreux et ouverts dès le début.)
+  tunnel: { chance: 0.5, from: 0, cells: [9, 6], loops: 0.12, foes: 10, time: 600, theme: 'cave',
             loot: { coins: 34, items: 1, spheres: 2, t10: 0.4, tL: 0.15 } },
 
   // 8. Gardien de région : rester `stay` s d'affilée dans une région réveille son gardien

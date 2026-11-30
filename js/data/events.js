@@ -48,8 +48,8 @@
  *   + champs propres à la mécanique (commentés sur place)
  */
 G.EVENT_CFG = {
-  first: 75,
-  every: [70, 110],
+  first: 50,          // (30/11/2026 : 75 → 50 ; plus d'événements)
+  every: [45, 75],    // (30/11/2026 : [70, 110] → [45, 75])
   legacyGap: 25,
   coopMore: 0.35
 };

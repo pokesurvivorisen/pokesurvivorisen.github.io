@@ -92,6 +92,8 @@ G.DB = (() => {
       pnat: {},               // dex -> [naturaleza, fecha]: la cambiada con Menta (si no, la que le tocó)
       pabil: {},              // dex -> [0|1|2, fecha]: la habilidad cambiada con Cápsula (2 = oculta)
       pitem: {},              // FORK : dex -> [objeto, fecha]: objeto permanente acheté (data/shop.js), équipé à chaque partie
+      // FORK : petit compagnon (data/buddy.js) : débloqué, activé, lequel, ses améliorations
+      buddy: { unlocked: false, on: true, dex: 0, upg: {} },
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
@@ -165,7 +167,8 @@ G.DB = (() => {
       }
     }
     // Mochila y MT: cuántas de cada cosa que exista (tope 999).
-    for (const [k, ok] of [['bag', id => !G.Shop || G.Shop.ITEMS[id]], ['tms', id => !G.Moves || G.Moves.BY_ID[id]]]) {
+    // (FORK : la Mochila garde aussi les objets permanents pas encore donnés : ids de G.Items.)
+    for (const [k, ok] of [['bag', id => !G.Shop || G.Shop.ITEMS[id] || (G.Items && G.Items.BY[id])], ['tms', id => !G.Moves || G.Moves.BY_ID[id]]]) {
       if (!isObj(s[k])) s[k] = {};
       for (const id of Object.keys(s[k])) {
         s[k][id] = Math.min(999, n(s[k][id]));
@@ -180,9 +183,16 @@ G.DB = (() => {
       if (!s.ptm[d].length || (G.DEX_BY && !G.DEX_BY[d])) delete s.ptm[d];
     }
     // Naturaleza y habilidad elegidas: [valor, fecha].
+    // FORK : petit compagnon (data/buddy.js) : toujours un objet bien formé.
+    {
+      const b = isObj(s.buddy) ? s.buddy : {};
+      const upg = {};
+      for (const k of Object.keys(isObj(b.upg) ? b.upg : {})) { const v = n(b.upg[k]); if (v > 0 && v <= 20) upg[k] = v; }
+      s.buddy = { unlocked: !!b.unlocked, on: b.on !== false, dex: n(b.dex), upg };
+    }
     // (FORK : pitem, l'objet permanent de chaque Pokémon, pareil.)
     for (const [k, ok] of [['pnat', v => typeof v === 'string' && (!G.NATURE_BY || G.NATURE_BY[v])], ['pabil', v => v === 0 || v === 1 || v === 2],
-                           ['pitem', v => typeof v === 'string' && (!G.Items || !!G.Items.BY[v])]]) {
+                           ['pitem', v => v === 'none' || (typeof v === 'string' && (!G.Items || !!G.Items.BY[v]))]]) {
       if (!isObj(s[k])) s[k] = {};
       for (const d of Object.keys(s[k])) {
         const e = s[k][d];
@@ -346,6 +356,14 @@ G.DB = (() => {
       for (const k in older.pupg[d]) mine[k] = Math.max(mine[k] || 0, older.pupg[d][k]);
     }
     r.pupgDone = r.pupgDone || older.pupgDone;
+    // FORK : petit compagnon : débloqué dans un appareil = débloqué ; ses améliorations, le plus haut niveau.
+    if (isObj(older.buddy)) {
+      const rb = r.buddy = isObj(r.buddy) ? r.buddy : { on: true, dex: 0, upg: {} }, ob = older.buddy;
+      rb.unlocked = !!(rb.unlocked || ob.unlocked);
+      if (!rb.dex && ob.dex) rb.dex = ob.dex;
+      rb.upg = isObj(rb.upg) ? rb.upg : {};
+      for (const k in isObj(ob.upg) ? ob.upg : {}) rb.upg[k] = Math.max(+rb.upg[k] || 0, +ob.upg[k] || 0);
+    }
     // Favoritos: gana lo último que se hizo con cada uno (poner o quitar), en
     // cualquier aparato. Partidas con cada Pokémon: el mayor de los dos.
     r.dfav = r.dfav || {};

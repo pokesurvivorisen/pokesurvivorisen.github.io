@@ -30,12 +30,35 @@ G.Shop = (() => {
     tL:  { name: 'Ticket Legendario', icon: 'ticketL', price: 40000, desc: 'Muchas tiradas del gacha de golpe con un solo ticket.' }
   };
   const TICKET_ORDER = ['t1', 't10', 'tL'];
-  // FORK : objet permanent : n'importe quel objet, donné au compagnon actuel (save.pitem[dex]) ;
-  // il le porte au début de chaque partie (dans un de ses emplacements). En acheter un autre
-  // pour le même Pokémon remplace le premier.
+  // FORK : objet permanent : n'importe quel objet. Acheté, un exemplaire va dans la Mochila
+  // (save.bag[id], dans la libreta comme le reste) ; on le DONNE ensuite au Pokémon de son
+  // choix depuis sa fiche (save.pitem[dex]), qui le porte au début de chaque partie (dans un de
+  // ses emplacements). Un exemplaire = un Pokémon : pour plusieurs, il en faut plusieurs.
+  // Le reprendre le remet dans la Mochila ('none' : plus d'objet, gardé pour la fusion).
   const PERM_PRICE = 100000;
   /** L'objet permanent d'un Pokémon (id) ou null. */
   const permOf = dex => { const s = save(), p = s && s.pitem && s.pitem[dex]; return p && G.Items.BY[p[0]] ? p[0] : null; };
+  /** Donne un exemplaire de la Mochila à `dex` (l'ancien, s'il en avait un, revient dans la Mochila). */
+  function givePerm(dex, id) {
+    const s = save();
+    if (!s || !G.Items.BY[id] || !G.DEX_BY[dex] || permOf(dex) === id || !take(id)) return false;
+    const old = permOf(dex);
+    if (old) s.bag[old] = Math.min(999, (s.bag[old] || 0) + 1);
+    s.pitem = s.pitem || {};
+    s.pitem[dex] = [id, Date.now()];
+    return true;
+  }
+  /** Reprend l'objet permanent de `dex` (retour dans la Mochila). */
+  function takePerm(dex) {
+    const s = save(), old = permOf(dex);
+    if (!old) return false;
+    s.bag = s.bag || {};
+    s.bag[old] = Math.min(999, (s.bag[old] || 0) + 1);
+    s.pitem[dex] = ['none', Date.now()];
+    return true;
+  }
+  /** Objets permanents rangés dans la Mochila (pas encore donnés). */
+  const permOwned = () => G.Items.LIST.filter(it => count(it.id) > 0).map(it => it.id);
 
   const save = () => G.DB.save;
 
@@ -100,13 +123,12 @@ G.Shop = (() => {
       return { ok: true };
     }
     if (key.startsWith('perm:')) {
-      const id = key.slice(5), dex = s.partner;
-      if (!G.Items.BY[id] || !dex) return { ok: false };
-      if (permOf(dex) === id) return { ok: false, error: 'Ya lo lleva.' };
+      const id = key.slice(5);
+      if (!G.Items.BY[id]) return { ok: false };
       if (s.coins < PERM_PRICE) return { ok: false, error: 'No tienes Pokémonedas suficientes.' };
       s.coins -= PERM_PRICE;
-      s.pitem = s.pitem || {};
-      s.pitem[dex] = [id, Date.now()];
+      s.bag = s.bag || {};
+      s.bag[id] = Math.min(999, (s.bag[id] || 0) + 1);      // dans la Mochila : à donner depuis la fiche
       G.DB.commit();
       return { ok: true };
     }
@@ -123,5 +145,5 @@ G.Shop = (() => {
   }
 
   return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today,
-           TICKETS, TICKET_ORDER, PERM_PRICE, permOf };
+           TICKETS, TICKET_ORDER, PERM_PRICE, permOf, givePerm, takePerm, permOwned };
 })();

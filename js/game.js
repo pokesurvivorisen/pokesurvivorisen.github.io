@@ -140,8 +140,9 @@ G.Game = (() => {
     G.Orbs.reset();
     pl.setAbility(G.Mons.abilityOf(mon.dex).id);
     // FORK : objet permanent de ce Pokémon (boutique, save.pitem), porté dès le début (pas en duel).
-    const pit = !duel && save.pitem && save.pitem[mon.dex];
-    if (pit && pl.addItem(pit[0])) pl.permItem = pit[0];
+    const pit = !duel && G.Shop.permOf(mon.dex);
+    if (pit && pl.addItem(pit)) pl.permItem = pit;
+    G.Buddy.reset(pl, duel);                   // FORK : petit compagnon (data/buddy.js)
     banked = { t1: 0, t10: 0, tL: 0 };
     caught = [];
     // Atajos: movimientos con hueco fijo (save.pbind[dex] = [id del 1, id del 2, ...]),
@@ -798,6 +799,7 @@ G.Game = (() => {
     G.Combat.resolve(dt, pl, time);
     G.Combat.updateFields(dt);
     G.Pickups.update(dt, all, onCollect);
+    G.Buddy.update(dt, pl);                    // FORK : petit compagnon
     G.Hazards.update(dt);
     G.Interact.update(dt, pl);
     if (duel) G.Duel.update(dt);
@@ -865,6 +867,8 @@ G.Game = (() => {
     if (pl && state !== 'ui') for (const d of G.Events.drawables()) items.push({ y: d.y, ent: d });
     if (pl && state !== 'ui') for (const d of G.EventEngine.drawables()) items.push({ y: d.y, ent: d });
     if (pl && state !== 'ui') for (const d of G.Duel.drawables()) items.push({ y: d.y, ent: d });
+    const buddy = pl && state !== 'ui' ? G.Buddy.drawable() : null;   // FORK : petit compagnon
+    if (buddy) items.push({ y: buddy.y, ent: buddy });
     items.sort((a, b) => a.y - b.y);
     for (const it of items) {
       if (it.prop) G.World.drawProp(ctx, it.prop, t);
@@ -1072,6 +1076,7 @@ G.Flow = {
     G.UI.initChrome();
     G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init();
     G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();
+    G.BuddyUI.init();                          // FORK : petit compagnon
     // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');
     G.Audio.music('village');     // suena tras el primer clic (lo exige el navegador)

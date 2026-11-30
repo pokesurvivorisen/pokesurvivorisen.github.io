@@ -21,7 +21,7 @@ G.Upgrades = (() => {
     // 20-10-2026: igual, para el segundo de Repertorio (save.pstart2, ver G.startMove2Of). Sin Repertorio no se compra.
     { id: 'start2', icon: 'cursor', name: 'Segundo movimiento inicial', unit: 'Eliges el segundo ataque con el que empiezas (necesita Repertorio)', max: 1, base: 400, grow: 1, needs: 'moves' },
     // FORK (30/11/2026), comme les autres : par Pokémon (save.pupg[dex]).
-    // Bolsa de objetos : 5 000 pour un 2e objet à la fois, 15 000 pour un 3e (grow 3).
+    // Bolsa de objetos : 5 000 pour un 2e objet à la fois, 15 000 pour un 3e (grow 3), × PRICE_K.
     { id: 'items',  icon: 'bag', name: 'Bolsa de objetos', unit: '+1 objeto a la vez (2, luego 3)', max: 2, base: 5000, grow: 3 },
     { id: 'revive', icon: 'berry', name: 'Segunda oportunidad', unit: 'Una vez por partida, al caer vuelves con la mitad de la vida', max: 1, base: 8000, grow: 1 },
     { id: 'dodge',  icon: 'shiny', name: 'Evasión', unit: '+2% de esquivar un golpe', max: 5, base: 200, grow: 1.5 },
@@ -31,9 +31,13 @@ G.Upgrades = (() => {
   const BY = {};
   for (const u of LIST) BY[u.id] = u;
 
+  // FORK (30/11/2026) : toutes les améliorations coûtent PRICE_K fois plus cher qu'à l'origine
+  // (on gagnait trop vite de quoi tout acheter). Les niveaux déjà achetés restent.
+  const PRICE_K = 5;
+
   function cost(id, lvl) {
     const u = BY[id];
-    return Math.round(u.base * Math.pow(u.grow, lvl) / 10) * 10;
+    return Math.round(u.base * PRICE_K * Math.pow(u.grow, lvl) / 10) * 10;
   }
 
   /** Niveles comprados -> modificadores para G.Player. */

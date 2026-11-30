@@ -110,6 +110,9 @@ G.FORK = {
     arenaEvents: true,
     // Premier objet ramassé : on choisit de l'équiper ou pas (false = équipé d'office, comme
     // le jeu d'origine). Ensuite, comme avant : garder l'actuel ou changer.
-    firstItemChoice: true
+    firstItemChoice: true,
+    // Petit compagnon qui te suit et tire (à débloquer dans le menu « Compañero ») :
+    // valeurs dans js/data/buddy.js ; false = pas de compagnon ni d'entrée dans le menu.
+    buddy: true
   }
 };

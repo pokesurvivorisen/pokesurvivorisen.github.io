@@ -10,7 +10,7 @@ G.MenuUI = (() => {
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
-    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', rank: 'trophy', settings: 'gear' };
+    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', rank: 'trophy', settings: 'gear', buddy: 'ball2' };   // (FORK : buddy)
     document.querySelectorAll('#scr-menu [data-go]').forEach(b => {
       b.insertAdjacentHTML('afterbegin', `<span class="mi-ico">${G.Icons.html(ICON[b.dataset.go], 26)}</span>`);
       b.dataset.sfx = b.dataset.go === 'play' ? 'confirm' : 'click';
@@ -27,6 +27,7 @@ G.MenuUI = (() => {
         else if (go === 'friends') G.FriendsUI.open();
         else if (go === 'rank') G.RankingUI.open();
         else if (go === 'settings') G.SettingsUI.open();
+        else if (go === 'buddy') G.BuddyUI.open();             // FORK : petit compagnon
       };
     });
     document.querySelectorAll('[data-back]').forEach(b => { b.onclick = open; });
@@ -386,14 +387,35 @@ G.MenuUI = (() => {
         ? `<span class="move-icons">${taught.map(id => `<span title="${G.T(G.Moves.BY_ID[id].name, 'move')}">${G.Icons.html('move:' + id, 16)}</span>`).join('')}</span>`
         : `<small>${G.T('Aún no ha aprendido ninguna')}</small>`}
         ${btn('tm', 'tm', 'Enseñar MT', tmsHere.length)}</div>
+      ${permRow(dex)}
       <div id="mx-picker"></div>
     </div>`;
+  }
+
+  /** FORK : objet permanent (data/shop.js) : celui qu'il porte, le donner ou le reprendre. */
+  function permRow(dex) {
+    const cur = G.Shop.permOf(dex), owned = G.Shop.permOwned().filter(id => id !== cur);
+    if (!cur && !owned.length) return '';
+    const it = cur && G.Items.BY[cur];
+    return `<div class="mx-row"><span>${G.T('Objeto')}</span>${it
+      ? `<b>${G.Icons.html(G.Items.icon(cur), 14)} ${it.name}</b><small>${G.T('permanente')}</small>
+         <button class="btn small" data-perm-take>${G.T('Quitar')}</button>` : `<small>${G.T('Ninguno')}</small>`}
+      ${owned.length ? `<button class="btn small" data-extra="perm">${G.Icons.html('bag', 14)} <span>${G.T('Dar objeto')}</span> <small>×${owned.reduce((a, id) => a + G.Shop.count(id), 0)}</small></button>` : ''}</div>`;
   }
 
   function wireExtras(dex, box) {
     box.querySelectorAll('[data-extra]').forEach(b => {
       b.onclick = () => { extraOpen = extraOpen === b.dataset.extra ? '' : b.dataset.extra; G.Audio.sfx('select'); showDetail(dex); };
     });
+    // FORK : reprendre l'objet permanent (il revient dans la Mochila).
+    const tk = box.querySelector('[data-perm-take]');
+    if (tk) tk.onclick = () => {
+      const id = G.Shop.permOf(dex);
+      if (!G.Shop.takePerm(dex)) return;
+      extraOpen = ''; G.DB.commit(); G.Audio.sfx('select');
+      G.UI.toast(G.I18n.f('{x} vuelve a tu Mochila', G.Items.BY[id].name), 2400);
+      showDetail(dex);
+    };
     const host = box.querySelector('#mx-picker');
     if (!host || !extraOpen) return;
     const s = G.DB.save, mon = G.DEX_BY[dex];
@@ -415,6 +437,13 @@ G.MenuUI = (() => {
         if (!G.Shop.take(extraOpen)) return;
         G.Mons.setAbility(dex, +v);
         done(G.I18n.f('{x} ahora tiene la habilidad {x}', mon.name, G.Mons.abilityName(l[+v])));
+      });
+    } else if (extraOpen === 'perm') {
+      // FORK : donner un objet permanent de la Mochila.
+      const list = G.Shop.permOwned().filter(id => id !== G.Shop.permOf(dex));
+      chips(list.map(id => ({ v: id, html: `${G.Icons.html(G.Items.icon(id), 16)} <b>${G.Items.BY[id].name}</b> <small>×${G.Shop.count(id)}</small>` })), '', id => {
+        if (!G.Shop.givePerm(dex, id)) return;
+        done(G.I18n.f('{x} llevará {x} en cada partida', mon.name, G.Items.BY[id].name));
       });
     } else if (extraOpen === 'tm') {
       const list = G.Mons.learnable(dex).filter(id => G.Shop.tmCount(id) > 0);

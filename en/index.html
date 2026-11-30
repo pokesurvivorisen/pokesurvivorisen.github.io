@@ -78,7 +78,7 @@
 }
 </script>
 <link rel="stylesheet" href="css/style.css?v=f10c875f1d">
-<script src="js/core/locales.js?v=27e75a3037"></script>
+<script src="js/core/locales.js?v=6fb33a04ba"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -184,6 +184,7 @@
         <div class="menu-diff" id="menu-diff"></div>
         <button class="menu-item" data-go="dex">Pokémon<small id="menu-dex-count">Tu colección</small></button>
         <button class="menu-item" data-go="upgrades">Mejoras<small>Haz más fuerte cada run</small></button>
+        <button class="menu-item" data-go="buddy">Compañero<small>Un Pokémon pequeño que te sigue</small></button>
         <button class="menu-item" data-go="shop">Tienda Kecleon<small>Mentas, Cápsulas y MT</small></button>
         <button class="menu-item" data-go="bag">Mochila<small id="menu-bag-sub">Vacía</small></button>
         <button class="menu-item" data-go="gacha">Gacha<small>9 regiones · Pokémon y shinies</small></button>
@@ -543,6 +544,22 @@
 </section>
 
 <!-- ====== Mejoras ====== -->
+<!-- ====== FORK : petit compagnon (js/ui/buddy-ui.js, données js/data/buddy.js) ====== -->
+<section id="scr-buddy" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Compañero</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="upg-head">
+      <canvas id="buddy-stage" class="stage" width="120" height="96"></canvas>
+      <div class="grow">
+        <p class="sub" id="buddy-sub" style="margin:0"></p>
+        <div class="row" id="buddy-actions" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="gen-tabs" id="buddy-tabs"></div>
+    <div id="buddy-body"></div>
+  </div>
+</section>
+
 <section id="scr-upgrades" class="scr dim hidden">
   <div class="box wide">
     <div class="row between"><h2>Mejoras</h2><button class="btn small ghost" data-back>Volver</button></div>
@@ -650,6 +667,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=88c0f66d20"></script>
+<script defer src="js/app.min.js?v=daf8176f19"></script>
 </body>
 </html>

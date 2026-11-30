@@ -22,6 +22,8 @@ G.CHANGELOG = [
      'Rifts: legendaries get back their old HP and damage (on Normal too) and fight in three stages: at 75%, 50% and 25% HP they stop for 3 s to recharge (no attack hurts them) and come back faster with one more attack.'],
     ['Se gana menos experiencia (sobre todo en Difícil, Pesadilla e Infierno, que la multiplicaban hasta por 10) y los jefes de la partida tienen el doble de vida.',
      'You earn less experience (especially on Hard, Nightmare and Hell, which multiplied it up to 10 times) and the bosses during a run have twice the HP.'],
+    ['Jefes y legendarios de las grietas: en Difícil, Pesadilla e Infierno su vida sube menos (×1,4, ×2 y ×3,2 en vez de ×2, ×4 y ×10), sobre todo en cooperativo.',
+     'Bosses and rift legendaries: on Hard, Nightmare and Hell their HP goes up less (×1.4, ×2 and ×3.2 instead of ×2, ×4 and ×10), especially in co-op.'],
     ['Jefes mucho más resistentes: los legendarios de las grietas tienen el triple de vida que antes, y los jefes de la partida vuelven a tener la suya (también en Normal).',
      'Much tougher bosses: rift legendaries have three times the HP they used to, and the bosses during a run get their full HP back (on Normal too).'],
     ['El ranking se actualiza a los pocos minutos (antes podía tardar hasta 2 horas en enseñar las marcas nuevas de tus amigos).',

@@ -22,10 +22,15 @@ G.DIFFICULTY = {
   // compte toujours). 1 = la vie et les dégâts d'origine : ce sont de vrais combats, en
   // plusieurs phases (js/data/boss-patterns.js : cfg.phases), même en Normal.
   // hp 6 : six fois la vie d'origine (à 1 puis 3, ils tombaient encore bien trop vite le 30/11/2026).
-  riftBoss: { hp: 6, dmg: 1 },
+  // diff : la vie suit le `mul` du niveau à cette puissance (0.5 = racine : Difficile ×1,4,
+  // Cauchemar ×2, Enfer ×3,2) ; à 1 (×2, ×4, ×10), avec le bonus du coop par-dessus, un
+  // légendaire avait ~22 fois sa vie d'origine à deux en Difficile (30/11/2026 : bien trop).
+  // hp 5 (au lieu de 6) : on gagne aussi moins d'XP depuis, donc on frappe moins fort.
+  riftBoss: { hp: 5, dmg: 1, diff: 0.5 },
   // Boss ordinaires de la partie (et ceux des événements) : pareil, à la place de `base` et
-  // du `hp` du niveau. 1 = vie et dégâts d'origine ; 2 : à 1, ils tombaient encore trop vite.
-  boss: { hp: 2, dmg: 1 },
+  // du `hp` du niveau. 1 = vie et dégâts d'origine (trop peu) ; 2 : trop en coop Difficile ;
+  // 1.5 avec diff 0.5 (voir riftBoss).
+  boss: { hp: 1.5, dmg: 1, diff: 0.5 },
   // Apparitions des Pokémon en vagues, avec des creux pour souffler (js/systems/spawner.js ;
   // interrupteur : G.FORK.features.spawnWaves). Le jeu d'origine : un débit continu qui ne
   // fait que monter. Les rythmes sont des × ce débit d'origine (en moyenne ici : ×0,77).

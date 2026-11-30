@@ -85,6 +85,8 @@ G.Diff = (() => {
            mulsFor(e) {
              const rb = e && !e.judge && (e.legend ? C.riftBoss : e.boss ? C.boss : null);
              if (!rb) return { hp: this.hpMul, dmg: this.dmgMul };
-             return { hp: (rb.hp != null ? rb.hp : 1) * cur.mul, dmg: (rb.dmg != null ? rb.dmg : 1) * cur.mul };
+             // (diff : la vie suit le mul du niveau moins vite, mul ^ diff ; les dégâts, le mul entier)
+             const hk = Math.pow(cur.mul, rb.diff != null ? rb.diff : 1);
+             return { hp: (rb.hp != null ? rb.hp : 1) * hk, dmg: (rb.dmg != null ? rb.dmg : 1) * cur.mul };
            } };
 })();

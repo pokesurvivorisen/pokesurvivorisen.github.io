@@ -22,8 +22,9 @@ G.PLAZA = {
 
   speed: 150,              // px/s de ton Pokémon
   sendHz: 5,               // positions envoyées par seconde au plus (et seulement en bougeant)
-  beat: 45,                // s : « je suis toujours là », même sans bouger
-  stale: 150,              // s : un joueur sans nouvelles depuis n'est plus affiché
+  beat: 30,                // s : « je suis toujours là », même sans bouger
+  stale: 75,               // s : un joueur sans nouvelles depuis n'est plus affiché (onglet fermé
+                           //     sans que Firebase l'ait vu partir : il disparaît au plus tard là)
 
   chat: {
     max: 200,              // caractères par message (aussi dans database.rules.json)

@@ -39,6 +39,12 @@ G.Rift = (() => {
   const TS = () => G.Tiles.T * G.Sprites.PX;
 
   function reset() { rift = null; arena = null; zone = null; checkT = CHECK; asked = false; downT = 0; misses = 0; done = {}; }
+  /*
+   * FORK : la Sentence d'Arceus (judgment.js) ferme la faille et l'arène en cours, SANS oublier
+   * les arènes programmées déjà passées (`done`). Avant, elle appelait reset() : à la minute 30,
+   * Éthernatos (minute 20) redevenait « à faire » et repartait aussitôt, loin d'Arceus.
+   */
+  function abort() { rift = null; arena = null; zone = null; asked = false; downT = 0; }
 
   // ---------------- FORK : arènes programmées (data/biomes.js : G.ARENA_EVENTS) ----------------
   let done = {};                // id -> déjà lancée dans cette partie
@@ -108,7 +114,8 @@ G.Rift = (() => {
 
   function update(dt, pl, time) {
     // FORK : arène programmée (Éthernatos...) : elle passe avant tout, sauf une arène en cours.
-    const sp = !arena && authority() && dueSpecial(time);
+    // (Jamais pendant la Sentence d'Arceus.)
+    const sp = !arena && authority() && !G.Judgment.active && dueSpecial(time);
     if (sp) startSpecial(sp);
     if (rift) {
       rift.t += dt;
@@ -455,7 +462,7 @@ G.Rift = (() => {
   }
 
   return {
-    reset, update, drawable, onEvent, leftBehind, enterRequest() { if (!arena) start(); },
+    reset, abort, update, drawable, onEvent, leftBehind, enterRequest() { if (!arena) start(); },
     get rift() { return rift; }, get arena() { return arena; },
     get inArena() { return !!arena; },
     get timeLeft() { return arena ? Math.max(0, arena.time - arena.t) : 0; },

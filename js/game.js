@@ -719,6 +719,26 @@ G.Game = (() => {
     }
   }
 
+  /*
+   * FORK : filet de sécurité. La partie attend un choix (objet, fusion, cartes de niveau) mais
+   * sa fenêtre n'est plus affichée (fermée par autre chose) : rien ne bouge et rien ne permet
+   * de reprendre, il fallait recharger la page. Au bout de 1,5 s, on rouvre le choix d'objet
+   * en attente, ou on reprend la partie.
+   */
+  let stuckT = 0;
+  function stuckCheck(real) {
+    const lost = (state === 'choice' && !G.UI.isOpen('scr-item') && !G.UI.isOpen('scr-bond'))
+              || (state === 'levelup' && !G.Coop.active && !G.UI.isOpen('scr-levelup'));   // (en groupe, l'hôte la ferme)
+    stuckT = lost ? stuckT + real : 0;
+    if (stuckT < 1.5) return;
+    stuckT = 0;
+    console.warn('[Game] choix sans fenêtre : reprise (' + state + ')');
+    if (state === 'choice' && openItem) { G.RunUI.showItemChoice(openItem.cur, openItem.next, openItem.take); return; }
+    state = holdBy.length ? 'held' : 'playing';
+    if (G.Coop.active) G.Coop.holdEnd();
+    afterLevelUp();
+  }
+
   function frame(ts) {
     const real = (ts - last) / 1000 || 0;
     const dt = Math.min(1 / 30, real) * speedK;
@@ -730,6 +750,7 @@ G.Game = (() => {
 
     G.Pad.poll(real);
     handleKeys();
+    stuckCheck(real);
 
     // FORK : la Place (systems/plaza.js) : ni partie ni menú, su propio mundo.
     if (state === 'plaza') { G.Plaza.update(dt); renderPlaza(); }

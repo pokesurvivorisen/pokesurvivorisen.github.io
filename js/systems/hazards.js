@@ -160,12 +160,58 @@ G.Hazards = (() => {
     } else if (near) G.Audio.sfx('shot', { kind: 'beam', type: h.type });
   }
 
+  /*
+   * FORK : les abris. Pendant l'alerte d'une grosse attaque de zone `los` (déflagration d'un
+   * légendaire, Rayon Infini d'Éthernatos, Jugement d'Arceus), une ombre noire part de chaque
+   * décor solide et de chaque mur, à l'opposé de l'attaque : s'y mettre protège (le même test
+   * que covered() : un obstacle entre l'origine et toi). Seulement dans les failles, donjons,
+   * arènes programmées et la Sentence d'Arceus. Réglages : data/boss-patterns.js (cfg.cover).
+   */
+  function coverOn(h) {
+    const C = G.BOSS_PATTERNS.cfg.cover;
+    return !!(C && h.los && !h.hit && (h.kind === 'zone' || h.kind === 'ring') && h.r >= C.minR && (G.Rift.inArena || G.Judgment.active));
+  }
+  function drawCover(ctx, h, k) {
+    const C = G.BOSS_PATTERNS.cfg.cover, TS = G.World.TS;
+    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y, R = h.r + 40;
+    // Les obstacles : décors solides visibles, et murs (cases) dans la zone.
+    const blocks = [];
+    for (const p of G.World.visibleProps(G.Camera)) if (p.solid && G.U.dist2(p.x, p.y, ox, oy) < R * R) blocks.push([p.x, p.y, p.r + 2]);
+    const t0x = Math.floor((ox - R) / TS), t1x = Math.floor((ox + R) / TS), t0y = Math.floor((oy - R) / TS), t1y = Math.floor((oy + R) / TS);
+    for (let ty = t0y; ty <= t1y; ty++) for (let tx = t0x; tx <= t1x; tx++) {
+      const cx = tx * TS + TS / 2, cy = ty * TS + TS / 2;
+      if (G.U.dist2(cx, cy, ox, oy) > R * R || !G.World.isWall(cx, cy)) continue;
+      blocks.push([cx, cy, TS * 0.6]);
+    }
+    if (!blocks.length) return;
+    ctx.save();
+    // Dans la zone de l'attaque seulement.
+    ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 6.2832); ctx.clip();
+    ctx.beginPath();
+    for (const [bx, by, br] of blocks) {
+      const dx = bx - ox, dy = by - oy, d = Math.hypot(dx, dy);
+      if (d < br + 30) continue;                          // (collé à l'origine : pas d'abri, comme covered())
+      const th = Math.atan2(dy, dx), al = Math.asin(Math.min(1, br / d)), L = Math.sqrt(d * d - br * br), F = R * 2;
+      ctx.moveTo(ox + Math.cos(th + al) * L, oy + Math.sin(th + al) * L);
+      ctx.lineTo(ox + Math.cos(th + al) * F, oy + Math.sin(th + al) * F);
+      ctx.lineTo(ox + Math.cos(th - al) * F, oy + Math.sin(th - al) * F);
+      ctx.lineTo(ox + Math.cos(th - al) * L, oy + Math.sin(th - al) * L);
+      ctx.closePath();
+    }
+    // (Un seul remplissage : les ombres qui se chevauchent ne foncent pas plus.)
+    ctx.globalAlpha = C.alpha * Math.min(1, k * 3);
+    ctx.fillStyle = '#000000';
+    ctx.fill('nonzero');
+    ctx.restore();
+  }
+
   /** Avisos en el suelo (debajo de los Pokémon). */
   function draw(ctx) {
     const now = performance.now();
     const blink = Math.sin(now / 60) > 0;
     for (const h of list) {
       if (h.hit) { drawAfter(ctx, h, now); continue; }
+      if (coverOn(h)) drawCover(ctx, h, Math.min(1, h.t / h.delay));
       const k = Math.min(1, h.t / h.delay);
       ctx.save();
       if (h.kind === 'zone') {

@@ -154,7 +154,7 @@ G.Judgment = (() => {
   function port() {
     ported = true;
     const pl = G.Game.player, ts = TS();
-    G.Rift.reset();
+    G.Rift.abort();               // (FORK : pas reset() : il oubliait qu'Éthernatos était passé)
     if (authority()) G.EnemyMgr.stash(); else G.EnemyMgr.clearRemote();
     G.Projectiles.clear();
     G.Combat.clearFields();
@@ -341,7 +341,10 @@ G.Judgment = (() => {
     A.cd -= dt;
     if (A.cd <= 0) {
       const d = G.U.dist(A.x, A.y, tg.x, tg.y);
-      const id = d < 210 && Math.random() < 0.6 ? 'nova' : (A.last === 'rain' ? 'cross' : 'rain');
+      let id = d < 210 && Math.random() < 0.6 ? 'nova' : (A.last === 'rain' ? 'cross' : 'rain');
+      // FORK : de temps en temps, le Jugement (data/boss-patterns.js : cfg.arceusBlast).
+      const JB = G.BOSS_PATTERNS.cfg.arceusBlast;
+      if (JB && arenaT > JB.from && A.last !== 'blast' && Math.random() < JB.chance) id = 'blast';
       cast(id, tg);
     }
   }
@@ -369,6 +372,13 @@ G.Judgment = (() => {
       for (let i = 0; i < n; i++) H({ kind: 'beam', x: A.x, y: A.y, angle: a0 + i * 6.2832 / n, len: 1700, w: 34, delay: 1.1, pct: 0.35, color: '#fff3b0' });
       c.wind = 1.1;
       A.anim.play('Charge', { speed: 0.9 });
+    } else if (id === 'blast') {
+      // FORK : le Jugement : toute l'arène autour de lui ; seul abri, derrière une colonne ou un rocher.
+      const JB = G.BOSS_PATTERNS.cfg.arceusBlast;
+      H({ kind: 'zone', x: A.x, y: A.y, r: JB.r, delay: JB.wind, pct: JB.pct, los: true, ox: A.x, oy: A.y });
+      c.wind = JB.wind;
+      G.Spawner.say('¡Juicio de Arceus! ¡Escóndete detrás de una columna!', 2.4);
+      A.anim.play('Charge', { speed: 0.6 });
     } else if (id === 'break') {
       // Se para, carga y rompe los objetos de todos (ver startBreak).
       c.wind = BREAK_T;

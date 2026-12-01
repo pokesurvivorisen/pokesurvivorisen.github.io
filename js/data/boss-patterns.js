@@ -76,7 +76,16 @@ G.BOSS_PATTERNS = {
       { at: 0.25, invuln: 10, charge: 1.2, cd: 0.5,  spd: 1.1, fury: { spd: 1.6, cd: 0.3, dmg: 1.5 }, say: '¡{x} lo da todo!' }
     ],
     stay: 3,           // durée par défaut d'une zone qui reste au sol (s)
-    sdmg: 0.2          // dégâts par demi-seconde dans une zone qui reste, × ceux de l'impact
+    sdmg: 0.2,         // dégâts par demi-seconde dans une zone qui reste, × ceux de l'impact
+    // FORK (01/12/2026) : abris. Pendant l'alerte d'une grosse attaque de zone dont on se
+    // protège derrière le décor (`los`, rayon au moins `minR` px), l'ombre noire derrière chaque
+    // décor solide et chaque mur montre où se cacher (systems/hazards.js : drawCover). Seulement
+    // dans les failles, donjons, arènes programmées (Éthernatos) et la Sentence d'Arceus.
+    cover: { minR: 150, alpha: 0.5 },
+    // FORK : le Jugement d'Arceus (systems/judgment.js) : énorme zone autour de lui dont on se
+    // protège derrière les colonnes. Possible après `from` s de combat, `chance` à chaque attaque
+    // (jamais deux de suite) ; rayon `r` px, alerte `wind` s, enlève `pct` de la vie.
+    arceusBlast: { from: 12, chance: 0.22, r: 520, wind: 2.0, pct: 0.55 }
   },
 
   lib: {

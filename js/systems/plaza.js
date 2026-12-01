@@ -110,11 +110,14 @@ G.Plaza = (() => {
     if (!on) return;
     on = false;
     try {
-      if (myRef) { myRef.onDisconnect().cancel(); myRef.remove(); }
       if (pRef) pRef.off();
       if (cQuery) cQuery.off();
+      // On attend que l'effacement de ta place soit parti AVANT de couper la connexion : sinon
+      // il restait en file d'attente et les autres voyaient ton Pokémon figé. (Le onDisconnect
+      // reste en place : si l'effacement échoue, la coupure efface quand même.)
       // (La Realtime Database ne reste en ligne que pour une salle de coop.)
-      if (db && !G.Social.room) db.goOffline();
+      const d = db, off = () => { if (d && !on && !G.Social.room) d.goOffline(); };
+      if (myRef) myRef.remove().then(off, off); else off();
     } catch (e) { console.warn('[Plaza]', e); }
     myRef = pRef = cQuery = null;
     others.clear(); me = null;

@@ -86,7 +86,7 @@ G.Plaza = (() => {
     me.name = name;
     Object.assign(me, myCounts());
     setBuddy(me, myBuddyDex());
-    G.Camera.baseZoom = G.Camera.zoomTo = G.Camera.zoom = 1;
+    G.Camera.baseZoom = G.Camera.zoomTo = G.Camera.zoom = 1; G.Camera.fit();
     G.Camera.x = x; G.Camera.y = y; G.Camera.shake = 0;
     G.Sprites.preload([me.dex], 8000, me.shiny);
     G.Audio.music(P.music);

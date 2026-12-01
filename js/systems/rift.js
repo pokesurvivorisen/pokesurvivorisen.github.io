@@ -18,11 +18,12 @@
  *   y del invitado al anfitrión 're' (he entrado en la grieta).
  */
 G.Rift = (() => {
-  // (0.14 hasta el 11-10-2026: más grietas para que se vean los vínculos)
-  // Menos azar (12-10-2026): cada vez que no sale, la siguiente es más
-  // probable (20 %, 40 %, 60 %, 80 %, 100 %): como mucho 2,5 min sin grieta.
+  // FORK (01/12/2026) : une faille toutes les G.ARENA_CFG.riftEvery secondes (tiré entre les
+  // deux bornes : 2 à 3 min), comptées depuis la fin de la précédente (fermée ou finie). Avant :
+  // un tirage toutes les 30 s (20 %, 40 %... jusqu'à 2,5 min sans faille).
   // Desde 2 min antes de la Sentencia de Arceus (minuto 30) ya no se abren.
-  const CHECK = 30, CHANCE = 0.2, TTL = 45;
+  const TTL = 45;
+  const nextIn = () => { const E = (G.ARENA_CFG && G.ARENA_CFG.riftEvery) || [120, 180]; return G.U.rand(E[0], E[1]); };
   const ARENA_R = 11, ARENA_TIME = 120, FROM = 75;
   // FORK : grande arène décorée (data/biomes.js : G.ARENA_CFG), interrupteur features.bigArenas.
   const big = () => !!(G.FORK.features.bigArenas && G.ARENA_CFG);
@@ -34,11 +35,11 @@ G.Rift = (() => {
   let rift = null;          // { x, y, ttl, t }
   let arena = null;         // { tx, ty, r, dex, shiny, x, y, back, biome, t, phase, endT, bossId }
   let zone = null;          // dónde estaba la última arena { x, y, r } (ver leftBehind)
-  let checkT = CHECK, asked = false, downT = 0, misses = 0;
+  let checkT = 150, asked = false, downT = 0;
   const authority = () => !G.Coop.active || G.Coop.isHost;
   const TS = () => G.Tiles.T * G.Sprites.PX;
 
-  function reset() { rift = null; arena = null; zone = null; checkT = CHECK; asked = false; downT = 0; misses = 0; done = {}; }
+  function reset() { rift = null; arena = null; zone = null; checkT = nextIn(); asked = false; downT = 0; done = {}; }
   /*
    * FORK : la Sentence d'Arceus (judgment.js) ferme la faille et l'arène en cours, SANS oublier
    * les arènes programmées déjà passées (`done`). Avant, elle appelait reset() : à la minute 30,
@@ -128,13 +129,13 @@ G.Rift = (() => {
       if (!side) rift.ttl -= dt;
       if (rift.ttl <= 0) { rift = null; return; }
       if (!arena && !pl.dead && G.U.dist2(pl.x, pl.y, rift.x, rift.y - 10) < 30 * 30) enter();
-    } else if ((!arena || side) && authority() && time > FROM && time < G.Judgment.AT - 120 && !calmBefore(time)) {
+    } else if ((!arena || side) && authority() && time < G.Judgment.AT - 120 && !calmBefore(time)) {
       checkT = Math.max(arena ? 0 : -1, checkT - dt);
-      if (checkT <= 0 && !arena) {
-        checkT = CHECK;
-        if (G.EnemyMgr.bossAlive()) return;           // con un jefe vivo no cuenta como intento
-        if (Math.random() < CHANCE * (1 + misses)) { misses = 0; open(); }
-        else misses++;
+      if (checkT <= 0 && !arena && time > FROM) {
+        // Con un jefe vivo (o sin sitio libre para abrirla), se reintenta a los 5 s.
+        if (G.EnemyMgr.bossAlive()) { checkT = 5; return; }
+        open();
+        checkT = rift ? nextIn() : 5;
       }
     }
     if (arena) arenaTick(dt, pl);

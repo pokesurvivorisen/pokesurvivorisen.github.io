@@ -10,7 +10,7 @@ G.MenuUI = (() => {
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
-    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', rank: 'trophy', settings: 'gear' };
+    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', plaza: 'user', rank: 'trophy', settings: 'gear' };
     document.querySelectorAll('#scr-menu [data-go]').forEach(b => {
       b.insertAdjacentHTML('afterbegin', `<span class="mi-ico">${G.Icons.html(ICON[b.dataset.go], 26)}</span>`);
       b.dataset.sfx = b.dataset.go === 'play' ? 'confirm' : 'click';
@@ -25,6 +25,8 @@ G.MenuUI = (() => {
         else if (go === 'casino') G.CasinoUI.open();
         else if (go === 'goals') G.GoalsUI.open();
         else if (go === 'friends') G.FriendsUI.open();
+        // FORK : la Place (systems/plaza.js) : il faut un compte en ligne et un apodo.
+        else if (go === 'plaza') G.SocialUI.withNick(() => { if (!G.Plaza.enter()) G.UI.toast('No se ha podido conectar con la Plaza.', 3000); });
         else if (go === 'rank') G.RankingUI.open();
         else if (go === 'settings') G.SettingsUI.open();
       };
@@ -80,9 +82,9 @@ G.MenuUI = (() => {
 
     socialLine();
     // FORK : sans Firebase (G.FORK.firebase), ni amis/coopératif ni classement ne peuvent marcher.
-    for (const go of ['friends', 'rank']) {
+    for (const go of ['friends', 'rank', 'plaza']) {
       const b = document.querySelector(`#scr-menu [data-go="${go}"]`);
-      if (b) b.classList.toggle('hidden', !G.FIREBASE_CONFIG);
+      if (b) b.classList.toggle('hidden', !G.FIREBASE_CONFIG || (go === 'plaza' && !G.FORK.features.plaza));
     }
     // Premios de misiones por recoger.
     G.Progress.checkAch();

@@ -70,6 +70,16 @@ donner le dossier du dépôt ; penser ensuite à ajouter le nouveau domaine dans
 3. Note l'adresse affichée en haut, du type
    `https://pokesurvivor-isen-default-rtdb.europe-west1.firebasedatabase.app`.
 4. Onglet **Règles** : efface tout, colle le contenu de `database.rules.json`, puis **Publier**.
+   **À refaire à chaque fois que `database.rules.json` change** (par exemple le 01/12/2026, pour
+   la Place : la partie `plaza`). Sans ça, la Place affiche « La Place n'est pas encore activée
+   dans Firebase » et renvoie au menu.
+
+La Place (salon ouvert à tous, avec chat : `js/data/plaza.js`) passe aussi par la Realtime
+Database. À 15 joueurs qui bougent sans arrêt, compter environ 300 Mo téléchargés par heure
+(les joueurs immobiles n'envoient rien) : le plan gratuit (10 Go par mois) laisse une trentaine
+d'heures pleines par mois, bien plus en pratique. Pour la couper : `plaza: false` dans
+`G.FORK.features` (`js/data/fork-config.js`). Pour vider le chat à la main : console Firebase →
+Realtime Database → Données → `plaza` → `c` → supprimer.
 
 ### 2.6 Brancher Firebase dans le jeu
 Ouvre `js/data/fork-config.js` et remplace `firebase: null,` par ta config (étape 2.2), en

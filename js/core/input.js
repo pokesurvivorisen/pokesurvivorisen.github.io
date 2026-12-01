@@ -11,8 +11,12 @@ G.Input = (() => {
 
   function code(e) { return (e.code || e.key).toLowerCase(); }
 
+  // FORK : en écrivant dans un champ (chat de la Place, apodo...), les touches sont pour le
+  // texte : ni mouvement ni raccourcis, et l'espace n'est plus bloqué (sauf Échap, pour en sortir).
+  const typing = e => { const t = e.target; return !!(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)); };
   addEventListener('keydown', e => {
     const c = code(e);
+    if (typing(e) && c !== 'escape') return;
     if (!down.has(c)) pressed.add(c);
     down.add(c);
     // Evita que el navegador haga scroll con flechas/espacio durante el juego.

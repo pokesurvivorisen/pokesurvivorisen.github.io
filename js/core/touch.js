@@ -76,7 +76,8 @@ G.Touch = (() => {
     if (touchy && !active) { active = true; document.body.classList.add('touch'); }
     const b = hit(e.clientX, e.clientY);
     if (b) { e.preventDefault(); press(b); return; }
-    if (!touchy || stick || !G.Game || G.Game.state !== 'playing') return;
+    // (FORK : aussi dans la Place, systems/plaza.js.)
+    if (!touchy || stick || !G.Game || (G.Game.state !== 'playing' && G.Game.state !== 'plaza')) return;
     if (fixed()) {
       // Fijo: sólo si el dedo cae cerca del joystick (si no, no hace nada).
       const b0 = stickBase();

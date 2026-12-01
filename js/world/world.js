@@ -1034,7 +1034,8 @@ G.World = (() => {
       arena = a;
       if (!a) return;
       a.th = G.Tiles.ARENA_THEMES[a.type] || G.Tiles.ARENA_THEMES.normal;
-      if (a.decor) a.decor = Object.assign({}, G.ARENA_CFG.types[a.type] || {});   // FORK : décor de la grande arène
+      // FORK : décor de la grande arène (ou sur mesure : un objet, comme pour la Place, data/plaza.js).
+      if (a.decor) a.decor = Object.assign({}, typeof a.decor === 'object' ? a.decor : G.ARENA_CFG.types[a.type] || {});
       // FORK : labyrinthe souterrain : son plan (même tirage chez tout le monde), centré sur (tx, ty).
       if (a.maze) { a.maze = buildMaze(a.maze, a.tx, a.ty); a.r = Math.ceil(Math.hypot(a.maze.W, a.maze.H) / 2) + 2; }
       // Olvida los chunks de esa zona (si se hubieran generado antes).

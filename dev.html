@@ -89,6 +89,34 @@
 <body>
 
 <canvas id="game"></canvas>
+
+<!-- FORK : la Place (js/ui/plaza-ui.js), par-dessus le jeu -->
+<div id="plaza-ui" class="plaza hidden">
+  <div class="pz-top">
+    <b class="pz-title">Plaza</b>
+    <span id="pz-count" class="pz-count"></span>
+    <button id="pz-mon" class="btn small" type="button">Cambiar de Pokémon</button>
+    <button id="pz-leave" class="btn small ghost" type="button">Salir</button>
+  </div>
+  <div id="pz-chat" class="pz-chat">
+    <div class="pz-chat-head"><b>Chat</b><button id="pz-hide" class="btn small ghost" type="button">–</button></div>
+    <div id="pz-msgs" class="pz-msgs"></div>
+    <form id="pz-form" class="pz-form" autocomplete="off">
+      <input id="pz-in" maxlength="200" placeholder="Escribe un mensaje…" enterkeyhint="send">
+      <button class="btn small gold" type="submit">Enviar</button>
+    </form>
+  </div>
+  <div id="pz-card" class="pz-card hidden"></div>
+  <div id="pz-pick" class="pz-pick hidden">
+    <div class="pz-pick-head">
+      <b>Elige el Pokémon que enseñas</b>
+      <input id="pz-q" class="field" placeholder="Buscar…" autocomplete="off">
+      <label class="pz-shiny"><input type="checkbox" id="pz-shiny"> Shiny</label>
+      <button id="pz-pick-x" class="btn small" type="button">Cerrar</button>
+    </div>
+    <div id="pz-grid" class="pz-grid"></div>
+  </div>
+</div>
 <!-- En móvil se juega en horizontal -->
 <div id="rotate" class="hidden"><div class="box center"><div id="rotate-ico"></div><h2>Gira el móvil</h2><p class="sub">PokéSurvivor ISEN se juega en horizontal.</p></div></div>
 
@@ -194,6 +222,7 @@
         <button class="menu-item" data-go="casino">Casino Rocket<small>Apuesta tus Pokémonedas</small></button>
         <button class="menu-item" data-go="goals">Misiones<small id="menu-goals-sub">Misiones, logros y perfil</small></button>
         <button class="menu-item" data-go="friends">Amigos<small id="menu-friends-sub">Juega en grupo, hasta 4</small></button>
+        <button class="menu-item" data-go="plaza">Plaza<small>Pasea, enseña tus Pokémon y charla con todos</small></button>
         <button class="menu-item" data-go="rank">Ranking<small>Quién aguanta más</small></button>
         <button class="menu-item" data-go="settings">Ajustes<small>Sonido, gráficos, controles y cuenta</small></button>
       </div>
@@ -693,6 +722,7 @@
 <!-- mundo -->
 <script defer src="js/data/biomes.js"></script>
 <script defer src="js/data/landmarks.js"></script>
+<script defer src="js/data/plaza.js"></script>
 <script defer src="js/data/economy.js"></script>
 <script defer src="js/data/promo-codes.js"></script>
 <script defer src="js/data/duel.js"></script>
@@ -723,6 +753,7 @@
 <script defer src="js/systems/events.js"></script>
 <script defer src="js/systems/event-engine.js"></script>
 <script defer src="js/systems/landmarks.js"></script>
+<script defer src="js/systems/plaza.js"></script>
 <script defer src="js/systems/difficulty.js"></script>
 <script defer src="js/systems/weather.js"></script>
 <script defer src="js/systems/pathing.js"></script>
@@ -753,6 +784,7 @@
 <script defer src="js/ui/buddy-ui.js"></script>
 <script defer src="js/ui/run-ui.js"></script>
 <script defer src="js/ui/social-ui.js"></script>
+<script defer src="js/ui/plaza-ui.js"></script>
 <script defer src="js/ui/ranking-ui.js"></script>
 <script defer src="js/ui/mod-ui.js"></script>
 <script defer src="js/ui/goals-ui.js"></script>

@@ -124,6 +124,9 @@ G.FORK = {
     // Attaques exclusives (Frappe Psy de Mewtwo, Aéroblast de Lugia, Végé-Attaque / Rafale Feu /
     // Hydroblast des starters finaux...) : js/data/moves.js (`sig`) ; false = seulement celles par type.
     signatures: true,
+    // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
+    // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
+    plaza: true,
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

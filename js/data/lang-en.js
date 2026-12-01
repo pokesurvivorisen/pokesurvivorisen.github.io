@@ -1348,6 +1348,17 @@ G.I18n.add({
   "¡Nido de Pokémon de tipo {x}! Rompe los huevos o aguanta hasta el final": "{x}-type Pokémon nest! Break the eggs or hold out to the end",
   "¡Has roto todos los huevos! Recoge el premio": "You broke all the eggs! Grab the reward",
   "Objeto encontrado": "Item found",
+  // FORK : la Plaza (systems/plaza.js, ui/plaza-ui.js)
+  "Plaza": "Plaza", "Pasea, enseña tus Pokémon y charla con todos": "Walk around, show your Pokémon and chat with everyone",
+  "Cambiar de Pokémon": "Change Pokémon", "Chat": "Chat", "Enviar": "Send", "Escribe un mensaje…": "Write a message…",
+  "Elige el Pokémon que enseñas": "Choose the Pokémon you show", "Buscar…": "Search…", "Shiny": "Shiny",
+  "{x} jugador": "{x} player", "{x} jugadores": "{x} players",
+  "Bienvenido a la Plaza: pulsa Intro para escribir.": "Welcome to the Plaza: press Enter to type.",
+  "{x} ha llegado a la Plaza": "{x} arrived in the Plaza", "{x} se ha ido": "{x} left",
+  "Pokémon: {x}": "Pokémon: {x}", "Shinies: {x}": "Shinies: {x}", "Compañero: {x}": "Buddy: {x}",
+  "Ningún Pokémon.": "No Pokémon.", "Más despacio…": "Slow down…",
+  "La Plaza todavía no está activada en Firebase (reglas de la base de datos).": "The Plaza isn't enabled in Firebase yet (database rules).",
+  "No se ha podido conectar con la Plaza.": "Couldn't connect to the Plaza.",
   // FORK : movimientos exclusivos (data/moves.js : sig) y Psicocarga
   "Onda Mental": "Psystrike", "Psicoataque": "Psycho Boost", "Géiser Fotónico": "Photon Geyser", "Paso Dimensional": "Hyperspace Hole",
   "Aerochorro": "Aeroblast", "Ala Mortífera": "Oblivion Wing", "Ascenso Draco": "Dragon Ascent", "V de Fuego": "V-create",

@@ -623,6 +623,7 @@ G.Game = (() => {
 
   function handleKeys() {
     if (G.SettingsUI.isOpen) { if (G.Input.tap('escape')) G.SettingsUI.close(); return; }
+    if (state === 'plaza') { G.PlazaUI.keys(); return; }      // FORK : la Place (chat, fenêtres)
     // La Sentencia de Arceus: Espacio, Intro o Esc saltan la animación (si se puede).
     if (G.Judgment.cinematic && state === 'playing') {
       if (['space', 'enter', 'escape'].some(k => G.Input.tap(k))) G.Judgment.skip();
@@ -730,12 +731,16 @@ G.Game = (() => {
     G.Pad.poll(real);
     handleKeys();
 
-    if (state === 'playing') update(dt);
-    else if (pl && state !== 'ui') { G.FX.update(dt * 0.25); pl.anim.update(dt * 0.25); }
-    // La red se atiende siempre (también con las cartas de nivel abiertas).
-    if (G.Coop.active && pl && state !== 'ui' && state !== 'over') G.Coop.tick(dt);
+    // FORK : la Place (systems/plaza.js) : ni partie ni menú, su propio mundo.
+    if (state === 'plaza') { G.Plaza.update(dt); renderPlaza(); }
+    else {
+      if (state === 'playing') update(dt);
+      else if (pl && state !== 'ui') { G.FX.update(dt * 0.25); pl.anim.update(dt * 0.25); }
+      // La red se atiende siempre (también con las cartas de nivel abiertas).
+      if (G.Coop.active && pl && state !== 'ui' && state !== 'over') G.Coop.tick(dt);
 
-    if (pl && state !== 'ui') render(); else Backdrop.render(ctx, w, h, dpr, dt);
+      if (pl && state !== 'ui') render(); else Backdrop.render(ctx, w, h, dpr, dt);
+    }
     G.UI.tick(dt);
 
     G.Input.endFrame();
@@ -961,6 +966,29 @@ G.Game = (() => {
     }
   }
 
+  /** FORK : la Place : el suelo, el decorado y los Pokémon de los jugadores, sus nombres y bocadillos. */
+  function renderPlaza() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.imageSmoothingEnabled = false;
+    ctx.save();
+    ctx.scale(G.Camera.scale, G.Camera.scale);
+    G.Camera.apply(ctx);
+    const cam = G.Camera, t = performance.now() / 1000;
+    G.World.drawGround(ctx, cam);
+    G.World.drawLiquid(ctx, cam, t);
+    const items = [];
+    for (const p of G.World.visibleProps(cam)) items.push({ y: p.flat ? p.y - 4000 : p.y, prop: p });
+    for (const d of G.Plaza.drawables()) items.push({ y: d.y, ent: d });
+    items.sort((a, b) => a.y - b.y);
+    for (const it of items) { if (it.prop) G.World.drawProp(ctx, it.prop, t); else it.ent.draw(ctx); }
+    G.FX.draw(ctx);
+    G.Plaza.drawLabels(ctx);
+    ctx.restore();
+    G.World.drawVignette(ctx, w, h);
+    G.Touch.draw(ctx);
+  }
+
   // ---------------- fondo de los menús ----------------
 
   /**
@@ -1072,6 +1100,8 @@ G.Game = (() => {
     /** FORK : bouton « Volver » de l'écran de fin du duel. */
     duelExit() { if (G.Duel.active) duelExit(); },
     toUI() { state = 'ui'; if (cv) cv.style.cursor = ''; Backdrop.restore(); },
+    /** FORK : entrer dans la Place (systems/plaza.js prépare son monde ; toUI() pour en sortir). */
+    plaza() { state = 'plaza'; G.UI.hideAll(); G.UI.chrome(false); if (cv) cv.style.cursor = ''; },
     get state() { return state; }, get player() { return pl; }, st
   };
 })();

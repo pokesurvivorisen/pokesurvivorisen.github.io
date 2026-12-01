@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
+    ['Nueva Plaza (en el menú): un lugar abierto a todos los jugadores conectados, seáis amigos o no. Pasea con el Pokémon que quieras enseñar (y su compañero), toca a otro jugador para ver su ficha y charla en el chat común (Intro para escribir).',
+     'New Plaza (in the menu): a place open to every connected player, friends or not. Walk around with the Pokémon you want to show off (and its buddy), tap another player to see their card and talk in the shared chat (Enter to type).'],
     ['Movimientos exclusivos: Mewtwo tiene Onda Mental, Lugia Aerochorro, Ho-Oh Fuego Sagrado, Rayquaza Ascenso Draco, Arceus Sentencia, Pikachu Placaje Eléc., los iniciales finales Planta Feroz, Anillo Ígneo o Hidrocañón, y muchos legendarios más. Salen casi siempre al subir de nivel. Y Psicocarga para todos los de tipo Psíquico.',
      'Signature moves: Mewtwo has Psystrike, Lugia Aeroblast, Ho-Oh Sacred Fire, Rayquaza Dragon Ascent, Arceus Judgment, Pikachu Volt Tackle, final starters Frenzy Plant, Blast Burn or Hydro Cannon, and many more legendaries. They almost always show up when you level up. Plus Psyshock for every Psychic type.'],
     ['Nidos Pokémon: tres huevos con mucha vida en un nido de paja. Los Pokémon salen de los huevos que quedan enteros; rómpelos para que salgan menos y ganar mucha experiencia, y si los rompes todos, el nido queda superado al momento.',

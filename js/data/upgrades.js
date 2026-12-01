@@ -35,8 +35,8 @@ G.Upgrades = (() => {
     { id: 'steal',  icon: 'heart', name: 'Absorción', unit: '+0,5% del daño que haces, en vida', max: 5, base: 250, grow: 1.5 },
     { id: 'boss',   icon: 'crown', name: 'Cazajefes', unit: '+6% de daño a jefes y legendarios', max: 5, base: 300, grow: 1.5 },
     // Vista lejana : la caméra recule à chaque niveau (perks.viewZoom : 1 + VIEW_STEP × niveau ;
-    // 01/12/2026 : 0,1 → 0,2 par niveau et un 4e niveau : ×1,8 au maximum au lieu de ×1,3).
-    { id: 'view',   icon: 'cursor', name: 'Vista lejana', unit: 'La cámara se aleja: ves un 20 % más lejos por nivel', max: 4, prices: [10000, 20000, 40000, 80000] }
+    // 01/12/2026 : 0,1 → 0,2 puis 0,3 par niveau, et 5 niveaux : ×2,5 au maximum au lieu de ×1,3).
+    { id: 'view',   icon: 'cursor', name: 'Vista lejana', unit: 'La cámara se aleja: ves un 30 % más lejos por nivel', max: 5, prices: [10000, 20000, 40000, 80000, 160000] }
   ];
   const BY = {};
   for (const u of LIST) BY[u.id] = u;
@@ -45,7 +45,7 @@ G.Upgrades = (() => {
   // (on gagnait trop vite de quoi tout acheter). Les niveaux déjà achetés restent.
   const PRICE_K = 5;
   // FORK : Vista lejana : recul de la caméra par niveau (0,1 jusqu'au 01/12/2026).
-  const VIEW_STEP = 0.2;
+  const VIEW_STEP = 0.3;           // (0,2 → 0,3 et un 5e niveau le 01/12/2026 : ×2,5 au maximum)
 
   function cost(id, lvl) {
     const u = BY[id];

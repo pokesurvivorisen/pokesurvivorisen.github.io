@@ -116,6 +116,7 @@ G.EVENT_DEFS = [
     // every : secondes entre deux vagues ; perWave : ennemis par vague (tirés dans ce qui sort
     // à ce moment de la partie, seulement ceux qui attaquent au contact), qui foncent sur l'œuf.
     eggHit: 0.025, every: 4.5, perWave: [3, 5],
+    eggType: 'grass',     // FORK : couleur des taches de l'œuf (sprite pixel des nids : world/tiles.js, PAINT.egg)
     spawns: [],
     reward: { hatch: [172, 173, 174, 175, 236, 238, 239, 240, 298, 360, 406, 433, 438, 439, 440, 446, 447, 458, 147, 246, 371, 443],
               coins: [10, 3], xp: 0.2 } },

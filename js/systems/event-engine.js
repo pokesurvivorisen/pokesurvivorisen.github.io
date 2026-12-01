@@ -637,21 +637,23 @@ G.EventEngine = (() => {
     A.a.draw(ctx, x, y);
   }
 
+  /*
+   * FORK : l'œuf à défendre, en sprite pixel (le même que les œufs des nids : world/tiles.js,
+   * PAINT.egg), taché de la couleur de `eggType` (data/events.js) ; il se fêle avec sa vie et
+   * tremble quand il va céder.
+   */
   function drawEgg(ctx, c, now) {
-    const O = c.obj, k = (O.hp == null ? 100 : O.hp) / 100, wob = Math.sin(now * (k < 0.4 ? 14 : 5)) * (k < 0.4 ? 2 : 1);
+    const O = c.obj, k = (O.hp == null ? 100 : O.hp) / 100, wob = Math.round(Math.sin(now * (k < 0.4 ? 14 : 5)) * (k < 0.4 ? 2 : 1));
+    const img = G.Tiles.propSprite(0, 'egg', G.Tiles.eggKind(c.def.eggType || 'grass', k > 0.66 ? 0 : k > 0.33 ? 1 : 2));
+    const P = G.Sprites.PX, ew = img.width * P, eh = img.height * P;
     ctx.save();
     ctx.fillStyle = 'rgba(0,0,0,.3)';
     ctx.beginPath(); ctx.ellipse(O.x, O.y, 16, 6, 0, 0, TAU); ctx.fill();
-    ctx.translate(O.x + wob, O.y - 18);
-    ctx.fillStyle = c.flash > 0 ? '#ffffff' : '#fff6e0';
-    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.ellipse(0, 0, 13, 17, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#5fbf6a';
-    for (const [x, y, r] of [[-5, -6, 4], [6, -2, 3.5], [-2, 7, 4], [7, 9, 2.5]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
-    if (k < 0.66) { ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-4, 0); ctx.lineTo(-7, 4); ctx.stroke(); }
-    if (k < 0.33) { ctx.beginPath(); ctx.moveTo(10, -8); ctx.lineTo(4, -3); ctx.lineTo(8, 2); ctx.lineTo(3, 6); ctx.stroke(); }
+    const ex = Math.round(O.x - ew / 2 + wob), ey = Math.round(O.y - eh + 2);
+    ctx.drawImage(img, ex, ey, ew, eh);
+    if (c.flash > 0) { ctx.globalAlpha = 0.6; ctx.drawImage(G.Sprites.white(img), ex, ey, ew, eh); }
     ctx.restore();
-    const w = 40, y = O.y - 44;
+    const w = 40, y = ey - 8;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(O.x - w / 2, y, w, 4);
     ctx.fillStyle = k > 0.5 ? '#5fe08a' : k > 0.25 ? '#ffd23f' : '#ff5f6d';
     ctx.fillRect(O.x - w / 2, y, w * G.U.clamp(k, 0, 1), 4);

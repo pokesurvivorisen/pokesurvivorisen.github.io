@@ -571,6 +571,13 @@ G.World = (() => {
     return out;
   }
 
+  /** FORK (minimap) : chaque décor des cases [tx0..tx1] × [ty0..ty1] (déjà préparées ou non). */
+  function propsInTiles(tx0, ty0, tx1, ty1, fn) {
+    for (let cy = Math.floor(ty0 / N); cy <= Math.floor(ty1 / N); cy++) for (let cx = Math.floor(tx0 / N); cx <= Math.floor(tx1 / N); cx++) {
+      for (const p of chunkData(cx, cy).props) if (p.tx >= tx0 && p.tx <= tx1 && p.ty >= ty0 && p.ty <= ty1) fn(p);
+    }
+  }
+
   /** Roca o cofre más cercano (para apuntar cuando no hay enemigos). */
   function nearestBreakable(x, y, r) {
     let best = null, bd = r * r;
@@ -1027,7 +1034,7 @@ G.World = (() => {
     TS, CW, reset, setBiome, rotationBiome, biomeName, liquidKind, liquidEffect, walkable, spatial,
     kindAt, isWall, isLiquid, isFree, collide, projectileBlock, propsInCircle, nearestBreakable,
     damageProp, breakAt, specialsNear, update,
-    terrainAt, tileBiome,                    // FORK : minimap (ui/minimap.js)
+    terrainAt, tileBiome, propsInTiles,      // FORK : minimap (ui/minimap.js)
     breakProp(p) { if (!broken.has(p.tx + ',' + p.ty)) destroyProp(p); },
     /** Arena de la grieta: { tx, ty, r } (en tiles) o null. */
     setArena(a) {

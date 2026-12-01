@@ -1007,6 +1007,7 @@ G.Game = (() => {
     G.Plaza.drawLabels(ctx);
     ctx.restore();
     G.World.drawVignette(ctx, w, h);
+    G.Minimap.drawPlaza(ctx, w, h, G.Plaza.mapList());   // FORK : la grande carte du salon
     G.Touch.draw(ctx);
   }
 

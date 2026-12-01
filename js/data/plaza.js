@@ -19,6 +19,7 @@ G.PLAZA = {
   theme: 'grass',          // thème d'arène : herbe, arbres et mares
   decor: { cover: 'tree', coverD: 0.12, grass: 0.12, traps: 0 },
   music: 'forest',
+  mapScale: 3,             // grande carte en haut à droite (ui/minimap.js) : px par case (2 sur petit écran)
 
   speed: 150,              // px/s de ton Pokémon
   sendHz: 5,               // positions envoyées par seconde au plus (et seulement en bougeant)

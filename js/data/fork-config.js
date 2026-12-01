@@ -80,10 +80,11 @@ G.FORK = {
     bondMax: 6,
     // Minimap en haut à droite pendant la partie (js/ui/minimap.js) ; false = aucune.
     //   range      cases visibles de chaque côté du joueur (1 case = 32 px ; l'écran en fait ~24 de large)
-    //   size       côté en pixels (sizeTouch : sur mobile)
+    //              (rangeTouch : sur mobile) ; la carte fait (2 × range + 1) × scale px de côté
+    //   scale      px par case (pixel art : 2 = une case, un carré de 2 × 2 px)
     //   step       cases parcourues avant de recalculer le fond
     //   alpha      opacité du terrain
-    minimap: { range: 40, size: 150, sizeTouch: 110, step: 3, alpha: 0.85 },
+    minimap: { range: 40, rangeTouch: 26, scale: 2, step: 3, alpha: 0.9 },
     // Biomes (js/data/biomes.js) : 'spatial' = régions sur la carte ;
     // 'rotation' = comme le jeu d'origine (toute la carte change toutes les 4 min).
     biomes: { mode: 'spatial' },

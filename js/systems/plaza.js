@@ -310,7 +310,7 @@ G.Plaza = (() => {
       ctx.font = '700 10px Pixelify, monospace';
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)';
       raw('strokeText', a.name, a.x, top);
-      ctx.fillStyle = a === me ? '#ffd23f' : '#ffffff';
+      ctx.fillStyle = a === me ? '#ffd23f' : G.Minimap.colorOf(a.name);   // (la couleur de son point sur la carte)
       raw('fillText', a.name, a.x, top);
       if (!a.bubble) continue;
       ctx.font = '600 11px Pixelify, monospace';
@@ -338,6 +338,9 @@ G.Plaza = (() => {
     return best;
   }
 
-  return { enter, leave, update, drawables, drawLabels, say, show, pick, clearChat,
+  /** Pour la grande carte du salon (ui/minimap.js : drawPlaza). */
+  const mapList = () => all().map(a => ({ x: a.x, y: a.y, name: a.name, me: a === me }));
+
+  return { enter, leave, update, drawables, drawLabels, say, show, pick, clearChat, mapList,
            get active() { return on; }, get me() { return me; }, get count() { return on ? visible().length + 1 : 0; } };
 })();

@@ -1158,7 +1158,7 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 .pz-form input { flex: 1; min-width: 0; font-family: var(--font); font-size: 14px; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--edge-in); background: #0b1838; color: var(--ink); }
 .pz-chat.min .pz-msgs, .pz-chat.min .pz-form { display: none; }
 .pz-card {
-  position: absolute; right: calc(12px + env(safe-area-inset-right)); top: 70px; padding: 10px 14px;
+  position: absolute; left: calc(12px + env(safe-area-inset-left)); top: 70px; padding: 10px 14px;
   background: rgba(10,20,48,.9); border: 2px solid var(--gold); border-radius: 12px; max-width: 320px;
 }
 .pz-card-in { display: flex; gap: 12px; align-items: center; }
@@ -1182,7 +1182,7 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
   .pz-title { font-size: 15px; }
   .pz-msgs { height: 130px; }
   .pz-pick { inset: 54px 8px 20px; }
-  .pz-card { top: 60px; right: 8px; }
+  .pz-card { top: 60px; left: 8px; }
 }
 /* (Sur écran tactile, le joystick est en bas à gauche : le chat passe à droite.) */
 body.touch .pz-chat { left: auto; right: calc(12px + env(safe-area-inset-right)); }

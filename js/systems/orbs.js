@@ -150,7 +150,7 @@ G.Orbs = (() => {
   function on(pl, id) {
     if (id === 'focus') pl.critChance += 0.25;
     else if (id === 'quick') pl.spdMul *= 1.4;
-    else if (id === 'luminous') G.Camera.zoomTo = Math.min(3, (G.Camera.baseZoom || 1) * 1.35);   // (FORK : × la Vista lejana, 3 au plus)
+    else if (id === 'luminous') G.Camera.zoomTo = Math.min(3.5, (G.Camera.baseZoom || 1) * 1.35);   // (FORK : × la Vista lejana, 3,5 au plus)
   }
   function off(pl, id) {
     if (id === 'focus') pl.critChance -= 0.25;

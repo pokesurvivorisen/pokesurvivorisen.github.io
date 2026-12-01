@@ -20,6 +20,8 @@ G.CHANGELOG = [
     ['Nidos Pokémon: tres huevos con mucha vida en un nido de paja. Los Pokémon salen de los huevos que quedan enteros; rómpelos para que salgan menos y ganar mucha experiencia, y si los rompes todos, el nido queda superado al momento.',
      'Pokémon nests: three eggs with lots of HP on a straw nest. Pokémon hatch from the eggs still whole; break them so fewer come out and earn lots of experience, and if you break them all, the nest is cleared at once.']
   ], chg: [
+    ['El compañero progresa contigo durante la partida: en cada nivel que subes pega más fuerte, dispara más a menudo y más lejos, crece un poco y gana un disparo más cada 15 niveles. En la sala, el modo «Cooperativo» se llama ahora «Aventura».',
+     'Your buddy grows with you during the run: each level you gain makes it hit harder, shoot more often and farther, grow a little, and it gains an extra shot every 15 levels. In the room, the "Co-op" mode is now called "Adventure".'],
     ['Al encontrar un objeto sin hueco libre, el nuevo aparece arriba, en azul, con su descripción, y cada objeto que llevas muestra la suya junto a su icono. Entradas de mazmorras y túneles con dibujos pixelados, y en la mazmorra se entra y se sale por el lado de abajo de la cueva.',
      'When you find an item with no free slot, the new one shows at the top, in blue, with its description, and each item you hold shows its own next to its icon. Dungeon and tunnel entrances now have pixel-art sprites, and you enter and leave the dungeon through the bottom side of the cave.']
   ], fix: [

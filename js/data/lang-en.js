@@ -1351,6 +1351,7 @@ G.I18n.add({
   // FORK : la Plaza (systems/plaza.js, ui/plaza-ui.js)
   "Plaza": "Plaza", "Pasea, enseña tus Pokémon y charla con todos": "Walk around, show your Pokémon and chat with everyone",
   "¡Juicio de Arceus! ¡Escóndete detrás de una columna!": "Arceus's Judgment! Hide behind a pillar!",
+  "Aventura": "Adventure", "El anfitrión elige: aventura o duelo.": "The host picks: adventure or duel.",
   "Ver perfil": "View profile", "Modo de juego": "Game mode", "Partida en solitario.": "Solo game.",
   "Solo o con amigos": "Solo or with friends", "No se ha podido crear la sala.": "Couldn't create the room.",
   "Juega solo o invita a tus amigos (hasta 4) para jugar juntos.": "Play solo or invite your friends (up to 4) to play together.",

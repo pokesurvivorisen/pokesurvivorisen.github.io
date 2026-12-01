@@ -11,16 +11,21 @@
  *   price        (plus utilisé : le prix est celui de la mejora « Compañero »)
  *   scale        × la taille d'un Pokémon joueur
  *   follow       dist : distance à laquelle il suit ; speed : × la vitesse de ton Pokémon
- *   atk          dmg : dégâts de base d'un tir, × l'Attaque de base de SON Pokémon et
- *                × (1 + perLevel × ton niveau) pour qu'il reste utile ; cd : secondes entre
- *                deux tirs ; range : portée (px) ; speed : vitesse du tir (px/s)
+ *   atk          dmg : dégâts de base d'un tir, × l'Attaque de base de SON Pokémon ; cd : secondes
+ *                entre deux tirs ; range : portée (px) ; speed : vitesse du tir (px/s)
+ *   grow         FORK (01/12/2026) : il progresse avec toi pendant la partie, à chaque niveau que
+ *                tu prends (au niveau 1, rien) : dmg +x de dégâts · cd −x de recharge (jamais
+ *                sous cdMin × la recharge) · range +x de portée · un tir de plus tous les
+ *                shotsEvery niveaux (au plus shotsMax en plus) · move +x de vitesse pour te
+ *                suivre · size +x de taille (au plus sizeMax en plus)
  *   upgrades     améliorations (comme js/data/upgrades.js : prix = base × grow^niveau)
  */
 G.BUDDY = {
   price: 200000,
   scale: 0.55,
   follow: { dist: 44, speed: 1.15 },
-  atk: { dmg: 9, perLevel: 0.05, cd: 1.2, range: 260, speed: 320 },
+  atk: { dmg: 9, cd: 1.2, range: 260, speed: 320 },
+  grow: { dmg: 0.06, cd: 0.01, cdMin: 0.45, range: 0.01, shotsEvery: 15, shotsMax: 2, move: 0.005, size: 0.008, sizeMax: 0.3 },
   upgrades: [
     { id: 'pow',   icon: 'fist',  name: 'Fuerza del compañero',  unit: '+20% de daño',       max: 10, base: 8000,  grow: 1.45 },
     { id: 'rate',  icon: 'clock', name: 'Ritmo del compañero',   unit: '-6% de recarga',     max: 8,  base: 10000, grow: 1.5 },

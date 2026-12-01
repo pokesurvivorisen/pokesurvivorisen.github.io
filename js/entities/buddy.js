@@ -30,7 +30,8 @@ G.Buddy = (() => {
     b = {
       dex: mon.dex, mon, type, cat: (move && move.cat) || 'special',
       x: pl.x - B.follow.dist, y: pl.y + 8, cd: 1.5,
-      anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, false),
+      anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, false), lvl: null,
+      baseScale: G.Sprites.playerScale(mon.dex) * B.scale,          // (il grandit un peu avec ton niveau : stats().size)
       dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow', main) * 0.2),
       every: B.atk.cd * Math.max(0.3, 1 - lv('rate', main) * 0.06),
       range: B.atk.range * (1 + lv('range', main) * 0.12),
@@ -38,9 +39,37 @@ G.Buddy = (() => {
     };
   }
 
+  /*
+   * FORK : il progresse avec toi (data/buddy.js : grow) : ses stats du moment selon ton niveau
+   * dans la partie. À chaque niveau que tu prends, il grandit un peu et brille.
+   */
+  function stats(pl) {
+    const B = G.BUDDY, Gr = B.grow || {}, L = Math.max(0, (pl.level || 1) - 1);
+    return {
+      dmg: b.dmg * (1 + L * (Gr.dmg || 0)),
+      every: b.every * Math.max(Gr.cdMin || 0.4, 1 - L * (Gr.cd || 0)),
+      range: b.range * (1 + L * (Gr.range || 0)),
+      shots: b.shots + (Gr.shotsEvery ? Math.min(Gr.shotsMax || 0, Math.floor(L / Gr.shotsEvery)) : 0),
+      move: 1 + L * (Gr.move || 0),
+      size: 1 + Math.min(Gr.sizeMax || 0, L * (Gr.size || 0))
+    };
+  }
+  function levelCheck(pl) {
+    if (b.lvl === pl.level) return;
+    const up = b.lvl != null && pl.level > b.lvl;
+    b.lvl = pl.level;
+    b.anim.scale = b.baseScale * stats(pl).size;
+    if (!up) return;
+    const col = G.U.TYPE_COLOR[b.type] || '#ffd23f';
+    G.FX.ring(b.x, b.y, 4, 42, col, 0.45, 3);
+    G.FX.burst(b.x, b.y - 10, col, 8, 90);
+  }
+
   function update(dt, pl) {
     if (!b || !pl) return;
     const B = G.BUDDY;
+    levelCheck(pl);
+    const S = stats(pl);
     // Suivre : un peu derrière ton Pokémon (à l'opposé de là où il va).
     const back = pl.moveAngle != null ? pl.moveAngle + Math.PI : Math.PI / 2;
     const tx = pl.x + Math.cos(back) * B.follow.dist, ty = pl.y + Math.sin(back) * B.follow.dist * 0.7;
@@ -51,7 +80,7 @@ G.Buddy = (() => {
     const plMoving = Math.hypot(pl._vx || 0, pl._vy || 0) > 25;
     if (d > 500) { b.x = tx; b.y = ty; }                   // téléporté avec toi (faille, Arceus...)
     else if (d > 6) {
-      const sp = Math.max(60, (pl.spd || 120) * B.follow.speed) * (d > 120 ? 1.6 : 1);
+      const sp = Math.max(60, (pl.spd || 120) * B.follow.speed) * (d > 120 ? 1.6 : 1) * S.move;
       const k = Math.min(1, sp * dt / d);
       b.x += dx * k; b.y += dy * k;
       b.walkT = 0.3;
@@ -67,21 +96,20 @@ G.Buddy = (() => {
 
     // Tirer sur l'ennemi le plus proche à portée.
     if (pl.dead || (b.cd -= dt) > 0) return;
-    let best = null, bd = b.range * b.range;
-    for (const e of G.EnemyMgr.queryCircle(b.x, b.y, b.range)) {
+    let best = null, bd = S.range * S.range;
+    for (const e of G.EnemyMgr.queryCircle(b.x, b.y, S.range)) {
       if (e.dead || e.pvp || e.hidden) continue;
       const q = G.U.dist2(e.x, e.y, b.x, b.y);
       if (q < bd) { bd = q; best = e; }
     }
     if (!best) { b.cd = 0.2; return; }
-    b.cd = b.every;
+    b.cd = S.every;
     const a0 = Math.atan2(best.y - b.y, best.x - b.x);
-    const dmg = b.dmg * (1 + (pl.level || 1) * B.atk.perLevel);
-    for (let i = 0; i < b.shots; i++) {
-      const a = a0 + (i - (b.shots - 1) / 2) * 0.18;
+    for (let i = 0; i < S.shots; i++) {
+      const a = a0 + (i - (S.shots - 1) / 2) * 0.18;
       G.Projectiles.spawn({
         x: b.x, y: b.y, vx: Math.cos(a) * B.atk.speed, vy: Math.sin(a) * B.atk.speed,
-        dmg, r: 5, life: b.range / B.atk.speed + 0.15, pierce: 0, color: G.U.TYPE_COLOR[b.type],
+        dmg: S.dmg, r: 5, life: S.range / B.atk.speed + 0.15, pierce: 0, color: G.U.TYPE_COLOR[b.type],
         hits: new Set(), vis: G.VFX.forType(b.type), owner: pl, mtype: b.type, mcat: b.cat, src: null
       });
     }

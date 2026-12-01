@@ -337,7 +337,7 @@
       box.dataset.k = key;
       box.innerHTML = '';
       if (room.isHost) {
-        for (const [id, label] of [['coop', 'Cooperativo'], ['duel', 'Duelo de 2 a 4']]) {
+        for (const [id, label] of [['coop', 'Aventura'], ['duel', 'Duelo de 2 a 4']]) {
           const b = document.createElement('button');
           b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
           b.textContent = G.T(label);
@@ -368,7 +368,7 @@
         }
       } else {
         box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
-          ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
+          ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : 'El anfitrión elige: aventura o duelo.')}</span>`);
         // L'invité voit les règles choisies (sans pouvoir les changer).
         if (mode === 'duel') box.insertAdjacentHTML('beforeend', `<div class="duel-rules ro"><div class="dr-head"><b>${G.T('Reglas del duelo')}</b></div>
           ${G.DUEL.rules.map(r => `<div class="dr-row"><span>${G.T(r.label)}</span><b>${fmtRule(r, duelRules[r.id])}</b></div>`).join('')}</div>`);

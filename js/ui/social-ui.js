@@ -281,11 +281,11 @@
       btn.classList.toggle('hidden', !room.isHost);
       const connecting = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'connecting');
       const failed = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'failed');
-      btn.disabled = !room.isHost || ms.length < 2 || (duel && ms.length !== 2) || connecting || failed;
+      btn.disabled = !room.isHost || ms.length < 2 || (duel && ms.length > G.DUEL.maxPlayers) || connecting || failed;
       btn.textContent = duel ? G.T('Empezar duelo') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
       $('lobby-note').textContent = !room.isHost ? 'Cuando el anfitrión empiece, entraréis todos a la vez.'
         : ms.length < 2 ? 'Necesitas al menos un amigo en la sala.'
-        : duel && ms.length !== 2 ? G.T('El duelo es entre 2 jugadores.')
+        : duel && ms.length > G.DUEL.maxPlayers ? G.T('El duelo es de 2 a 4 jugadores.')
         : failed ? 'No se puede conectar con algún amigo: su red (o la tuya) no deja jugar en grupo. Probad con otra wifi o datos móviles; se reintenta solo.'
         : connecting ? 'Conectando con tus amigos…' : 'La partida empieza para todos a la vez.';
     }
@@ -305,7 +305,7 @@
       box.dataset.k = key;
       box.innerHTML = '';
       if (room.isHost) {
-        for (const [id, label] of [['coop', 'Cooperativo'], ['duel', 'Duelo 1 contra 1']]) {
+        for (const [id, label] of [['coop', 'Cooperativo'], ['duel', 'Duelo de 2 a 4']]) {
           const b = document.createElement('button');
           b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
           b.textContent = G.T(label);
@@ -336,7 +336,7 @@
         }
       } else {
         box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
-          ? 'El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
+          ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
         // L'invité voit les règles choisies (sans pouvoir les changer).
         if (mode === 'duel') box.insertAdjacentHTML('beforeend', `<div class="duel-rules ro"><div class="dr-head"><b>${G.T('Reglas del duelo')}</b></div>
           ${G.DUEL.rules.map(r => `<div class="dr-row"><span>${G.T(r.label)}</span><b>${fmtRule(r, duelRules[r.id])}</b></div>`).join('')}</div>`);
@@ -349,7 +349,7 @@
     function start() {
       const room = G.Social.room;
       if (!room || !room.isHost || room.members.length < 2) return;
-      if (mode === 'duel' && room.members.length !== 2) return;
+      if (mode === 'duel' && room.members.length > G.DUEL.maxPlayers) return;
       const cfg = {
         k: 'start', seed: Math.floor(Math.random() * 1e6), host: room.host,
         members: room.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex, shiny: !!m.shiny }))
@@ -360,7 +360,7 @@
         cfg.moveLevel = duelRules.lvl;           // (pour un invité qui aurait encore l'ancienne version)
         cfg.rules = duelRules;
         cfg.arena = { tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000),
-                      r: G.DUEL.arenaR, type: G.U.pick(G.DUEL.arenaTypes) };
+                      r: G.DUEL.arenaR + Math.max(0, room.members.length - 2) * (G.DUEL.arenaGrow || 0), type: G.U.pick(G.DUEL.arenaTypes) };
       }
       G.Social.setOpen(false);
       G.Net.broadcast(cfg);

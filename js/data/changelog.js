@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
+    ['Duelo de 2 a 4 jugadores, cada uno para sí: el último en pie gana la ronda (si se acaba el tiempo, quien tenga más vida). Con más jugadores, la arena es más grande.',
+     'Duels for 2 to 4 players, every player for themselves: the last one standing wins the round (if time runs out, whoever has the most HP). With more players, the arena is bigger.'],
     ['Duelo: en la sala, el anfitrión elige las reglas: cuántos ataques lleva cada uno, de cuántos en cuántos van unidos (se lanzan a la vez), su nivel, la vida, la velocidad, el daño, la recarga, las rondas para ganar y la duración de cada ronda.',
      'Duel: in the room, the host picks the rules: how many moves each player brings, how many are linked together (fired at once), their level, HP, speed, damage, cooldown, rounds to win and round length.'],
     ['Nueva Plaza (en el menú): un lugar abierto a todos los jugadores conectados, seáis amigos o no. Pasea con el Pokémon que quieras enseñar (y su compañero), toca a otro jugador para ver su ficha y charla en el chat común (Intro para escribir).',

@@ -1,13 +1,14 @@
-/* ============ duel.js — Duel 1 contre 1 (données) ============
- * FORK PokéSurvivor ISEN. Deux amis dans une salle : l'hôte choisit « Duel » au lieu
+/* ============ duel.js — Duel entre amis, de 2 à 4 (données) ============
+ * FORK PokéSurvivor ISEN. De 2 à 4 amis dans une salle : l'hôte choisit « Duel » au lieu
  * de « Coopératif ». Chacun prend son Pokémon et les attaques choisies dans la salle
- * (« Mes attaques de duel »), puis combat l'autre dans une arène fermée, avec des
- * boosts qui apparaissent au sol. Logique : js/systems/duel.js.
+ * (« Mes attaques de duel »), puis tous s'affrontent, chacun pour soi, dans une arène
+ * fermée, avec des boosts qui apparaissent au sol. Logique : js/systems/duel.js.
  */
 G.DUEL = {
   // Arène : rayon en tuiles (1 tuile = 32 px ; 17 ≈ 1 100 px de large) et décor tiré
   // au sort parmi ces arènes de faille (palette, colonnes pour se cacher, flaques).
   arenaR: 17,
+  arenaGrow: 2,           // FORK : tuiles de rayon en plus par joueur au-delà de 2 (à 4 : 21)
   arenaTypes: ['fighting', 'normal', 'dark', 'steel', 'psychic', 'rock'],
 
   // Combat
@@ -19,6 +20,7 @@ G.DUEL = {
   maxLevel: 5,            // niveau le plus haut proposé par le curseur (5 = maximum du jeu)
   maxMoves: 6,            // attaques qu'on peut choisir au plus (la règle « moves » dit combien on en emporte)
   fair: true,             // true = sans les améliorations permanentes (égalité entre joueurs)
+  maxPlayers: 4,          // FORK : de 2 à 4 joueurs, chacun pour soi (le dernier debout gagne la manche)
 
   // FORK (01/12/2026) : règles du duel, réglées par l'hôte dans la salle (un curseur chacune,
   // les mêmes pour les deux joueurs ; js/ui/social-ui.js). `def` : valeur par défaut ;

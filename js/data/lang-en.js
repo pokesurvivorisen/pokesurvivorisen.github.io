@@ -1177,6 +1177,7 @@ G.I18n.add({
   "¡Dificultad {x} desbloqueada!": "{x} difficulty unlocked!",
   "Enemigos ×{x} (vida y daño) · recompensas ×{x}": "Enemies ×{x} (HP and damage) · rewards ×{x}",
   "Sobrevive 15 min en {x} para desbloquearla": "Survive 15 min on {x} to unlock it",
+  "Sobrevive {x} min en {x} para desbloquearla": "Survive {x} min on {x} to unlock it",
   "Dificultades bajo «Jugar»: Difícil (enemigos ×2 de vida y daño), Pesadilla (×4) e Infierno (×10), con recompensas multiplicadas igual. Cada una se desbloquea sobreviviendo 15 minutos en la anterior.": "Difficulty levels under \"Play\": Hard (enemies ×2 HP and damage), Nightmare (×4) and Hell (×10), with rewards multiplied the same. Each one unlocks by surviving 15 minutes in the previous one.",
   "Permanentes": "Permanent",
   "No se renuevan: cada nivel da un premio mayor": "They never refresh: each tier gives a bigger reward",

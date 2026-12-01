@@ -43,7 +43,7 @@ G.DIFFICULTY = {
   //   low          rythme pendant un creux (0 = plus rien) ; pas de marée pendant un creux
   //   say          annonce au début de chaque nouvelle vague ('' = aucune)
   waves: { on: 30, off: 14, from: 0.6, peak: 1.6, low: 0.1, say: '¡Llega otra oleada!' },
-  unlockTime: 900,            // 15 min dans la difficulté précédente pour débloquer la suivante
+  unlockTime: 600,            // 10 min dans la difficulté précédente pour débloquer la suivante (15 min jusqu'au 01/12/2026)
   legendTickets: false,       // true = les Tickets Légendaires ramassés sont aussi multipliés
   // Classement : null = un classement par difficulté (onglets dans l'écran du classement ;
   // Normal garde les tables d'origine) ; un id ('normal') = seule cette difficulté compte.

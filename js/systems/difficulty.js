@@ -55,7 +55,7 @@ G.Diff = (() => {
       b.setAttribute('translate', 'no');
       b.innerHTML = `<b>${nameOf(d)}</b>${d.mul > 1 ? `<small>×${d.mul}</small>` : ''}`;
       b.title = open ? (d.mul > 1 ? G.I18n.f('Enemigos ×{x} (vida y daño) · recompensas ×{x}', d.mul, d.reward) : '')
-                     : G.I18n.f('Sobrevive 15 min en {x} para desbloquearla', nameOf(L[i - 1]));
+                     : G.I18n.f('Sobrevive {x} min en {x} para desbloquearla', Math.round(C.unlockTime / 60), nameOf(L[i - 1]));
       b.dataset.sfx = open ? 'select' : 'error';
       b.onclick = () => { if (select(d.id)) renderMenu(box); else G.UI.toast(b.title, 2600); };
       box.appendChild(b);

@@ -908,6 +908,65 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    /**
+     * FORK : œuf d'un nid Pokémon (systems/landmarks.js), taché de la couleur de son type.
+     * variante = eggKind(type, stade) : stade 0 intact · 1 fêlé · 2 très fêlé · 3 coquille cassée.
+     */
+    egg(B, variant) {
+      const W = 18, Hh = 22, P = Pix(W, Hh), stage = variant % 4, type = eggTypes()[Math.floor(variant / 4)] || 'normal';
+      const spot = G.U.TYPE_COLOR[type] || '#5fbf6a';
+      const shell = ['#fffaf0', '#f4e8cc', '#dccaa0'].map(h => pack(h)), sp = [pack(spot), mixPack(spot, '#000000', 0.25)];
+      const crack = pack('#4a3420'), inner = pack('#b8a47c');
+      const cx = 8.5, cy = 12.5, inEgg = (x, y) => {
+        const ny = (y + 0.5 - cy) / 9.5, rx = 7.6 * (1 - 0.2 * Math.max(0, -ny));
+        return ((x + 0.5 - cx) / rx) ** 2 + ny * ny <= 1;
+      };
+      // Le bord dentelé de la coquille cassée (le haut est parti).
+      const jag = x => 12 + ((x * 7) % 3) - (x % 2 ? 1 : 0);
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+        if (!inEgg(x, y) || (stage === 3 && y < jag(x))) continue;
+        const lit = (x + 0.5 - cx) * 0.5 + (y + 0.5 - cy) * 0.6;
+        P.set(x, y, shell[lit < -2 ? 0 : lit < 3 ? 1 : 2]);
+      }
+      if (stage === 3) {
+        for (let x = 3; x < 15; x++) { const y = jag(x); if (inEgg(x, y)) P.set(x, y, inner); }
+        // Le chapeau de la coquille, tombé à côté.
+        for (const [x, y] of [[13, 18], [14, 18], [15, 18], [14, 17], [15, 17], [16, 18], [16, 17]]) P.set(x, y, shell[1]);
+        P.set(15, 17, sp[0]);
+      } else {
+        // Taches du type (les mêmes pour tous les œufs).
+        for (const [x, y, r] of [[5.5, 8, 2.6], [11.5, 11.5, 2.1], [6.5, 16, 2.3], [12, 17.5, 1.5]]) disc(P, x, y, r, (px, py) => sp[px > x ? 1 : 0]);
+        const lines = [[[4, 10], [6, 12], [5, 14]], [[13, 7], [11, 9], [12, 11], [10, 13]], [[7, 4], [8, 6], [7, 8], [9, 10], [8, 12]]];
+        for (let k = 0; k < stage + (stage === 2 ? 1 : 0); k++) {
+          const L = lines[k];
+          for (let i = 1; i < L.length; i++) {
+            const [x0, y0] = L[i - 1], [x1, y1] = L[i], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+            for (let s = 0; s <= n; s++) { const x = Math.round(x0 + (x1 - x0) * s / n), y = Math.round(y0 + (y1 - y0) * s / n); if (inEgg(x, y)) P.set(x, y, crack); }
+          }
+        }
+      }
+      outline(P, pack('#3a2a1a'));
+      return P.canvas();
+    },
+
+    /** FORK : lit de paille d'un nid Pokémon (posé à plat). variante 1 = abandonné (plus pâle). */
+    nestbed(B, variant) {
+      const W = 60, Hh = 24, P = Pix(W, Hh), cx = 29.5, cy = 11.5;
+      const straw = (variant === 1 ? ['#9a8a6a', '#7f705a', '#5e5444'] : ['#d8b468', '#b08a46', '#7c5c2c']).map(h => pack(h));
+      const hollow = pack(variant === 1 ? '#4c4236' : '#5a4022');
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+        const nx = (x + 0.5 - cx) / 29, ny = (y + 0.5 - cy) / 11.5, d = nx * nx + ny * ny;
+        if (d > 1 + (H(x, y, 191) - 0.5) * 0.12) continue;
+        const ix = (x + 0.5 - cx) / 18, iy = (y + 0.5 - cy + 1) / 6.5;
+        if (ix * ix + iy * iy < 1) { P.set(x, y, hollow); continue; }
+        // Brins de paille : des traits obliques, clairs en haut, foncés en bas.
+        const band = ((x + y * 2 + Math.floor(H(x >> 2, y, 192) * 3)) % 4);
+        P.set(x, y, straw[ny < -0.2 ? (band ? 0 : 1) : ny < 0.45 ? (band ? 1 : 0) : (band ? 2 : 1)]);
+      }
+      outline(P, pack('#3a2a14'));
+      return P.canvas();
+    },
+
     /** FORK : sortie du donjon (passage du mur sud) : une flaque de jour au sol, avec une flèche. */
     daylight() {
       const W = 40, Hh = 18, P = Pix(W, Hh);
@@ -1079,8 +1138,12 @@ G.Tiles = (() => {
   };
 
   function clearProps() { propCache.clear(); }
+  // FORK : variante du sprite d'œuf (PAINT.egg) pour un type et un stade (0 intact … 3 cassé).
+  let EGG_TYPES = null;
+  const eggTypes = () => EGG_TYPES || (EGG_TYPES = Object.keys(G.U.TYPE_COLOR));
+  const eggKind = (type, stage) => Math.max(0, eggTypes().indexOf(type)) * 4 + stage;
 
-  return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, paintSteps, propSprite, clearProps, warmTasks,
+  return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, paintSteps, propSprite, clearProps, warmTasks, eggKind,
            DECOR_KINDS: Object.keys(DECOR),   // FORK : petits décors cuits dans le sol
            /** Índice de bioma de la arena de un tipo. */
            arenaBiome: type => ARENA + Math.max(0, ARENA_TYPES.indexOf(type)) };

@@ -776,6 +776,18 @@ a.plink:hover { color: var(--gold); }
 .ach-pop small { color: var(--muted); }
 .card.evo { border-color: var(--gold); background: linear-gradient(90deg, rgba(255,210,63,.18), rgba(255,210,63,.04)); }
 .card.evo .nm { color: var(--gold); }
+/* FORK : l'objet trouvé, présenté au-dessus des objets portés quand il faut en lâcher un (run-ui.js). */
+#item-new {
+  display: flex; align-items: center; gap: 14px; text-align: left; width: min(560px, 100%); margin: 0 auto 14px;
+  border: 2px solid #5fd0ff; border-radius: 12px; padding: 12px 14px;
+  background: linear-gradient(90deg, rgba(95,208,255,.22), rgba(95,208,255,.05));
+}
+#item-new.hidden { display: none; }
+#item-new .ico { flex: 0 0 46px; height: 46px; display: grid; place-items: center; }
+#item-new .txt { flex: 1; }
+#item-new .lb { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5fd0ff; }
+#item-new .nm { font-weight: 700; font-size: 18px; color: #bfeeff; }
+#item-new .ds { color: #e6f7ff; font-size: 14px; }
 /* Vínculo (premio de los legendarios): rosa */
 .bond-title { color: #ff8ad8; }
 .card.bond { border-color: #ff8ad8; background: linear-gradient(90deg, rgba(255,138,216,.18), rgba(255,138,216,.04)); }

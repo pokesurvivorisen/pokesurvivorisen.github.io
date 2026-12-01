@@ -218,22 +218,51 @@ G.Landmarks = (() => {
     const s = S(lm.id);
     if (s.done || s.on || nest || time < C().nest.from || G.EnemyMgr.bossAlive()) return;
     if (!anyNear(ps, lm, C().nest.r)) return;
-    nest = { id: lm.id, lm, t: C().nest.dur, acc: 0 };
+    nest = { id: lm.id, lm, t: C().nest.dur, acc: 0, eggs: spawnEggs(lm) };
     set(lm.id, 'on', 1);
     // (En espagnol, comme les autres annonces : chacun le lit traduit dans sa langue.)
-    G.Spawner.say('¡Nido de Pokémon de tipo {x}! Aguanta y llévate el premio'.replace('{x}', G.U.TYPE_NAME[lm.type] || lm.type), 3);
+    G.Spawner.say((nest.eggs.length ? '¡Nido de Pokémon de tipo {x}! Rompe los huevos o aguanta hasta el final' : '¡Nido de Pokémon de tipo {x}! Aguanta y llévate el premio')
+      .replace('{x}', G.U.TYPE_NAME[lm.type] || lm.type), 3);
     G.Audio.sfx('surge');
+  }
+  /** Où sont posés les œufs d'un nid (autour de son centre, sur le lit de paille). */
+  function eggSpots(lm) {
+    const n = (C().nest.egg || {}).n || 0;
+    return [...Array(n).keys()].map(i => n === 1 ? [lm.x, lm.y] : [lm.x + Math.cos(i / n * TAU - Math.PI / 2) * 26, lm.y + 4 + Math.sin(i / n * TAU - Math.PI / 2) * 11]);
+  }
+  /*
+   * Les œufs du nid : des « ennemis » immobiles (entities/enemy.js : eggify) avec beaucoup de
+   * vie ; chacun cassé donne beaucoup d'XP et fait éclore moins de Pokémon. Tous cassés : le nid
+   * est vaincu tout de suite. Leur Pokémon est du type du nid (la couleur des taches).
+   */
+  function spawnEggs(lm) {
+    const E = C().nest.egg || {}, t = G.Game.st.time;
+    if (!E.n) return [];
+    let tr = G.Enemies.TIERS[0];
+    for (const x of G.Enemies.TIERS) if (t >= x.from) tr = x;
+    const pool = G.DEX.filter(p => p.types[0] === lm.type && G.SPRITE_META[p.dex]);
+    const dex = pool.length ? G.U.pick(pool).dex : (G.U.pick(G.Enemies.bagAt(t)) || {}).dex;
+    if (!dex) return [];
+    return eggSpots(lm).map(([x, y]) => {
+      const def = { dex, hp: tr.hp * E.hp, spd: 0, dmg: 0, xp: tr.xp * E.xp, behavior: 'egg' };
+      return G.Spawner.spawnAt(def, x, y, { tag: 'nest' }).eggify();
+    });
   }
   function nestTick(dt) {
     const M = C().nest, lm = nest.lm;
+    const alive = nest.eggs.filter(e => !e.dead && !e.vanish);
+    if (nest.eggs.length && !alive.length) { endNest(true, true); return; }
     nest.t -= dt; nest.acc += dt;
     while (nest.acc >= M.every) {
       nest.acc -= M.every;
       const bag = G.Enemies.bagAt(G.Game.st.time);
       const same = bag.filter(d => ((G.DEX_BY[d.dex] || {}).types || []).includes(lm.type));
       const list = same.length ? same : bag;
-      for (let i = 0; i < M.per && G.EnemyMgr.count < G.Spawner.CAP + 20; i++) {
-        const a = Math.random() * TAU, p = spot(lm.x + Math.cos(a) * (M.r + 60), lm.y + Math.sin(a) * (M.r + 60), 14);
+      // Ils éclosent des œufs encore entiers : moins il en reste, moins il en sort.
+      const n = nest.eggs.length ? Math.ceil(M.per * alive.length / nest.eggs.length) : M.per;
+      for (let i = 0; i < n && G.EnemyMgr.count < G.Spawner.CAP + 20; i++) {
+        const egg = alive.length ? G.U.pick(alive) : null, a = Math.random() * TAU;
+        const p = egg ? spot(egg.x + Math.cos(a) * 34, egg.y + Math.sin(a) * 24, 14) : spot(lm.x + Math.cos(a) * (M.r + 60), lm.y + Math.sin(a) * (M.r + 60), 14);
         if (!p) continue;
         const e = G.Spawner.spawnAt(G.U.pick(list), p[0], p[1], { xpK: M.xp, shiny: Math.random() < M.shiny });
         G.FX.burst(e.x, e.y - 8, G.U.TYPE_COLOR[lm.type] || '#fff', 6, 80);
@@ -241,10 +270,16 @@ G.Landmarks = (() => {
     }
     if (nest.t <= 0) endNest(true);
   }
-  function endNest(win) {
+  function endNest(win, broke = false) {
     const lm = nest.lm;
     set(lm.id, 'on', 0);
-    if (win) { set(lm.id, 'done', 1); drop(lm, C().nest.loot); G.Spawner.say('¡Nido superado! Recoge el premio', 2.6); G.Audio.sfx('legend'); }
+    // Les œufs pas cassés s'en vont (même mis de côté par une faille : ils partiront au retour).
+    for (const e of nest.eggs || []) if (!e.dead) e.vanish = true;
+    if (win) {
+      set(lm.id, 'done', 1); drop(lm, C().nest.loot);
+      G.Spawner.say(broke ? '¡Has roto todos los huevos! Recoge el premio' : '¡Nido superado! Recoge el premio', 2.6);
+      G.Audio.sfx('legend');
+    }
     nest = null;
     return null;
   }
@@ -419,22 +454,30 @@ G.Landmarks = (() => {
     ctx.restore();
   }
 
+  /*
+   * Nid : sprites pixel (tiles.js : PAINT.nestbed, PAINT.egg) : un lit de paille et ses œufs tachés
+   * du type du nid ; une fois réveillé, les œufs sont des ennemis à casser (dessinés par enemy.js) ;
+   * vaincu, des coquilles cassées. Le cercle discret autour : la zone qui le réveille.
+   */
   function drawNest(ctx, lm, t) {
     const s = S(lm.id), col = colorOf(lm), r = C().nest.r;
-    ctx.save();
-    ctx.globalAlpha = s.done ? 0.12 : s.on ? 0.22 + Math.sin(t * 6) * 0.08 : 0.14;
-    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(lm.x, lm.y, r, r * 0.7, 0, 0, TAU); ctx.fill();
-    ctx.globalAlpha = s.done ? 0.25 : 0.7;
-    ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.ellipse(lm.x, lm.y, r, r * 0.7, 0, 0, TAU); ctx.stroke();
-    ctx.setLineDash([]);
-    if (!s.done) for (let i = 0; i < 3; i++) {
-      const ex = lm.x + (i - 1) * 16, ey = lm.y - 4 + (i === 1 ? -6 : 0);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#f4efe0'; ctx.beginPath(); ctx.ellipse(ex, ey - 7, 7, 9, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(ex - 2, ey - 9, 2, 0, TAU); ctx.arc(ex + 2, ey - 5, 1.6, 0, TAU); ctx.fill();
+    if (!s.done) {
+      ctx.save();
+      ctx.globalAlpha = s.on ? 0.14 + Math.sin(t * 6) * 0.05 : 0.07;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(lm.x, lm.y, r, r * 0.7, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = s.on ? 0.55 : 0.3;
+      ctx.lineWidth = 2; ctx.strokeStyle = col; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.ellipse(lm.x, lm.y, r, r * 0.7, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
+    const bed = fakeProp('nestbed', lm.x, lm.y + 8, lm.bi);
+    bed.flat = true; bed.kind = s.done ? 1 : 0;
+    G.World.drawProp(ctx, bed, t);
+    if (!s.on) for (const [x, y] of eggSpots(lm)) {
+      const p = fakeProp('egg', x, y, lm.bi);
+      p.kind = G.Tiles.eggKind(lm.type, s.done ? 3 : 0); p.r = s.done ? 0 : 12;
+      G.World.drawProp(ctx, p, t);
+    }
     if (!s.done) label(ctx, lm, NAME.nest + ' · ' + (G.U.TYPE_NAME[lm.type] || lm.type));
   }
 

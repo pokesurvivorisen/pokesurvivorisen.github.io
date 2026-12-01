@@ -6,6 +6,13 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
+    ['Nidos Pokémon: tres huevos con mucha vida en un nido de paja. Los Pokémon salen de los huevos que quedan enteros; rómpelos para que salgan menos y ganar mucha experiencia, y si los rompes todos, el nido queda superado al momento.',
+     'Pokémon nests: three eggs with lots of HP on a straw nest. Pokémon hatch from the eggs still whole; break them so fewer come out and earn lots of experience, and if you break them all, the nest is cleared at once.']
+  ], chg: [
+    ['Al encontrar un objeto sin hueco libre, el nuevo aparece arriba, en azul, con su descripción, y cada objeto que llevas muestra la suya junto a su icono. Entradas de mazmorras y túneles con dibujos pixelados, y en la mazmorra se entra y se sale por el lado de abajo de la cueva.',
+     'When you find an item with no free slot, the new one shows at the top, in blue, with its description, and each item you hold shows its own next to its icon. Dungeon and tunnel entrances now have pixel-art sprites, and you enter and leave the dungeon through the bottom side of the cave.']
+  ] },
   { d: '2026-11-30', title: ['Cooperativo en red local', 'Co-op on local networks'], new: [
     ['Mazmorras: muchas más entradas, ahora excavadas en una gran roca, por dentro una cueva y con un jefe mucho más fuerte; se puede salir por donde se entró. Los túneles bajan a un laberinto subterráneo con un cofre al fondo y una escalera para volver a subir. Regiones mucho más grandes, con lagos más grandes, ríos, bosques espesos y caminos. El tiempo dura un minuto.',
      'Dungeons: many more entrances, now carved into a big rock, a cave inside and a much stronger boss; you can leave the way you came in. Tunnels lead down to an underground maze with a chest at the end and a ladder to climb back up. Much bigger regions, with bigger lakes, rivers, thick forests and paths. Weather lasts one minute.'],

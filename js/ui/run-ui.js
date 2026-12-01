@@ -173,9 +173,16 @@ G.RunUI = (() => {
       ? [[null, 'ban', G.T('No equiparlo'), cur.items.length ? G.T('Te quedas con lo que llevas.') : G.T('Sigues sin objeto: podrás llevar el próximo que encuentres.')],
          ['add', next, G.T('Equipar') + ' ' + nx.name, nx.desc]]
       : [[null, 'ban', G.T('Quedarme con lo que llevo'), cur.items.map(id => G.Items.BY[id].name).join(' · ')]]
-          // (L'icône est celle de l'objet que tu portes et que tu lâcherais, pas celle du nouveau.)
+          // (L'icône et la description sont celles de l'objet que tu portes et que tu lâcherais ;
+          //  le nouveau est présenté au-dessus, dans le bandeau #item-new.)
           .concat(cur.items.map(id => [id, id, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
-            + ((cur.perm || []).includes(id) ? ' ' + G.T('(sólo en esta partida)') : ''), nx.desc]));
+            + ((cur.perm || []).includes(id) ? ' ' + G.T('(sólo en esta partida)') : ''), G.Items.BY[id].desc]));
+    // FORK : sans place libre, le nouvel objet est présenté en haut (autre couleur), avec sa description.
+    let nb = $('item-new');
+    if (!nb) { nb = document.createElement('div'); nb.id = 'item-new'; box.parentNode.insertBefore(nb, box); }
+    nb.classList.toggle('hidden', !!cur.free);
+    if (!cur.free) nb.innerHTML = `<div class="ico">${ico(next)}</div>
+      <div class="txt"><div class="lb">${G.T('Objeto encontrado')}</div><div class="nm">${nx.name}</div><div class="ds">${nx.desc}</div></div>`;
     opts.forEach(([val, icon, title, desc], i) => {
       const el = document.createElement('div');
       el.className = 'card' + (val ? ' evo' : '');

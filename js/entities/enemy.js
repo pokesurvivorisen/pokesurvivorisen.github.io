@@ -109,6 +109,18 @@
     cy() { return this.y; }
 
     /** FORK (événements) : change la taille du sprite (chef d'un gang, Snorlax...). */
+    /**
+     * FORK : œuf d'un nid (systems/landmarks.js) : ne bouge pas, ne frappe pas, ne se pousse pas ;
+     * on le casse comme un ennemi (pour de l'XP). Son dessin : tiles.js (PAINT.egg), taché de son type.
+     */
+    eggify() {
+      this.egg = true;
+      this.flying = false;
+      this.r = 15; this.bodyH = 40;
+      this.spd = 0; this.dmg = 0;
+      return this;
+    }
+
     resize(k) {
       this.scale = k;
       this.anim = new G.Sprites.Animator(this.dex, k, this.shiny);
@@ -240,6 +252,7 @@
       const col = this.boss ? '#ffd95e' : '#ffffff';
       const cy = this.y - this.bodyH * 0.5;
       G.FX.burst(this.x, cy, col, this.boss ? 34 : 9, this.boss ? 260 : 120);
+      if (this.egg) G.FX.burst(this.x, cy, G.U.TYPE_COLOR[this.types[0]] || '#fff6e0', 16, 170);   // FORK : éclats de coquille
       G.FX.ring(this.x, this.y, this.r, this.r * (this.boss ? 6 : 2.6), col, this.boss ? 0.6 : 0.3, this.boss ? 6 : 3);
       // En una copia, el botín y los shinies los reparte el anfitrión.
       if (this.remote) {
@@ -345,6 +358,7 @@
         if (this.poisonT <= 0) this.poison = 0;
       }
       if (this.dead) return;
+      if (this.egg) { this.kx = this.ky = 0; return; }   // FORK : un œuf de nid reste où il est
 
       // --- terreno ---
       let terrainMul = 1;
@@ -1231,6 +1245,7 @@
       if (this.hidden && !this.dead) return;             // FORK : téléportation d'un boss
       const alpha = this.dead ? G.U.clamp(this.fade / 0.5, 0, 1) : 1;
       if (alpha <= 0) return;
+      if (this.egg) { this.drawEgg(ctx, alpha); return; }
 
       const gold = this.golden || this.behavior === 'thief' || (this.remote && !this.boss && G.Events.golden);
       if ((this.boss || this.shiny || gold) && !this.dead) {
@@ -1320,14 +1335,35 @@
       const SUP = { healer: 'heart', shielder: 'shield', summoner: 'friends' };
       if (SUP[this.behavior]) G.Icons.draw(ctx, SUP[this.behavior], Math.round(this.x - 6), Math.round(this.y - this.bodyH - (this.hp < this.maxHp ? 26 : 18)), 12);
 
-      if (this.boss || this.hp < this.maxHp) {
-        const w = this.boss ? 90 : Math.max(22, this.r * 2);
+      this.drawHpBar(ctx);
+    }
+
+    drawHpBar(ctx) {
+      if (this.boss || this.egg || this.hp < this.maxHp) {
+        const w = this.boss ? 90 : this.egg ? 44 : Math.max(22, this.r * 2);
         const y = this.y - this.bodyH - 10;
         ctx.fillStyle = 'rgba(0,0,0,.6)';
         ctx.fillRect(this.x - w / 2, y, w, 3.4);
         ctx.fillStyle = this.boss ? '#ffcb3d' : '#ff5f6d';
         ctx.fillRect(this.x - w / 2, y, w * Math.max(0, this.hp / this.maxHp), 3.4);
       }
+    }
+
+    /** FORK : œuf de nid : se fêle avec ses PV, tremble quand il va céder ; coquille cassée en tombant. */
+    drawEgg(ctx, alpha) {
+      const k = this.hp / this.maxHp, stage = this.dead ? 3 : k > 0.66 ? 0 : k > 0.33 ? 1 : 2;
+      const img = G.Tiles.propSprite(0, 'egg', G.Tiles.eggKind(this.types[0], stage));
+      const P = G.Sprites.PX, w = img.width * P, h = img.height * P;
+      const wob = this.dead ? 0 : Math.sin(this.bob * (stage === 2 ? 3 : 0.7)) * (stage === 2 ? 1.6 : 0.6);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(0,0,0,.3)';
+      ctx.beginPath(); ctx.ellipse(this.x, this.y, 15, 5, 0, 0, 6.2832); ctx.fill();
+      const x = Math.round(this.x - w / 2 + wob), y = Math.round(this.y - h + 2);
+      ctx.drawImage(img, x, y, w, h);
+      if (this.flash > 0) { ctx.globalAlpha = 0.6 * alpha; ctx.drawImage(G.Sprites.white(img), x, y, w, h); }
+      ctx.restore();
+      if (!this.dead) this.drawHpBar(ctx);
     }
   }
 
@@ -1371,6 +1407,7 @@
       if (o.shiny) e.makeShiny();
       e.maxHp = o.hp; e.hp = o.hp;
       if (o.beh === 'arceus') G.Judgment.dress(e);
+      if (o.beh === 'egg') e.eggify();               // FORK : œuf d'un nid (systems/landmarks.js)
       if (o.sc) e.resize(o.sc);                      // FORK : taille donnée par un événement (ou boss géant)
       e.net = { x: o.x, y: o.y, vx: 0, vy: 0, age: 0, dir: 0, anim: 0, st: 0 };
       list.push(e);
@@ -1448,7 +1485,7 @@
 
     function separate(dt) {
       for (const e of list) {
-        if (e.dead || e.pvp) continue;
+        if (e.dead || e.pvp || e.egg) continue;          // (FORK : un œuf de nid ne se fait pas pousser)
         const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
         let px = 0, py = 0, n = 0;
         for (let j = -1; j <= 1; j++) {
@@ -1522,7 +1559,7 @@
           pl.kills++;
           if (pl.abil && pl.abil.kill) pl.abil.kill(pl, e);     // Autoestima y parecidas
           if (e.boss && !e.judge) pl.bosses++;
-          G.Progress.kill(e);
+          if (!e.egg) G.Progress.kill(e);                 // (FORK : un œuf n'est pas un Pokémon vaincu)
           corpses.push(e);
           list.splice(i, 1);
           byId.delete(e.id);

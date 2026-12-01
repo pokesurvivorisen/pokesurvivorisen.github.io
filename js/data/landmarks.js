@@ -32,7 +32,11 @@ G.MAP_PLUS = {
   // 3. Nid Pokémon : en y entrant, des Pokémon d'un seul type arrivent sans arrêt pendant `dur` s
   //    (`per` toutes les `every` s), avec × `xp` d'expérience et `shiny` de chance d'être shiny.
   //    Tenir jusqu'au bout : butin au centre du nid.
+  //    `egg` : `n` œufs sur le nid ; ils ont `hp` × la vie d'un Pokémon ordinaire du moment et
+  //    donnent `xp` × son expérience. Les Pokémon éclosent des œufs entiers (moins il en reste,
+  //    moins il en sort) ; tous cassés : le nid est vaincu tout de suite (même butin). n: 0 = sans œufs.
   nest: { chance: 0.32, r: 120, from: 60, dur: 35, every: 0.8, per: 2, xp: 2, shiny: 1 / 200,
+          egg: { n: 3, hp: 50, xp: 60 },
           loot: { coins: 18, spheres: 1, items: 0.25 } },
 
   // 4. Marchand Kecleon : posé sur la carte ; en s'approchant, il ouvre sa boutique (l'événement

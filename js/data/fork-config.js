@@ -125,6 +125,12 @@ G.FORK = {
     // Attaques exclusives (Frappe Psy de Mewtwo, Aéroblast de Lugia, Végé-Attaque / Rafale Feu /
     // Hydroblast des starters finaux...) : js/data/moves.js (`sig`) ; false = seulement celles par type.
     signatures: true,
+    // En groupe, un objet ramassé par n'importe qui est proposé à chacun (le prendre ou non).
+    sharedItems: true,
+    // Carte de niveau « Oublier une attaque » (systems/levelup.js) : de temps en temps, pour
+    // libérer un emplacement en effaçant une attaque qu'on a.
+    // (poids de la carte : `full` quand tous les emplacements sont pris, sinon `free`)
+    forgetMove: { full: 6, free: 2 },
     // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
     // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
     plaza: true,

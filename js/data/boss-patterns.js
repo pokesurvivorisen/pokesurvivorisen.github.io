@@ -83,7 +83,7 @@ G.BOSS_PATTERNS = {
     // dans les failles, donjons, arènes programmées (Éthernatos) et la Sentence d'Arceus.
     //   (01/12/2026 : aussi les attaques en ligne de `minLen` px ou plus ; plus visibles : ombre
     //    `color` à `alpha`, liseré `edge` qui clignote ; minR 150 → 70 pour les petits anneaux.)
-    cover: { minR: 70, minLen: 200, alpha: 0.68, color: '#04060f', edge: '#9fd8ff' },
+    cover: { minR: 70, minLen: 200, alpha: 0.68, color: '#04060f', edge: null },   // (edge : liseré, retiré le 01/12/2026)
     // FORK : le Jugement d'Arceus (systems/judgment.js) : énorme zone autour de lui dont on se
     // protège derrière les colonnes. Possible après `from` s de combat, `chance` à chaque attaque
     // (jamais deux de suite) ; rayon `r` px, alerte `wind` s, enlève `pct` de la vie.

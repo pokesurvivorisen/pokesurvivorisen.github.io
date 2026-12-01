@@ -1354,6 +1354,8 @@ G.I18n.add({
   "¡Juicio de Arceus! ¡Escóndete detrás de una columna!": "Arceus's Judgment! Hide behind a pillar!",
   "¡Tienes {x} premio por recoger en Misiones!": "You have {x} reward to claim in Missions!",
   "¡Tienes {x} premios por recoger en Misiones!": "You have {x} rewards to claim in Missions!",
+  "Olvidar": "Forget", "Olvidar {x}": "Forget {x}",
+  "Borra este movimiento y libera su hueco para aprender otro.": "Erases this move and frees its slot to learn another.",
   "Aventura": "Adventure", "El anfitrión elige: aventura o duelo.": "The host picks: adventure or duel.",
   "Ver perfil": "View profile", "Modo de juego": "Game mode", "Partida en solitario.": "Solo game.",
   "Solo o con amigos": "Solo or with friends", "No se ha podido crear la sala.": "Couldn't create the room.",

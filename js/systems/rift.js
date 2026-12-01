@@ -142,10 +142,14 @@ G.Rift = (() => {
   }
 
   function open() {
-    const alive = G.Game.everyone().filter(p => !p.dead);
-    const near = G.U.pick(alive.length ? alive : [G.Game.player]);
-    for (let i = 0; i < 24; i++) {
-      const a = Math.random() * 6.2832, d = G.U.rand(380, 560);
+    // FORK (01/12/2026) : près du groupe seulement. En coop, un coéquipier à une position fausse
+    // ou pas à jour (loin de l'hôte) ne compte plus : une faille était apparue à 10 000 m.
+    const me = G.Game.player, R = (G.ARENA_CFG && G.ARENA_CFG.riftNear) || 1600;
+    const ok = p => p && !p.dead && Number.isFinite(p.x) && Number.isFinite(p.y) && (!me || G.U.dist2(p.x, p.y, me.x, me.y) < R * R);
+    const alive = G.Game.everyone().filter(ok);
+    const cands = alive.length ? alive : [me];
+    for (let i = 0; i < 40; i++) {
+      const near = G.U.pick(cands), a = Math.random() * 6.2832, d = G.U.rand(380, 560);
       const x = near.x + Math.cos(a) * d, y = near.y + Math.sin(a) * d * 0.85;
       if (!G.World.isFree(x, y, 22)) continue;
       show(x, y, TTL);

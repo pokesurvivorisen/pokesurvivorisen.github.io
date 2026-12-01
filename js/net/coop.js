@@ -501,7 +501,11 @@ G.Coop = (() => {
     emit(['pc', p.id]);
     if (p.kind === 'magnet') emit(['mag']);
     if (p.kind === 'bomb') emit(['bomb', r1(who.x), r1(who.y)]);
-    if ((p.kind === 'heal' || p.kind === 'item' || p.kind === 'sphere') && who !== local) {
+    // FORK (01/12/2026, features.sharedItems) : un objet ramassé par quelqu'un est proposé à TOUT
+    // le groupe : chacun choisit de le prendre ou non (fenêtre « ¡Un objeto! »).
+    if (p.kind === 'item' && G.FORK.features.sharedItems) {
+      for (const m of mates.values()) if (m.connected) m.q.push(['item', p.value]);
+    } else if ((p.kind === 'heal' || p.kind === 'item' || p.kind === 'sphere') && who !== local) {
       const m = mates.get(who.uid);
       if (m) m.q.push(p.kind === 'heal' ? ['heal', 0.3] : [p.kind === 'item' ? 'item' : 'orb', p.value]);
     }

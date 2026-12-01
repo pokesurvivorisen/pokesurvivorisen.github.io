@@ -149,6 +149,23 @@ G.Player = class Player {
   }
 
   /**
+   * FORK : oublie un movimiento (carte « Olvidar », systems/levelup.js) : il quitte son hueco
+   * (et son grupo si estaba unido) ; un hueco vacío desaparece. Siempre queda al menos uno.
+   */
+  forgetMove(id) {
+    const m = this.moves.find(x => x.id === id);
+    if (!m || this.moves.length < 2) return false;
+    const cur = this.slots[this.active];
+    this.moves = this.moves.filter(x => x !== m);
+    for (const g of this.slots) { const i = g.indexOf(m); if (i >= 0) g.splice(i, 1); }
+    this.slots = this.slots.filter(g => g.length);
+    const a = this.slots.indexOf(cur);
+    this.active = a >= 0 ? a : 0;
+    G.Projectiles.clearOrbs(this);                 // (sus orbes, si giraban alrededor)
+    return true;
+  }
+
+  /**
    * Huecos fijos (Mejoras → Atajos): cada movimiento con hueco elegido se pone
    * en ese número para la memoria muscular (Confusión siempre en el 1...).
    * Mientras no tengas tantos movimientos, va al más cercano; los demás

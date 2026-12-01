@@ -575,7 +575,8 @@ G.Game = (() => {
       return;
     }
     if (p.kind === 'item') {
-      if (mine) offerItem(p.value);
+      // (FORK : en groupe, avec features.sharedItems, l'hôte a aussi le choix quand un autre le ramasse.)
+      if (mine || (G.Coop.active && G.FORK.features.sharedItems)) offerItem(p.value);
       return;
     }
     if (p.kind === 'sphere') {

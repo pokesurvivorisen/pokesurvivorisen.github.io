@@ -106,6 +106,22 @@ G.LevelUp = (() => {
       });
     }
 
+    // --- FORK : olvidar un movimiento (G.FORK.features.forgetMove) ---
+    // Una carta que borra uno de tus movimientos, elegido al azar, para dejar sitio a otro.
+    // Sale más a menudo con todos los huecos llenos (pesos : forgetMove.full / .free).
+    const FM = G.FORK.features.forgetMove;
+    if (FM && pl.moves.length >= 2) {
+      const m = G.U.pick(pl.moves);
+      out.push({
+        w: pl.slots.length >= pl.maxMoves ? (FM.full || 6) : (FM.free || 2),
+        type: 'forget', key: 'forget:' + m.id,
+        icon: 'move:' + m.id, color: '#8a8fa3', tag: G.T('Olvidar'),
+        title: G.I18n.f('Olvidar {x}', G.T(m.name, 'move')),
+        desc: G.T('Borra este movimiento y libera su hueco para aprender otro.'),
+        apply: p => { p.forgetMove(m.id); G.FX.ring(p.x, p.y, 8, 80, '#8a8fa3', 0.5, 4); }
+      });
+    }
+
     // --- stats ---
     // Las que desbloquean una evolución salen siempre y con aviso.
     // Cada mejora tiene un tope de veces (`max`): en partidas muy largas se

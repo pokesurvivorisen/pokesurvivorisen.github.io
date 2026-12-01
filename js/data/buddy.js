@@ -23,8 +23,8 @@
 G.BUDDY = {
   price: 200000,
   scale: 0.55,
-  follow: { dist: 44, speed: 1.15 },
-  atk: { dmg: 9, cd: 1.2, range: 260, speed: 320 },
+  follow: { dist: 72, speed: 1.3 },                        // (01/12/2026 : 44 → 72 px, 1,15 → 1,3)
+  atk: { dmg: 7, cd: 0.7, range: 320, speed: 340 },        // (01/12/2026 : tire plus souvent et plus loin ; dmg 9 → 7, cd 1,2 → 0,7)
   grow: { dmg: 0.06, cd: 0.01, cdMin: 0.45, range: 0.01, shotsEvery: 15, shotsMax: 2, move: 0.005, size: 0.008, sizeMax: 0.3 },
   upgrades: [
     { id: 'pow',   icon: 'fist',  name: 'Fuerza del compañero',  unit: '+20% de daño',       max: 10, base: 8000,  grow: 1.45 },

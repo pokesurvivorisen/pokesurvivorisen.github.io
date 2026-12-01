@@ -80,7 +80,10 @@ G.Buddy = (() => {
     const plMoving = Math.hypot(pl._vx || 0, pl._vy || 0) > 25;
     if (d > 500) { b.x = tx; b.y = ty; }                   // téléporté avec toi (faille, Arceus...)
     else if (d > 6) {
-      const sp = Math.max(60, (pl.spd || 120) * B.follow.speed) * (d > 120 ? 1.6 : 1) * S.move;
+      // (FORK, 01/12/2026 : sur ta vitesse RÉELLE — objets, pouvoirs et boosts compris — et
+      //  bien plus vite quand il est loin : avant, il décrochait et tirait peu.)
+      const real = Math.hypot(pl._vx || 0, pl._vy || 0);
+      const sp = Math.max(60, (pl.spd || 120) * B.follow.speed, real * B.follow.speed) * (d > 160 ? 2.2 : d > 100 ? 1.5 : 1) * S.move;
       const k = Math.min(1, sp * dt / d);
       b.x += dx * k; b.y += dy * k;
       b.walkT = 0.3;

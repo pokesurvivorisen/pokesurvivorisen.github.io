@@ -175,19 +175,60 @@ G.Hazards = (() => {
     if (!C || !h.los || h.hit || !(G.Rift.inArena || G.Judgment.active)) return false;
     return isLine(h) ? (h.len || 0) >= (C.minLen || 200) : h.r >= C.minR;
   }
-  function drawCover(ctx, h, k) {
-    const C = G.BOSS_PATTERNS.cfg.cover, TS = G.World.TS;
-    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y, R = (isLine(h) ? h.len : h.r) + 40;
-    // Les obstacles : décors solides visibles, et murs (cases) dans la zone.
-    const blocks = [];
-    for (const p of G.World.visibleProps(G.Camera)) if (p.solid && G.U.dist2(p.x, p.y, ox, oy) < R * R) blocks.push([p.x, p.y, p.r + 2]);
-    const t0x = Math.floor((ox - R) / TS), t1x = Math.floor((ox + R) / TS), t0y = Math.floor((oy - R) / TS), t1y = Math.floor((oy + R) / TS);
-    for (let ty = t0y; ty <= t1y; ty++) for (let tx = t0x; tx <= t1x; tx++) {
+  /*
+   * (Fluidité, 01/12/2026 : avant, chaque alerte cherchait les murs case par case à CHAQUE image,
+   *  enceinte de l'arène comprise, et traçait une ombre par case : avec une croix de 12 rayons ou
+   *  8 anneaux, des grosses latences. Maintenant : les murs de l'intérieur de l'arène une fois par
+   *  arène, les décors une fois par image, et les ombres une fois par image et par origine,
+   *  partagées par toutes les alertes qui partent du même boss.)
+   */
+  let wallsKey = '', walls = [], propsNow = null;
+  const shadePaths = new Map();
+  function arenaWalls() {
+    const a = G.World.arena;
+    if (!a) return [];
+    const key = a.tx + ',' + a.ty + ',' + a.r;
+    if (key === wallsKey) return walls;
+    wallsKey = key; walls = [];
+    const TS = G.World.TS;
+    for (let ty = a.ty - a.r; ty <= a.ty + a.r; ty++) for (let tx = a.tx - a.r; tx <= a.tx + a.r; tx++) {
+      if (Math.hypot(tx - a.tx, ty - a.ty) >= a.r - 0.5) continue;       // (l'enceinte n'abrite de rien)
       const cx = tx * TS + TS / 2, cy = ty * TS + TS / 2;
-      if (G.U.dist2(cx, cy, ox, oy) > R * R || !G.World.isWall(cx, cy)) continue;
-      blocks.push([cx, cy, TS * 0.6]);
+      if (G.World.isWall(cx, cy)) walls.push([cx, cy, TS * 0.6]);
     }
-    if (!blocks.length) return;
+    return walls;
+  }
+  /** Les ombres vues depuis (ox, oy) jusqu'à R : un Path2D, calculé une fois par image. */
+  function shadePath(ox, oy, R) {
+    const key = Math.round(ox) + ',' + Math.round(oy) + ',' + Math.round(R / 16);
+    let p = shadePaths.get(key);
+    if (p) return p;
+    if (!propsNow) { propsNow = []; for (const q of G.World.visibleProps(G.Camera)) if (q.solid) propsNow.push([q.x, q.y, q.r + 2]); }
+    p = new Path2D(); p.n = 0;
+    const F = R * 2;
+    for (const list of [propsNow, arenaWalls()]) for (const [bx, by, br] of list) {
+      const dx = bx - ox, dy = by - oy, d2 = dx * dx + dy * dy;
+      if (d2 > R * R) continue;
+      const d = Math.sqrt(d2);
+      if (d < br + 30) continue;                          // (collé à l'origine : pas d'abri, comme covered())
+      const th = Math.atan2(dy, dx), al = Math.asin(Math.min(1, br / d)), L = Math.sqrt(d2 - br * br);
+      p.moveTo(ox + Math.cos(th + al) * L, oy + Math.sin(th + al) * L);
+      p.lineTo(ox + Math.cos(th + al) * F, oy + Math.sin(th + al) * F);
+      p.lineTo(ox + Math.cos(th - al) * F, oy + Math.sin(th - al) * F);
+      p.lineTo(ox + Math.cos(th - al) * L, oy + Math.sin(th - al) * L);
+      p.closePath();
+      p.n++;
+    }
+    shadePaths.set(key, p);
+    return p;
+  }
+
+  function drawCover(ctx, h, k) {
+    if (typeof Path2D !== 'function') return;
+    const C = G.BOSS_PATTERNS.cfg.cover;
+    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y, R = (isLine(h) ? h.len : h.r) + 40;
+    const path = shadePath(ox, oy, R);
+    if (!path.n) return;
     ctx.save();
     // Dans la zone de l'attaque seulement (le cercle, ou la bande du rayon).
     if (isLine(h)) {
@@ -195,28 +236,16 @@ G.Hazards = (() => {
       ctx.beginPath(); ctx.rect(0, -h.w / 2, h.len, h.w); ctx.clip();
       ctx.rotate(-h.angle); ctx.translate(-h.x, -h.y);
     } else { ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 6.2832); ctx.clip(); }
-    ctx.beginPath();
-    for (const [bx, by, br] of blocks) {
-      const dx = bx - ox, dy = by - oy, d = Math.hypot(dx, dy);
-      if (d < br + 30) continue;                          // (collé à l'origine : pas d'abri, comme covered())
-      const th = Math.atan2(dy, dx), al = Math.asin(Math.min(1, br / d)), L = Math.sqrt(d * d - br * br), F = R * 2;
-      ctx.moveTo(ox + Math.cos(th + al) * L, oy + Math.sin(th + al) * L);
-      ctx.lineTo(ox + Math.cos(th + al) * F, oy + Math.sin(th + al) * F);
-      ctx.lineTo(ox + Math.cos(th - al) * F, oy + Math.sin(th - al) * F);
-      ctx.lineTo(ox + Math.cos(th - al) * L, oy + Math.sin(th - al) * L);
-      ctx.closePath();
-    }
     // (Un seul remplissage : les ombres qui se chevauchent ne foncent pas plus.)
     const fade = Math.min(1, k * 3);
     ctx.globalAlpha = C.alpha * fade;
     ctx.fillStyle = C.color || '#000000';
-    ctx.fill('nonzero');
-    // Liseré clair en pointillés, qui clignote : on voit bien où commence l'abri.
+    ctx.fill(path, 'nonzero');
+    // Liseré (data : cover.edge ; aucun par défaut).
     if (C.edge) {
-      ctx.globalAlpha = fade * (0.55 + 0.35 * (Math.sin(performance.now() / 110) > 0 ? 1 : 0));
-      ctx.strokeStyle = C.edge; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.globalAlpha = fade * 0.7;
+      ctx.strokeStyle = C.edge; ctx.lineWidth = 2;
+      ctx.stroke(path);
     }
     ctx.restore();
   }
@@ -225,6 +254,7 @@ G.Hazards = (() => {
   function draw(ctx) {
     const now = performance.now();
     const blink = Math.sin(now / 60) > 0;
+    shadePaths.clear(); propsNow = null;               // (ombres : recalculées une fois par image)
     for (const h of list) {
       if (h.hit) { drawAfter(ctx, h, now); continue; }
       if (coverOn(h)) drawCover(ctx, h, Math.min(1, h.t / h.delay));

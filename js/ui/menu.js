@@ -525,6 +525,7 @@ G.MenuUI = (() => {
       if (u.id === 'ban' && lvl > 0 && banOpen) box.appendChild(banPicker(lvl));
       if (u.id === 'start' && lvl > 0 && startOpen) box.appendChild(startPicker());
       if (u.id === 'start2' && lvl > 0 && start2Open) box.appendChild(start2Picker());
+      if (u.id === 'view' && lvl > 0) box.appendChild(viewSlider(lvl));
     }
     // FORK : ce qui va avec chaque onglet.
     if (upgTab === 'stats') box.appendChild(bindPanel());
@@ -533,6 +534,29 @@ G.MenuUI = (() => {
       if (levels.buddy) box.appendChild(G.BuddyUI.panel(upgDex, renderUpgrades));
       else box.insertAdjacentHTML('beforeend', `<p class="sub" style="margin:8px 0">${G.T('Un Pokémon de tu colección, en pequeño, te sigue en cada partida y dispara solo al enemigo más cercano. No recibe golpes.')}</p>`);
     }
+  }
+
+  // ---------------- FORK : curseur de la Vista lejana ----------------
+  // On peut voir moins loin que ce qu'on a acheté : de ×1 (vue normale) au maximum, par pas de 0,1.
+  // Le choix est gardé pour ce Pokémon (save.pview) ; au maximum, on l'efface (les achats suivants comptent).
+  function viewSlider(lvl) {
+    const s = G.DB.save, max = 1 + lvl * G.Upgrades.VIEW_STEP;
+    const cur = G.Upgrades.viewOf(upgDex, { viewZoom: max });
+    const fmt = v => '×' + v.toLocaleString(G.I18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const el = document.createElement('div');
+    el.className = 'panel upg-view';
+    el.innerHTML = `<span>${G.T('Vista en la partida')}</span>
+      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b>`;
+    const inp = el.querySelector('input'), out = el.querySelector('b');
+    inp.oninput = () => { out.textContent = fmt(+inp.value); };
+    inp.onchange = () => {
+      const v = Math.round(+inp.value * 10) / 10;
+      s.pview = s.pview || {};
+      if (v >= max) delete s.pview[upgDex]; else s.pview[upgDex] = v;
+      G.DB.commit();
+      G.Audio.sfx('select');
+    };
+    return el;
   }
 
   // ---------------- FORK : objets de départ (Mejoras > Objetos) ----------------

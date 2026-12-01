@@ -83,5 +83,15 @@ G.Upgrades = (() => {
     };
   }
 
-  return { LIST, BY, cost, perks };
+  /**
+   * FORK : recul de caméra en partie pour le Pokémon `dex` : celui choisi au curseur de la Vista
+   * lejana (save.pview[dex], menu Mejoras), jamais au-delà de ce qui est acheté (perks.viewZoom).
+   */
+  function viewOf(dex, perks) {
+    const max = (perks && perks.viewZoom) || 1, s = G.DB && G.DB.save;
+    const v = s && s.pview && +s.pview[dex];
+    return v >= 1 ? Math.min(max, v) : max;
+  }
+
+  return { LIST, BY, VIEW_STEP, cost, perks, viewOf };
 })();

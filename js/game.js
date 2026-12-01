@@ -140,7 +140,7 @@ G.Game = (() => {
     pl = new G.Player(mon, perks, !!save.partnerShiny && G.DB.ownsShiny(mon.dex));
     G.Orbs.reset();
     // FORK : mejora « Vista lejana » : la caméra recule un peu (perks.viewZoom > 1 = on voit plus loin).
-    G.Camera.baseZoom = G.Camera.zoomTo = G.Camera.zoom = perks.viewZoom || 1;
+    G.Camera.baseZoom = G.Camera.zoomTo = G.Camera.zoom = G.Upgrades.viewOf(mon.dex, perks);   // (réglable au curseur, menu Mejoras)
     G.Camera.fit();                            // (sans ça, l'échelle restait celle d'avant : la Vista lejana ne changeait rien)
     pl.setAbility(G.Mons.abilityOf(mon.dex).id);
     // FORK : ses objets de départ (Mejoras > Objetos, save.pitems), autant qu'il en a débloqué

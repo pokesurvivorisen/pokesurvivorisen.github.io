@@ -33,6 +33,8 @@ G.CHANGELOG = [
      'In a group, you now also see each friend\'s buddy following their Pokémon.'],
     ['La mejora Vista lejana no hacía nada en la partida: ahora sí ves un 50 % más lejos con cada compra.',
      'The Far sight upgrade did nothing in the run: now you really see 50% farther with each purchase.'],
+    ['Vista lejana: un cursor en Mejoras para elegir hasta dónde ves en la partida, de la vista normal a todo lo comprado.',
+     'Far sight: a slider in Upgrades to choose how far you see in the run, from the normal view up to everything you bought.'],
     ['Se acabaron los tirones cuando un jefe lanza un gran ataque y aparecen las sombras de los refugios. El compañero va un poco más lejos de ti, te sigue aunque corras mucho y dispara casi sin parar.',
      'No more stutters when a boss charges a big attack and shelter shadows appear. Your buddy stays a bit farther from you, keeps up even when you run fast and fires almost nonstop.'],
     ['Refugios: en las grietas, mazmorras, Eternatus y la Sentencia de Arceus, cuando se prepara un gran ataque de zona, unas sombras negras detrás de las rocas, cristales, columnas y muros muestran dónde esconderse. Arceus tiene un nuevo ataque, el Juicio, del que sólo protege una columna. Arceus ya no os manda lejos, al sitio de Eternatus, si no lo vencisteis. En la Plaza, quien se va ya no se queda quieto a la vista de los demás.',

@@ -1430,6 +1430,7 @@ G.I18n.add({
   "¡Burbujas tóxicas!": "Toxic bubbles!",
   // FORK : mejora « Vista lejana » (data/upgrades.js : view)
   "Vista lejana": "Far sight",
+  "Vista en la partida": "View in the run",
   "La cámara se aleja un poco: ves más lejos": "The camera pulls back a bit: you see farther",
   "La cámara se aleja: ves un 20 % más lejos por nivel": "The camera pulls back: you see 20% farther per level",
   "La cámara se aleja: ves un 30 % más lejos por nivel": "The camera pulls back: you see 30% farther per level",

@@ -96,6 +96,7 @@ G.DB = (() => {
       // FORK (ancien, repris dans pbuddy) : compagnon commun à tous
       buddy: { unlocked: false, on: true, dex: 0, upg: {} },
       pbuddy: {},             // FORK : dex -> { dex, on, upg } : son petit compagnon (débloqué : pupg[dex].buddy)
+      pview: {},              // FORK : dex -> recul de caméra choisi (curseur de Vista lejana ; absent = le maximum acheté)
       casinoFree: 0,          // FORK : tours gratuits de la machine à sous (code promo), dans la libreta
       casinoFreeR: 0,         // FORK : giros gratuits de la roulette (code promo), dans la libreta
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
@@ -165,6 +166,12 @@ G.DB = (() => {
     for (const coll of ['dfav', 'pused']) {
       if (!isObj(s[coll])) { s[coll] = {}; continue; }
       for (const d of Object.keys(s[coll])) if (!Number.isFinite(+s[coll][d])) delete s[coll][d];
+    }
+    // FORK : recul choisi pour la Vista lejana (un nombre ≥ 1 ; game.js le borne par ce qui est acheté).
+    if (!isObj(s.pview)) s.pview = {};
+    for (const d of Object.keys(s.pview)) {
+      const v = +s.pview[d];
+      if (!Number.isFinite(v) || v < 1 || v > 10 || (G.DEX_BY && !G.DEX_BY[d])) delete s.pview[d];
     }
     for (const k of ['pstart', 'pstart2']) {
       if (!isObj(s[k])) s[k] = {};
@@ -416,7 +423,7 @@ G.DB = (() => {
     r.pused = r.pused || {};
     for (const d in older.pused || {}) r.pused[d] = Math.max(+r.pused[d] || 0, +older.pused[d] || 0);
     // Movimiento inicial: el de la versión más reciente; si no lo tenía elegido, el de la otra.
-    for (const k of ['pstart', 'pstart2']) {
+    for (const k of ['pstart', 'pstart2', 'pview']) {   // (FORK : + pview, le recul choisi)
       r[k] = r[k] || {};
       for (const d in older[k] || {}) if (!(d in r[k])) r[k][d] = older[k][d];
     }

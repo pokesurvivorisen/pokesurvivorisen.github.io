@@ -45,16 +45,24 @@ G.Buddy = (() => {
     const back = pl.moveAngle != null ? pl.moveAngle + Math.PI : Math.PI / 2;
     const tx = pl.x + Math.cos(back) * B.follow.dist, ty = pl.y + Math.sin(back) * B.follow.dist * 0.7;
     const dx = tx - b.x, dy = ty - b.y, d = Math.hypot(dx, dy);
-    let moving = false;
+    // (Il va un peu plus vite que toi : il te rattrape, s'arrête, repart... L'animation de marche
+    //  continue donc tant que tu bouges ou qu'il vient de bouger (`walkT`), sinon elle repartait
+    //  du début à chaque image ; et sa direction ne suit que de vrais écarts, pas les petits.)
+    const plMoving = Math.hypot(pl._vx || 0, pl._vy || 0) > 25;
     if (d > 500) { b.x = tx; b.y = ty; }                   // téléporté avec toi (faille, Arceus...)
     else if (d > 6) {
       const sp = Math.max(60, (pl.spd || 120) * B.follow.speed) * (d > 120 ? 1.6 : 1);
       const k = Math.min(1, sp * dt / d);
       b.x += dx * k; b.y += dy * k;
-      moving = true;
-      b.anim.dir = G.Sprites.dirFromAngle(Math.atan2(dy, dx));
+      b.walkT = 0.3;
+      if (d > 14) b.anim.dir = G.Sprites.dirFromAngle(Math.atan2(dy, dx));
     }
-    b.anim.loop(moving ? 'Walk' : 'Idle', 1);
+    if (plMoving) {
+      b.walkT = 0.3;
+      if (d <= 14) b.anim.dir = G.Sprites.dirFromAngle(Math.atan2(pl._vy, pl._vx));   // collé à toi : il regarde où tu vas
+    }
+    b.walkT = Math.max(0, (b.walkT || 0) - dt);
+    b.anim.loop(b.walkT > 0 ? 'Walk' : 'Idle', 1);
     b.anim.update(dt);
 
     // Tirer sur l'ennemi le plus proche à portée.

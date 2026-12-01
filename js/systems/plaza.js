@@ -19,7 +19,7 @@ G.Plaza = (() => {
   let me = null;                       // ton Pokémon : avatar()
   const others = new Map();            // uid -> avatar() des autres
   let myRef = null, pRef = null, cQuery = null;
-  let sendT = 0, beatT = 0, lastSent = null, lastMsgAt = -1e9, joinedAt = 0;
+  let sendT = 0, beatT = 0, lastSent = null, lastMsgAt = -1e9, joinedAt = 0, admin = false;
   const TS = () => firebase.database.ServerValue.TIMESTAMP;
 
   /** Un Pokémon de la Place (le tien ou celui d'un autre), avec son petit compagnon éventuel. */
@@ -100,8 +100,12 @@ G.Plaza = (() => {
     pRef.on('child_changed', s => upsert(s.key, s.val()));
     pRef.on('child_removed', s => gone(s.key));
     cQuery = db.ref('plaza/c').orderByKey().limitToLast(P.chat.history);
-    cQuery.on('child_added', s => message(s.val()), fail);
+    cQuery.on('child_added', s => message(s.val(), s.key), fail);
+    cQuery.on('child_removed', s => G.PlazaUI.drop(s.key));
     cleanOld();
+    // Modérateur (admins/{uid} = true, mis à la main dans la console Firebase) : bouton « Vaciar el chat ».
+    admin = false;
+    db.ref('admins/' + uid).once('value').then(s => { admin = s.val() === true; G.PlazaUI.admin(admin && on); }).catch(() => {});
     return true;
   }
 
@@ -175,10 +179,10 @@ G.Plaza = (() => {
 
   // ---------------- chat ----------------
 
-  function message(v) {
+  function message(v, id) {
     if (!v || typeof v.m !== 'string') return;
     const mine = v.u === uid;
-    G.PlazaUI.add({ name: String(v.n || '?').slice(0, 24), text: v.m.slice(0, C().chat.max), mine, t: v.t });
+    G.PlazaUI.add({ id, name: String(v.n || '?').slice(0, 24), text: v.m.slice(0, C().chat.max), mine, t: v.t });
     // Bulle au-dessus de son Pokémon, si le message est récent.
     const a = mine ? me : others.get(v.u);
     if (a && (!v.t || G.Social.now() - v.t < 15000)) a.bubble = { text: v.m.slice(0, 80) + (v.m.length > 80 ? '…' : ''), t: C().chat.bubble };
@@ -194,6 +198,14 @@ G.Plaza = (() => {
     lastMsgAt = now;
     db.ref('plaza/c').push({ u: uid, n: name, m: text, t: TS() }).catch(e => console.warn('[Plaza] chat:', e && e.code));
     return true;
+  }
+
+  /** Modérateur : vide tout le chat (database.rules.json : admins/{uid}). */
+  function clearChat() {
+    if (!on || !admin) return;
+    db.ref('plaza/c').remove()
+      .then(() => { G.PlazaUI.system(G.T('Has vaciado el chat.')); })
+      .catch(e => { console.warn('[Plaza] vaciar:', e && e.code); G.UI.toast('No tienes permiso para vaciar el chat.', 3000); });
   }
 
   /** Efface les vieux messages (les règles n'autorisent que ceux de plus de keepDays jours). */
@@ -326,6 +338,6 @@ G.Plaza = (() => {
     return best;
   }
 
-  return { enter, leave, update, drawables, drawLabels, say, show, pick,
+  return { enter, leave, update, drawables, drawLabels, say, show, pick, clearChat,
            get active() { return on; }, get me() { return me; }, get count() { return on ? visible().length + 1 : 0; } };
 })();

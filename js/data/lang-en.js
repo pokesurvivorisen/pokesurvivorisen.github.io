@@ -1351,6 +1351,8 @@ G.I18n.add({
   // FORK : la Plaza (systems/plaza.js, ui/plaza-ui.js)
   "Plaza": "Plaza", "Pasea, enseña tus Pokémon y charla con todos": "Walk around, show your Pokémon and chat with everyone",
   "¡Juicio de Arceus! ¡Escóndete detrás de una columna!": "Arceus's Judgment! Hide behind a pillar!",
+  "Vaciar el chat": "Clear chat", "¿Vaciar el chat para todos?": "Clear the chat for everyone?",
+  "Has vaciado el chat.": "You cleared the chat.", "No tienes permiso para vaciar el chat.": "You're not allowed to clear the chat.",
   "Cambiar de Pokémon": "Change Pokémon", "Irse": "Leave", "Chat": "Chat", "Enviar": "Send", "Escribe un mensaje…": "Write a message…",
   "Elige el Pokémon que enseñas": "Choose the Pokémon you show", "Buscar…": "Search…", "Shiny": "Shiny",
   "{x} jugador": "{x} player", "{x} jugadores": "{x} players",

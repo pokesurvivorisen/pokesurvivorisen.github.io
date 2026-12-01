@@ -28,6 +28,11 @@
         }
       }
     },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
     "plaza": {
       "p": {
         ".read": "auth != null",
@@ -38,6 +43,7 @@
       },
       "c": {
         ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && !newData.exists()",
         ".indexOn": ["t"],
         "$msg": {
           ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('t').val() < now - 259200000))",

@@ -81,6 +81,15 @@ d'heures pleines par mois, bien plus en pratique. Pour la couper : `plaza: false
 `G.FORK.features` (`js/data/fork-config.js`). Pour vider le chat à la main : console Firebase →
 Realtime Database → Données → `plaza` → `c` → supprimer.
 
+**Modérateur du salon global** (bouton « Vider le chat », visible seulement pour lui) :
+1. Console Firebase → **Authentication** → **Utilisateurs** : copie l'**UID** de ton compte
+   (la colonne « UID utilisateur », sur la ligne de ton e-mail).
+2. **Realtime Database** → **Données** : survole la racine, clique sur **+**, nom `admins`,
+   puis dans `admins` encore **+** : nom = ton UID, valeur = `true` (sans guillemets) → **Ajouter**.
+3. Recharge le jeu : dans le salon, le bouton apparaît en haut du chat. Pour ajouter un autre
+   modérateur, ajoute son UID de la même façon ; pour en retirer un, supprime sa ligne.
+(Les règles de `database.rules.json` doivent être publiées : section 2.5.)
+
 ### 2.6 Brancher Firebase dans le jeu
 Ouvre `js/data/fork-config.js` et remplace `firebase: null,` par ta config (étape 2.2), en
 ajoutant `databaseURL` (étape 2.5) si elle n'y est pas :

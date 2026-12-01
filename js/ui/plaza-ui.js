@@ -20,6 +20,8 @@ G.PlazaUI = (() => {
     $('pz-q').oninput = () => renderPick();
     $('pz-shiny').onchange = () => renderPick();
     $('pz-hide').onclick = () => $('pz-chat').classList.toggle('min');
+    // Modérateur seulement (systems/plaza.js : admins/{uid} dans la Realtime Database).
+    $('pz-clear').onclick = () => { if (confirm('¿Vaciar el chat para todos?')) G.Plaza.clearChat(); };
     $('pz-form').onsubmit = e => {
       e.preventDefault();
       if (G.Plaza.say($('pz-in').value)) $('pz-in').value = '';
@@ -39,6 +41,7 @@ G.PlazaUI = (() => {
     $('pz-card').classList.add('hidden');
     $('pz-pick').classList.add('hidden');
     $('pz-chat').classList.remove('min');
+    $('pz-clear').classList.add('hidden');
     $('plaza-ui').classList.remove('hidden');
     count(1);
     system(G.T('Bienvenido a la Plaza: pulsa Intro para escribir.'));
@@ -64,8 +67,16 @@ G.PlazaUI = (() => {
   }
   /** Un message du chat. */
   function add(m) {
-    push(`<div class="pz-msg${m.mine ? ' mine' : ''}"><span class="pz-time">${hhmm(m.t)}</span> <b translate="no">${esc(m.name)}</b> <span translate="no">${esc(m.text)}</span></div>`);
+    push(`<div class="pz-msg${m.mine ? ' mine' : ''}" data-id="${esc(m.id || '')}"><span class="pz-time">${hhmm(m.t)}</span> <b translate="no">${esc(m.name)}</b> <span translate="no">${esc(m.text)}</span></div>`);
   }
+  /** Un message effacé (chat vidé, ou trop vieux) : il disparaît aussi de l'écran. */
+  function drop(id) {
+    if (!id) return;
+    for (const el of $('pz-msgs').querySelectorAll('.pz-msg[data-id]')) if (el.dataset.id === id) el.remove();
+  }
+  /** Montre (ou cache) le bouton « Vaciar el chat ». */
+  function admin(on) { $('pz-clear').classList.toggle('hidden', !on); }
+
   /** Une ligne du jeu (arrivées, départs) : déjà traduite. */
   function system(text) { push(`<div class="pz-msg sys">${esc(text)}</div>`); }
 
@@ -126,5 +137,5 @@ G.PlazaUI = (() => {
     }
   }
 
-  return { open, close, add, system, count, keys, modal };
+  return { open, close, add, drop, admin, system, count, keys, modal };
 })();

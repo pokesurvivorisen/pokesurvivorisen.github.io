@@ -162,6 +162,7 @@ G.BIOME_DEFS = [
  */
 G.ARENA_CFG = {
   r: 20,             // rayon par défaut
+  rMul: 1.3,         // FORK (01/12/2026) : × le rayon de chaque arène ci-dessous (plus de place pour esquiver et se cacher)
   spawnK: 0.3,       // les joueurs arrivent à r × spawnK cases au sud du centre, le légendaire autant au nord
   safe: 3.5,         // rayon (cases) toujours libre au centre (et autour des points d'arrivée : 3)
   types: {

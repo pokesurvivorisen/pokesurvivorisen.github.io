@@ -26,7 +26,7 @@ G.Rift = (() => {
   const ARENA_R = 11, ARENA_TIME = 120, FROM = 75;
   // FORK : grande arène décorée (data/biomes.js : G.ARENA_CFG), interrupteur features.bigArenas.
   const big = () => !!(G.FORK.features.bigArenas && G.ARENA_CFG);
-  const arenaR = type => (big() ? (G.ARENA_CFG.types[type] || {}).r || G.ARENA_CFG.r : ARENA_R);
+  const arenaR = type => (big() ? Math.round(((G.ARENA_CFG.types[type] || {}).r || G.ARENA_CFG.r) * (G.ARENA_CFG.rMul || 1)) : ARENA_R);
   /** Cases entre le centre et les points d'arrivée (joueurs au sud, légendaire au nord). */
   const spawnY = r => (big() ? Math.round(r * G.ARENA_CFG.spawnK) : 3);
   /** FORK : là où arrivent les joueurs ; avec une porte au sud (spec.door), contre elle. */

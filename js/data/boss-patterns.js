@@ -81,7 +81,9 @@ G.BOSS_PATTERNS = {
     // protège derrière le décor (`los`, rayon au moins `minR` px), l'ombre noire derrière chaque
     // décor solide et chaque mur montre où se cacher (systems/hazards.js : drawCover). Seulement
     // dans les failles, donjons, arènes programmées (Éthernatos) et la Sentence d'Arceus.
-    cover: { minR: 150, alpha: 0.5 },
+    //   (01/12/2026 : aussi les attaques en ligne de `minLen` px ou plus ; plus visibles : ombre
+    //    `color` à `alpha`, liseré `edge` qui clignote ; minR 150 → 70 pour les petits anneaux.)
+    cover: { minR: 70, minLen: 200, alpha: 0.68, color: '#04060f', edge: '#9fd8ff' },
     // FORK : le Jugement d'Arceus (systems/judgment.js) : énorme zone autour de lui dont on se
     // protège derrière les colonnes. Possible après `from` s de combat, `chance` à chaque attaque
     // (jamais deux de suite) ; rayon `r` px, alerte `wind` s, enlève `pct` de la vie.

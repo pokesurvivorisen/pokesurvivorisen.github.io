@@ -167,13 +167,17 @@ G.Hazards = (() => {
    * que covered() : un obstacle entre l'origine et toi). Seulement dans les failles, donjons,
    * arènes programmées et la Sentence d'Arceus. Réglages : data/boss-patterns.js (cfg.cover).
    */
+  // (FORK, 01/12/2026 : aussi les attaques en ligne — lasers, rayons en croix, Canon Dynamax —
+  //  et plus visibles : plus sombres, avec un liseré clair qui clignote.)
+  const isLine = h => h.kind !== 'zone' && h.kind !== 'ring';
   function coverOn(h) {
     const C = G.BOSS_PATTERNS.cfg.cover;
-    return !!(C && h.los && !h.hit && (h.kind === 'zone' || h.kind === 'ring') && h.r >= C.minR && (G.Rift.inArena || G.Judgment.active));
+    if (!C || !h.los || h.hit || !(G.Rift.inArena || G.Judgment.active)) return false;
+    return isLine(h) ? (h.len || 0) >= (C.minLen || 200) : h.r >= C.minR;
   }
   function drawCover(ctx, h, k) {
     const C = G.BOSS_PATTERNS.cfg.cover, TS = G.World.TS;
-    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y, R = h.r + 40;
+    const ox = h.ox != null ? h.ox : h.x, oy = h.oy != null ? h.oy : h.y, R = (isLine(h) ? h.len : h.r) + 40;
     // Les obstacles : décors solides visibles, et murs (cases) dans la zone.
     const blocks = [];
     for (const p of G.World.visibleProps(G.Camera)) if (p.solid && G.U.dist2(p.x, p.y, ox, oy) < R * R) blocks.push([p.x, p.y, p.r + 2]);
@@ -185,8 +189,12 @@ G.Hazards = (() => {
     }
     if (!blocks.length) return;
     ctx.save();
-    // Dans la zone de l'attaque seulement.
-    ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 6.2832); ctx.clip();
+    // Dans la zone de l'attaque seulement (le cercle, ou la bande du rayon).
+    if (isLine(h)) {
+      ctx.translate(h.x, h.y); ctx.rotate(h.angle);
+      ctx.beginPath(); ctx.rect(0, -h.w / 2, h.len, h.w); ctx.clip();
+      ctx.rotate(-h.angle); ctx.translate(-h.x, -h.y);
+    } else { ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 6.2832); ctx.clip(); }
     ctx.beginPath();
     for (const [bx, by, br] of blocks) {
       const dx = bx - ox, dy = by - oy, d = Math.hypot(dx, dy);
@@ -199,9 +207,17 @@ G.Hazards = (() => {
       ctx.closePath();
     }
     // (Un seul remplissage : les ombres qui se chevauchent ne foncent pas plus.)
-    ctx.globalAlpha = C.alpha * Math.min(1, k * 3);
-    ctx.fillStyle = '#000000';
+    const fade = Math.min(1, k * 3);
+    ctx.globalAlpha = C.alpha * fade;
+    ctx.fillStyle = C.color || '#000000';
     ctx.fill('nonzero');
+    // Liseré clair en pointillés, qui clignote : on voit bien où commence l'abri.
+    if (C.edge) {
+      ctx.globalAlpha = fade * (0.55 + 0.35 * (Math.sin(performance.now() / 110) > 0 ? 1 : 0));
+      ctx.strokeStyle = C.edge; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
 

@@ -1429,6 +1429,7 @@ G.I18n.add({
   // FORK : mejora « Vista lejana » (data/upgrades.js : view)
   "Vista lejana": "Far sight",
   "La cámara se aleja un poco: ves más lejos": "The camera pulls back a bit: you see farther",
+  "La cámara se aleja: ves un 20 % más lejos por nivel": "The camera pulls back: you see 20% farther per level",
   // FORK : Éthernatos Infinimax et ses méga-attaques (data/biomes.js, data/boss-patterns.js)
   "Eternatus Dinamax Infinito": "Eternamax Eternatus",
   "¡Cañón Dinamax!": "Dynamax Cannon!",

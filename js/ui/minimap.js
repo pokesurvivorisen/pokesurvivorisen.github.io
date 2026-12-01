@@ -268,7 +268,8 @@ G.Minimap = (() => {
     }
     for (const q of bosses) put(ctx, ICON.boss(), ...edge(q));
     // La faille, qui clignote.
-    const rift = G.Rift.rift;
+    // (Pas dans un donjon : la faille qui attend dehors est sur la carte, pas dans la grotte.)
+    const rift = !G.Rift.inArena && G.Rift.rift;
     if (rift && Math.floor(now / 300) % 2) put(ctx, ICON.rift(), ...edge(at(rift.x, rift.y)));
     // Coéquipiers, puis toi par-dessus.
     for (const p of G.Game.everyone()) if (p && p !== pl && !p.dead) put(ctx, ICON.mate(), ...edge(at(p.x, p.y)));

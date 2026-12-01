@@ -51,6 +51,8 @@ G.Rift = (() => {
   const specials = () => (G.FORK.features.arenaEvents && G.ARENA_EVENTS) || [];
   // (FORK : une arène sur mesure, le donjon secret, porte son spec dans cfg.spec.)
   const specOf = cfg => (cfg && cfg.spec ? cfg.spec : cfg && cfg.sp ? specials().find(s => s.id === cfg.sp) || null : null);
+  /** FORK : une arène « à côté » de la partie (donjon secret, labyrinthe), pas une vraie faille. */
+  const sideCfg = cfg => !!(cfg && (cfg.maze || (specOf(cfg) || {}).mini));
   /** Celle qui doit commencer maintenant (time passé `at`, pas encore lancée). */
   const dueSpecial = time => specials().find(s => !done[s.id] && time >= s.at) || null;
   /** Une arène programmée arrive bientôt : pas de faille ordinaire (on n'y serait pas à l'heure). */
@@ -74,7 +76,7 @@ G.Rift = (() => {
    */
   function startCustom(spec) {
     if (arena || G.Judgment.active || (!spec.maze && !G.DEX_BY[spec.dex])) return false;
-    if (rift) { rift = null; if (G.Coop.isHost) G.Coop.broadcast(['riftx']); }
+    // (FORK, 01/12/2026 : une faille ouverte sur la carte n'est plus effacée : elle attend la sortie.)
     // (Labyrinthe : spec.maze = { cw, ch, loops, seed } ; son rayon englobe tout le plan.)
     const mz = spec.maze, r = mz ? Math.ceil(Math.hypot(mz.cw * 3 + 1, mz.ch * 3 + 1) / 2) + 2 : arenaR(spec.type);
     const cfg = {
@@ -117,14 +119,18 @@ G.Rift = (() => {
     // (Jamais pendant la Sentence d'Arceus.)
     const sp = !arena && authority() && !G.Judgment.active && dueSpecial(time);
     if (sp) startSpecial(sp);
+    // FORK (01/12/2026) : un donjon ou un labyrinthe ne retarde plus les failles : la faille déjà
+    // ouverte dehors attend (son temps ne coule pas), et le compte à rebours continue ; s'il
+    // tombe pendant qu'on y est, la tentative se fait dès la sortie.
+    const side = sideCfg(arena);
     if (rift) {
       rift.t += dt;
-      rift.ttl -= dt;
+      if (!side) rift.ttl -= dt;
       if (rift.ttl <= 0) { rift = null; return; }
       if (!arena && !pl.dead && G.U.dist2(pl.x, pl.y, rift.x, rift.y - 10) < 30 * 30) enter();
-    } else if (!arena && authority() && time > FROM && time < G.Judgment.AT - 120 && !calmBefore(time)) {
-      checkT -= dt;
-      if (checkT <= 0) {
+    } else if ((!arena || side) && authority() && time > FROM && time < G.Judgment.AT - 120 && !calmBefore(time)) {
+      checkT = Math.max(arena ? 0 : -1, checkT - dt);
+      if (checkT <= 0 && !arena) {
         checkT = CHECK;
         if (G.EnemyMgr.bossAlive()) return;           // con un jefe vivo no cuenta como intento
         if (Math.random() < CHANCE * (1 + misses)) { misses = 0; open(); }
@@ -202,7 +208,8 @@ G.Rift = (() => {
       time: (S && S.time) || ARENA_TIME
     });
     zone = { x: arena.x, y: arena.y, r: (cfg.r + 10) * ts };
-    rift = null; asked = false; downT = 0;
+    if (!sideCfg(cfg)) rift = null;              // (FORK : sauf pour un donjon ou un labyrinthe)
+    asked = false; downT = 0;
     if (authority()) G.EnemyMgr.stash(); else G.EnemyMgr.clearRemote();
     G.Projectiles.clear();
     G.Combat.clearFields();

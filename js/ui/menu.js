@@ -7,6 +7,7 @@ G.MenuUI = (() => {
   // shiny, favoritos, tipo y búsqueda; y el orden. Duran mientras no recargas.
   const DEX0 = () => ({ status: 'all', rar: new Set(), shiny: false, fav: false, type: '', q: '', sort: 'num' });
   let dexF = DEX0();
+  let lastPend = 0;            // FORK : premios de Misiones déjà signalés (badge du menu)
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
@@ -91,6 +92,17 @@ G.MenuUI = (() => {
     const pend = G.Progress.pending();
     $('menu-goals-sub').textContent = pend ? pend + (pend === 1 ? ' premio por recoger' : ' premios por recoger') : 'Misiones, logros y perfil';
     $('menu-goals-sub').classList.toggle('gold', pend > 0);
+    // FORK : badge (étoile pixel et nombre) à côté de « Misiones » tant qu'un premio attend ;
+    // et un message quand il y en a de nouveaux depuis la dernière fois.
+    const goals = document.querySelector('#scr-menu [data-go="goals"]');
+    let badge = goals && goals.querySelector('.mi-badge');
+    if (goals && !badge) { badge = document.createElement('span'); badge.className = 'mi-badge'; goals.appendChild(badge); }
+    if (badge) {
+      badge.classList.toggle('hidden', !pend);
+      badge.innerHTML = pend ? `${G.Icons.html('star', 16)}<b>${pend}</b>` : '';
+    }
+    if (pend > lastPend) G.UI.toast(G.I18n.f(pend === 1 ? '¡Tienes {x} premio por recoger en Misiones!' : '¡Tienes {x} premios por recoger en Misiones!', pend), 3200);
+    lastPend = pend;
     // Con cuenta en la nube: amigos en línea, invitaciones y (una vez) el apodo.
     if (G.DB.online && !G.Social.started) {
       G.Social.start().then(r => {

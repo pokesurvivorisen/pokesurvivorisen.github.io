@@ -902,6 +902,7 @@ G.Game = (() => {
     if (pl && state !== 'ui') for (const d of G.Duel.drawables()) items.push({ y: d.y, ent: d });
     const buddy = pl && state !== 'ui' ? G.Buddy.drawable() : null;   // FORK : petit compagnon
     if (buddy) items.push({ y: buddy.y, ent: buddy });
+    if (pl && state !== 'ui') for (const d of G.Buddy.mateDrawables()) items.push({ y: d.y, ent: d });   // FORK : ceux des coéquipiers (coop)
     items.sort((a, b) => a.y - b.y);
     for (const it of items) {
       if (it.prop) G.World.drawProp(ctx, it.prop, t);

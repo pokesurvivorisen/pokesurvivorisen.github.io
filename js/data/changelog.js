@@ -29,6 +29,8 @@ G.CHANGELOG = [
     ['Al encontrar un objeto sin hueco libre, el nuevo aparece arriba, en azul, con su descripción, y cada objeto que llevas muestra la suya junto a su icono. Entradas de mazmorras y túneles con dibujos pixelados, y en la mazmorra se entra y se sale por el lado de abajo de la cueva.',
      'When you find an item with no free slot, the new one shows at the top, in blue, with its description, and each item you hold shows its own next to its icon. Dungeon and tunnel entrances now have pixel-art sprites, and you enter and leave the dungeon through the bottom side of the cave.']
   ], fix: [
+    ['En grupo, ahora ves también el compañero de cada uno de tus amigos, que sigue a su Pokémon.',
+     'In a group, you now also see each friend\'s buddy following their Pokémon.'],
     ['Se acabaron los tirones cuando un jefe lanza un gran ataque y aparecen las sombras de los refugios. El compañero va un poco más lejos de ti, te sigue aunque corras mucho y dispara casi sin parar.',
      'No more stutters when a boss charges a big attack and shelter shadows appear. Your buddy stays a bit farther from you, keeps up even when you run fast and fires almost nonstop.'],
     ['Refugios: en las grietas, mazmorras, Eternatus y la Sentencia de Arceus, cuando se prepara un gran ataque de zona, unas sombras negras detrás de las rocas, cristales, columnas y muros muestran dónde esconderse. Arceus tiene un nuevo ataque, el Juicio, del que sólo protege una columna. Arceus ya no os manda lejos, al sitio de Eternatus, si no lo vencisteis. En la Plaza, quien se va ya no se queda quieto a la vista de los demás.',

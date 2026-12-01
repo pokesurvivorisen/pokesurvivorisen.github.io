@@ -7,14 +7,25 @@
  * tire tout seul sur l'ennemi le plus proche à portée. Ses tirs sont des projectiles comme les
  * tiens (owner = ton Pokémon) : ils passent par combat.js (types, coop, ce que tu infliges).
  * Il ne prend pas de coups et ne bloque rien.
+ *
+ * Coop (FORK, 01/12/2026) : chaque joueur annonce le sien dans la salle (social.js : `b`, voir
+ * dexFor), et les compagnons des autres suivent leur Pokémon sur ton écran (`mates`). Ceux-là
+ * ne font que suivre : leurs tirs sont faits par leur maître, sur son écran.
  */
 G.Buddy = (() => {
   let b = null;
+  const mates = new Map();      // uid d'un coéquipier -> son compagnon { dex, x, y, px, py, back, anim, walkT }
 
   /** Le compagnon du Pokémon `main` (save.pbuddy[main]) : { dex, on, upg } ou null. */
   const cfgOf = main => { const s = G.DB.save; return (s && s.pbuddy && s.pbuddy[main]) || null; };
   /** Niveau acheté d'une de ses améliorations, pour le compagnon du Pokémon `main`. */
   const lv = (id, main) => { const c = cfgOf(main); return Math.max(0, Math.floor((c && c.upg && +c.upg[id]) || 0)); };
+
+  /** Le compagnon qui suivra le Pokémon `main` en partie (son dex), ou 0 : sert à la salle coop. */
+  function dexFor(main) {
+    const c = G.FORK.features.buddy && G.BUDDY && cfgOf(main), s = G.DB.save;
+    return c && c.on && s.owned[c.dex] && G.SPRITE_META[c.dex] && G.Upgrades.perks(G.DB.upgradesOf(main)).buddy ? c.dex : 0;
+  }
 
   /**
    * Début de partie : le compagnon de ton Pokémon (`main`), s'il l'a débloqué (mejora
@@ -22,6 +33,7 @@ G.Buddy = (() => {
    */
   function reset(pl, duel, main, perks) {
     b = null;
+    mates.clear();
     const s = G.DB.save, B = G.BUDDY, c = cfgOf(main);
     if (!G.FORK.features.buddy || !B || duel || !pl || !perks || !perks.buddy || !c || !c.on) return;
     const mon = G.DEX_BY[c.dex];
@@ -65,7 +77,55 @@ G.Buddy = (() => {
     G.FX.burst(b.x, b.y - 10, col, 8, 90);
   }
 
+  /*
+   * Coop : les compagnons des autres suivent leur Pokémon (une copie, p.x/p.y viennent du réseau),
+   * comme le tien suit le tien, mais sans tirer. Créés au besoin, oubliés quand le joueur part.
+   */
+  function updateMates(dt, pl) {
+    if (!G.Coop.active || !G.FORK.features.buddy || !G.BUDDY) { if (mates.size) mates.clear(); return; }
+    const B = G.BUDDY, seen = new Set();
+    const L = Math.max(0, ((pl && pl.level) || 1) - 1), Gr = B.grow || {};
+    const size = 1 + Math.min(Gr.sizeMax || 0, L * (Gr.size || 0)), move = 1 + L * (Gr.move || 0);
+    for (const p of G.Coop.puppets()) {
+      const dex = p.buddyDex;
+      if (!dex || !G.DEX_BY[dex] || !G.SPRITE_META[dex]) continue;
+      seen.add(p.uid);
+      let f = mates.get(p.uid);
+      if (!f || f.dex !== dex) {
+        const sc = G.Sprites.playerScale(dex) * B.scale;
+        f = { dex, x: p.x - B.follow.dist, y: p.y + 8, px: p.x, py: p.y, back: Math.PI / 2, walkT: 0, sc,
+              anim: new G.Sprites.Animator(dex, sc, false) };
+        mates.set(p.uid, f);
+      }
+      f.anim.scale = f.sc * size;                       // (même niveau pour toute l'équipe)
+      // Sa vitesse, d'après le déplacement de sa copie depuis l'image d'avant.
+      const vx = dt > 0 ? (p.x - f.px) / dt : 0, vy = dt > 0 ? (p.y - f.py) / dt : 0;
+      f.px = p.x; f.py = p.y;
+      const real = Math.min(2000, Math.hypot(vx, vy)), moving = real > 25;
+      if (moving) f.back = Math.atan2(vy, vx) + Math.PI;
+      const tx = p.x + Math.cos(f.back) * B.follow.dist, ty = p.y + Math.sin(f.back) * B.follow.dist * 0.7;
+      const dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy);
+      if (d > 500) { f.x = tx; f.y = ty; }
+      else if (d > 6) {
+        const sp = Math.max(60, (p.spd || 120) * B.follow.speed, real * B.follow.speed) * (d > 160 ? 2.2 : d > 100 ? 1.5 : 1) * move;
+        const k = Math.min(1, sp * dt / d);
+        f.x += dx * k; f.y += dy * k;
+        f.walkT = 0.3;
+        if (d > 14) f.anim.dir = G.Sprites.dirFromAngle(Math.atan2(dy, dx));
+      }
+      if (moving) {
+        f.walkT = 0.3;
+        if (d <= 14) f.anim.dir = G.Sprites.dirFromAngle(Math.atan2(vy, vx));
+      }
+      f.walkT = Math.max(0, f.walkT - dt);
+      f.anim.loop(f.walkT > 0 ? 'Walk' : 'Idle', 1);
+      f.anim.update(dt);
+    }
+    for (const u of [...mates.keys()]) if (!seen.has(u)) mates.delete(u);
+  }
+
   function update(dt, pl) {
+    updateMates(dt, pl);
     if (!b || !pl) return;
     const B = G.BUDDY;
     levelCheck(pl);
@@ -124,6 +184,12 @@ G.Buddy = (() => {
     if (!b) return null;
     return { y: b.y, draw(ctx) { b.anim.draw(ctx, b.x, b.y, {}); } };
   }
+  /** Coop : ceux des coéquipiers, à dessiner comme le tien. */
+  function mateDrawables() {
+    const out = [];
+    for (const f of mates.values()) out.push({ y: f.y, draw(ctx) { f.anim.draw(ctx, f.x, f.y, {}); } });
+    return out;
+  }
 
-  return { reset, update, drawable, lv, cfgOf, get active() { return !!b; } };
+  return { reset, update, drawable, mateDrawables, lv, cfgOf, dexFor, get active() { return !!b; } };
 })();

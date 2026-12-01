@@ -6,7 +6,7 @@
  * compagnon est un de tes Pokémon, en tout petit, qui suit ce Pokémon pendant la partie et
  * tire tout seul sur l'ennemi le plus proche (un projectile de son premier type). Il ne prend
  * pas de coups. Sauvegarde : save.pbuddy[dex] { dex, on, upg: { id -> niveau } } (core/db.js).
- * Pas en duel. En coop, seul toi le vois (ses tirs, eux, touchent pour tout le monde).
+ * Pas en duel. En coop, tes coéquipiers le voient aussi (01/12/2026) ; ses tirs touchent pour tout le monde.
  *
  *   price        (plus utilisé : le prix est celui de la mejora « Compañero »)
  *   scale        × la taille d'un Pokémon joueur

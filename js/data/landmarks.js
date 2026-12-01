@@ -35,7 +35,8 @@ G.MAP_PLUS = {
   //    `egg` : `n` œufs sur le nid ; ils ont `hp` × la vie d'un Pokémon ordinaire du moment et
   //    donnent `xp` × son expérience. Les Pokémon éclosent des œufs entiers (moins il en reste,
   //    moins il en sort) ; tous cassés : le nid est vaincu tout de suite (même butin). n: 0 = sans œufs.
-  nest: { chance: 0.32, r: 120, from: 60, dur: 35, every: 0.8, per: 2, xp: 2, shiny: 1 / 200,
+  //    (01/12/2026 : from 60 → 0 : les nids se réveillent dès le début de la partie.)
+  nest: { chance: 0.32, r: 120, from: 0, dur: 35, every: 0.8, per: 2, xp: 2, shiny: 1 / 200,
           egg: { n: 3, hp: 50, xp: 60 },
           loot: { coins: 18, spheres: 1, items: 0.25 } },
 
@@ -56,7 +57,8 @@ G.MAP_PLUS = {
   //    avoir des choix), avec `foes` Pokémon de grotte et un coffre au bout (`loot`). Une échelle
   //    au départ et une au coffre pour remonter. `time` : secondes avant d'être remonté de force.
   //    (30/11/2026 : chance 0,2 → 0,5 ; from 45 → 0 : plus nombreux et ouverts dès le début.)
-  tunnel: { chance: 0.5, from: 0, cells: [9, 6], loops: 0.12, foes: 10, time: 600, theme: 'cave',
+  //    (01/12/2026 : time 600 → 60 : une minute au plus dans le labyrinthe.)
+  tunnel: { chance: 0.5, from: 0, cells: [9, 6], loops: 0.12, foes: 10, time: 60, theme: 'cave',
             loot: { coins: 34, items: 1, spheres: 2, t10: 0.4, tL: 0.15 } },
 
   // 8. Gardien de région : rester `stay` s d'affilée dans une région réveille son gardien

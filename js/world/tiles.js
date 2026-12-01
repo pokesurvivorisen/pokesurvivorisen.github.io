@@ -1009,6 +1009,26 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    /** FORK : panneau de bois (les panneaux secrets du salon global : data/plaza.js, decor.layout.signs). */
+    sign() {
+      return rows([
+        'oooooooooooooooooo',
+        'olllllllllllllllmo',
+        'olmmmmmmmmmmmmmmdo',
+        'olmkkkkk.kkkkk.mdo',
+        'olmmmmmmmmmmmmmmdo',
+        'olmkkk.kkkkkkk.mdo',
+        'olmmmmmmmmmmmmmmdo',
+        'oddddddddddddddddo',
+        'oooooooodooooooooo',
+        '.......odo........',
+        '.......odo........',
+        '.......odo........',
+        '.......odo........',
+        '......ooooo.......'
+      ], { o: '#3a2412', l: '#d0a468', m: '#b98a52', d: '#7a5530', k: '#5a3a20' });
+    },
+
     /** FORK : banc de bois (salon global). */
     bench() {
       return rows([

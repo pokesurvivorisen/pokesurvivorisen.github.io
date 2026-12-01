@@ -20,5 +20,10 @@ G.PROMO_CODES = {
   merguez: { coins: 50000 },
   chipo: { tL: 10, coins: 50000 },
   cotelette: { spins: 50 },
-  chorizo: { rspins: 50 }
+  chorizo: { rspins: 50 },
+  // Les panneaux secrets aux quatre coins du salon global (data/plaza.js : decor.layout.signs).
+  dracaufeu: { tL: 3, coins: 50000 },
+  tortank: { tL: 3, coins: 50000 },
+  florizarre: { tL: 3, coins: 50000 },
+  pikachu: { tL: 3, coins: 50000 }
 };

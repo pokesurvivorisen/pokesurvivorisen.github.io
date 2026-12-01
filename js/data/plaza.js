@@ -31,6 +31,9 @@ G.PLAZA = {
       benches: { r: 4, n: 4 }, lamps: { r: 7, n: 8 }, beds: { r: 11, n: 8 }, statues: { r: 17, n: 4 },
       treeRing: { r: 26, every: 2.2 },
       ponds: [[-18, 5, 3.6], [17, -8, 3.6], [6, 19, 2.6]],   // étangs : [x, y, rayon] en cases depuis le centre
+      // Panneaux secrets aux quatre coins, parmi les arbres : [x, y, code promo (data/promo-codes.js)].
+      // En s'en approchant (`signReach` px), le code s'affiche au-dessus du panneau.
+      signs: [[-17, -17, 'dracaufeu'], [17, -17, 'tortank'], [-17, 17, 'florizarre'], [17, 17, 'pikachu']],
       scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008 },
       ground: { flower: 0.14, pebbles: 0.02, mushroom: 0.01, leaves: 0.03, lilypad: 0.12 }
     }
@@ -39,6 +42,7 @@ G.PLAZA = {
   mapScale: 3,             // grande carte en haut à droite (ui/minimap.js) : px par case (2 sur petit écran)
 
   speed: 150,              // px/s de ton Pokémon
+  signReach: 70,           // px : distance à laquelle un panneau secret montre son code
   sendHz: 5,               // positions envoyées par seconde au plus (et seulement en bougeant)
   beat: 30,                // s : « je suis toujours là », même sans bouger
   stale: 75,               // s : un joueur sans nouvelles depuis n'est plus affiché (onglet fermé

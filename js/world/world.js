@@ -439,6 +439,7 @@ G.World = (() => {
     ring(L.lamps, 'lamppost', Math.PI / 8);
     ring(L.beds, 'flowerbed', Math.PI / 8, i => i % 4);
     ring(L.statues, 'statue', Math.PI / 4);
+    (L.signs || []).forEach(([lx, ly], i) => put(lx, ly, 'sign', i));      // panneaux secrets (systems/plaza.js)
     if (L.treeRing) {
       const R = L.treeRing.r, n = Math.round(6.2832 * R / L.treeRing.every);
       for (let i = 0; i < n; i++) {
@@ -545,7 +546,8 @@ G.World = (() => {
     // FORK : salon global (data/plaza.js : decor.layout). La fontaine occupe 3 × 3 cases.
     fountain:   { solid: true,  hp: Infinity, r: 44 },
     bench:      { solid: true,  hp: Infinity, r: 14 },
-    flowerbed:  { solid: false, hp: Infinity, r: 16, flat: true }
+    flowerbed:  { solid: false, hp: Infinity, r: 16, flat: true },
+    sign:       { solid: true,  hp: Infinity, r: 8 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 

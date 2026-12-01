@@ -20,6 +20,7 @@ G.Plaza = (() => {
   const others = new Map();            // uid -> avatar() des autres
   let myRef = null, pRef = null, cQuery = null;
   let sendT = 0, beatT = 0, lastSent = null, lastMsgAt = -1e9, joinedAt = 0, admin = false;
+  let signs = [];                      // panneaux secrets : { x, y, code, near }
   const TS = () => firebase.database.ServerValue.TIMESTAMP;
 
   /** Un Pokémon de la Place (le tien ou celui d'un autre), avec son petit compagnon éventuel. */
@@ -72,6 +73,8 @@ G.Plaza = (() => {
     G.World.setArena({ tx: P.tx, ty: P.ty, r: P.r, type: P.theme, decor: Object.assign({}, P.decor), spawnY: 0, bossY: 0 });
     G.World.setBiome(G.Tiles.arenaBiome(P.theme), true);
     const ts = G.Tiles.T * G.Sprites.PX, cx = P.tx * ts + ts / 2, cy = P.ty * ts + ts / 2;
+    // Les panneaux secrets (data/plaza.js : decor.layout.signs) : leur place, comme les décors (world.js).
+    signs = ((P.decor.layout || {}).signs || []).map(([lx, ly, code]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4, code, near: false }));
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
       const a = Math.random() * 6.2832, d = (2.6 + Math.random() * 2.4) * ts;   // (autour de la fontaine)
@@ -246,6 +249,12 @@ G.Plaza = (() => {
       else { a.x = G.U.damp(a.x, a.tx, 10, dt); a.y = G.U.damp(a.y, a.ty, 10, dt); }
       animate(a, a.netMove || Math.abs(a.x - ox) + Math.abs(a.y - oy) > 0.6, dt);
     }
+    // Panneau secret : en s'approchant, il montre son code (un petit son la première fois).
+    for (const s of signs) {
+      const near = G.U.dist2(me.x, me.y, s.x, s.y) < P.signReach * P.signReach;
+      if (near && !s.seen) { s.seen = true; G.Audio.sfx('shiny'); G.FX.burst(s.x, s.y - 30, '#ffd23f', 14, 120); }
+      s.near = near;
+    }
     G.Camera.follow(me.x, me.y, dt);
     G.World.update(dt, G.Camera);
     G.FX.update(dt);
@@ -305,6 +314,24 @@ G.Plaza = (() => {
     const raw = (m, s, x, y) => G.I18n.rawCanvas(ctx, m, s, x, y);
     ctx.save();
     ctx.textAlign = 'center';
+    // Panneaux secrets : un cadre pixel (bois et or) avec le code, au-dessus du panneau.
+    for (const s of signs) {
+      if (!s.near) continue;
+      const l1 = G.T('Código secreto'), l2 = s.code.toUpperCase(), l3 = G.T('Escríbelo en «Código», en el menú');
+      ctx.font = '600 9px Pixelify, monospace';
+      const w3 = ctx.measureText(l3).width;
+      ctx.font = '700 14px Pixelify, monospace';
+      const bw = Math.round(Math.max(G.I18n.rawCanvas(ctx, 'measureText', l2).width, w3) / 2) * 2 + 20, bh = 50;
+      const bx = Math.round(s.x - bw / 2), by = Math.round(s.y - 44 - bh);
+      ctx.fillStyle = '#3a2412'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx, by, bw, bh);
+      ctx.fillStyle = '#1b1208'; ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+      ctx.fillStyle = '#ffd23f'; ctx.fillRect(bx + 2, by + 2, 2, 2); ctx.fillRect(bx + bw - 4, by + 2, 2, 2);
+      ctx.fillRect(bx + 2, by + bh - 4, 2, 2); ctx.fillRect(bx + bw - 4, by + bh - 4, 2, 2);
+      ctx.font = '600 10px Pixelify, monospace'; ctx.fillStyle = '#d0a468'; ctx.fillText(l1, s.x, by + 14);
+      ctx.font = '700 14px Pixelify, monospace'; ctx.fillStyle = '#ffe9a8'; raw('fillText', l2, s.x, by + 31);
+      ctx.font = '600 9px Pixelify, monospace'; ctx.fillStyle = '#b9cbf0'; ctx.fillText(l3, s.x, by + 44);
+    }
     for (const a of all()) {
       const top = a.y - a.bodyH - 6;
       ctx.font = '700 10px Pixelify, monospace';

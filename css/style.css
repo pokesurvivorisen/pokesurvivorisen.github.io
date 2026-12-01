@@ -1186,3 +1186,13 @@ html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 }
 /* (Sur écran tactile, le joystick est en bas à gauche : le chat passe à droite.) */
 body.touch .pz-chat { left: auto; right: calc(12px + env(safe-area-inset-right)); }
+/* FORK : règles du duel dans la salle (js/ui/social-ui.js, data/duel.js : rules) */
+.duel-rules { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; margin-top: 6px;
+  padding: 8px; border-radius: 12px; border: 2px solid var(--edge-in); background: rgba(10,20,48,.45); }
+.duel-rules .dr-head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; color: var(--gold); }
+.duel-rules .duel-lvl { justify-content: space-between; }
+.duel-rules .duel-lvl span { font-size: 13px; flex: 1; }
+.duel-rules .duel-lvl input { width: 110px; }
+.duel-rules .duel-lvl b { min-width: 4ch; text-align: right; }
+.duel-rules .dr-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 10px; border-radius: 8px; background: rgba(10,20,48,.5); font-size: 13px; }
+.duel-rules .dr-row b { color: var(--gold); }

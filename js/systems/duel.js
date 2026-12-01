@@ -27,6 +27,21 @@ G.Duel = (() => {
   let boosts = [], boostT = 0, nextBoost = 1, sentKo = false, outHit = 0, winner = null, gone = 0;
   const names = {};
 
+  // ---------------- règles (data/duel.js : rules, réglées par l'hôte dans la salle) ----------------
+
+  /** Les règles par défaut : { moves, group, lvl, hp, spd, dmg, cd, wins, time }. */
+  function rulesDefault() { const o = {}; for (const r of D.rules) o[r.id] = r.def; return o; }
+  /** Règles reçues (de l'hôte, du réseau) ramenées dans leurs bornes ; ce qui manque : par défaut. */
+  function clampRules(src) {
+    const o = rulesDefault();
+    for (const r of D.rules) {
+      const v = src && +src[r.id];
+      if (Number.isFinite(v)) o[r.id] = Math.min(r.max, Math.max(r.min, Math.round(v / r.step) * r.step));
+    }
+    return o;
+  }
+  let R = rulesDefault();
+
   // ---------------- attaques choisies (dans la salle) ----------------
 
   const LKEY = dex => 'ps.duel.' + dex;
@@ -35,14 +50,14 @@ G.Duel = (() => {
     const mon = G.Mons.monFor(dex);
     return G.Moves.poolFor(mon).filter(id => G.Moves.BY_ID[id]);
   }
-  function loadout(dex) {
+  function loadout(dex, max = D.maxMoves) {
     const pool = poolOf(dex);
     let ids = [];
     try { ids = JSON.parse(localStorage.getItem(LKEY(dex)) || '[]'); } catch (e) { ids = []; }
-    ids = (Array.isArray(ids) ? ids : []).filter(id => pool.includes(id)).slice(0, D.maxMoves);
+    ids = (Array.isArray(ids) ? ids : []).filter(id => pool.includes(id)).slice(0, max);
     if (!ids.length) {
       const first = G.startMoveOf(dex);
-      ids = [first, ...pool.filter(id => id !== first && G.Moves.BY_ID[id].kind !== 'buff')].slice(0, D.maxMoves);
+      ids = [first, ...pool.filter(id => id !== first && G.Moves.BY_ID[id].kind !== 'buff')].slice(0, max);
     }
     return ids;
   }
@@ -64,15 +79,25 @@ G.Duel = (() => {
     arena.x = arena.tx * ts + ts / 2; arena.y = arena.ty * ts + ts / 2;
     G.World.setArena({ tx: arena.tx, ty: arena.ty, r: arena.r, type: arena.type });
     G.World.setBiome(G.Tiles.arenaBiome(arena.type), true);
-    // Tes attaques : celles choisies, au niveau choisi par l'hôte dans la salle ; et plus de vie.
-    const lvl = Math.max(1, Math.min(D.maxLevel, cfg.moveLevel || D.moveLevel));
+    // FORK : les règles de l'hôte (data/duel.js : rules) ; un ancien hôte n'envoyait que moveLevel.
+    R = clampRules(cfg.rules || { lvl: cfg.moveLevel });
+    // Tes attaques : celles choisies (au plus R.moves), au niveau des règles ; liées par groupes
+    // de R.group (lancées ensemble, comme une fusion) ; puis vie, vitesse, dégâts et recharge.
     pl.moves = []; pl.slots = []; pl.active = 0;
-    for (const id of loadout(pl.dex)) {
+    pl.maxMoves = Math.max(pl.maxMoves, R.moves);
+    for (const id of loadout(pl.dex, R.moves)) {
       pl.addMove(id);
       const m = pl.moves.find(x => x.id === id);
-      while (m && m.lvl < lvl && G.Moves.levelUp(m)) { /* sube */ }
+      while (m && m.lvl < R.lvl && G.Moves.levelUp(m)) { /* sube */ }
     }
-    pl.maxHp = Math.round(pl.maxHp * D.hpMul);
+    if (R.group > 1) {
+      const all = pl.slots.map(s => s[0]);
+      pl.slots = [];
+      for (let i = 0; i < all.length; i += R.group) pl.slots.push(all.slice(i, i + R.group));
+      pl.active = 0;
+    }
+    pl.maxHp = Math.round(pl.maxHp * R.hp);
+    pl.spdMul *= R.spd; pl.atkMul *= R.dmg; pl.cdMul *= R.cd;
     // L'adversaire, côté attaques : un ennemi invisible qui suit son Pokémon.
     const foePl = foeP();
     if (foePl) foePl.revLabel = 'K.O.';          // pas de « reste à côté » : en duel, on ne relève pas l'autre
@@ -143,7 +168,7 @@ G.Duel = (() => {
     if (phase !== 'fight') return;
     const win = loser === me ? foe : me;
     score[win]++;
-    if (score[win] >= D.winsNeeded) { send(['o', win === me ? 'h' : 'g', scoreArr()]); finish(win, score); return; }
+    if (score[win] >= R.wins) { send(['o', win === me ? 'h' : 'g', scoreArr()]); finish(win, score); return; }
     round++;
     send(['r', scoreArr(), round]);
     pause();
@@ -209,7 +234,7 @@ G.Duel = (() => {
       if (host) {
         if ((boostT -= dt) <= 0) { boostT = D.boostEvery; if (boosts.length < D.boostMax) spawnBoost(); }
         // Temps écoulé : celui qui a le plus de vie (en %) gagne la manche.
-        if (roundT >= D.roundTime && fp) ko(pl.hp / pl.maxHp >= (fp.hp || 0) / (fp.maxHp || 1) ? foe : me);
+        if (roundT >= R.time && fp) ko(pl.hp / pl.maxHp >= (fp.hp || 0) / (fp.maxHp || 1) ? foe : me);
       }
     }
   }
@@ -268,7 +293,7 @@ G.Duel = (() => {
     ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.strokeRect(w / 2 - tw / 2, 78, tw, 34);
     ctx.fillStyle = '#ffffff'; ctx.fillText(txt, w / 2, 102);
     if (phase === 'fight') {
-      const left = Math.max(0, Math.ceil(D.roundTime - roundT));
+      const left = Math.max(0, Math.ceil(R.time - roundT));
       ctx.font = '700 16px Pixelify, monospace'; ctx.fillStyle = left <= 10 ? '#ff6b7a' : '#cfe0ff';
       ctx.fillText(G.I18n.f('Ronda {x}', round) + ' · ' + left + ' s', w / 2, 132);
     }
@@ -283,7 +308,7 @@ G.Duel = (() => {
     ctx.restore();
   }
 
-  return { reset, begin, update, hit, end, drawables, drawHud, loadout, setLoadout, poolOf,
+  return { reset, begin, update, hit, end, drawables, drawHud, loadout, setLoadout, poolOf, rulesDefault, clampRules,
            get active() { return active; }, get frozen() { return frozen(); }, get phase() { return phase; },
            get score() { return score; }, get boosts() { return boosts.map(b => ({ id: b.id, kind: b.kind, x: b.x, y: b.y })); } };
 })();

@@ -11,15 +11,33 @@ G.DUEL = {
   arenaTypes: ['fighting', 'normal', 'dark', 'steel', 'psychic', 'rock'],
 
   // Combat
-  winsNeeded: 2,          // manches à gagner (2 = au meilleur des 3)
-  roundTime: 90,          // secondes par manche ; ensuite, celui qui a le plus de vie (en %) gagne
+  // (Manches à gagner, durée d'une manche — après quoi celui qui a le plus de vie en % gagne —
+  //  et vie × : voir `rules` plus bas, wins / time / hp.)
   countdown: 3,           // décompte avant chaque manche
   koPause: 3,             // pause après un K.O.
-  hpMul: 4,               // vie × (sinon un duel dure quelques secondes)
   moveLevel: 3,           // niveau des attaques par défaut ; l'hôte le change avec le curseur de la salle
   maxLevel: 5,            // niveau le plus haut proposé par le curseur (5 = maximum du jeu)
-  maxMoves: 4,            // attaques qu'on peut emporter
+  maxMoves: 6,            // attaques qu'on peut choisir au plus (la règle « moves » dit combien on en emporte)
   fair: true,             // true = sans les améliorations permanentes (égalité entre joueurs)
+
+  // FORK (01/12/2026) : règles du duel, réglées par l'hôte dans la salle (un curseur chacune,
+  // les mêmes pour les deux joueurs ; js/ui/social-ui.js). `def` : valeur par défaut ;
+  // `x` : affichée « ×1,5 » ; `s` : affichée en secondes. Appliquées par js/systems/duel.js.
+  //   moves  attaques emportées · group  attaques liées (lancées ensemble, par groupes de N)
+  //   lvl    niveau des attaques · hp  vie (× celle du Pokémon) · spd  vitesse ·
+  //   dmg    dégâts · cd  temps de recharge (plus petit = plus rapide) ·
+  //   wins   manches à gagner · time  durée d'une manche
+  rules: [
+    { id: 'moves', label: 'Ataques por jugador', min: 1, max: 6, step: 1, def: 4 },
+    { id: 'group', label: 'Ataques unidos', min: 1, max: 6, step: 1, def: 1 },
+    { id: 'lvl', label: 'Nivel de los ataques', min: 1, max: 5, step: 1, def: 3 },
+    { id: 'hp', label: 'Vida', min: 1, max: 10, step: 0.5, def: 4, x: true },
+    { id: 'spd', label: 'Velocidad', min: 0.5, max: 2, step: 0.1, def: 1, x: true },
+    { id: 'dmg', label: 'Daño', min: 0.25, max: 3, step: 0.25, def: 1, x: true },
+    { id: 'cd', label: 'Recarga', min: 0.4, max: 2, step: 0.1, def: 1, x: true },
+    { id: 'wins', label: 'Rondas para ganar', min: 1, max: 5, step: 1, def: 2 },
+    { id: 'time', label: 'Duración de la ronda', min: 30, max: 300, step: 15, def: 90, s: true }
+  ],
 
   // Boosts au sol (décidés par l'hôte) : premier après `boostFirst` s, puis toutes les
   // `boostEvery` s, au plus `boostMax` à la fois. `power` = pouvoir d'autel (interact.js :

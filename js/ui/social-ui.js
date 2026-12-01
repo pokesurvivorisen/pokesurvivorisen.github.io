@@ -174,7 +174,7 @@
         if (state === 'failed') lanFailed();
         // FORK : un invité qui (re)se connecte reçoit le mode choisi par l'hôte.
         const room = G.Social.room;
-        if (room && room.isHost) G.Net.broadcast({ k: 'lmode', mode, lvl: duelLvl });
+        if (room && room.isHost) G.Net.broadcast({ k: 'lmode', mode, lvl: duelRules.lvl, rules: duelRules });
         if (G.UI.isOpen('scr-lobby')) render();
       });
       // FORK : l'invité apprend le mode (coop / duel) choisi par l'hôte de la salle.
@@ -182,7 +182,7 @@
         const room = G.Social.room;
         if (!msg || msg.k !== 'lmode' || !room || from !== room.host) return;
         mode = msg.mode === 'duel' ? 'duel' : 'coop';
-        if (msg.lvl) duelLvl = clampLvl(msg.lvl);
+        duelRules = G.Duel.clampRules(msg.rules || Object.assign({}, duelRules, msg.lvl ? { lvl: msg.lvl } : {}));
         if (G.UI.isOpen('scr-lobby')) render();
       });
     }
@@ -292,13 +292,15 @@
 
     // FORK : « coop » (partie classique sur la même carte) ou « duel » (1 contre 1, js/systems/duel.js).
     let mode = 'coop';
-    // FORK : niveau des attaques en duel, choisi par l'hôte (le même pour les deux joueurs).
-    const clampLvl = v => Math.max(1, Math.min(G.DUEL.maxLevel, Math.round(+v) || G.DUEL.moveLevel));
-    let duelLvl = G.DUEL.moveLevel;
+    // FORK : règles du duel (data/duel.js : rules), choisies par l'hôte, les mêmes pour les deux.
+    let duelRules = G.Duel.rulesDefault();
+    const sendMode = () => G.Net.broadcast({ k: 'lmode', mode, lvl: duelRules.lvl, rules: duelRules });
+    /** Une valeur de règle comme on l'affiche : ×1,5 · 90 s · 3. */
+    const fmtRule = (r, v) => r.x ? '×' + String(+v.toFixed(2)).replace('.', ',') : r.s ? v + ' s' : String(v);
     function renderMode(room) {
       const box = $('lobby-mode'), duelBox = $('lobby-duel');
       // (+ le Pokémon choisi : s'il change entre-temps, les attaques proposées changent aussi.)
-      const key = mode + (room.isHost ? 'H' : 'G' + duelLvl) + ':' + ((G.DB.save && G.DB.save.partner) || 0);
+      const key = mode + (room.isHost ? 'H' : 'G' + JSON.stringify(duelRules)) + ':' + ((G.DB.save && G.DB.save.partner) || 0);
       if (box.dataset.k === key) return;
       box.dataset.k = key;
       box.innerHTML = '';
@@ -307,25 +309,41 @@
           const b = document.createElement('button');
           b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
           b.textContent = G.T(label);
-          b.onclick = () => { mode = id; G.Net.broadcast({ k: 'lmode', mode, lvl: duelLvl }); G.Audio.sfx('click'); render(); };
+          b.onclick = () => { mode = id; sendMode(); G.Audio.sfx('click'); render(); };
           box.appendChild(b);
         }
-        // Curseur du niveau des attaques (1 à 5), seulement en duel.
+        // FORK : les règles du duel, un curseur chacune (data/duel.js : rules), seulement en duel.
         if (mode === 'duel') {
-          const lab = document.createElement('label');
-          lab.className = 'duel-lvl';
-          lab.innerHTML = `<span>${G.T('Nivel de los ataques')}</span>
-            <input type="range" min="1" max="${G.DUEL.maxLevel}" step="1" value="${duelLvl}"><b>${duelLvl}</b>`;
-          const input = lab.querySelector('input'), out = lab.querySelector('b');
-          input.oninput = () => { duelLvl = clampLvl(input.value); out.textContent = duelLvl; G.DuelUI.renderInto($('lobby-duel'), duelLvl); };
-          input.onchange = () => { G.Net.broadcast({ k: 'lmode', mode, lvl: duelLvl }); G.Audio.sfx('select'); };
-          box.appendChild(lab);
+          const panel = document.createElement('div');
+          panel.className = 'duel-rules';
+          panel.innerHTML = `<div class="dr-head"><b>${G.T('Reglas del duelo')}</b><button class="btn small ghost" type="button">${G.T('Por defecto')}</button></div>`;
+          panel.querySelector('button').onclick = () => { duelRules = G.Duel.rulesDefault(); sendMode(); G.Audio.sfx('click'); box.dataset.k = ''; render(); };
+          for (const r of G.DUEL.rules) {
+            const lab = document.createElement('label');
+            lab.className = 'duel-lvl';
+            lab.innerHTML = `<span>${G.T(r.label)}</span>
+              <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${duelRules[r.id]}"><b>${fmtRule(r, duelRules[r.id])}</b>`;
+            const input = lab.querySelector('input'), out = lab.querySelector('b');
+            input.oninput = () => {
+              duelRules = G.Duel.clampRules(Object.assign({}, duelRules, { [r.id]: +input.value }));
+              out.textContent = fmtRule(r, duelRules[r.id]);
+              G.DuelUI.renderInto($('lobby-duel'), duelRules);
+            };
+            input.onchange = () => { sendMode(); G.Audio.sfx('select'); };
+            panel.appendChild(lab);
+          }
+          box.appendChild(panel);
         }
-      } else box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
-        ? 'El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
+      } else {
+        box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
+          ? 'El anfitrión ha elegido el duelo 1 contra 1: elige tus ataques.' : 'El anfitrión elige: cooperativo o duelo.')}</span>`);
+        // L'invité voit les règles choisies (sans pouvoir les changer).
+        if (mode === 'duel') box.insertAdjacentHTML('beforeend', `<div class="duel-rules ro"><div class="dr-head"><b>${G.T('Reglas del duelo')}</b></div>
+          ${G.DUEL.rules.map(r => `<div class="dr-row"><span>${G.T(r.label)}</span><b>${fmtRule(r, duelRules[r.id])}</b></div>`).join('')}</div>`);
+      }
       // Los ataques del duelo, en esta misma ventana y sólo si el modo es duelo.
       duelBox.classList.toggle('hidden', mode !== 'duel');
-      if (mode === 'duel') G.DuelUI.renderInto(duelBox, duelLvl);
+      if (mode === 'duel') G.DuelUI.renderInto(duelBox, duelRules);
     }
 
     function start() {
@@ -339,7 +357,8 @@
       cfg.diff = G.Diff.selected();            // FORK : difficulté de l'hôte pour tout le groupe
       if (mode === 'duel') {
         cfg.mode = 'duel';
-        cfg.moveLevel = duelLvl;
+        cfg.moveLevel = duelRules.lvl;           // (pour un invité qui aurait encore l'ancienne version)
+        cfg.rules = duelRules;
         cfg.arena = { tx: 5000 + Math.floor(Math.random() * 3000), ty: 5000 + Math.floor(Math.random() * 3000),
                       r: G.DUEL.arenaR, type: G.U.pick(G.DUEL.arenaTypes) };
       }

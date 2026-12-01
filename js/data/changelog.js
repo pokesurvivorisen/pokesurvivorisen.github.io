@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
+    ['Duelo: en la sala, el anfitrión elige las reglas: cuántos ataques lleva cada uno, de cuántos en cuántos van unidos (se lanzan a la vez), su nivel, la vida, la velocidad, el daño, la recarga, las rondas para ganar y la duración de cada ronda.',
+     'Duel: in the room, the host picks the rules: how many moves each player brings, how many are linked together (fired at once), their level, HP, speed, damage, cooldown, rounds to win and round length.'],
     ['Nueva Plaza (en el menú): un lugar abierto a todos los jugadores conectados, seáis amigos o no. Pasea con el Pokémon que quieras enseñar (y su compañero), toca a otro jugador para ver su ficha y charla en el chat común (Intro para escribir).',
      'New Plaza (in the menu): a place open to every connected player, friends or not. Walk around with the Pokémon you want to show off (and its buddy), tap another player to see their card and talk in the shared chat (Enter to type).'],
     ['Movimientos exclusivos: Mewtwo tiene Onda Mental, Lugia Aerochorro, Ho-Oh Fuego Sagrado, Rayquaza Ascenso Draco, Arceus Sentencia, Pikachu Placaje Eléc., los iniciales finales Planta Feroz, Anillo Ígneo o Hidrocañón, y muchos legendarios más. Salen casi siempre al subir de nivel. Y Psicocarga para todos los de tipo Psíquico.',

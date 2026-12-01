@@ -1351,6 +1351,8 @@ G.I18n.add({
   // FORK : la Plaza (systems/plaza.js, ui/plaza-ui.js)
   "Plaza": "Plaza", "Pasea, enseña tus Pokémon y charla con todos": "Walk around, show your Pokémon and chat with everyone",
   "¡Juicio de Arceus! ¡Escóndete detrás de una columna!": "Arceus's Judgment! Hide behind a pillar!",
+  "Reglas del duelo": "Duel rules", "Por defecto": "Default", "Ataques por jugador": "Moves per player",
+  "Ataques unidos": "Moves linked together", "Rondas para ganar": "Rounds to win", "Duración de la ronda": "Round length",
   "Código secreto": "Secret code", "Escríbelo en «Código», en el menú": "Enter it in \"Code\", in the menu",
   "Vaciar el chat": "Clear chat", "¿Vaciar el chat para todos?": "Clear the chat for everyone?",
   "Has vaciado el chat.": "You cleared the chat.", "No tienes permiso para vaciar el chat.": "You're not allowed to clear the chat.",

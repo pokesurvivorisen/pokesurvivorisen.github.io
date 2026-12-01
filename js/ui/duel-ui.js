@@ -11,12 +11,12 @@ G.DuelUI = (() => {
     $('duel-back').onclick = () => G.Game.duelExit();
   }
 
-  /** Dessine le choix des attaques dans `box` (la salle) ; `lvl` = niveau choisi par l'hôte. */
-  function renderInto(box, lvl = G.DUEL.moveLevel) {
+  /** Dessine le choix des attaques dans `box` (la salle) ; `R` = règles de l'hôte (systems/duel.js). */
+  function renderInto(box, R = G.Duel.rulesDefault()) {
     const s = G.DB.save;
     if (!s || !s.partner) { box.innerHTML = ''; return; }
-    const dex = s.partner, max = G.DUEL.maxMoves;
-    const sel = G.Duel.loadout(dex);
+    const dex = s.partner, max = R.moves, lvl = R.lvl;
+    const sel = G.Duel.loadout(dex, max);
     box.innerHTML = `<h3 class="dm-title">${G.T('Mis ataques de duelo')}
       <small>${sel.length}/${max} · ${G.I18n.f('Nivel {x}', lvl)}</small></h3>
       <div class="dm-list"></div>`;
@@ -32,7 +32,7 @@ G.DuelUI = (() => {
       b.onclick = () => {
         G.Duel.setLoadout(dex, on ? sel.filter(x => x !== id) : [...sel, id]);
         G.Audio.sfx('select');
-        renderInto(box, lvl);
+        renderInto(box, R);
       };
       list.appendChild(b);
     }

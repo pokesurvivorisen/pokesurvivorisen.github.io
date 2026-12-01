@@ -708,7 +708,11 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* ---------- tickets y mejoras por Pokémon ---------- */
 .tickets-line img, #tickets-pill img, #cost-10 img, #cost-10b img, #cost-100 img, #cost-100b img { vertical-align: middle; }
 /* FORK : acheter des tickets depuis le gacha (js/ui/gacha-ui.js : renderBuy). */
-.gacha-buy { flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; margin-top: 4px; }
+/* (Tout sur une ligne : le texte et les trois achats ; ça ne passe à la ligne que sur un petit écran.) */
+.gacha-buy { flex-wrap: nowrap; gap: 6px; align-items: center; justify-content: center; margin-top: 4px; }
+.gacha-buy .sub { white-space: nowrap; margin: 0; }
+.gacha-buy .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+@media (max-width: 640px) { .gacha-buy { flex-wrap: wrap; } }
 .gacha-buy img { vertical-align: middle; }
 .upg-head { display: flex; gap: 14px; align-items: center; margin: 6px 0 12px; }
 .upg-head .stage { width: 120px; height: 96px; flex: 0 0 120px; }

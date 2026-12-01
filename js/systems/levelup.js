@@ -55,7 +55,8 @@ G.LevelUp = (() => {
       const pool = G.Moves.poolFor(pl.mon).filter(id =>
         !pl.hasMove(id) && !(pl.banned && pl.banned.has(id)) && !(buffs >= 2 && G.Moves.BY_ID[id].kind === 'buff'));
       // Los de su lado bueno (y los empatados y mejoras) salen el doble.
-      const weight = id => { const d = G.Moves.BY_ID[id]; return G.Stats.fit(pl.mon, d.cat) >= 0.999 ? 2 : 1; };
+      // (FORK : son movimiento exclusivo — Onda Mental de Mewtwo... — sale casi siempre.)
+      const weight = id => { const d = G.Moves.BY_ID[id]; return (G.Moves.isSig(id) ? 8 : 1) * (G.Stats.fit(pl.mon, d.cat) >= 0.999 ? 2 : 1); };
       for (const id of pickWeighted(pool, 6, weight)) {
         const d = G.Moves.BY_ID[id];
         out.push({

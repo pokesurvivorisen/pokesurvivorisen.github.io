@@ -121,6 +121,9 @@ G.FORK = {
     // Petit compagnon qui te suit et tire (à débloquer dans le menu « Compañero ») :
     // valeurs dans js/data/buddy.js ; false = pas de compagnon ni d'entrée dans le menu.
     buddy: true,
+    // Attaques exclusives (Frappe Psy de Mewtwo, Aéroblast de Lugia, Végé-Attaque / Rafale Feu /
+    // Hydroblast des starters finaux...) : js/data/moves.js (`sig`) ; false = seulement celles par type.
+    signatures: true,
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

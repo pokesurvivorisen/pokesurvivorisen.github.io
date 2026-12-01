@@ -594,7 +594,110 @@
       cd: 0.7, dmg: 22, speed: 330, life: 1.6, size: 7, homing: 6 },
     { id: 'night-slash', name: 'Tajo Umbrío', type: 'dark', kind: 'spin',
       desc: 'Cortes en giro que alcanzan a todo lo que te rodea.',
-      cd: 1.0, dmg: 11, count: 3, radius: 62 }
+      cd: 1.0, dmg: 11, count: 3, radius: 62 },
+
+    // ---- FORK (01-12-2026) : Psicocarga para todos los de tipo Psíquico ----
+    { id: 'psyshock', name: 'Psicocarga', type: 'psychic', kind: 'projectile',
+      desc: 'Bola de energía psíquica que atraviesa a varios enemigos.',
+      cd: 0.55, dmg: 17, speed: 340, count: 1, spread: 0.12, pierce: 2, life: 1.6, size: 8 },
+
+    // ---- FORK (01-12-2026) : movimientos exclusivos ----
+    // `sig` : los Pokémon (n.º de Pokédex) que lo aprenden ; ningún otro (no entran en POOL).
+    // Salen mucho más a menudo en las cartas de nivel (levelup.js) y pegan un poco más que los
+    // de su forma. `phys` : físico. Interruptor : G.FORK.features.signatures.
+    { id: 'psystrike', name: 'Onda Mental', type: 'psychic', kind: 'charge', sig: [150],
+      desc: 'Onda psíquica gigante que lo atraviesa todo tras cargarse un instante.',
+      cd: 2.2, charge: 0.7, dmg: 66, radius: 310, width: 50 },
+    { id: 'psycho-boost', name: 'Psicoataque', type: 'psychic', kind: 'charge', sig: [386],
+      desc: 'Toda su fuerza psíquica en un rayo enorme tras cargarse.',
+      cd: 2.3, charge: 0.7, dmg: 70, radius: 300, width: 50 },
+    { id: 'photon-geyser', name: 'Géiser Fotónico', type: 'psychic', kind: 'charge', sig: [800],
+      desc: 'Un pilar de luz enorme tras cargarse un instante.',
+      cd: 2.3, charge: 0.75, dmg: 70, radius: 300, width: 54 },
+    { id: 'luster-purge', name: 'Resplandor', type: 'psychic', kind: 'beam', sig: [381],
+      desc: 'Destello de luz en línea recta que atraviesa todo.',
+      cd: 1.15, dmg: 27, radius: 250, width: 42 },
+    { id: 'hyperspace-hole', name: 'Paso Dimensional', type: 'psychic', kind: 'homing', sig: [720],
+      desc: 'Abre un portal y golpea desde donde el enemigo no lo ve.',
+      cd: 0.6, dmg: 22, speed: 300, life: 2.0, size: 9, homing: 6, pierce: 1 },
+    { id: 'aeroblast', name: 'Aerochorro', type: 'flying', kind: 'beam', sig: [249],
+      desc: 'Torbellino de aire comprimido en línea recta, muy largo.',
+      cd: 1.15, dmg: 31, radius: 270, width: 44 },
+    { id: 'oblivion-wing', name: 'Ala Mortífera', type: 'flying', kind: 'beam', sig: [717],
+      desc: 'Rayo de sus alas que arrebata la vida en línea recta.',
+      cd: 1.2, dmg: 31, radius: 265, width: 42 },
+    { id: 'dragon-ascent', name: 'Ascenso Draco', type: 'flying', kind: 'dash', sig: [384], phys: true,
+      desc: 'Te lanzas desde el cielo a toda velocidad y arrasas el camino.',
+      cd: 0.85, dmg: 36, radius: 155, width: 50, knock: 90 },
+    { id: 'sacred-fire', name: 'Fuego Sagrado', type: 'fire', kind: 'nova', sig: [250], phys: true,
+      desc: 'Llamas sagradas en todas direcciones que queman mucho.',
+      cd: 1.3, dmg: 15, speed: 260, count: 12, pierce: 1, life: 1.2, size: 8, burn: 2 },
+    { id: 'v-create', name: 'V de Fuego', type: 'fire', kind: 'dash', sig: [494], phys: true,
+      desc: 'Una V de fuego que arrasa todo a su paso y quema.',
+      cd: 0.95, dmg: 40, radius: 135, width: 48, burn: 2 },
+    { id: 'blue-flare', name: 'Llama Azul', type: 'fire', kind: 'beam', sig: [643],
+      desc: 'Llamarada azul en línea recta que quema mucho.',
+      cd: 1.25, dmg: 33, radius: 270, width: 48, burn: 2 },
+    { id: 'blast-burn', name: 'Anillo Ígneo', type: 'fire', kind: 'nova', sig: [6, 157, 257, 392, 500, 655, 727, 815],
+      desc: 'Una explosión de fuego en todas direcciones que quema.',
+      cd: 1.35, dmg: 15, speed: 250, count: 12, pierce: 1, life: 1.1, size: 9, burn: 1 },
+    { id: 'origin-pulse', name: 'Pulso Primigenio', type: 'water', kind: 'nova', sig: [382],
+      desc: 'Rayos de agua primigenia en todas direcciones que atraviesan.',
+      cd: 1.3, dmg: 15, speed: 250, count: 14, pierce: 2, life: 1.3, size: 9 },
+    { id: 'hydro-cannon', name: 'Hidrocañón', type: 'water', kind: 'charge', sig: [9, 160, 260, 395, 503, 658, 730, 818],
+      desc: 'Un cañonazo de agua enorme tras cargarse un instante.',
+      cd: 2.2, charge: 0.7, dmg: 66, radius: 300, width: 48 },
+    { id: 'frenzy-plant', name: 'Planta Feroz', type: 'grass', kind: 'quake', sig: [3, 154, 254, 389, 497, 652, 724, 812],
+      desc: 'Raíces gigantes brotan del suelo en línea hacia el enemigo.',
+      cd: 1.2, dmg: 22, count: 7, radius: 36 },
+    { id: 'precipice-blades', name: 'Filo del Abismo', type: 'ground', kind: 'quake', sig: [383], phys: true,
+      desc: 'Una hilera de cuchillas de roca brota del suelo hacia el enemigo.',
+      cd: 1.2, dmg: 24, count: 8, radius: 38 },
+    { id: 'thousand-arrows', name: 'Mil Flechas', type: 'ground', kind: 'meteor', sig: [718], phys: true,
+      desc: 'Mil flechas de tierra caen sobre los enemigos cercanos.',
+      cd: 1.3, dmg: 18, count: 7, radius: 42 },
+    { id: 'roar-of-time', name: 'Distorsión', type: 'dragon', kind: 'charge', sig: [483],
+      desc: 'Rugido que distorsiona el tiempo: un rayo enorme tras cargarse.',
+      cd: 2.4, charge: 0.8, dmg: 72, radius: 310, width: 54 },
+    { id: 'spacial-rend', name: 'Corte Vacío', type: 'dragon', kind: 'beam', sig: [484],
+      desc: 'Rasga el espacio en una línea recta devastadora.',
+      cd: 1.2, dmg: 33, radius: 265, width: 42 },
+    { id: 'dragon-darts', name: 'Dracoflechas', type: 'dragon', kind: 'homing', sig: [887], phys: true,
+      desc: 'Lanza dos dracoflechas que persiguen a los enemigos.',
+      cd: 0.5, dmg: 14, count: 2, spread: 0.35, speed: 360, life: 1.8, size: 7, homing: 6 },
+    { id: 'shadow-force', name: 'Golpe Umbrío', type: 'ghost', kind: 'dash', sig: [487], phys: true,
+      desc: 'Desapareces en las sombras y reapareces golpeando todo el camino.',
+      cd: 0.9, dmg: 38, radius: 145, width: 46, knock: 70 },
+    { id: 'spectral-thief', name: 'Robasombra', type: 'ghost', kind: 'dash', sig: [802], phys: true,
+      desc: 'Te deslizas por la sombra de los enemigos golpeando el camino.',
+      cd: 0.85, dmg: 34, radius: 140, width: 44 },
+    { id: 'dark-void', name: 'Brecha Negra', type: 'dark', kind: 'stun', sig: [491],
+      desc: 'Un agujero negro deja a los enemigos sin poder moverse.',
+      cd: 1.8, dmg: 26, radius: 92, stun: 1.5 },
+    { id: 'judgment', name: 'Sentencia', type: 'normal', kind: 'meteor', sig: [493],
+      desc: 'Caen rayos de luz del cielo sobre los enemigos cercanos.',
+      cd: 1.4, dmg: 27, count: 5, radius: 52, knock: 60 },
+    { id: 'techno-blast', name: 'Tecno Shock', type: 'normal', kind: 'beam', sig: [649],
+      desc: 'Rayo de energía de su cañón en línea recta.',
+      cd: 1.15, dmg: 30, radius: 260, width: 42 },
+    { id: 'doom-desire', name: 'Deseo Oculto', type: 'steel', kind: 'meteor', sig: [385],
+      desc: 'Estrellas de acero caen y estallan donde están los enemigos.',
+      cd: 1.5, dmg: 32, count: 3, radius: 58, knock: 70 },
+    { id: 'sunsteel-strike', name: 'Meteoimpacto', type: 'steel', kind: 'dash', sig: [791], phys: true,
+      desc: 'Embestida de acero ardiente como un meteoro.',
+      cd: 0.9, dmg: 38, radius: 145, width: 48, knock: 90 },
+    { id: 'volt-tackle', name: 'Placaje Eléc.', type: 'electric', kind: 'dash', sig: [25], phys: true,
+      desc: 'Te lanzas envuelto en electricidad y cruzas a los enemigos.',
+      cd: 0.8, dmg: 30, radius: 130, width: 42, knock: 70 },
+    { id: 'bolt-strike', name: 'Ataque Fulgor', type: 'electric', kind: 'dash', sig: [644], phys: true,
+      desc: 'Embestida envuelta en rayos que cruza a los enemigos.',
+      cd: 0.9, dmg: 38, radius: 145, width: 48, knock: 80 },
+    { id: 'glaciate', name: 'Mundo Gélido', type: 'ice', kind: 'cone', sig: [646],
+      desc: 'Aliento helado en abanico que congela casi del todo.',
+      cd: 0.75, dmg: 9, count: 9, arc: 1.1, speed: 360, life: 0.55, size: 7, pierce: 1, slow: 0.5 },
+    { id: 'secret-sword', name: 'Sable Místico', type: 'fighting', kind: 'melee', sig: [647],
+      desc: 'Un tajo con su cuerno-espada en arco amplio.',
+      cd: 0.55, dmg: 25, radius: 64, arc: 2.2, knock: 100 }
   ];
 
   // Cuerpo a cuerpo (12-10-2026): +20 % de daño y +25 % de alcance y de arco
@@ -609,7 +712,11 @@
 
   // Pool de movimientos por tipo. El pool `normal` lo tienen todos.
   const POOL = {};
-  for (const m of RAW) (POOL[m.type] = POOL[m.type] || []).push(m.id);
+  for (const m of RAW) if (!m.sig) (POOL[m.type] = POOL[m.type] || []).push(m.id);
+  // FORK : movimientos exclusivos de cada Pokémon (dex -> ids), ver `sig` más arriba.
+  const SIG = {};
+  for (const m of RAW) for (const d of m.sig || []) (SIG[d] = SIG[d] || []).push(m.id);
+  const sigOn = () => !G.FORK || !G.FORK.features || G.FORK.features.signatures !== false;
 
   /*
    * Físico o especial (G.Stats), como en los juegos. Los de estado que aquí sí
@@ -636,7 +743,7 @@
 
   const BY_ID = {};
   for (const m of RAW) {
-    m.cat = m.kind === 'buff' ? null : PHYSICAL.has(m.id) ? 'physical' : 'special';
+    m.cat = m.kind === 'buff' ? null : PHYSICAL.has(m.id) || m.phys ? 'physical' : 'special';
     m.ups = LADDERS[m.kind];
     m.maxLvl = m.ups.length + 1;
     BY_ID[m.id] = m;
@@ -649,9 +756,12 @@
   function poolFor(mon, natural) {
     const ids = new Set(POOL.normal);
     for (const t of mon.types) for (const id of (POOL[t] || [])) ids.add(id);
+    if (sigOn() && mon.dex) for (const id of SIG[mon.dex] || []) ids.add(id);    // FORK : los suyos
     if (!natural && G.Mons && mon.dex) for (const id of G.Mons.taught(mon.dex)) ids.add(id);
     return [...ids];
   }
+  /** FORK : ¿es un movimiento exclusivo (de un solo Pokémon o de su línea de iniciales)? */
+  const isSig = id => !!(BY_ID[id] && BY_ID[id].sig);
 
   /**
    * Instancia de movimiento en una run: los números base de `def` con todas
@@ -766,6 +876,8 @@
     'mirror-shot': 'atk',     'gyro-ball': 'def',
     'sucker-punch': 'atk',    'night-slash': 'spd'
   };
+  // FORK : los exclusivos y Psicocarga también evolucionan (con Potencia).
+  for (const m of RAW) if ((m.sig || m.id === 'psyshock') && !EVO[m.id]) EVO[m.id] = 'atk';
   // Lo que gana al evolucionar, según cómo funcione.
   const EVO_MODS = {
     projectile: { t: '×1,8 daño, +2 proyectiles, +2 perforación y más grandes', m: { dmg: 1.8, count: 2, pierce: 2, size: 1.3, spread: 1.1 } },
@@ -813,5 +925,5 @@
   }
 
   G.Moves = { ALL: RAW, BY_ID, POOL, poolFor, instance, levelUp, nextUpText, startFor,
-              EVO, NEED_NAME, evoInfo, evolve };
+              EVO, NEED_NAME, evoInfo, evolve, isSig, SIG };
 })();

@@ -1196,3 +1196,13 @@ body.touch .pz-chat { left: auto; right: calc(12px + env(safe-area-inset-right))
 .duel-rules .duel-lvl b { min-width: 4ch; text-align: right; }
 .duel-rules .dr-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 10px; border-radius: 8px; background: rgba(10,20,48,.5); font-size: 13px; }
 .duel-rules .dr-row b { color: var(--gold); }
+/* FORK : salon (js/ui/social-ui.js) : amis à inviter dans une liste courte qui défile,
+   difficultés sous le mode de jeu, gros bouton « Jouer » en bas ; menu : « Jouer » plus grand. */
+.lobby-invite { max-height: 132px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--gold) rgba(10,20,48,.6); }
+.lobby-invite::-webkit-scrollbar { width: 8px; }
+.lobby-invite::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+.lobby-invite::-webkit-scrollbar-track { background: rgba(10,20,48,.6); border-radius: 4px; }
+.lobby-diff { margin: 8px 0 0; }
+.btn.lobby-play { font-size: 28px; padding: 16px 20px; letter-spacing: .04em; }
+#scr-menu .menu-item.play { padding-top: 22px; padding-bottom: 22px; font-size: 38px; }
+@media (max-width: 640px) { .btn.lobby-play { font-size: 22px; padding: 12px; } #scr-menu .menu-item.play { font-size: 28px; padding-top: 14px; padding-bottom: 14px; } }

@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
+    ['«Jugar» lleva siempre a la sala, aunque estés solo: invita a tus amigos (lista con barra), elige el modo y la dificultad (ya no están en el menú) y pulsa el gran botón «Jugar». Y desde el perfil de cualquier jugador (ranking, amigos, Plaza) puedes añadirlo a tus amigos.',
+     '"Play" always takes you to the room, even alone: invite your friends (scrolling list), pick the mode and the difficulty (no longer in the menu) and press the big "Play" button. And from any player\'s profile (ranking, friends, Plaza) you can add them as a friend.'],
     ['Duelo de 2 a 4 jugadores, cada uno para sí: el último en pie gana la ronda (si se acaba el tiempo, quien tenga más vida). Con más jugadores, la arena es más grande.',
      'Duels for 2 to 4 players, every player for themselves: the last one standing wins the round (if time runs out, whoever has the most HP). With more players, the arena is bigger.'],
     ['Duelo: en la sala, el anfitrión elige las reglas: cuántos ataques lleva cada uno, de cuántos en cuántos van unidos (se lanzan a la vez), su nivel, la vida, la velocidad, el daño, la recarga, las rondas para ganar y la duración de cada ronda.',

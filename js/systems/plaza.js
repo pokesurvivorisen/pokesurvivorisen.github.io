@@ -160,6 +160,7 @@ G.Plaza = (() => {
       others.set(id, a);
       G.Sprites.preload([v.d], 8000, !!v.s);
     } else setMon(a, v.d, v.s);
+    a.uid = id;                                    // (sa fiche : « Ver perfil », pour l'ajouter en ami)
     a.name = String(v.n || '?').slice(0, 24);
     a.tx = v.x; a.ty = v.y; a.dir = v.r | 0; a.netMove = !!v.m;
     a.o = v.o | 0; a.k = v.k | 0; a.t = v.t || a.t;

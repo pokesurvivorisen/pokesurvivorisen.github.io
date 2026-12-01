@@ -103,8 +103,11 @@ G.PlazaUI = (() => {
       <div><div class="nm" translate="no">${esc(a.name)}</div>
       <div class="mon">${esc(mon ? mon.name : '?')}${a.shiny ? ' ' + G.Icons.html('shiny', 14) : ''}</div>
       <div class="sub">${G.I18n.f('Pokémon: {x}', a.o)} · ${G.I18n.f('Shinies: {x}', a.k)}</div>
-      ${a.buddy && G.DEX_BY[a.buddy.dex] ? `<div class="sub">${G.I18n.f('Compañero: {x}', G.DEX_BY[a.buddy.dex].name)}</div>` : ''}</div></div>`;
+      ${a.buddy && G.DEX_BY[a.buddy.dex] ? `<div class="sub">${G.I18n.f('Compañero: {x}', G.DEX_BY[a.buddy.dex].name)}</div>` : ''}
+      ${a.uid ? `<button class="btn small" id="pz-prof" type="button" style="margin-top:6px">${G.Icons.html('user', 14)} ${G.T('Ver perfil')}</button>` : ''}</div></div>`;
     $('pz-card-stage').appendChild(G.UI.spriteCanvas(a.dex, 96, 84, { shiny: a.shiny, lively: true, scale: 2, hero: true }));
+    // FORK : son profil (et de quoi l'ajouter en ami : ui/goals-ui.js, ProfileUI).
+    if (a.uid) $('pz-prof').onclick = () => G.ProfileUI.show(a.uid);
     box.classList.remove('hidden');
   }
 

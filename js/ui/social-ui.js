@@ -140,11 +140,22 @@
   G.LobbyUI = (() => {
     let membersKey = '';
 
+    /*
+     * FORK : le salon s'ouvre aussi seul (bouton « Jouer » du menu) : toi, en hôte, sans salle
+     * Firebase ; elle n'est créée qu'au moment d'inviter un ami. Seul, « Jouer » lance une partie solo.
+     */
+    function soloRoom() {
+      const s = G.DB.save || {}, dex = s.partner || 25;
+      return { solo: true, isHost: true, host: 'me',
+               members: [{ uid: 'me', name: (G.Social.me && G.Social.me.name) || G.DB.user || G.T('Tú'), dex, shiny: !!s.partnerShiny && G.DB.ownsShiny(dex) }] };
+    }
+    const curRoom = () => G.Social.room || soloRoom();
+
     function init() {
       $('lobby-leave').onclick = async () => {
         await G.Social.leaveRoom();
         G.Net.close();
-        G.MenuUI.open();
+        membersKey = ''; render();                // (on reste dans le salon, seul)
       };
       $('lobby-menu').onclick = () => G.MenuUI.open();
       $('lobby-start').onclick = start;
@@ -188,9 +199,11 @@
     }
 
     function open() {
-      if (!G.Social.room) { G.MenuUI.open(); return; }
-      G.Social.refreshMember();
-      G.Social.ensureFriends().then(() => { if (G.UI.isOpen('scr-lobby')) { membersKey = ''; render(); } });
+      if (G.Social.room) G.Social.refreshMember();
+      if (G.DB.online && G.FIREBASE_CONFIG) {
+        const refresh = () => { if (G.UI.isOpen('scr-lobby')) { membersKey = ''; render(); } };
+        (G.Social.started ? Promise.resolve() : G.Social.start()).then(() => G.Social.ensureFriends()).then(refresh).catch(() => {});
+      }
       G.UI.show('scr-lobby', true);
       membersKey = '';
       $('lobby-mode').dataset.k = '';          // FORK : mode et attaques de duel redessinés à chaque ouverture
@@ -212,6 +225,7 @@
     function renderLan() { $('lobby-lan').classList.toggle('hidden', !lanHint || G.Net.lan || !G.Social.room); }
 
     function connText(m, room) {
+      if (room.solo) return 'Tú';
       if (m.uid === room.host) return 'Anfitrión';
       if (!room.isHost) return m.uid === G.Social.uid ? 'Tú' : 'En la sala';
       const mode = G.Net.mode(m.uid);
@@ -219,12 +233,15 @@
     }
 
     function render() {
-      const room = G.Social.room;
-      if (!room) return;
+      const room = curRoom();
       const ms = room.members;
-      $('lobby-sub').textContent = room.isHost
+      const online = !!(G.DB.online && G.FIREBASE_CONFIG);
+      $('lobby-sub').textContent = room.solo
+        ? (online ? G.T('Juega solo o invita a tus amigos (hasta 4) para jugar juntos.') : G.T('Juega solo. Para jugar con amigos, crea una cuenta.'))
+        : room.isHost
         ? 'Eres el anfitrión. Invita a tus amigos (hasta ' + G.Social.MAX_PLAYERS + ') y empezad cuando estéis.'
         : 'Estás en la sala de ' + ((ms.find(m => m.uid === room.host) || {}).name || '…') + '. El anfitrión empezará la partida.';
+      $('lobby-leave').classList.toggle('hidden', !!room.solo);
 
       // Las tarjetas sólo se rehacen si cambian los miembros (los sprites no parpadean).
       const key = ms.map(m => m.uid + ':' + m.dex + ':' + (m.shiny ? 1 : 0)).join('|');
@@ -253,7 +270,7 @@
       });
 
       // Invitar (sólo el anfitrión y si queda sitio).
-      const canInvite = room.isHost && ms.length < G.Social.MAX_PLAYERS;
+      const canInvite = room.isHost && ms.length < G.Social.MAX_PLAYERS && online;
       $('lobby-inv-title').classList.toggle('hidden', !canInvite);
       const inv = $('lobby-invite');
       inv.classList.toggle('hidden', !canInvite);
@@ -267,11 +284,24 @@
           el.innerHTML = `<i class="dot on"></i><b translate="no">${esc(f.name)}</b><span class="grow"></span>`;
           const b = document.createElement('button');
           b.className = 'btn small gold'; b.textContent = 'Invitar';
-          b.onclick = async () => { const r = await G.Social.invite(f.uid); G.UI.toast(r.ok ? r.msg : r.error); };
+          // (Seul : la salle Firebase est créée à la première invitation.)
+          b.onclick = () => withNick(async () => {
+            if (!G.Social.room) {
+              try { await G.Social.createRoom(); } catch (e) { G.UI.toast(G.T('No se ha podido crear la sala.'), 3000); return; }
+              membersKey = '';
+            }
+            const r = await G.Social.invite(f.uid);
+            G.UI.toast(r.ok ? r.msg : r.error);
+            render();
+          });
           el.appendChild(b);
           inv.appendChild(el);
         }
       }
+      // FORK : la difficulté (avant sous « Jouer » dans le menu), pour l'hôte, sauf en duel.
+      const dbox = $('lobby-diff');
+      dbox.classList.toggle('hidden', !room.isHost || mode === 'duel');
+      if (room.isHost && mode !== 'duel') G.Diff.renderMenu(dbox);
 
       // FORK : modo de juego (lo elige el anfitrión) y ataques para el duelo (cada uno los suyos).
       renderMode(room);
@@ -281,11 +311,13 @@
       btn.classList.toggle('hidden', !room.isHost);
       const connecting = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'connecting');
       const failed = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'failed');
-      btn.disabled = !room.isHost || ms.length < 2 || (duel && ms.length > G.DUEL.maxPlayers) || connecting || failed;
-      btn.textContent = duel ? G.T('Empezar duelo') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
+      // (FORK : seul, en coopératif, « Jouer » lance une partie solo.)
+      const duelBad = duel && (ms.length < 2 || ms.length > G.DUEL.maxPlayers);
+      btn.disabled = !room.isHost || duelBad || (ms.length > 1 && (connecting || failed));
+      btn.textContent = duel ? G.T('Empezar duelo') : ms.length < 2 ? G.T('Jugar') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
       $('lobby-note').textContent = !room.isHost ? 'Cuando el anfitrión empiece, entraréis todos a la vez.'
-        : ms.length < 2 ? 'Necesitas al menos un amigo en la sala.'
-        : duel && ms.length > G.DUEL.maxPlayers ? G.T('El duelo es de 2 a 4 jugadores.')
+        : duelBad ? G.T('El duelo es de 2 a 4 jugadores.')
+        : ms.length < 2 ? G.T('Partida en solitario.')
         : failed ? 'No se puede conectar con algún amigo: su red (o la tuya) no deja jugar en grupo. Probad con otra wifi o datos móviles; se reintenta solo.'
         : connecting ? 'Conectando con tus amigos…' : 'La partida empieza para todos a la vez.';
     }
@@ -346,10 +378,18 @@
       if (mode === 'duel') G.DuelUI.renderInto(duelBox, duelRules);
     }
 
-    function start() {
+    async function start() {
+      const cur = curRoom();
+      if (!cur.isHost) return;
+      if (mode === 'duel' && (cur.members.length < 2 || cur.members.length > G.DUEL.maxPlayers)) return;
+      // FORK : seul : une partie solo (la salle vide, s'il y en avait une, est fermée).
+      if (cur.members.length < 2) {
+        if (G.Social.room) { await G.Social.leaveRoom(); G.Net.close(); }
+        G.Flow.play();
+        return;
+      }
       const room = G.Social.room;
-      if (!room || !room.isHost || room.members.length < 2) return;
-      if (mode === 'duel' && room.members.length > G.DUEL.maxPlayers) return;
+      if (!room) return;
       const cfg = {
         k: 'start', seed: Math.floor(Math.random() * 1e6), host: room.host,
         members: room.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex, shiny: !!m.shiny }))

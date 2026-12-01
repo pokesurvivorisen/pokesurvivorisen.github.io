@@ -273,10 +273,46 @@
       $('scr-profile').classList.remove('hidden');
       const d = await G.Social.getProfile(uid);
       if (!d) { $('prof-body').innerHTML = '<p class="sub">Este jugador aún no tiene perfil.</p>'; return; }
-      showData(d);
+      showData(d, uid);
     }
 
-    function showData(d) {
+    /*
+     * FORK : sous le nom, l'état d'amitié avec ce joueur et de quoi le changer : « Añadir amigo »
+     * (demande envoyée par son apodo), « Aceptar » s'il te l'a déjà demandé, ou « ya sois amigos ».
+     * Partout où son profil s'ouvre : classement, amis, salon global...
+     */
+    function friendBox(uid, name) {
+      const head = $('prof-body').querySelector('.prof-head');
+      if (!head || !uid || uid === G.Social.uid || !name || !G.DB.online) return;
+      const box = document.createElement('div');
+      box.className = 'row prof-friend';
+      head.after(box);
+      const draw = () => {
+        const f = G.Social.friends.find(x => x.uid === uid);
+        box.innerHTML = '';
+        if (f && (f.status === 'ok' || f.status === 'out')) {
+          box.innerHTML = `<span class="sub">${G.Icons.html('friends', 16)} ${G.T(f.status === 'ok' ? 'Ya sois amigos.' : 'Solicitud enviada')}</span>`;
+          return;
+        }
+        const b = document.createElement('button');
+        b.className = 'btn small gold';
+        b.innerHTML = `${G.Icons.html('friends', 16)} ${G.T(f && f.status === 'in' ? 'Aceptar' : 'Añadir amigo')}`;
+        b.onclick = () => G.SocialUI.withNick(async () => {
+          b.disabled = true;
+          const g = G.Social.friends.find(x => x.uid === uid);
+          const r = g && g.status === 'in' ? await G.Social.accept(uid) : await G.Social.request(name);
+          G.UI.toast(r.ok ? r.msg : r.error, 2800);
+          G.Audio.sfx(r.ok ? 'confirm' : 'error');
+          // (La liste d'amis se met à jour un peu après, par Firestore.)
+          setTimeout(draw, 900);
+          if (!r.ok) b.disabled = false;
+        });
+        box.appendChild(b);
+      };
+      draw();
+    }
+
+    function showData(d, uid = null) {
       const b = d.best || {};
       const body = $('prof-body');
       body.innerHTML = `
@@ -315,6 +351,7 @@
         med.appendChild(m);
       }
       if (!med.children.length) med.innerHTML = '<p class="sub">Aún sin medallas.</p>';
+      friendBox(uid, d.name);
       $('scr-profile').classList.remove('hidden');
     }
 

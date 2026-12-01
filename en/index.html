@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=1183ae3909">
-<script src="js/core/locales.js?v=c97907a03f"></script>
+<link rel="stylesheet" href="css/style.css?v=2cd8bda870">
+<script src="js/core/locales.js?v=1917ebafc1"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -209,7 +209,7 @@
     <div class="box">
       <div class="menu-list">
         <button class="menu-item play" data-go="play">Jugar<small>Entra en la mazmorra</small></button>
-        <div class="menu-diff" id="menu-diff"></div>
+
         <button class="menu-item" data-go="plaza">Plaza<small>Pasea, enseña tus Pokémon y charla con todos</small></button>
         <button class="menu-item" data-go="dex">Pokémon<small id="menu-dex-count">Tu colección</small></button>
         <button class="menu-item" data-go="upgrades">Mejoras<small>Haz más fuerte cada run</small></button>        <button class="menu-item" data-go="shop">Tienda Kecleon<small>Mentas, Cápsulas y MT</small></button>
@@ -441,11 +441,13 @@
     <p class="sub" id="lobby-sub"></p>
     <div id="lobby-members" class="lobby-members"></div>
     <h3 id="lobby-inv-title" style="margin:14px 0 6px">Invitar amigos</h3>
-    <div id="lobby-invite" class="fr-list"></div>
+    <div id="lobby-invite" class="fr-list lobby-invite"></div>
+    <h3 style="margin:14px 0 6px">Modo de juego</h3>
     <div class="row lobby-mode" id="lobby-mode"></div>
+    <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
     <div class="lobby-duel hidden" id="lobby-duel"></div>
     <div class="row" style="margin-top:14px">
-      <button id="lobby-start" class="btn gold grow">Empezar partida</button>
+      <button id="lobby-start" class="btn gold grow lobby-play">Jugar</button>
     </div>
     <p class="note" id="lobby-note"></p>
     <div class="lobby-lan hidden" id="lobby-lan">
@@ -679,6 +681,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=7a8473fe75"></script>
+<script defer src="js/app.min.js?v=c2b3a60a01"></script>
 </body>
 </html>

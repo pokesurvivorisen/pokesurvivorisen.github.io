@@ -1351,6 +1351,10 @@ G.I18n.add({
   // FORK : la Plaza (systems/plaza.js, ui/plaza-ui.js)
   "Plaza": "Plaza", "Pasea, enseña tus Pokémon y charla con todos": "Walk around, show your Pokémon and chat with everyone",
   "¡Juicio de Arceus! ¡Escóndete detrás de una columna!": "Arceus's Judgment! Hide behind a pillar!",
+  "Ver perfil": "View profile", "Modo de juego": "Game mode", "Partida en solitario.": "Solo game.",
+  "Solo o con amigos": "Solo or with friends", "No se ha podido crear la sala.": "Couldn't create the room.",
+  "Juega solo o invita a tus amigos (hasta 4) para jugar juntos.": "Play solo or invite your friends (up to 4) to play together.",
+  "Juega solo. Para jugar con amigos, crea una cuenta.": "Play solo. To play with friends, create an account.",
   "Duelo de 2 a 4": "Duel (2 to 4)", "El duelo es de 2 a 4 jugadores.": "A duel is for 2 to 4 players.",
   "El anfitrión ha elegido el duelo: elige tus ataques.": "The host picked a duel: choose your moves.", "Gana {x}": "{x} wins",
   "Reglas del duelo": "Duel rules", "Por defecto": "Default", "Ataques por jugador": "Moves per player",

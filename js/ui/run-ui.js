@@ -177,6 +177,13 @@ G.RunUI = (() => {
           //  le nouveau est présenté au-dessus, dans le bandeau #item-new.)
           .concat(cur.items.map(id => [id, id, G.I18n.f('Cambiar {x} por {x}', G.Items.BY[id].name, nx.name)
             + ((cur.perm || []).includes(id) ? ' ' + G.T('(sólo en esta partida)') : ''), G.Items.BY[id].desc]));
+    // FORK : le sous-titre dit combien tu en portes (plus « Sólo puedes llevar uno » : on peut en
+    // porter plusieurs), avec une touche par carte.
+    const sub = $('scr-item').querySelector('.sub'), n = cur.items.length;
+    if (sub) sub.innerHTML = (cur.free ? G.T('Tienes sitio para llevarlo')
+      : n === 1 ? G.T('Ya llevas un objeto: cámbialo o quédate con el tuyo')
+      : G.I18n.f('Ya llevas {x} objetos: cambia uno o quédate con los tuyos', n))
+      + ' · ' + opts.map((_, i) => `<kbd>${i + 1}</kbd>`).join(' ');
     // FORK : sans place libre, le nouvel objet est présenté en haut (autre couleur), avec sa description.
     let nb = $('item-new');
     if (!nb) { nb = document.createElement('div'); nb.id = 'item-new'; box.parentNode.insertBefore(nb, box); }

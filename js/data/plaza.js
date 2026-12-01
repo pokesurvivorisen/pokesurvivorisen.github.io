@@ -16,8 +16,25 @@ G.PLAZA = {
   tx: -20000, ty: -20000,  // centre du salon (cases), loin de tout le reste de la carte
   seed: 2026,              // la carte (même décor pour tous)
   r: 30,                   // rayon (cases) : 60 cases de large, fermé par un mur de roche
-  theme: 'grass',          // thème d'arène : herbe, arbres et mares
-  decor: { cover: 'tree', coverD: 0.12, grass: 0.12, traps: 0 },
+  theme: 'plaza',          // thème d'arène (world/tiles.js : ARENA_THEMES.plaza) : pelouse, allées de terre, eau bleue
+  // Décor : ni pièges ni couverts d'arène ; l'aménagement `layout` (world/world.js : plazaLayout).
+  //   plaza      rayon (cases) de la place de terre autour de la fontaine
+  //   paths      largeur (cases) des quatre allées vers les bords
+  //   benches, lamps, beds (massifs de fleurs), statues : `n` objets sur un cercle de rayon `r`
+  //   treeRing   une rangée d'arbres le long du mur, un tous les `every` cases
+  //   scatter    ailleurs, chance par case de chaque décor (arbres, buissons, rochers...)
+  //   ground     petits décors cuits dans le sol (G.DECOR_KINDS : fleurs, cailloux...)
+  decor: {
+    traps: 0, grass: 0.1,
+    layout: {
+      fountain: true, plaza: 6, paths: 2,
+      benches: { r: 4, n: 4 }, lamps: { r: 7, n: 8 }, beds: { r: 11, n: 8 }, statues: { r: 17, n: 4 },
+      treeRing: { r: 26, every: 2.2 },
+      ponds: [[-18, 5, 3.6], [17, -8, 3.6], [6, 19, 2.6]],   // étangs : [x, y, rayon] en cases depuis le centre
+      scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008 },
+      ground: { flower: 0.14, pebbles: 0.02, mushroom: 0.01, leaves: 0.03, lilypad: 0.12 }
+    }
+  },
   music: 'forest',
   mapScale: 3,             // grande carte en haut à droite (ui/minimap.js) : px par case (2 sur petit écran)
 

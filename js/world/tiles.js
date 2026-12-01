@@ -90,6 +90,10 @@ G.Tiles = (() => {
     cave:     { name: 'Gruta Profunda', floor: '#3b3531', wall: '#1d1917', liquid: 'water', liq: '#2a5878', foam: '#9fd8ff', prop: 'crystal',
                 leaf: '#5fd0c0', trunk: '#3a3430', flowers: ['#5fd0c0', '#9fd8ff', '#c9a6ff'], grass: '#46564a', rock: '#6a625c',
                 pools: 0.07, pillars: 0.04, props: { rock: 0.025, tree: 0.015 }, weather: null },
+    // FORK : le salon global (data/plaza.js) : pelouse, allées de terre claire (`dirt`), eau bleue.
+    plaza:    { name: 'Plaza', floor: '#4a8f3c', wall: '#5a6a4a', liquid: 'water', liq: '#3f8fd8', foam: '#d8f2ff', prop: 'tree', dirt: '#b59a6a',
+                leaf: '#45943f', trunk: '#5b3b22', flowers: ['#f4d65c', '#ff8ad8', '#ffffff'], grass: '#5cb84a', rock: '#8a8a80',
+                pools: 0, pillars: 0, props: {}, weather: null },   // (étangs : data/plaza.js, decor.layout.ponds)
     // La arena de Arceus al minuto 30 (systems/judgment.js): ceniza, ruinas y
     // árboles muertos, con un claro donde aterriza (clear). No es de ninguna grieta.
     judgment: { name: 'Ruinas del Juicio', floor: '#4a4240', wall: '#2e2829', liquid: 'lava', liq: '#e8a82a', foam: '#fff1b8', prop: 'dead',
@@ -108,7 +112,9 @@ G.Tiles = (() => {
   function expand(th) {
     const f = th.floor, w = th.wall, L = th.liq;
     return {
-      floor: [f, shade(f, 0.05), shade(f, -0.06)], dirt: [shade(f, -0.16), shade(f, -0.12), shade(f, -0.2)],
+      floor: [f, shade(f, 0.05), shade(f, -0.06)],
+      // (FORK : `dirt` à part, sinon un sol un peu plus sombre.)
+      dirt: th.dirt ? [th.dirt, shade(th.dirt, 0.06), shade(th.dirt, -0.08)] : [shade(f, -0.16), shade(f, -0.12), shade(f, -0.2)],
       speck: shade(f, -0.25), light: shade(f, 0.22), flowers: th.flowers,
       wallTop: [w, shade(w, 0.07), shade(w, -0.07)], wallLight: shade(w, 0.32), wallEdge: shade(w, -0.7),
       wallFace: [shade(w, -0.3), shade(w, -0.38)], wallFaceDark: shade(w, -0.55),
@@ -123,6 +129,7 @@ G.Tiles = (() => {
   for (const t of ARENA_TYPES) BIOMES.push(arenaBiome(ARENA_THEMES[t]));
   BIOMES[ARENA + ARENA_TYPES.indexOf('judgment')].name = ARENA_THEMES.judgment.name;
   BIOMES[ARENA + ARENA_TYPES.indexOf('cave')].name = ARENA_THEMES.cave.name;   // (FORK : pas une « Grieta »)
+  BIOMES[ARENA + ARENA_TYPES.indexOf('plaza')].name = ARENA_THEMES.plaza.name;
 
   // ---------------- utilidades de color / píxel ----------------
 
@@ -964,6 +971,78 @@ G.Tiles = (() => {
         P.set(x, y, straw[ny < -0.2 ? (band ? 0 : 1) : ny < 0.45 ? (band ? 1 : 0) : (band ? 2 : 1)]);
       }
       outline(P, pack('#3a2a14'));
+      return P.canvas();
+    },
+
+    /**
+     * FORK : fontaine du salon global (data/plaza.js) : grand bassin de pierre rempli d'eau,
+     * une colonne au centre avec sa vasque et le jet d'eau qui retombe.
+     */
+    fountain() {
+      const W = 60, Hh = 50, P = Pix(W, Hh), cx = 29.5;
+      const st = ['#5e5a66', '#8a8694', '#b4b0bc', '#d8d4de'].map(h => pack(h));
+      const wa = ['#2f6fb8', '#4a92dc', '#7fc0f4', '#d8f2ff'].map(h => pack(h));
+      const ell = (x, y, ex, ey, rx, ry) => ((x + 0.5 - ex) / rx) ** 2 + ((y + 0.5 - ey) / ry) ** 2;
+      // Le bassin : bord de pierre (avec sa face avant), l'eau dedans.
+      for (let y = 26; y < Hh; y++) for (let x = 0; x < W; x++) {
+        const o = ell(x, y, cx, 36, 29, 11), face = ell(x, y - 5, cx, 36, 29, 11);
+        if (o <= 1) {
+          const i = ell(x, y, cx, 36, 24, 8);
+          if (i <= 1) P.set(x, y, wa[i < 0.25 ? 2 : (x + y) % 7 === 0 ? 3 : y < 35 ? 0 : 1]);
+          else P.set(x, y, st[y < 33 ? 3 : 2]);
+        } else if (face <= 1 && y > 36) P.set(x, y, st[(x % 6 === 0) ? 0 : 1]);
+      }
+      // La colonne, la vasque et son eau.
+      for (let y = 14; y < 36; y++) for (let x = 26; x <= 33; x++) P.set(x, y, st[x === 26 ? 3 : x === 33 ? 0 : x < 30 ? 2 : 1]);
+      for (let y = 9; y < 18; y++) for (let x = 16; x < 44; x++) {
+        const v = ell(x, y, cx, 13, 13, 4.5);
+        if (v <= 1) P.set(x, y, ell(x, y, cx, 12, 10, 2.8) <= 1 ? wa[1] : st[y < 13 ? 3 : 1]);
+      }
+      // Le jet : il monte au centre et retombe des deux côtés dans le bassin.
+      for (let y = 1; y < 11; y++) { P.set(29, y, wa[3]); P.set(30, y, wa[2]); }
+      for (const s of [-1, 1]) for (let k = 0; k < 9; k++) {
+        const x = Math.round(cx + s * (3 + k * 1.6)), y = Math.round(3 + k * k * 0.32);
+        P.set(x, y, wa[k % 3 === 0 ? 3 : 2]);
+        if (k > 4) P.set(x, y + 1, wa[1]);
+      }
+      outline(P, pack('#14141c'));
+      return P.canvas();
+    },
+
+    /** FORK : banc de bois (salon global). */
+    bench() {
+      return rows([
+        '..oooooooooooooooooooooo..',
+        '..ommmmmmmmmmmmmmmmmmmmo..',
+        '..obbbbbbbbbbbbbbbbbbbbo..',
+        '..oooooooooooooooooooooo..',
+        '..o.d................d.o..',
+        'oooooooooooooooooooooooooo',
+        'ommmmmmmmmmmmmmmmmmmmmmmmo',
+        'obbbbbbbbbbbbbbbbbbbbbbbbo',
+        'oooooooooooooooooooooooooo',
+        '..odo................odo..',
+        '..odo................odo..',
+        '..ooo................ooo..'
+      ], { o: '#3a2412', m: '#b98a52', b: '#8a6238', d: '#5a3a20' });
+    },
+
+    /** FORK : massif de fleurs (posé à plat) : terre bordée de pierres, fleurs de couleurs. */
+    flowerbed(B, variant) {
+      const W = 34, Hh = 16, P = Pix(W, Hh), cx = 16.5, cy = 7.5;
+      const soil = pack('#5a3a22'), stone = [pack('#9a96a0'), pack('#c8c4cc')], leaf = [pack('#2f7a2c'), pack('#4caa3f')];
+      const FL = [['#ff5f6d', '#ffd23f'], ['#ffd23f', '#ffffff'], ['#ff8ad8', '#ffffff'], ['#7fb6ff', '#ffffff']][variant % 4].map(h => pack(h));
+      for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
+        const v = ((x + 0.5 - cx) / 16.5) ** 2 + ((y + 0.5 - cy) / 7.5) ** 2;
+        if (v > 1) continue;
+        P.set(x, y, v > 0.7 ? stone[(x + y) % 3 === 0 ? 1 : 0] : soil);
+      }
+      // Des touffes de feuilles, et une fleur (4 pétales et un cœur) sur chacune.
+      for (const [x, y] of [[7, 6], [12, 4], [17, 7], [22, 4], [26, 7], [10, 9], [20, 10], [15, 11]]) {
+        P.set(x, y + 1, leaf[0]); P.set(x - 1, y + 1, leaf[1]); P.set(x + 1, y + 1, leaf[1]);
+        P.set(x, y - 1, FL[0]); P.set(x - 1, y, FL[0]); P.set(x + 1, y, FL[0]); P.set(x, y, FL[1]);
+      }
+      outline(P, pack('#2a1c10'));
       return P.canvas();
     },
 

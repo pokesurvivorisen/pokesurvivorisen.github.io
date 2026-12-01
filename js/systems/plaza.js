@@ -74,7 +74,7 @@ G.Plaza = (() => {
     const ts = G.Tiles.T * G.Sprites.PX, cx = P.tx * ts + ts / 2, cy = P.ty * ts + ts / 2;
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
-      const a = Math.random() * 6.2832, d = Math.random() * 3 * ts;
+      const a = Math.random() * 6.2832, d = (2.6 + Math.random() * 2.4) * ts;   // (autour de la fontaine)
       x = cx + Math.cos(a) * d; y = cy + Math.sin(a) * d;
       if (G.World.isFree(x, y, 12)) break;
     }

@@ -163,6 +163,11 @@ G.World = (() => {
   function arenaSafe(tx, ty) {
     const lx = tx - arena.tx, ly = ty - arena.ty;
     // FORK (grande arène décorée) : le centre, les deux points d'arrivée et le couloir entre eux.
+    // FORK : place et allées du salon, et autour de ses décors posés (pas de mare dessous).
+    if (arena.layout) {
+      if (arena.layout.paved(lx, ly)) return true;
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (arena.layout.at.has((tx + i) + ',' + (ty + j))) return true;
+    }
     if (arena.decor) {
       const s = arena.spawnY, b = arena.bossY != null ? arena.bossY : s, A = G.ARENA_CFG;
       // (Avec une porte au sud, on arrive contre le mur : pas de couloir à travers toute la grotte.)
@@ -257,6 +262,7 @@ G.World = (() => {
     const ad = arenaDist(tx, ty);
     if (ad < arena_outer()) {
       if (ad >= arena.r && !doorAt(tx - arena.tx, ty - arena.ty)) return WALL;
+      if (arena.layout && arena.layout.pond(tx - arena.tx, ty - arena.ty)) return LIQUID;   // FORK : étangs du salon
       if (arenaSafe(tx, ty)) return FLOOR;
       const th = arena.th;
       // Columnas de 2×2 (cobertura) y charcos según el tipo de la arena.
@@ -315,7 +321,8 @@ G.World = (() => {
     return tC.terr[(ty - cy * N) * N + (tx - cx * N)];
   }
 
-  const arena_outer = () => (arena ? arena.r + 7 : 0);
+  // (FORK : le salon global est entouré de roche à perte de vue : on ne voit pas le monde derrière.)
+  const arena_outer = () => (arena ? arena.r + (arena.decor && arena.decor.layout ? 40 : 7) : 0);
 
   function placeProps(c) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
@@ -324,7 +331,8 @@ G.World = (() => {
       if (Math.hypot(tx, ty) < 7) continue;
       if (broken.has(tx + ',' + ty)) continue;
       if (mazeTile(tx, ty) >= 0) continue;          // FORK : rien dans le labyrinthe (ses objets sont à part)
-      if (pathK(tx, ty) > 0) continue;              // FORK : rien sur les chemins
+      // FORK : rien sur les chemins (sauf dans une arène : ils n'y sont pas dessinés).
+      if (pathK(tx, ty) > 0 && !(arena && arenaDist(tx, ty) < arena_outer())) continue;
 
       // Necesita suelo alrededor para no pegarse a paredes / agua.
       // (FORK, fluidité : les voisins du même chunk sont déjà calculés ; seul le bord demande terrainRaw.)
@@ -337,6 +345,19 @@ G.World = (() => {
 
       // Dentro de la arena: la decoración de su tipo (y nada en el pasillo).
       const ad = arenaDist(tx, ty);
+      // FORK : salon global : son aménagement (la fontaine : un seul décor pour ses 3 × 3 cases).
+      if (arena && arena.layout && ad < arena.r - 1.2) {
+        const Lo = arena.layout, k = tx + ',' + ty;
+        if (Lo.fount.has(k)) {
+          if (!Lo.fountain) Lo.fountain = makeProp('fountain', arena.tx, arena.ty);
+          if (k === Lo.center) c.props.push(Lo.fountain);
+          c.propAt.set(k, Lo.fountain);
+          continue;
+        }
+        const p = plazaDecor(tx, ty, open);
+        if (p) { c.props.push(p); if (p.solid) c.propAt.set(k, p); }
+        continue;
+      }
       if (ad < arena_outer() + 2) {
         if (!arena || ad >= arena.r - 1.2 || arenaSafe(tx, ty)) continue;
         if (arena.decor) {                       // FORK : couverts, herbes et pièges (data/biomes.js : G.ARENA_CFG)
@@ -399,6 +420,54 @@ G.World = (() => {
     return null;
   }
 
+  /*
+   * FORK : l'aménagement du salon global (data/plaza.js : decor.layout). Une place de terre au
+   * centre avec sa fontaine (3 × 3 cases), quatre allées vers les bords, des bancs, lampadaires,
+   * massifs de fleurs et statues en cercles (entre les allées), une rangée d'arbres le long du
+   * mur ; ailleurs, des arbres, buissons et rochers semés, de l'herbe et des fleurs au sol.
+   * Tout dépend de la position : chacun voit le même salon.
+   */
+  function plazaLayout(a) {
+    const L = a.decor.layout, at = new Map(), half = (L.paths || 0) / 2;
+    const paved = (lx, ly) => Math.hypot(lx, ly) <= (L.plaza || 0) || (half > 0 && (Math.abs(lx) <= half || Math.abs(ly) <= half));
+    const put = (lx, ly, type, kind = 0) => { if (!paved(lx, ly) || type === 'bench' || type === 'lamppost') at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]); };
+    const ring = (o, type, off, kind = () => 0) => {
+      if (!o) return;
+      for (let i = 0; i < o.n; i++) { const an = off + i / o.n * 6.2832; put(Math.round(Math.cos(an) * o.r), Math.round(Math.sin(an) * o.r), type, kind(i)); }
+    };
+    ring(L.benches, 'bench', Math.PI / 4);
+    ring(L.lamps, 'lamppost', Math.PI / 8);
+    ring(L.beds, 'flowerbed', Math.PI / 8, i => i % 4);
+    ring(L.statues, 'statue', Math.PI / 4);
+    if (L.treeRing) {
+      const R = L.treeRing.r, n = Math.round(6.2832 * R / L.treeRing.every);
+      for (let i = 0; i < n; i++) {
+        const an = i / n * 6.2832, lx = Math.round(Math.cos(an) * R), ly = Math.round(Math.sin(an) * R);
+        if (!paved(lx, ly)) at.set((a.tx + lx) + ',' + (a.ty + ly), ['tree', 0]);
+      }
+    }
+    const fount = new Set();
+    if (L.fountain) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) fount.add((a.tx + i) + ',' + (a.ty + j));
+    // Étangs : des cercles d'eau (bord un peu irrégulier), jamais sur la place ni les allées.
+    const ponds = L.ponds || [];
+    const pond = (lx, ly) => !paved(lx, ly) && ponds.some(([px, py, r]) => Math.hypot(lx - px, ly - py) < r + (H(lx, ly, seed + 1700) - 0.5) * 0.9);
+    return { at, paved, pond, fount, center: a.tx + ',' + a.ty, fountain: null };
+  }
+  /** FORK : le décor d'une case du salon (hors fontaine), ou null. */
+  function plazaDecor(tx, ty, open) {
+    const Lo = arena.layout, k = tx + ',' + ty, f = Lo.at.get(k);
+    if (f) return makeProp(f[0], tx, ty, f[1]);
+    const lx = tx - arena.tx, ly = ty - arena.ty;
+    if (Lo.paved(lx, ly)) return null;
+    // Pas collé à un décor posé (banc, lampadaire...).
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (Lo.at.has((tx + i) + ',' + (ty + j))) return null;
+    const S = arena.decor.layout.scatter || {};
+    let r = H(tx, ty, seed + 1600);
+    if (open) for (const type in S) { if (PROP[type] && (r -= S[type]) < 0) return makeProp(type, tx, ty, H(tx, ty, seed + 1601) < 0.5 ? 0 : 1); }
+    if (H(tx, ty, seed + 777) > 1 - (arena.decor.grass || 0)) return makeProp('grass', tx, ty);
+    return null;
+  }
+
   /** FORK : cases des pièges d'une grande arène (même tirage chez tout le monde). */
   function arenaTraps(a) {
     const out = new Map(), D = a.decor;
@@ -430,7 +499,10 @@ G.World = (() => {
    * un mur, sous un objet du décor, ni sur la lave ou le poison.
    */
   function decorAt(tx, ty, bi) {
-    const B = G.Tiles.BIOMES[bi], D = B && B.def && B.def.decor;
+    // FORK : dans le salon global, ses fleurs et cailloux (data/plaza.js : decor.layout.ground), pas sur la terre.
+    const inPlaza = arena && arena.layout && arenaDist(tx, ty) < arena.r;
+    if (inPlaza && arena.layout.paved(tx - arena.tx, ty - arena.ty)) return null;
+    const B = G.Tiles.BIOMES[bi], D = inPlaza ? arena.decor.layout.ground : B && B.def && B.def.decor;
     if (!D) return null;
     const t = terrainAt(tx, ty);
     if (t === WALL || (t === FLOOR && Math.hypot(tx, ty) < 4)) return null;
@@ -469,7 +541,11 @@ G.World = (() => {
     wreck:      { solid: true,  hp: Infinity, r: 18 },
     lamppost:   { solid: true,  hp: Infinity, r: 6 },
     crate:      { solid: true,  hp: 30,       r: 12 },
-    statue:     { solid: true,  hp: Infinity, r: 11 }
+    statue:     { solid: true,  hp: Infinity, r: 11 },
+    // FORK : salon global (data/plaza.js : decor.layout). La fontaine occupe 3 × 3 cases.
+    fountain:   { solid: true,  hp: Infinity, r: 44 },
+    bench:      { solid: true,  hp: Infinity, r: 14 },
+    flowerbed:  { solid: false, hp: Infinity, r: 16, flat: true }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -752,6 +828,11 @@ G.World = (() => {
     const S = 6 * G.Tiles.T;
     // FORK : les chemins (pathK) sont en terre, plus marquée au milieu.
     const dirtField = (gx, gy) => {
+      // FORK : place et allées du salon global : en terre.
+      if (arena && arena.layout) {
+        const lx = Math.floor(gx / G.Tiles.T) - arena.tx, ly = Math.floor(gy / G.Tiles.T) - arena.ty;
+        if (Math.hypot(lx, ly) < arena.r) return arena.layout.paved(lx, ly) ? 0.9 : 0;   // (ailleurs, pelouse)
+      }
       const base = fbm(gx / S, gy / S, seed + 303), pk = override == null ? pathK(Math.floor(gx / G.Tiles.T), Math.floor(gy / G.Tiles.T)) : 0;
       return pk > 0 ? Math.max(base, 0.67 + 0.2 * pk) : base;
     };
@@ -1046,13 +1127,14 @@ G.World = (() => {
       // FORK : labyrinthe souterrain : son plan (même tirage chez tout le monde), centré sur (tx, ty).
       if (a.maze) { a.maze = buildMaze(a.maze, a.tx, a.ty); a.r = Math.ceil(Math.hypot(a.maze.W, a.maze.H) / 2) + 2; }
       // Olvida los chunks de esa zona (si se hubieran generado antes).
-      const R = a.r + 9;
+      const R = a.r + (a.decor && a.decor.layout ? 42 : 9);
       for (const k of [...data.keys(), ...images.keys()]) {
         const [cx, cy] = k.split(',').map(Number);
         if (Math.abs(cx * N + N / 2 - a.tx) < R + N && Math.abs(cy * N + N / 2 - a.ty) < R + N) { data.delete(k); images.delete(k); }
       }
       forget(); bakeKey = '';
       if (a.decor) a.trapAt = arenaTraps(a);
+      if (a.decor && a.decor.layout) a.layout = plazaLayout(a);   // FORK : salon global
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
     /** Biome imposé (null = régions) : ce que la faille garde pour le remettre en sortant. */

@@ -88,7 +88,7 @@ G.Minimap = (() => {
       // (Couleurs du biome affiché à cet endroit : celui de la faille ou du salon s'il y en a un.)
       const P = pal(Wo.tileBiome(p.tx, p.ty)), f = fog(p.tx, p.ty);
       const cols = { G: shade(P.leaf, 1.2), g: shade(P.leaf, 1.7), T: P.trunk, D: shade(P.leaf, 0.45), R: P.rock, r: shade(P.rock, 1.3), C: [140, 220, 255], c: [220, 250, 255],
-                     Y: [242, 196, 67], B: [150, 100, 60], S: [180, 176, 168], s: [225, 222, 214] };
+                     Y: [242, 196, 67], B: [150, 100, 60], S: [180, 176, 168], s: [225, 222, 214], P: [255, 138, 216] };
       const ox = (p.tx - tx0) * K + ((K - S[0].length) >> 1), oy = (p.ty - ty0) * K + K - S.length;
       S.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (cols[row[x]]) put(ox + x, oy + y, cols[row[x]], f); });
     });
@@ -109,7 +109,11 @@ G.Minimap = (() => {
     crate: ['BB', 'BB'],
     wreck: ['BBB'],
     lamppost: ['Y', 'S'],
-    chest: ['YY']
+    chest: ['YY'],
+    // FORK : salon global
+    fountain: ['.ssss.', 'sCCCCs', 'sCcCCs', 'sCCCCs', '.ssss.'],
+    bench: ['BBB'],
+    flowerbed: ['YPY', 'PYP']
   };
 
   // ---------------- icônes pixel ----------------

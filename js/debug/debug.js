@@ -69,7 +69,7 @@ G.Debug = (() => {
         ...Object.keys((G.BOSS_PATTERNS || {}).lib || {}).map(id => [id, () => bossPattern(id)]),
         ['Boss à 45 % (rage)', () => { const b = bossNear(); b.hp = Math.min(b.hp, b.maxHp * 0.45); }]
       ]],
-      ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment').map(t => [t, () => G.Rift.debugArena(t)])],
+      ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment' && t !== 'plaza').map(t => [t, () => G.Rift.debugArena(t)])],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [
         ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),

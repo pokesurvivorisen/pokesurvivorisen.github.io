@@ -19,7 +19,12 @@ G.ECONOMY = {
     // true = chaque tirage avec les chances ci-dessous (4★ minimum, 20 % de 5★) au lieu des
     // chances normales. Avec 100 tirages, cela ferait ~20 Légendaires par ticket.
     legendBoost: false,
-    legendRates: [[4, 80], [5, 20]]
+    legendRates: [[4, 80], [5, 20]],
+    // Shiny au gacha : `shiny` de base, + `shinyCharm` par Amulette Iris (une par région dont la
+    // Pokédex est complète), sur TOUS les banners et cumulable (02/12/2026 ; avant : 2 % seulement
+    // sur le banner de la région). Les 9 régions : 1 % + 9 × 2 % = 19 %.
+    shiny: 0.01,
+    shinyCharm: 0.02
   },
 
   // Tickets trouvés en partie (environ deux fois plus qu'avant, plus le Ticket Légendaire).

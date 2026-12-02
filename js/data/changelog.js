@@ -14,6 +14,8 @@ G.CHANGELOG = [
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
   ], chg: [
+    ['Amuletos Iris: cada uno da ahora +2 % de shiny en TODOS los banners del gacha, y se suman: con las 9 regiones completas, 19 % de shiny (antes, 2 % sólo en el banner de su región).',
+     'Shiny Charms: each one now gives +2% shiny on EVERY gacha banner, and they add up: with all 9 regions complete, 19% shiny (before, 2% only on its own region\'s banner).'],
     ['Gacha: los botones de tirada, ordenados por tipo de ticket y del mismo tamaño. En la tirada automática ya se ven las cartas de cada tirada.',
      'Gacha: pull buttons sorted by ticket type and all the same size. Auto pull now shows the cards of each pull.'],
     ['Protección contra trampas: las monedas, los tickets, los Pokémon y las mejoras ya no se pueden cambiar desde la consola del navegador (la partida se vuelve a cargar), ni tocando la copia guardada en el navegador.',

@@ -6,8 +6,8 @@
  * Garantías:
  *   - la tirada ×10 trae al menos un 4★ o superior
  *   - a las 70 tiradas sin 5★ en ese banner, el siguiente es 5★ seguro
- * Shiny: 1 de cada 100 tiradas sale en su versión shiny (2 de cada 100 con el
- *   Amuleto Iris de esa generación).
+ * Shiny: 1 de cada 100 tiradas sale en su versión shiny. FORK (02/12/2026) : chaque Amulette
+ *   Iris ajoute ECO.shinyCharm (2 %) sur TOUS les banners, et elles s'additionnent (19 % avec les 9).
  * Amuleto Iris: uno por generación. Se tiene al completar su Pokédex (todos sus
  *   Pokémon, legendarios incluidos). No se guarda aparte: sale de lo que tienes.
  * Repetidos: se convierten en Pokémonedas (los shiny repetidos, el triple).
@@ -34,8 +34,9 @@ G.Gacha = (() => {
   const ECO = G.ECONOMY.gacha;          // FORK : chances dans js/data/economy.js
   const RATES = ECO.rates;
   const PITY_5 = ECO.pity5;
-  const SHINY_RATE = 1 / 100;
-  const SHINY_RATE_IRIS = 2 / 100;
+  const SHINY_RATE = ECO.shiny != null ? ECO.shiny : 1 / 100;
+  const SHINY_CHARM = ECO.shinyCharm != null ? ECO.shinyCharm : 1 / 100;   // par Amulette Iris
+  const SHINY_RATE_IRIS = SHINY_RATE + SHINY_CHARM;                          // (avec une seule)
   const REFUND = { 1: 15, 2: 30, 3: 60, 4: 120, 5: 300 };
   let forceShiny = 0;           // para pruebas y vídeos: las N próximas salen shiny
 
@@ -79,7 +80,10 @@ G.Gacha = (() => {
   /** ¿Tiene el Amuleto Iris de esa generación (su Pokédex completa)? */
   function hasIris(save, gen) { const d = dexOf(save, gen); return d.have >= d.total; }
 
-  function shinyRate(save, gen) { return hasIris(save, gen) ? SHINY_RATE_IRIS : SHINY_RATE; }
+  /** FORK : combien d'Amulettes Iris (régions à la Pokédex complète). */
+  function irisCount(save) { return BANNERS.filter(b => hasIris(save, b.gen)).length; }
+  /** Chance de shiny d'une tirade : la base + une part par Amulette Iris, quel que soit le banner. */
+  function shinyRate(save) { return SHINY_RATE + SHINY_CHARM * irisCount(save); }
 
   function rollRarity(min = 1, table = RATES) {
     const rates = table.filter(([r]) => r >= min);
@@ -163,6 +167,6 @@ G.Gacha = (() => {
   }
 
   return { debugForceShiny(n = 1) { forceShiny = n; },
-           costOf, RATES, PITY_5, SHINY_RATE, SHINY_RATE_IRIS, REFUND, RARITY_NAME, RARITY_COLOR, BANNERS,
+           costOf, RATES, PITY_5, SHINY_RATE, SHINY_RATE_IRIS, SHINY_CHARM, irisCount, REFUND, RARITY_NAME, RARITY_COLOR, BANNERS,
            pool, featured, pull, dexOf, hasIris, shinyRate };
 })();

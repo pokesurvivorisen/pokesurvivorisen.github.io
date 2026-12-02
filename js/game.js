@@ -316,7 +316,9 @@ G.Game = (() => {
   function irisSay(dex) {
     const gen = G.DEX_BY[dex].gen;
     if (!G.Gacha.hasIris(G.DB.save, gen)) return;
-    setTimeout(() => G.Spawner.say(G.I18n.f('¡Amuleto Iris de {x}! Shiny al 2 % en su banner', G.T(G.Gacha.BANNERS[gen - 1].name)), 5), 4000);
+    // (FORK : chaque amulette compte sur tous les banners : on dit le total.)
+    const pct = v => (Math.round(v * 1000) / 10).toLocaleString(G.I18n.locale);
+    setTimeout(() => G.Spawner.say(G.I18n.f('¡Amuleto Iris de {x}! Shiny al {x} % en todos los banners', G.T(G.Gacha.BANNERS[gen - 1].name), pct(G.Gacha.shinyRate(G.DB.save))), 5), 4000);
   }
 
   /** Un shiny salvaje cae: te lo quedas (y la versión normal si no la tenías). */

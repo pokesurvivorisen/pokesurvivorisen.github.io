@@ -612,13 +612,15 @@ G.ShopUI = (() => {
   /** Amuletos Iris: los 9, los que tienes y cuánto te falta para los demás. */
   function irisHtml() {
     const s = G.DB.save;
+    // (FORK : chaque amulette ajoute sa part sur tous les banners, et elles s'additionnent.)
+    const pct = v => (Math.round(v * 1000) / 10).toLocaleString(G.I18n.locale), per = pct(G.Gacha.SHINY_CHARM);
     let h = `<h3 style="margin:14px 0 6px">${G.T('Amuletos Iris')}</h3>
-      <p class="sub" style="margin:0 0 8px">${G.T('Completa la Pokédex de una región (legendarios incluidos) y te dan su Amuleto Iris: en su banner, los shiny salen el doble (del 1 % al 2 %).')}</p><div class="upg">`;
+      <p class="sub" style="margin:0 0 8px">${G.I18n.f('Completa la Pokédex de una región (legendarios incluidos) y te dan su Amuleto Iris: +{x} % de shiny en todos los banners del gacha, y se suman. Ahora: {x} %.', per, pct(G.Gacha.shinyRate(s)))}</p><div class="upg">`;
     for (const b of G.Gacha.BANNERS) {
       const d = G.Gacha.dexOf(s, b.gen), on = d.have >= d.total, name = G.T(b.name);
       h += row(G.Icons.html('iris', 32, on ? '' : 'off'), G.I18n.f('Amuleto Iris de {x}', name),
-        on ? G.I18n.f('Shiny al 2 % en el banner de {x}', name) : G.I18n.f('Completa la Pokédex de {x}', name),
-        on ? `<b class="gold">${G.Icons.html('shiny', 14)} 2 %</b>` : `<b class="sub">${d.have} / ${d.total}</b>`);
+        on ? G.I18n.f('+{x} % de shiny en todos los banners', per) : G.I18n.f('Completa la Pokédex de {x}', name),
+        on ? `<b class="gold">${G.Icons.html('shiny', 14)} +${per} %</b>` : `<b class="sub">${d.have} / ${d.total}</b>`);
     }
     return h + '</div>';
   }

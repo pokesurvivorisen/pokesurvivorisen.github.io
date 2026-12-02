@@ -77,7 +77,7 @@ G.GachaUI = (() => {
     $('gacha-rates').innerHTML = '<h3>Probabilidades</h3>' + G.Gacha.RATES.slice().reverse().map(([r, w]) => `
       <div><span style="color:${G.Gacha.RARITY_COLOR[r]}">${G.UI.stars(r, 10)} ${G.Gacha.RARITY_NAME[r]}</span>
       <span>${w}% · ${G.Gacha.pool(r, gen).length}</span></div>`).join('') +
-      `<div><span>${G.Icons.html('shiny', 12)} Shiny</span><span>${G.Gacha.hasIris(s, gen) ? G.Icons.html('iris', 12) + ' 2%' : '1%'}</span></div>
+      `<div><span>${G.Icons.html('shiny', 12)} Shiny</span><span>${G.Gacha.irisCount(s) ? G.Icons.html('iris', 12) + ' ' : ''}${pct(G.Gacha.shinyRate(s))}%</span></div>
        <p class="note">· La tirada ×10 garantiza al menos una Épica.<br>
        · A las ${G.Gacha.PITY_5} tiradas sin Legendaria en un banner, la siguiente lo es.<br>
        · Los repetidos dan Pokémonedas. Los shiny no se repiten.<br>
@@ -123,6 +123,8 @@ G.GachaUI = (() => {
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  /** FORK : 0,19 -> « 19 » (pourcentage, une décimale au plus). */
+  const pct = v => (Math.round(v * 1000) / 10).toLocaleString(G.I18n.locale);
 
 
   /** FORK : la plus grosse tirade que tes tickets paient maintenant : [n, ticket] ou null. */
@@ -227,7 +229,7 @@ G.GachaUI = (() => {
       const name = G.T(G.Gacha.BANNERS[res.iris - 1].name);
       out.insertAdjacentHTML('beforeend', `<div class="iris-get">${G.Icons.html('iris', 36)}
         <div><b>${G.I18n.f('¡Amuleto Iris de {x}!', name)}</b>
-        <div class="sub">${G.I18n.f('Has completado la Pokédex de {x}: en su banner, los shiny salen el doble (2 %). Lo tienes en la Mochila.', name)}</div></div></div>`);
+        <div class="sub">${G.I18n.f('Has completado la Pokédex de {x}: +{x} % de shiny en todos los banners (ahora, {x} %). Lo tienes en la Mochila.', name, pct(G.Gacha.SHINY_CHARM), pct(G.Gacha.shinyRate(G.DB.save)))}</div></div></div>`);
       G.Audio.sfx('shinyGet');
     }
     if (!isAuto) $('pull-close').classList.remove('hidden');

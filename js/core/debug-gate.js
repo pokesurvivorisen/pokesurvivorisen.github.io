@@ -31,6 +31,9 @@ G.DebugGate = (() => {
 
   function load() {
     loading = true;
+    // Dans la version publiée, le jeu est enfermé dans une fonction (tools/build.js) : G n'existe
+    // pas pour un fichier chargé à part comme debug.js. On le lui donne, pour l'admin seulement.
+    if (!window.G) window.G = G;
     const s = document.createElement('script');
     s.src = SRC;
     s.onload = () => { loading = false; if (G.Debug) G.Debug.toggle(); };   // (ce F3-là : on l'ouvre tout de suite)

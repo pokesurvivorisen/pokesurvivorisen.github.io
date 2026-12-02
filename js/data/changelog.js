@@ -11,6 +11,9 @@ G.CHANGELOG = [
      'Six new attacks for bosses, rifts and dungeons: Comet (a big zone that follows you, stops and falls with a shockwave), Flurry (lots of small, very fast zones aimed where you are going), Shrapnel (orbs that burst into many fragments), Checkerboard (every other tile explodes, then the rest), Sanctuary (almost everything around the boss explodes except a few blue circles) and Scissors (two lasers closing in on you). Every boss now has one more attack (legendaries too).'],
     ['Vista lejana: el cursor también está en la pausa (Esc) durante la partida, y la vista cambia al momento.',
      'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.']
+  ], chg: [
+    ['Protección contra trampas: las monedas, los tickets, los Pokémon y las mejoras ya no se pueden cambiar desde la consola del navegador (la partida se vuelve a cargar), ni tocando la copia guardada en el navegador.',
+     'Anti-cheat: coins, tickets, Pokémon and upgrades can no longer be changed from the browser console (the game reloads), nor by editing the copy saved in the browser.']
   ], fix: [
     ['Las zonas de ataque en el suelo ya no te alcanzan por encima o por debajo de lo que se ve.',
      'Ground attack zones no longer hit you above or below what is shown.']

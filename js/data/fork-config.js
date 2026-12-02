@@ -63,6 +63,9 @@ G.FORK = {
 
   // ---- nouveautés du fork : chacune s'active ou se désactive ici ----
   features: {
+    // Garde anti-triche (js/core/guard.js) : la partie ne se modifie pas depuis la console
+    // (la page se recharge) et la copie du navigateur est signée. false = sans garde.
+    guard: true,
     // Premier lancement : false = on choisit son Pokémon de départ dans la liste ;
     // true = le questionnaire de personnalité du jeu d'origine choisit pour toi.
     starterQuiz: false,

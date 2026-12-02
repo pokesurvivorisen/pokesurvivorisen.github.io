@@ -42,13 +42,27 @@ G.DB = (() => {
 
   // ---------------- almacenamiento local seguro ----------------
 
+  // FORK : garde anti-triche (core/guard.js). La copie de la partie en ligne gardée dans le
+  // navigateur (K_CLOUD) est signée : modifiée à la main (onglet Application), elle est
+  // ignorée et on reprend celle de la nube. (Pas les parties locales : sans autre copie, on
+  // perdrait tout.) K_SIGNED : la signature a commencé ici ; ensuite, sans signature = modifiée.
+  const GUARD = G.Guard && G.Guard.active ? G.Guard : null;
+  const signed = k => !!GUARD && k.startsWith(K_CLOUD);
+  const view = o => (GUARD ? GUARD.view(o) : o);
+  const sigOk = (k, v) => GUARD.stored(k, v);
+  function signNow(k, s) { if (signed(k)) GUARD.stamp(k, s); }
+
   function read(k) {
-    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }
+    try {
+      const v = localStorage.getItem(k);
+      if (v && signed(k) && !sigOk(k, v)) { console.warn('[guard] copie locale modifiée : ignorée'); return null; }
+      return v ? JSON.parse(v) : null;
+    }
     catch (e) { storageOk = false; return null; }
   }
   function write(k, v) {
     const s = JSON.stringify(v);
-    try { localStorage.setItem(k, s); return true; }
+    try { localStorage.setItem(k, s); signNow(k, s); return true; }
     catch (e) {
       // Navegador lleno (sobre todo por lo que guarda el ranking): se libera lo
       // prescindible y se reintenta. Antes la copia de la partida dejaba de
@@ -58,11 +72,11 @@ G.DB = (() => {
           const key = localStorage.key(i);
           if (key && /^ps\.rk\.c\./.test(key)) localStorage.removeItem(key);
         }
-        localStorage.setItem(k, s); return true;
+        localStorage.setItem(k, s); signNow(k, s); return true;
       } catch (e2) { storageOk = false; return false; }
     }
   }
-  function remove(k) { try { localStorage.removeItem(k); } catch (e) { /* nada */ } }
+  function remove(k) { try { localStorage.removeItem(k); if (signed(k)) GUARD.unstamp(k); } catch (e) { /* nada */ } }
 
   // ---------------- partida ----------------
 
@@ -631,6 +645,10 @@ G.DB = (() => {
     const cfg = G.FIREBASE_CONFIG;
     if (!/^https?:$/.test(location.protocol)) { localReason = 'file'; return false; }
     if (cfg && !cfg.emulator && !HOSTS.includes(location.hostname)) { localReason = 'host'; return false; }
+    // FORK : dev.html (code lisible, G dans la console) est aussi servi par le site : là, jamais
+    // la nube, sinon on y modifierait les vraies parties depuis la console. La version publiée
+    // (index.html, tools/build.js) enferme G dans une fonction : window.G n'y existe pas.
+    if (cfg && !cfg.emulator && window.G === G) { localReason = 'dev'; return false; }
     if (!cfg || !cfg.apiKey || !cfg.projectId) { localReason = 'config'; return false; }
     await loadScript(SDK + 'firebase-app-compat.js');
     await loadScript(SDK + 'firebase-auth-compat.js');
@@ -1046,7 +1064,11 @@ G.DB = (() => {
 
   function owns(dex) { return !!(save && save.owned[dex]); }
 
+  // (FORK : pas depuis la console : core/guard.js.)
+  const allowed = what => !GUARD || GUARD.legit() || (GUARD.caught(what), false);
+
   function grant(dex, from) {
+    if (!allowed('grant')) return;
     if (!save.owned[dex]) save.owned[dex] = { at: Date.now(), from };
   }
 
@@ -1065,11 +1087,12 @@ G.DB = (() => {
   function upgradesOf(dex) {
     if (!save) return {};
     save.pupg = save.pupg || {};
-    return save.pupg[dex] || (save.pupg[dex] = {});
+    return view(save.pupg[dex] || (save.pupg[dex] = {}));
   }
 
   /** Da la versión shiny (y la normal, si no la tenía). Devuelve true si es nueva. */
   function grantShiny(dex, from) {
+    if (!allowed('grantShiny')) return false;
     grant(dex, from);
     if (save.shiny[dex]) return false;
     save.shiny[dex] = { at: Date.now(), from };
@@ -1093,7 +1116,7 @@ G.DB = (() => {
     get syncState() { return syncState; },
     get user() { return user; },
     get guest() { return guest; },
-    get save() { return save; },
+    get save() { return view(save); },      // (FORK : à travers le garde, core/guard.js)
     get loggedIn() { return !!save; },
     get storageOk() { return storageOk; },
     START_COINS

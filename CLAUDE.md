@@ -48,6 +48,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Amélioration permanente | `js/data/upgrades.js` |
 | Texte affiché | clé = phrase en espagnol ; anglais dans `js/data/lang-en.js`, autres langues dans `js/data/lang-updates.js` (au minimum le français) |
 | Nouveauté pour les joueurs | `js/data/changelog.js` (date du jour, `new`/`chg`/`fix`, espagnol + anglais) |
+| Garde anti-triche | `js/core/guard.js` (`G.FORK.features.guard`) : `G.DB.save` est une vue gardée, toute écriture doit venir d'un fichier sous `js/` ; un essai sous Node doit charger les scripts avec leur chemin absolu et lancer le jeu depuis un `setTimeout` |
 
 **Un nouveau fichier JS** doit être ajouté dans `dev.html`, entre `<!-- scripts:begin -->`
 et `<!-- scripts:end -->`, **au bon endroit dans l'ordre** (les données avant les systèmes

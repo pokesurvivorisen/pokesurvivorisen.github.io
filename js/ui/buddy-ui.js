@@ -30,15 +30,31 @@ G.BuddyUI = (() => {
     const cur = c.dex && s.owned[c.dex] && G.DEX_BY[c.dex] ? c.dex : main;
     // Shiny : seulement si tu as le shiny de ce compagnon (le choix reste gardé sinon).
     const canShiny = G.DB.ownsShiny(cur) && G.Sprites.hasShiny(cur), shinyOn = canShiny && !!c.shiny;
-    el.innerHTML = `<div class="row between" style="gap:8px;flex-wrap:wrap">
-        <p class="sub" style="margin:0">${c.on ? G.I18n.f('{x} te sigue en cada partida.', (shinyOn ? G.I18n.f('{x} shiny', G.DEX_BY[cur].name) : G.DEX_BY[cur].name)) : G.T('Desactivado: ninguno te sigue.')}</p>
-        <div class="row" style="gap:6px">
+    // (FORK, 02/12/2026 : sa fiche à gauche — grand, animé, ses valeurs de départ — et le choix
+    //  ou les améliorations à droite.)
+    const st = G.Buddy.baseStats(main), fmt = v => v.toLocaleString(G.I18n.locale, { maximumFractionDigits: 2 });
+    const name = shinyOn ? G.I18n.f('{x} shiny', G.DEX_BY[cur].name) : G.DEX_BY[cur].name;
+    el.innerHTML = `<div class="bd-hero ${c.on ? '' : 'off'}">
+        <div class="bd-stage" data-stage></div>
+        <b class="bd-name">${shinyOn ? G.Icons.html('shiny', 16) + ' ' : ''}${name}</b>
+        <p class="sub bd-state">${c.on ? G.T('Te sigue en cada partida.') : G.T('Desactivado: ninguno te sigue.')}</p>
+        <div class="bd-btns">
           ${canShiny ? `<button class="btn small ${shinyOn ? 'gold' : ''}" data-shiny title="${G.T('Su versión shiny')}">${G.Icons.html('shiny', 14)} ${shinyOn ? G.T('Shiny: sí') : G.T('Shiny: no')}</button>` : ''}
-          <button class="btn small ${c.on ? '' : 'gold'}" data-toggle>${c.on ? G.T('Desactivar') : G.T('Activar')}</button></div></div>
-      <div class="gen-tabs" style="margin-top:8px">
-        <button class="gen-tab ${sub === 'pick' ? 'on' : ''}" data-sub="pick"><b>${G.T('Elegir')}</b></button>
-        <button class="gen-tab ${sub === 'upg' ? 'on' : ''}" data-sub="upg"><b>${G.T('Mejorar')}</b></button></div>
-      <div data-body></div>`;
+          <button class="btn small ${c.on ? '' : 'gold'}" data-toggle>${c.on ? G.T('Desactivar') : G.T('Activar')}</button></div>
+        ${st ? `<div class="bd-stats">
+          <div><span>${G.T('Daño')}</span><b>${fmt(Math.round(st.dmg))}</b></div>
+          <div><span>${G.T('Recarga')}</span><b>${fmt(st.every)} s</b></div>
+          <div><span>${G.T('Alcance')}</span><b>${fmt(Math.round(st.range))}</b></div>
+          <div><span>${G.T('Disparos')}</span><b>${st.shots}</b></div></div>
+        <p class="note bd-note">${G.T('Al empezar la partida. Mejora en cada nivel que subes.')}</p>` : ''}
+      </div>
+      <div class="bd-main">
+        <div class="gen-tabs">
+          <button class="gen-tab ${sub === 'pick' ? 'on' : ''}" data-sub="pick"><b>${G.T('Elegir')}</b></button>
+          <button class="gen-tab ${sub === 'upg' ? 'on' : ''}" data-sub="upg"><b>${G.T('Mejorar')}</b></button></div>
+        <div data-body></div>
+      </div>`;
+    el.querySelector('[data-stage]').appendChild(G.UI.spriteCanvas(cur, 230, 190, { lively: true, scale: 3, hero: true, shiny: shinyOn }));
     el.querySelector('[data-toggle]').onclick = () => { c.on = !c.on; G.DB.commit(); G.Audio.sfx('select'); rerender(); };
     const sb = el.querySelector('[data-shiny]');
     if (sb) sb.onclick = () => { c.shiny = !shinyOn; G.DB.commit(); G.Audio.sfx(c.shiny ? 'shinyGet' : 'select'); rerender(); };
@@ -68,7 +84,7 @@ G.BuddyUI = (() => {
         cell.className = 'cell' + (d === c.dex ? ' on' : '');
         // (Le choisi, en shiny s'il l'est ; ✦ sur ceux dont tu as le shiny.)
         const sh = d === c.dex && !!c.shiny && G.DB.ownsShiny(d) && G.Sprites.hasShiny(d);
-        cell.appendChild(G.UI.spriteCanvas(d, 92, 80, { scale: 1, shiny: sh }));
+        cell.appendChild(G.UI.spriteCanvas(d, 96, 76, { scale: 2, shiny: sh }));
         cell.insertAdjacentHTML('beforeend', `<span class="no">#${d}${G.DB.ownsShiny(d) ? ' ' + G.Icons.html('shiny', 10) : ''}</span><b>${G.DEX_BY[d].name}</b>`);
         cell.onclick = () => {
           c.dex = d; c.on = true; G.DB.commit(); G.Audio.sfx('select');

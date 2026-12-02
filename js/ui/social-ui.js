@@ -257,7 +257,7 @@
             c.style.setProperty('--pc', G.Coop.COLORS[i]);
             c.appendChild(G.UI.spriteCanvas(m.dex, 120, 96, { scale: 2, lively: true, shiny: !!m.shiny }));
             c.insertAdjacentHTML('beforeend', `<b translate="no">${esc(m.name)}</b><small>${esc((G.DEX_BY[m.dex] || {}).name || '')}</small><span class="conn" data-u="${m.uid}"></span>`);
-          } else c.innerHTML = '<span>Libre</span>';
+          } else c.innerHTML = '<span class="plus">+</span><span>Libre</span>';
           box.appendChild(c);
         }
       }
@@ -272,6 +272,7 @@
       // Invitar (sólo el anfitrión y si queda sitio).
       const canInvite = room.isHost && ms.length < G.Social.MAX_PLAYERS && online;
       $('lobby-inv-title').classList.toggle('hidden', !canInvite);
+      $('lobby-inv-sec').classList.toggle('hidden', !canInvite);
       const inv = $('lobby-invite');
       inv.classList.toggle('hidden', !canInvite);
       if (canInvite) {
@@ -301,6 +302,7 @@
       // FORK : la difficulté (avant sous « Jouer » dans le menu), pour l'hôte, sauf en duel.
       const dbox = $('lobby-diff');
       dbox.classList.toggle('hidden', !room.isHost || mode === 'duel');
+      $('lobby-diff-title').classList.toggle('hidden', !room.isHost || mode === 'duel');
       if (room.isHost && mode !== 'duel') G.Diff.renderMenu(dbox);
 
       // FORK : modo de juego (lo elige el anfitrión) y ataques para el duelo (cada uno los suyos).
@@ -337,10 +339,13 @@
       box.dataset.k = key;
       box.innerHTML = '';
       if (room.isHost) {
-        for (const [id, label] of [['coop', 'Aventura'], ['duel', 'Duelo de 2 a 4']]) {
+        // (FORK : deux cartes de même taille, avec une icône et ce que c'est.)
+        for (const [id, label, icon, desc] of [
+          ['coop', 'Aventura', 'friends', 'Sobrevivid juntos a las hordas, las grietas y los jefes.'],
+          ['duel', 'Duelo de 2 a 4', 'fist', 'Cada uno para sí: el último en pie gana la ronda.']]) {
           const b = document.createElement('button');
-          b.className = 'btn small ' + (mode === id ? 'gold' : 'ghost');
-          b.textContent = G.T(label);
+          b.className = 'mode-card' + (mode === id ? ' on' : '');
+          b.innerHTML = `${G.Icons.html(icon, 30)}<span><b>${G.T(label)}</b><small>${G.T(desc)}</small></span>`;
           b.onclick = () => { mode = id; sendMode(); G.Audio.sfx('click'); render(); };
           box.appendChild(b);
         }

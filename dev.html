@@ -445,13 +445,22 @@
     <div class="row between"><h2>Sala</h2>
       <div class="row"><button id="lobby-menu" class="btn small ghost">Menú</button><button id="lobby-leave" class="btn small ghost">Salir de la sala</button></div></div>
     <p class="sub" id="lobby-sub"></p>
-    <div id="lobby-members" class="lobby-members"></div>
-    <h3 id="lobby-inv-title" style="margin:14px 0 6px">Invitar amigos</h3>
-    <div id="lobby-invite" class="fr-list lobby-invite"></div>
-    <h3 style="margin:14px 0 6px">Modo de juego</h3>
-    <div class="row lobby-mode" id="lobby-mode"></div>
-    <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
-    <div class="lobby-duel hidden" id="lobby-duel"></div>
+    <!-- FORK : en sections (joueurs, invitations, mode et difficulté). -->
+    <div class="lobby-sec">
+      <div class="lobby-h">Jugadores</div>
+      <div id="lobby-members" class="lobby-members"></div>
+    </div>
+    <div class="lobby-sec" id="lobby-inv-sec">
+      <div class="lobby-h" id="lobby-inv-title">Invitar amigos</div>
+      <div id="lobby-invite" class="fr-list lobby-invite"></div>
+    </div>
+    <div class="lobby-sec">
+      <div class="lobby-h">Modo de juego</div>
+      <div class="lobby-mode" id="lobby-mode"></div>
+      <div class="lobby-h lobby-h2 hidden" id="lobby-diff-title">Dificultad</div>
+      <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
+      <div class="lobby-duel hidden" id="lobby-duel"></div>
+    </div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-start" class="btn gold grow lobby-play">Jugar</button>
     </div>

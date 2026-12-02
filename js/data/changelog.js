@@ -16,6 +16,8 @@ G.CHANGELOG = [
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
   ], chg: [
+    ['Sala más clara: jugadores, invitaciones, modo y dificultad en apartados, y el modo en dos tarjetas con lo que es cada uno. Mejoras > Compañero: su ficha a la izquierda (grande, animado, en shiny si lo eliges, con sus valores al empezar) y la elección o las mejoras a la derecha.',
+     'Clearer room: players, invites, mode and difficulty in sections, and the mode as two cards explaining each one. Upgrades > Buddy: its card on the left (big, animated, shiny if you choose, with its starting stats) and the picker or upgrades on the right.'],
     ['Amuletos Iris: cada uno da ahora +2 % de shiny en TODOS los banners del gacha, y se suman: con las 9 regiones completas, 19 % de shiny (antes, 2 % sólo en el banner de su región).',
      'Shiny Charms: each one now gives +2% shiny on EVERY gacha banner, and they add up: with all 9 regions complete, 19% shiny (before, 2% only on its own region\'s banner).'],
     ['Gacha: los botones de tirada, ordenados por tipo de ticket y del mismo tamaño. En la tirada automática ya se ven las cartas de cada tirada.',

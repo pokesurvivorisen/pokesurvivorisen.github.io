@@ -34,6 +34,21 @@ G.Buddy = (() => {
   }
 
   /**
+   * FORK : ses valeurs au début d'une partie (avant de grandir avec ton niveau) : le compagnon
+   * de `main` et ses améliorations. Sert à reset() et à la fiche de Mejoras > Compañero.
+   */
+  function baseStats(main) {
+    const B = G.BUDDY, c = cfgOf(main), mon = c && G.DEX_BY[c.dex];
+    if (!mon) return null;
+    return {
+      mon, dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow', main) * 0.2),
+      every: B.atk.cd * Math.max(0.3, 1 - lv('rate', main) * 0.06),
+      range: B.atk.range * (1 + lv('range', main) * 0.12),
+      shots: 1 + lv('multi', main)
+    };
+  }
+
+  /**
    * Début de partie : le compagnon de ton Pokémon (`main`), s'il l'a débloqué (mejora
    * « Compañero », perks.buddy) et activé ; pas en duel.
    */
@@ -44,16 +59,13 @@ G.Buddy = (() => {
     if (!G.FORK.features.buddy || !B || duel || !pl || !perks || !perks.buddy || !c || !c.on) return;
     const mon = G.DEX_BY[c.dex];
     if (!mon || !s.owned[c.dex] || !G.SPRITE_META[c.dex]) return;
-    const type = mon.types[0], move = G.Moves.BY_ID[G.Moves.startFor(mon)];
+    const type = mon.types[0], move = G.Moves.BY_ID[G.Moves.startFor(mon)], st = baseStats(main);
     b = {
       dex: mon.dex, mon, type, cat: (move && move.cat) || 'special',
       x: pl.x - B.follow.dist, y: pl.y + 8, cd: 1.5,
       anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, shinyFor(main)), lvl: null,
       baseScale: G.Sprites.playerScale(mon.dex) * B.scale,          // (il grandit un peu avec ton niveau : stats().size)
-      dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow', main) * 0.2),
-      every: B.atk.cd * Math.max(0.3, 1 - lv('rate', main) * 0.06),
-      range: B.atk.range * (1 + lv('range', main) * 0.12),
-      shots: 1 + lv('multi', main)
+      dmg: st.dmg, every: st.every, range: st.range, shots: st.shots
     };
   }
 
@@ -199,5 +211,5 @@ G.Buddy = (() => {
     return out;
   }
 
-  return { reset, update, drawable, mateDrawables, lv, cfgOf, dexFor, shinyFor, get active() { return !!b; } };
+  return { reset, update, drawable, mateDrawables, lv, cfgOf, dexFor, shinyFor, baseStats, get active() { return !!b; } };
 })();

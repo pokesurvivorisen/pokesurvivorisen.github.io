@@ -484,6 +484,7 @@ G.MenuUI = (() => {
     }
     for (const u of G.Upgrades.LIST.filter(x => (x.tab || 'stats') === upgTab)) {
       const lvl = levels[u.id] || 0;
+      if (u.id === 'buddy' && lvl > 0) continue;            // (FORK : déjà acheté : la fiche du compagnon suffit)
       const maxed = lvl >= u.max;
       const cost = maxed ? 0 : G.Upgrades.cost(u.id, lvl);
       // Mejoras que necesitan otra (Segundo movimiento inicial → Repertorio).

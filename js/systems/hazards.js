@@ -12,7 +12,10 @@
  *   stay    segundos que la zona sigue en el suelo tras caer (llamas, hielo...):
  *           cada 0,5 s quita sdmg y, con slow, frena al que la pisa
  *   spin    rad/s: el rayo gira mientras está activo `active` segundos (láser)
- *   vis     'pillar' (Arceus) · 'meteor' (meteorito que cae) · 'dust' (polvo)
+ *   vis     'pillar' (Arceus) · 'meteor' (meteorito que cae) · 'dust' (polvo) · 'tile' (casilla)
+ *   track   (02/12/2026) px/s : la zona sigue a TU Pokémon hasta trackFor s (cada uno la suya)
+ *   after   { r, delay, dmg } : al caer, una onda de choque (anillo) sale de donde cayó
+ *   holes   [[x, y, r]...] : burbujas seguras dentro de la zona (Santuario)
  *
  * Cada ordenador dibuja los peligros y comprueba sólo SU Pokémon. En
  * cooperativo los crea el anfitrión y los manda con 'hz'.
@@ -39,7 +42,8 @@ G.Hazards = (() => {
                                 r0: o.r0, stay: o.stay, slow: o.slow ? 1 : 0, sdmg: o.sdmg ? Math.round(o.sdmg) : 0,
                                 spin: o.spin, active: o.active, nohit: o.nohit ? 1 : 0,
                                 pull: o.pull, pullR: o.pullR, pullFrom: o.pullFrom,       // (FORK : vortex)
-                                los: o.los ? 1 : 0, ox: o.ox, oy: o.oy }]);              // (FORK : à couvert)
+                                los: o.los ? 1 : 0, ox: o.ox, oy: o.oy,                   // (FORK : à couvert)
+                                track: o.track, trackFor: o.trackFor, after: o.after, holes: o.holes }]);   // (FORK, 02/12/2026)
     }
     return o;
   }
@@ -64,10 +68,18 @@ G.Hazards = (() => {
     return false;
   }
 
+  // (FORK, 02/12/2026 : les zones et anneaux se dessinent en ellipse — hauteur × 0,75 — et se
+  //  testent maintenant pareil : avant, en cercle, une grosse zone touchait bien au-dessus et
+  //  au-dessous de ce qu'on voyait.)
+  const ed = (x, y, cx, cy) => Math.hypot(x - cx, (y - cy) / 0.75);
   function inside(h, x, y, r) {
-    if (h.kind === 'zone') return G.U.dist2(x, y, h.x, h.y) < (h.r + r * 0.6) ** 2;
+    if (h.kind === 'zone') {
+      if (ed(x, y, h.x, h.y) >= h.r + r * 0.6) return false;
+      if (h.holes) for (const o of h.holes) if (ed(x, y, o[0], o[1]) < o[2]) return false;   // (dans une bulle sûre)
+      return true;
+    }
     if (h.kind === 'ring') {
-      const d = Math.hypot(x - h.x, y - h.y);
+      const d = ed(x, y, h.x, h.y);
       return d > (h.r0 || 0) - r * 0.6 && d < h.r + r * 0.6;
     }
     const ca = Math.cos(h.angle), sa = Math.sin(h.angle);
@@ -90,8 +102,15 @@ G.Hazards = (() => {
           if (G.World.isFree(nx, ny, pl.r)) { pl.x = nx; pl.y = ny; }
         }
       }
+      // FORK : comète : la zone suit ton Pokémon jusqu'à trackFor, puis se fige.
+      if (h.track && !h.hit && h.t < (h.trackFor || 0) && pl && !pl.dead) {
+        const dx = pl.x - h.x, dy = pl.y - h.y, d = Math.hypot(dx, dy);
+        if (d > 1) { const s = Math.min(d, h.track * dt); h.x += dx / d * s; h.y += dy / d * s; }
+      }
       if (!h.hit && h.t >= h.delay) {
         h.hit = true;
+        // FORK : onde de choc qui part de l'impact (ici seulement : chacun la sienne, comme la comète).
+        if (h.after) add({ kind: 'ring', x: h.x, y: h.y, r0: h.r * 0.9, r: h.after.r, delay: h.after.delay, dmg: h.after.dmg, type: h.type, color: h.color, cat: h.cat }, true);
         h.tickT = h.active ? 0.35 : 0.5;
         detonate(h);
         // (Humedad: la explosión de un kamikaze no le daña, ver data/ability-fx.js.)
@@ -147,9 +166,16 @@ G.Hazards = (() => {
     } else if (h.vis === 'dust') {
       // FORK : sólo polvo (la estampida pasa después).
       if (near) for (let k = 0; k < 6; k++) G.FX.px(h.x + Math.cos(h.angle) * h.len * k / 6, h.y + Math.sin(h.angle) * h.len * k / 6, '#d8c49a', { vy: -20, life: 0.5 });
+    } else if (h.vis === 'tile') {
+      // FORK : une case du damier (beaucoup à la fois : peu de particules, un son sur quelques-unes).
+      if (near) {
+        G.FX.burst(h.x + h.len / 2, h.y - 6, h.color, 4, 120);
+        if (Math.random() < 0.15) G.Audio.sfx('break');
+      }
     } else if (h.kind === 'zone') {
       G.FX.ring(h.x, h.y, 4, h.r, h.color, 0.35, 5);
-      G.FX.burst(h.x, h.y - 6, h.color, Math.round(h.r / 3), 160);
+      G.FX.burst(h.x, h.y - 6, h.color, Math.min(40, Math.round(h.r / 3)), 160);   // (FORK : plafonné, zones énormes)
+      if (h.holes) for (const o of h.holes) G.FX.ring(o[0], o[1], 4, o[2], '#7dfcff', 0.4, 3);
       if (near) { G.Audio.sfx('break'); if (h.r > 60) G.Camera.kick(0.35); }
     } else if (h.kind === 'ring') {
       G.FX.ring(h.x, h.y, h.r0 || 4, h.r, h.color, 0.35, 6);
@@ -260,7 +286,9 @@ G.Hazards = (() => {
       if (coverOn(h)) drawCover(ctx, h, Math.min(1, h.t / h.delay));
       const k = Math.min(1, h.t / h.delay);
       ctx.save();
-      if (h.kind === 'zone') {
+      if (h.kind === 'zone' && h.holes) {
+        drawHoles(ctx, h, k, blink);
+      } else if (h.kind === 'zone') {
         ctx.globalAlpha = 0.16;
         ctx.fillStyle = h.color;
         ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, 6.2832); ctx.fill();
@@ -322,6 +350,31 @@ G.Hazards = (() => {
         }
       }
       ctx.restore();
+    }
+  }
+
+  /*
+   * FORK (02/12/2026) : Santuario. La zone se remplit SAUF les bulles sûres (trous dans le même
+   * chemin, règle evenodd), entourées de bleu clair qui clignote à la fin.
+   */
+  function drawHoles(ctx, h, k, blink) {
+    const zone = (r, kk) => {
+      ctx.beginPath();
+      ctx.ellipse(h.x, h.y, r * kk, r * 0.75 * kk, 0, 0, 6.2832);
+      for (const o of h.holes) { ctx.moveTo(o[0] + o[2], o[1]); ctx.ellipse(o[0], o[1], o[2], o[2] * 0.75, 0, 0, 6.2832); }
+    };
+    ctx.fillStyle = h.color;
+    ctx.globalAlpha = 0.18; zone(h.r, 1); ctx.fill('evenodd');
+    ctx.globalAlpha = 0.3; zone(h.r, k); ctx.fill('evenodd');
+    ctx.globalAlpha = k > 0.75 && blink ? 0.95 : 0.6;
+    ctx.strokeStyle = h.color; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, 0, 0, 6.2832); ctx.stroke();
+    ctx.setLineDash([]);
+    for (const o of h.holes) {
+      ctx.globalAlpha = 0.22; ctx.fillStyle = '#7dfcff';
+      ctx.beginPath(); ctx.ellipse(o[0], o[1], o[2], o[2] * 0.75, 0, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = k > 0.6 && blink ? 1 : 0.8; ctx.strokeStyle = '#7dfcff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(o[0], o[1], o[2], o[2] * 0.75, 0, 0, 6.2832); ctx.stroke();
     }
   }
 

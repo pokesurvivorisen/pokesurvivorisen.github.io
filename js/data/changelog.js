@@ -6,9 +6,14 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
-  { d: '2026-12-02', title: ['Vista a tu gusto', 'View your way'], new: [
+  { d: '2026-12-02', title: ['Jefes más temibles', 'Fiercer bosses'], new: [
+    ['Seis ataques nuevos para los jefes, las grietas y las mazmorras: Cometa (una gran zona que te sigue, se para y cae con una onda de choque), Ráfaga (muchas zonas pequeñas y muy rápidas que apuntan a donde vas), Metralla (bolas que estallan en muchos fragmentos), Damero (una casilla de cada dos explota, luego las otras), Santuario (casi todo explota alrededor del jefe salvo unos círculos azules) y Tijeras (dos láseres que se cierran sobre ti). Cada jefe tiene ahora un ataque más (y los legendarios también).',
+     'Six new attacks for bosses, rifts and dungeons: Comet (a big zone that follows you, stops and falls with a shockwave), Flurry (lots of small, very fast zones aimed where you are going), Shrapnel (orbs that burst into many fragments), Checkerboard (every other tile explodes, then the rest), Sanctuary (almost everything around the boss explodes except a few blue circles) and Scissors (two lasers closing in on you). Every boss now has one more attack (legendaries too).'],
     ['Vista lejana: el cursor también está en la pausa (Esc) durante la partida, y la vista cambia al momento.',
      'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.']
+  ], fix: [
+    ['Las zonas de ataque en el suelo ya no te alcanzan por encima o por debajo de lo que se ve.',
+     'Ground attack zones no longer hit you above or below what is shown.']
   ] },
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
     ['«Jugar» lleva siempre a la sala, aunque estés solo: invita a tus amigos (lista con barra), elige el modo y la dificultad (ya no están en el menú) y pulsa el gran botón «Jugar». Y desde el perfil de cualquier jugador (ranking, amigos, Plaza) puedes añadirlo a tus amigos.',

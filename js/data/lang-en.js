@@ -1446,6 +1446,8 @@ G.I18n.add({
   // FORK : combats des légendaires des failles revus (data/boss-patterns.js : cfg.legend, blast)
   "¡A cubierto!": "In cover!",
   "¡Escóndete detrás de algo!": "Hide behind something!",
+  "¡Cometa!": "Comet!",
+  "¡Métete en un círculo azul!": "Get inside a blue circle!",
   // FORK : tours gratuits de la machine à sous (code promo, js/ui/rocket-casino.js)
   "+{x} tiradas gratis en la tragaperras ({x})": "+{x} free slot machine spins ({x})",
   "Tirada gratis ({x}) · {x}": "Free spin ({x}) · {x}",

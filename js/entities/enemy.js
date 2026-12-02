@@ -941,6 +941,65 @@
           c.end = c.wind + n * P.every + 0.5;
           break;
         }
+        // ---- FORK : attaques ajoutées le 02/12/2026 (data/boss-patterns.js) ----
+        case 'comet': {
+          // Grosses zones qui suivent le joueur (sur chaque écran, le sien : hazards.js `track`),
+          // se figent, tombent, puis une onde de choc part de l'impact (`after`).
+          const n = rage('rageN', P.n);
+          for (let i = 0; i < n; i++) {
+            const t0 = c.wind + i * P.gap;
+            this.hazard({ kind: 'zone', x: pl.x, y: pl.y, r: P.r, delay: t0 + P.track + P.lock, dmg, type, color: col, vis: 'meteor',
+                          track: P.follow, trackFor: t0 + P.track,
+                          after: { r: P.r + P.wave, delay: P.waveDelay, dmg: Math.round(dmg * P.waveDmg) } });
+          }
+          charge();
+          c.end = c.wind + (n - 1) * P.gap + P.track + P.lock + 0.4;
+          break;
+        }
+        case 'flurry':
+          c.left = rage('rageN', P.n); c.next = c.wind; c.lx = pl.x; c.ly = pl.y; c.vx = 0; c.vy = 0;
+          c.end = c.wind + c.left * P.every + P.delay + 0.2;
+          this.anim.play('Charge', { speed: 1.6 });
+          break;
+        case 'shrapnel': charge(); c.n = rage('rageN', P.n); c.end = c.wind + P.split + 0.4; break;
+        case 'checker':
+          // Grille centrée sur le joueur (il est au milieu d'une case) ; les phases partent dans patTick.
+          c.phases = rage('ragePhases', P.phases); c.k = 0; c.cx = pl.x; c.cy = pl.y; c.par = Math.random() < 0.5 ? 0 : 1;
+          charge();
+          c.end = c.wind + (c.phases - 1) * P.gap + P.warn + 0.4;
+          break;
+        case 'sanctuary': {
+          // Énorme zone autour de lui, avec des bulles sûres : la 1re près du joueur, les autres au hasard.
+          const nh = rage('rageHoles', P.holes), hr = rage('rageHr', P.hr), holes = [];
+          const ok = (x, y) => {
+            const d = Math.hypot(x - this.x, y - this.y);
+            return d < P.R - hr - 10 && d > this.r + hr + 30 && G.World.isFree(x, y, 18)
+                && holes.every(h => Math.hypot(h[0] - x, h[1] - y) > hr * 2.6);
+          };
+          for (let tries = 0; holes.length < nh && tries < 60; tries++) {
+            const near = holes.length === 0 && tries < 30;
+            const a = Math.random() * 6.2832, d = near ? G.U.rand(P.near[0], P.near[1]) : G.U.rand(0.3, 0.85) * P.R;
+            const ox = near ? pl.x : this.x, oy = near ? pl.y : this.y;
+            const x = ox + Math.cos(a) * d, y = oy + Math.sin(a) * d * 0.75;
+            if (ok(x, y)) holes.push([Math.round(x), Math.round(y), hr]);
+          }
+          this.hazard({ kind: 'zone', x: this.x, y: this.y, r: P.R, delay: c.wind, dmg, type, color: col, holes });
+          G.FX.ring(this.x, this.y, this.r, P.R, col, c.wind, 4);
+          this.anim.play('Charge', { speed: 0.9 });
+          c.end = c.wind + 0.4;
+          break;
+        }
+        case 'scissors': {
+          // Deux lasers de part et d'autre du joueur, qui se referment sur lui (et une paire dans son dos en rage).
+          const sp = P.spin * (ai.fury ? 1.25 : 1), backs = ai.fury ? [0, Math.PI] : [0];
+          for (const b of backs) for (const s of [-1, 1]) {
+            this.hazard({ kind: 'beam', x: this.x, y: this.y, angle: ang + b + s * P.open, len: P.len, w: P.w, delay: c.wind, dmg, type, color: col,
+                          spin: -s * sp, active: P.active, los });
+          }
+          this.anim.play('Charge', { speed: 1.1 });
+          c.end = c.wind + P.active + 0.2;
+          break;
+        }
         case 'implode': {
           // Anneaux qui se resserrent du bord vers lui (le plus large d'abord).
           for (let i = 0, r = P.reach; r > 40; i++, r -= P.step) {
@@ -960,12 +1019,13 @@
                     stay, slow: !!P.slow, sdmg: stay ? c.dmg * (P.sdmg != null ? P.sdmg : G.BOSS_PATTERNS.cfg.sdmg) : 0 });
     }
 
-    /** Un projectile de boss dans la direction a (k = × dégâts du tir, sp = vitesse). */
-    shot1(a, k = 1, sp = 190, x = this.x, y = this.y) {
+    /** Un projectile de boss dans la direction a (k = × dégâts du tir, sp = vitesse ; o : { life, r } imposés). */
+    shot1(a, k = 1, sp = 190, x = this.x, y = this.y, o = null) {
       const type = this.atkType;
       // (FORK : un légendaire tire plus loin : durée de vie × range / speed de cfg.legend.)
       const LG = this.legend && G.BOSS_PATTERNS && G.BOSS_PATTERNS.cfg.legend;
-      const s = G.Projectiles.spawn({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg: this.shotDmg() * k, r: 7, life: 2.8 * (LG ? LG.range / LG.speed : 1),
+      const s = G.Projectiles.spawn({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, dmg: this.shotDmg() * k,
+                                      r: (o && o.r) || 7, life: (o && o.life) || 2.8 * (LG ? LG.range / LG.speed : 1),
                                       friendly: false, color: '#ff7a9e', mtype: type, cat: this.cat, vis: G.VFX.forType(type) });
       if (G.Coop.isHost) G.Coop.enemyShot(s, type);
     }
@@ -1057,6 +1117,62 @@
               this.shot1(c.ang, P.dmg, P.speed, W.ox + W.px * off, W.oy + W.py * off);
             }
             this.anim.play('Shoot');
+          }
+          break;
+        // ---- FORK : attaques ajoutées le 02/12/2026 ----
+        case 'flurry': {
+          // Vitesse du joueur (lissée), pour viser où il va une fois sur deux.
+          if (dt > 0) {
+            const q = Math.min(1, dt * 8);
+            c.vx += ((pl.x - c.lx) / dt - c.vx) * q; c.vy += ((pl.y - c.ly) / dt - c.vy) * q;
+            c.lx = pl.x; c.ly = pl.y;
+          }
+          while (c.left > 0 && c.t >= c.next) {
+            const lead = c.left % 2 ? P.lead : 0, j = 14;
+            const x = pl.x + c.vx * lead + G.U.rand(-j, j), y = pl.y + c.vy * lead + G.U.rand(-j, j);
+            this.hazard({ kind: 'zone', x, y, r: P.r, delay: P.delay, dmg: c.dmg, type: c.type, color: c.col });
+            c.left--; c.next += P.every;
+            this.anim.play('Attack', { speed: 2 });
+          }
+          break;
+        }
+        case 'shrapnel':
+          if (on && !c.fired) {
+            // Les boules partent en anneau (la 1re vers le joueur) et meurent pile à `split` s.
+            c.fired = true; c.orbs = [];
+            for (let i = 0; i < c.n; i++) {
+              const a = c.ang + i / c.n * 6.2832;
+              this.shot1(a, P.dmg, P.speed, this.x, this.y, { life: P.split, r: 11 });
+              c.orbs.push([this.x, this.y, a]);
+            }
+            this.anim.play('Shoot');
+          }
+          if (c.fired && !c.split && c.t >= c.wind + P.split) {
+            c.split = true;
+            const d = P.speed * P.split;
+            for (const [x0, y0, a] of c.orbs) {
+              // (Une boule arrêtée par un décor n'éclate pas : on refait son trajet.)
+              let blocked = false;
+              for (let s = 24; s <= d && !blocked; s += 24) blocked = G.World.projectileBlock(x0 + Math.cos(a) * s, y0 + Math.sin(a) * s, 2);
+              if (blocked) continue;
+              const x = x0 + Math.cos(a) * d, y = y0 + Math.sin(a) * d, off = Math.random() * 6.2832;
+              for (let k = 0; k < P.frags; k++) this.shot1(off + k / P.frags * 6.2832, P.fdmg, P.fspeed, x, y, { life: 1.4 });
+              G.FX.burst(x, y - 6, c.col, 8, 140);
+              if (G.Coop.isHost) G.Coop.broadcast(['fxr', Math.round(x), Math.round(y), 40, c.col]);
+            }
+          }
+          break;
+        case 'checker':
+          // Une phase toutes les `gap` s : les cases d'une couleur, puis de l'autre.
+          while (c.k < c.phases && c.t >= c.wind + c.k * P.gap) {
+            const par = (c.par + c.k) % 2, h = (P.grid - 1) / 2;
+            for (let i = 0; i < P.grid; i++) for (let j = 0; j < P.grid; j++) {
+              if ((i + j) % 2 !== par) continue;
+              const x = c.cx + (i - h) * P.cell, y = c.cy + (j - h) * P.cell;
+              this.hazard({ kind: 'beam', x: x - P.cell / 2, y, angle: 0, len: P.cell, w: P.cell, delay: P.warn, dmg: c.dmg, type: c.type, color: c.col, vis: 'tile' });
+            }
+            c.k++;
+            this.anim.play('Attack', { speed: 1.3 });
           }
           break;
         // ---- FORK : attaques ajoutées le 30/11/2026 ----

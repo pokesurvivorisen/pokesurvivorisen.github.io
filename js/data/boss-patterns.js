@@ -43,6 +43,34 @@
  *   blast     énorme zone (rayon r) centrée sur lui, longue annonce (wind)
  *   storm     n grosses zones (rayon r, alerte delay) : moitié sur toi, moitié dans `spread` px autour de lui
  *   implode   anneaux de `width` px qui se resserrent depuis `reach` px, de `step` px tous les `every` s
+ *   ---- Ajoutées le 02/12/2026 ----
+ *   comet     comète : n grosses zones (rayon r) qui SUIVENT le joueur (follow px/s) pendant
+ *             `track` s puis se figent `lock` s avant l'impact, qui lance une onde de choc
+ *             (anneau de `wave` px, `waveDmg` × les dégâts) ; une toutes les `gap` s
+ *   flurry    rafale : n petites zones (rayon r, alerte `delay` s, très courte) sur toi, une
+ *             toutes les `every` s ; une sur deux vise où tu vas (dans `lead` s) : change de cap
+ *   shrapnel  mitraille : n grosses boules lentes (speed) qui éclatent au bout de `split` s en
+ *             `frags` éclats rapides (fspeed, fdmg × les dégâts) : plein de petits dégâts
+ *   checker   damier : grille de `grid`×`grid` cases de `cell` px centrée sur toi ; une case sur
+ *             deux explose (alerte `warn` s), puis les autres, `phases` fois, toutes les `gap` s
+ *   sanctuary sanctuaire : énorme zone (rayon R) autour de lui, sauf `holes` bulles sûres (rayon
+ *             hr) ; la première à `near` px de toi ; il faut s'y mettre (ou sortir de la zone)
+ *   scissors  ciseaux : deux rayons (len, w) partent à ±`open` rad de toi et se referment en
+ *             tournant (spin rad/s) pendant `active` s ; en rage, une 2e paire dans ton dos
+ *   ---- Ajoutées le 02/12/2026 ----
+ *   comet     comète : n grosses zones (rayon r) qui SUIVENT le joueur (follow px/s) pendant
+ *             `track` s puis se figent `lock` s avant l'impact, qui lance une onde de choc
+ *             (anneau de `wave` px, `waveDmg` × les dégâts) ; une toutes les `gap` s
+ *   flurry    rafale : n petites zones (rayon r, alerte `delay` s, très courte) sur toi, une
+ *             toutes les `every` s ; une sur deux vise où tu vas (dans `lead` s) : change de cap
+ *   shrapnel  mitraille : n grosses boules lentes (speed) qui éclatent au bout de `split` s en
+ *             `frags` éclats rapides (fspeed, fdmg × les dégâts) : plein de petits dégâts
+ *   checker   damier : grille de `grid`×`grid` cases de `cell` px centrée sur toi ; une case sur
+ *             deux explose (alerte `warn` s), puis les autres, `phases` fois, toutes les `gap` s
+ *   sanctuary sanctuaire : énorme zone (rayon R) autour de lui, sauf `holes` bulles sûres (rayon
+ *             hr) ; la première à `near` px de toi ; il faut s'y mettre (ou sortir de la zone)
+ *   scissors  ciseaux : deux rayons (len, w) partent à ±`open` rad de toi et se referment en
+ *             tournant (spin rad/s) pendant `active` s ; en rage, une 2e paire dans ton dos
  *   say       annonce à l'écran quand il la lance
  *   mega      méga-attaque : jamais tirée au sort, seulement pour les boss qui l'ont (ARENA_EVENTS)
  *   los       true = un mur ou un décor solide entre le boss et toi te protège (rayons,
@@ -51,8 +79,8 @@
  */
 G.BOSS_PATTERNS = {
   cfg: {
-    picks: 3,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine)
-    legendPicks: 4,    // pareil pour un légendaire des failles (plus varié)
+    picks: 4,          // patterns tirés pour un boss (en plus de son corps à corps et d'une attaque d'origine) (02/12/2026 : 3 → 4)
+    legendPicks: 5,    // pareil pour un légendaire des failles (plus varié) (02/12/2026 : 4 → 5)
     // Légendaires des failles (30/11/2026 : trop faciles, attaques trop courtes) :
     //   range  × longueur des rayons, portée des tirs, distances (len, reach, dist, step, spread...)
     //   zone   × rayon et largeur des zones (r, width)        speed  × vitesse des tirs
@@ -109,6 +137,38 @@ G.BOSS_PATTERNS = {
     rush:     { kind: 'rush', base: 'hit', wind: 0.4, n: 3, rageN: 4, aim: 0.55, dur: 0.35, len: 300, rest: 0.25, dmg: 1.0 },
     vortex:   { kind: 'vortex', base: 'hit', wind: 0.4, dur: 1.6, r: 120, reach: 420, pull: 95, dmg: 1.4 },
     fissure:  { kind: 'fissure', zone: true, wind: 0.6, n: 4, rageN: 6, steps: 6, step: 58, every: 0.12, r: 30, dmg: 0.9 },
+    // ---- Ajoutées le 02/12/2026 (vitesse d'un Pokémon joueur : 75 à 160 px/s, 105 en moyenne) ----
+    // Comète : grosse zone, gros dégâts ; elle te suit plus lentement que tu ne cours, donc on
+    // la sème en bougeant ; immobile, il reste `lock` s pour en sortir. Puis une onde de choc.
+    comet:     { kind: 'comet', base: 'hit', wind: 0.4, n: 1, rageN: 2, gap: 0.8, r: 90, follow: 60, track: 1.3, lock: 1.2,
+                 wave: 46, waveDelay: 0.3, waveDmg: 0.5, dmg: 2.0, say: '¡Cometa!' },
+    // Rafale : petites zones très rapides, peu de dégâts chacune ; courir tout droit ne suffit pas.
+    flurry:    { kind: 'flurry', wind: 0.35, n: 14, rageN: 20, every: 0.085, r: 26, delay: 0.45, lead: 0.4, dmg: 0.45 },
+    // Mitraille : quelques grosses boules qui éclatent en une gerbe d'éclats rapides.
+    shrapnel:  { kind: 'shrapnel', wind: 0.6, n: 6, rageN: 8, speed: 120, split: 1.0, frags: 8, fspeed: 215, fdmg: 0.3, dmg: 0.8 },
+    // Damier : on passe d'une case à la voisine entre deux explosions.
+    checker:   { kind: 'checker', wind: 0.5, grid: 7, cell: 84, warn: 1.1, gap: 1.25, phases: 2, ragePhases: 3, dmg: 1.3 },
+    // Sanctuaire : presque tout explose autour de lui, sauf les bulles bleues (ou très loin de lui).
+    sanctuary: { kind: 'sanctuary', base: 'hit', wind: 2.4, R: 430, holes: 3, rageHoles: 2, hr: 62, rageHr: 52, near: [90, 180],
+                 dmg: 2.4, say: '¡Métete en un círculo azul!' },
+    // Ciseaux : deux lasers qui se referment sur toi ; on s'éloigne, on passe entre, ou à couvert.
+    scissors:  { kind: 'scissors', wind: 1.0, open: 1.2, spin: 0.8, active: 2.6, len: 460, w: 22, dmg: 1.0, los: true },
+    // ---- Ajoutées le 02/12/2026 (vitesse d'un Pokémon joueur : 75 à 160 px/s, 105 en moyenne) ----
+    // Comète : grosse zone, gros dégâts ; elle te suit plus lentement que tu ne cours, donc on
+    // la sème en bougeant ; immobile, il reste `lock` s pour en sortir. Puis une onde de choc.
+    comet:     { kind: 'comet', base: 'hit', wind: 0.4, n: 1, rageN: 2, gap: 0.8, r: 90, follow: 60, track: 1.3, lock: 1.2,
+                 wave: 46, waveDelay: 0.3, waveDmg: 0.5, dmg: 2.0, say: '¡Cometa!' },
+    // Rafale : petites zones très rapides, peu de dégâts chacune ; courir tout droit ne suffit pas.
+    flurry:    { kind: 'flurry', wind: 0.35, n: 14, rageN: 20, every: 0.085, r: 26, delay: 0.45, lead: 0.4, dmg: 0.45 },
+    // Mitraille : quelques grosses boules qui éclatent en une gerbe d'éclats rapides.
+    shrapnel:  { kind: 'shrapnel', wind: 0.6, n: 6, rageN: 8, speed: 120, split: 1.0, frags: 8, fspeed: 215, fdmg: 0.3, dmg: 0.8 },
+    // Damier : on passe d'une case à la voisine entre deux explosions.
+    checker:   { kind: 'checker', wind: 0.5, grid: 7, cell: 84, warn: 1.1, gap: 1.25, phases: 2, ragePhases: 3, dmg: 1.3 },
+    // Sanctuaire : presque tout explose autour de lui, sauf les bulles bleues (ou très loin de lui).
+    sanctuary: { kind: 'sanctuary', base: 'hit', wind: 2.4, R: 430, holes: 3, rageHoles: 2, hr: 62, rageHr: 52, near: [90, 180],
+                 dmg: 2.4, say: '¡Métete en un círculo azul!' },
+    // Ciseaux : deux lasers qui se referment sur toi ; on s'éloigne, on passe entre, ou à couvert.
+    scissors:  { kind: 'scissors', wind: 1.0, open: 1.2, spin: 0.8, active: 2.6, len: 460, w: 22, dmg: 1.0, los: true },
     // Déflagration (légendaires, cfg.legend.extra) : énorme zone autour de lui, annoncée
     // longtemps ; seul un décor solide entre lui et toi te protège (los).
     blast:    { kind: 'blast', base: 'hit', wind: 1.8, r: 380, dmg: 2.2, los: true, say: '¡Escóndete detrás de algo!' },
@@ -130,23 +190,24 @@ G.BOSS_PATTERNS = {
   // color = couleur (sinon celle du type).
   types: {
     // (30/11/2026 : deux attaques nouvelles de plus par type : cross, waves, rush, vortex, fissure.)
-    normal:   { pool: ['ring', 'sweep', 'quake', 'wall', 'waves', 'rush'], rage: 'spiral' },
-    fire:     { pool: ['rain', 'trail', 'ring', 'stalker', 'fissure', 'waves'], rage: 'spiral', ground: { stay: 3.5, sdmg: 0.25, color: '#ff7b3d' } },
-    water:    { pool: ['wall', 'sweep', 'ring', 'rain', 'waves', 'vortex'], rage: 'spiral' },
-    grass:    { pool: ['summon', 'stalker', 'rain', 'sweep', 'fissure', 'vortex'], rage: 'ring', ground: { stay: 3, slow: true, sdmg: 0.1 } },
-    electric: { pool: ['laser', 'wall', 'stalker', 'sweep', 'cross', 'rush'], rage: 'ring' },
-    ice:      { pool: ['rain', 'wall', 'ring', 'stalker', 'cross', 'fissure'], rage: 'laser', ground: { stay: 3.5, slow: true, sdmg: 0.12, color: '#9fe0ff' } },
-    fighting: { pool: ['quake', 'trail', 'teleport', 'stalker', 'rush', 'fissure'], rage: 'ring' },
-    poison:   { pool: ['rain', 'stalker', 'summon', 'spiral', 'vortex', 'waves'], rage: 'ring', ground: { stay: 4, sdmg: 0.25 } },
-    ground:   { pool: ['quake', 'rain', 'trail', 'wall', 'fissure', 'rush'], rage: 'stalker', ground: { stay: 2.5, slow: true, sdmg: 0 } },
-    flying:   { pool: ['sweep', 'wall', 'teleport', 'ring', 'rush', 'vortex'], rage: 'spiral' },
-    psychic:  { pool: ['teleport', 'spiral', 'laser', 'ring', 'vortex', 'cross'], rage: 'stalker' },
-    bug:      { pool: ['summon', 'spiral', 'sweep', 'stalker', 'rush', 'waves'], rage: 'wall' },
-    rock:     { pool: ['quake', 'rain', 'wall', 'trail', 'fissure', 'cross'], rage: 'stalker' },
-    ghost:    { pool: ['teleport', 'spiral', 'stalker', 'ring', 'vortex', 'waves'], rage: 'summon' },
-    dragon:   { pool: ['laser', 'quake', 'trail', 'spiral', 'rush', 'cross'], rage: 'rain' },
-    dark:     { pool: ['teleport', 'stalker', 'sweep', 'summon', 'vortex', 'rush'], rage: 'spiral' },
-    steel:    { pool: ['laser', 'wall', 'quake', 'ring', 'cross', 'fissure'], rage: 'spiral' },
-    fairy:    { pool: ['spiral', 'ring', 'teleport', 'sweep', 'waves', 'cross'], rage: 'laser' }
+    // (02/12/2026 : et encore deux : comet, flurry, shrapnel, checker, sanctuary, scissors.)
+    normal:   { pool: ['ring', 'sweep', 'quake', 'wall', 'waves', 'rush', 'checker', 'flurry'], rage: 'spiral' },
+    fire:     { pool: ['rain', 'trail', 'ring', 'stalker', 'fissure', 'waves', 'comet', 'shrapnel'], rage: 'spiral', ground: { stay: 3.5, sdmg: 0.25, color: '#ff7b3d' } },
+    water:    { pool: ['wall', 'sweep', 'ring', 'rain', 'waves', 'vortex', 'scissors', 'sanctuary'], rage: 'spiral' },
+    grass:    { pool: ['summon', 'stalker', 'rain', 'sweep', 'fissure', 'vortex', 'checker', 'sanctuary'], rage: 'ring', ground: { stay: 3, slow: true, sdmg: 0.1 } },
+    electric: { pool: ['laser', 'wall', 'stalker', 'sweep', 'cross', 'rush', 'scissors', 'flurry'], rage: 'ring' },
+    ice:      { pool: ['rain', 'wall', 'ring', 'stalker', 'cross', 'fissure', 'shrapnel', 'checker'], rage: 'laser', ground: { stay: 3.5, slow: true, sdmg: 0.12, color: '#9fe0ff' } },
+    fighting: { pool: ['quake', 'trail', 'teleport', 'stalker', 'rush', 'fissure', 'flurry', 'comet'], rage: 'ring' },
+    poison:   { pool: ['rain', 'stalker', 'summon', 'spiral', 'vortex', 'waves', 'shrapnel', 'checker'], rage: 'ring', ground: { stay: 4, sdmg: 0.25 } },
+    ground:   { pool: ['quake', 'rain', 'trail', 'wall', 'fissure', 'rush', 'comet', 'checker'], rage: 'stalker', ground: { stay: 2.5, slow: true, sdmg: 0 } },
+    flying:   { pool: ['sweep', 'wall', 'teleport', 'ring', 'rush', 'vortex', 'flurry', 'scissors'], rage: 'spiral' },
+    psychic:  { pool: ['teleport', 'spiral', 'laser', 'ring', 'vortex', 'cross', 'sanctuary', 'scissors'], rage: 'stalker' },
+    bug:      { pool: ['summon', 'spiral', 'sweep', 'stalker', 'rush', 'waves', 'shrapnel', 'flurry'], rage: 'wall' },
+    rock:     { pool: ['quake', 'rain', 'wall', 'trail', 'fissure', 'cross', 'comet', 'shrapnel'], rage: 'stalker' },
+    ghost:    { pool: ['teleport', 'spiral', 'stalker', 'ring', 'vortex', 'waves', 'sanctuary', 'checker'], rage: 'summon' },
+    dragon:   { pool: ['laser', 'quake', 'trail', 'spiral', 'rush', 'cross', 'comet', 'scissors'], rage: 'rain' },
+    dark:     { pool: ['teleport', 'stalker', 'sweep', 'summon', 'vortex', 'rush', 'flurry', 'sanctuary'], rage: 'spiral' },
+    steel:    { pool: ['laser', 'wall', 'quake', 'ring', 'cross', 'fissure', 'scissors', 'shrapnel'], rage: 'spiral' },
+    fairy:    { pool: ['spiral', 'ring', 'teleport', 'sweep', 'waves', 'cross', 'sanctuary', 'shrapnel'], rage: 'laser' }
   }
 };

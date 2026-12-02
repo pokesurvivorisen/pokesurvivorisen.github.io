@@ -1161,6 +1161,8 @@
     ["Doble pareja", "Double paire"],
     ["Pareja de J o más", "Paire de valets ou +"],
     ["Cambiar cartas", "Changer les cartes"],
+    ["¡Turbo!", "Turbo !"],
+    ["La Plaza tiene bornes de velocidad: pasa junto a una (a lo largo de las avenidas y entre los barrios) y tu Pokémon corre mucho más rápido durante 6 segundos.", "La Place a des bornes de vitesse : passe à côté d'une (le long des allées et entre les quartiers) et ton Pokémon court bien plus vite pendant 6 secondes."],
     ["+{x} manos gratis en el blackjack ({x})", "+{x} mains gratuites au blackjack ({x})"],
     ["+{x} manos gratis en el póker ({x})", "+{x} mains gratuites au poker ({x})"],
     ["Tienes {x} manos gratis en el blackjack ({x} cada una).", "Tu as {x} mains gratuites au blackjack ({x} chacune)."],

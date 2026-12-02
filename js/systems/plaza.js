@@ -21,6 +21,8 @@ G.Plaza = (() => {
   let myRef = null, pRef = null, cQuery = null;
   let sendT = 0, beatT = 0, lastSent = null, lastMsgAt = -1e9, joinedAt = 0, admin = false;
   let signs = [];                      // panneaux secrets : { x, y, code, near }
+  let boosts = [];                     // FORK : bornes de vitesse : { x, y } (data/plaza.js : decor.layout.boosts)
+  let trailT = 0;
   const TS = () => firebase.database.ServerValue.TIMESTAMP;
 
   /** Un Pokémon de la Place (le tien ou celui d'un autre), avec son petit compagnon éventuel. */
@@ -77,6 +79,7 @@ G.Plaza = (() => {
     const ts = G.Tiles.T * G.Sprites.PX, cx = P.tx * ts + ts / 2, cy = P.ty * ts + ts / 2;
     // Les panneaux secrets (data/plaza.js : decor.layout.signs) : leur place, comme les décors (world.js).
     signs = ((P.decor.layout || {}).signs || []).map(([lx, ly, code]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4, code, near: false }));
+    boosts = ((P.decor.layout || {}).boosts || []).map(([lx, ly]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4 }));
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
       const a = Math.random() * 6.2832, d = (2.6 + Math.random() * 2.4) * ts;   // (autour de la fontaine)
@@ -240,8 +243,28 @@ G.Plaza = (() => {
     const el = document.activeElement, typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
     const [ax, ay] = typing || G.PlazaUI.modal() ? [0, 0] : G.Input.axis();
     me.moving = !!(ax || ay);
+    // Borne de vitesse : à côté d'une, le compte repart (son et éclat seulement en l'activant).
+    const Bo = P.boost;
+    if (Bo) {
+      me.boost = Math.max(0, (me.boost || 0) - dt);
+      for (const b of boosts) {
+        if (G.U.dist2(me.x, me.y, b.x, b.y) >= Bo.reach * Bo.reach) continue;
+        if (me.boost < Bo.time - 1) {
+          G.Audio.sfx('select');
+          G.FX.burst(b.x, b.y - 50, '#9ae6ff', 16, 140);
+          G.FX.dmgText(me.x, me.y - 60, G.T('¡Turbo!'), '#ffd23f', true);
+        }
+        me.boost = Bo.time;
+      }
+    }
+    const speed = P.speed * (Bo && me.boost > 0 ? Bo.mul : 1);
     if (me.moving) {
-      me.x += ax * P.speed * dt; me.y += ay * P.speed * dt;
+      me.x += ax * speed * dt; me.y += ay * speed * dt;
+      // (une traînée d'étincelles tant que ça dure)
+      if (me.boost > 0 && (trailT -= dt) <= 0) {
+        trailT = 0.05;
+        G.FX.px(me.x + G.U.rand(-8, 8), me.y - G.U.rand(0, 10), Math.random() < 0.5 ? '#9ae6ff' : '#ffd23f', { vx: -ax * 60, vy: -ay * 60 - 20, life: 0.35 });
+      }
       G.World.collide(me);
       me.dir = G.Sprites.dirFromAngle(Math.atan2(ay, ax));
     }
@@ -287,7 +310,7 @@ G.Plaza = (() => {
     const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy);
     if (d > 600) { b.x = a.x - 30; b.y = a.y + 6; }
     else if (d > 40) {
-      const step = Math.min(d - 40, C().speed * 1.15 * (d > 120 ? 1.6 : 1) * dt);
+      const step = Math.min(d - 40, C().speed * (a.boost > 0 && C().boost ? C().boost.mul : 1) * 1.15 * (d > 120 ? 1.6 : 1) * dt);   // (FORK : suit aussi au turbo)
       b.x += dx / d * step; b.y += dy / d * step;
       b.walkT = 0.3;
       if (d > 48) b.anim.dir = G.Sprites.dirFromAngle(Math.atan2(dy, dx));

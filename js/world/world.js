@@ -468,6 +468,7 @@ G.World = (() => {
     // Panneaux secrets (systems/plaza.js), chacun dans sa cachette (`hide`) :
     //   'bush'  un fourré (buissons qu'on traverse) de 2 cases autour
     //   autre   un cercle de ce décor (bloquant) tout autour, sauf une entrée juste en dessous
+    for (const [lx, ly] of L.boosts || []) put(lx, ly, 'speedtower');      // bornes de vitesse (systems/plaza.js)
     (L.signs || []).forEach(([lx, ly, , hide], i) => {
       if (hide === 'bush') {
         for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
@@ -619,7 +620,8 @@ G.World = (() => {
     berrytree:  { solid: true,  hp: Infinity, r: 12 },
     haystack:   { solid: true,  hp: Infinity, r: 13 },
     well:       { solid: true,  hp: Infinity, r: 15 },
-    ballstatue: { solid: true,  hp: Infinity, r: 12 }
+    ballstatue: { solid: true,  hp: Infinity, r: 12 },
+    speedtower: { solid: true,  hp: Infinity, r: 10 }      // borne de vitesse (data/plaza.js : boosts)
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -994,6 +996,7 @@ G.World = (() => {
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
                   : p.type === 'campfire' ? Math.floor(t * 7 + p.wiggle) % 3      // (FORK : les flammes bougent)
+                  : p.type === 'speedtower' ? Math.floor(t * 4 + p.wiggle) % 2    // (FORK : la borne clignote)
                   : p.kind || 0;                     // (trampa, columna y decorados del FORK: su variante)
     const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
     const w = img.width * P, h = img.height * P;

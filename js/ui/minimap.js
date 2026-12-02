@@ -116,7 +116,7 @@ G.Minimap = (() => {
     flowerbed: ['YPY', 'PYP'],
     // FORK : quartiers du grand salon (pas les panneaux secrets : ils restent cachés)
     hedge: ['DD', 'DD'], barrel: ['B'], stall: ['YYY', 'BBB'], tent: ['.Y.', 'YYY'], campfire: ['Y'], log: ['BB'],
-    berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S']
+    berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S'], speedtower: ['C', 'S']
   };
 
   // ---------------- icônes pixel ----------------

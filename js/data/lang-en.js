@@ -1557,6 +1557,8 @@ G.I18n.add({
   "Doble pareja": "Two Pair",
   "Pareja de J o más": "Jacks or Better",
   "Cambiar cartas": "Draw",
+  "¡Turbo!": "Turbo!",
+  "La Plaza tiene bornes de velocidad: pasa junto a una (a lo largo de las avenidas y entre los barrios) y tu Pokémon corre mucho más rápido durante 6 segundos.": "The Plaza has speed towers: walk past one (along the avenues and between the districts) and your Pokémon runs much faster for 6 seconds.",
   "+{x} manos gratis en el blackjack ({x})": "+{x} free blackjack hands ({x})",
   "+{x} manos gratis en el póker ({x})": "+{x} free poker hands ({x})",
   "Tienes {x} manos gratis en el blackjack ({x} cada una).": "You have {x} free blackjack hands ({x} each).",

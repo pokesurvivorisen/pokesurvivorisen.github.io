@@ -78,6 +78,10 @@ G.PLAZA = {
         [20, 13, 'fontainebleau', 'bush'],    // dans un fourré du parc central
         [-24, -74, 'ronce', 'bush']           // dans un roncier, en pleine campagne
       ],
+      // Bornes de vitesse (02/12/2026) : [x, y] ; en passant à côté, ton Pokémon court plus vite (`boost`).
+      // Le long des quatre allées, et entre les quartiers.
+      boosts: [[3, -32], [-3, -45], [3, -72], [-3, 32], [3, 45], [-3, 80], [32, 3], [45, -3], [72, 3], [82, -3],
+               [-32, -3], [-45, 3], [-72, -3], [30, 30], [-30, 30], [30, -30], [-30, -30], [65, -25], [-65, 25], [25, 65], [-20, -62]],
       scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008, log: 0.003 },
       ground: { flower: 0.14, pebbles: 0.02, mushroom: 0.01, leaves: 0.03, lilypad: 0.12 }
     }
@@ -86,6 +90,9 @@ G.PLAZA = {
   mapScale: 3,             // grande carte en haut à droite (ui/minimap.js) : px par case au plus (moins si le salon ne tient pas)
 
   speed: 150,              // px/s de ton Pokémon
+  // Bornes de vitesse (decor.layout.boosts) : à moins de `reach` px d'une borne, la vitesse est
+  // multipliée par `mul` pendant `time` s (une autre borne relance le compte).
+  boost: { mul: 1.8, time: 6, reach: 56 },
   signReach: 70,           // px : distance à laquelle un panneau secret montre son code
   sendHz: 5,               // positions envoyées par seconde au plus (et seulement en bougeant)
   beat: 30,                // s : « je suis toujours là », même sans bouger

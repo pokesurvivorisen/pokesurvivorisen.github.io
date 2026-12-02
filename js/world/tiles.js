@@ -1274,6 +1274,27 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    /** Borne de vitesse : socle de métal, colonne aux chevrons lumineux, cristal à éclair (variante 1 = allumée). */
+    speedtower(B, variant) {
+      const P = Pix(18, 37), on = variant % 2, m = ['#3a3e4a', '#5a6070', '#8a92a4', '#c0c8d8'].map(h => pack(h));
+      const gl = (on ? ['#fff6a0', '#ffd23f'] : ['#d8b840', '#a07a20']).map(h => pack(h));
+      const cr = (on ? ['#e8fcff', '#9ae6ff', '#3fb4f0'] : ['#bfeaff', '#5fc0e8', '#2a7ab0']).map(h => pack(h));
+      for (let y = 29; y <= 35; y++) for (let x = 2; x <= 15; x++) P.set(x, y, m[y === 29 ? 3 : y >= 34 ? 0 : x <= 3 ? 2 : x >= 14 ? 0 : 1]);
+      for (let y = 11; y < 29; y++) for (let x = 6; x <= 11; x++) P.set(x, y, m[x === 6 ? 3 : x === 11 ? 0 : x < 9 ? 2 : 1]);
+      [14, 19, 24].forEach((y0, k) => {
+        const c = gl[(k + on) % 2 === 0 ? 0 : 1];
+        P.set(8, y0, c); P.set(9, y0, c); P.set(7, y0 + 1, c); P.set(10, y0 + 1, c); P.set(6, y0 + 2, c); P.set(11, y0 + 2, c);
+      });
+      for (let y = 1; y <= 11; y++) for (let x = 3; x <= 14; x++) {
+        const d = Math.abs(x - 8.5) + Math.abs(y - 6);
+        if (d <= 5.5) P.set(x, y, cr[d < 2 ? 0 : x < 9 ? 1 : 2]);
+      }
+      for (const [x, y] of [[9, 2], [8, 3], [8, 4], [7, 5], [8, 5], [9, 5], [10, 5], [9, 6], [9, 7], [8, 8]]) P.set(x, y, gl[0]);
+      outline(P, pack('#141420'));
+      if (on) for (const [x, y] of [[1, 6], [16, 6], [8, 0], [9, 0], [2, 2], [15, 2]]) P.set(x, y, gl[0]);   // halo
+      return P.canvas();
+    },
+
     // ---------- objetos interactivos ----------
 
     /** Altar de poder. variante = efecto*2 + (usado ? 1 : 0). */

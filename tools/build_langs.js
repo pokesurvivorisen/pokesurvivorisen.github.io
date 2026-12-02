@@ -1,17 +1,16 @@
-/* Diccionarios de francés, italiano, portugués y chino, uno por idioma:
+/* Diccionario de francés (FORK : seuls le français et l’anglais restent, 2026-12-02):
  *   node tools/build_langs.js            (lo llama tools/build.js)
  *   node tools/build_langs.js --faltan   además, lista lo que falta por traducir
  *
  * Lee los js/data/lang-*.js de esos idiomas (y lang-updates.js, donde van los
- * textos nuevos en los cinco a la vez) y escribe js/lang/<idioma>.js sólo con
+ * textos nuevos en francés) y escribe js/lang/<idioma>.js sólo con
  * lo de ese idioma. locales.js descarga el del jugador antes que el juego.
  * El español y el inglés van dentro del juego (app.min.js), como siempre.
  */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
-const SOURCES = ['lang-fr.js', 'lang-it.js', 'lang-pt.js', 'lang-zh-cn.js', 'lang-zh-cn-names.js',
-                 'lang-zh-hant.js', 'lang-zh-hant-names.js', 'lang-updates.js'].map(f => 'js/data/' + f);
-const LANGS = ['fr', 'it', 'pt-BR', 'zh-Hans', 'zh-Hant'];
+const SOURCES = ['lang-fr.js', 'lang-updates.js'].map(f => 'js/data/' + f);
+const LANGS = ['fr'];
 
 /** Ejecuta archivos con un G.I18n.add que sólo apunta: → [[dict, idioma, contexto], ...] */
 function capture(files, defLang = 'en') {

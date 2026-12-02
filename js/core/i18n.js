@@ -19,17 +19,18 @@
  * distingue Psíquico (movimiento) de Psíquico (tipo). Los IDs no se traducen.
  * {name} conserva el apodo del jugador sin traducirlo; {x} traduce su contenido.
  *
- * Francés, italiano, portugués y chino: cada jugador descarga sólo su diccionario
- * (js/lang/<idioma>.js, generado por tools/build.js y cargado por locales.js antes
- * que el juego, en window.PS_LANG_Q). Lo que no esté en su idioma sale en inglés
- * (nunca en español): por eso en esos idiomas se guarda también el diccionario inglés.
+ * Francés: su diccionario va aparte (js/lang/fr.js, generado por tools/build.js y
+ * cargado por locales.js antes que el juego, en window.PS_LANG_Q). Lo que no esté
+ * en francés sale en inglés (nunca en español): por eso se guarda también el inglés.
+ * FORK : seuls le français et l’anglais restent (voir locales.js) ; les tests
+ * sur 'es' ci-dessous ne servent plus, mais gardent le module générique.
  */
 G.I18n = (() => {
   const KEY = 'ps.lang';
   const { choices, lang, locale } = window.PS_LOCALES;
   const supported = choices.map(([id]) => id);
 
-  // Dos capas: la del idioma (main) y, en francés, italiano..., la inglesa de reserva (back).
+  // Dos capas: la del idioma (main) y, en francés, la inglesa de reserva (back).
   const layer = () => ({ exact: new Map(), exactLow: new Map(), patterns: [] });
   const main = layer(), back = lang !== 'es' && lang !== 'en' ? layer() : null;
   let frag = null, fragDirty = false;
@@ -204,14 +205,6 @@ G.I18n = (() => {
     for (const k of ['fillText', 'strokeText', 'measureText']) {
       const orig = P[k];
       P[k] = function (s, ...a) { return orig.call(this, typeof s === 'string' ? t(s) : s, ...a); };
-    }
-    // Chino: Pixelify no tiene sus letras; se añaden las del sistema al poner la fuente
-    // (una vez, no en cada texto que se dibuja, que frenaría el juego).
-    if (lang.startsWith('zh-')) {
-      const cjk = lang === 'zh-Hant' ? '"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC"' : '"PingFang SC","Microsoft YaHei","Noto Sans CJK SC"';
-      const fd = Object.getOwnPropertyDescriptor(P, 'font');
-      if (fd && fd.set) Object.defineProperty(P, 'font', { configurable: true, enumerable: fd.enumerable, get: fd.get,
-        set(v) { fd.set.call(this, typeof v === 'string' && v.includes('Pixelify') && !v.includes('PingFang') ? v.replace('Pixelify', 'Pixelify,' + cjk) : v); } });
     }
     const oc = window.confirm, oa = window.alert;
     window.confirm = s => oc.call(window, t(s));

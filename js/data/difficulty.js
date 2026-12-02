@@ -4,7 +4,7 @@
  *
  *   mul      × vie et × dégâts des ennemis, boss et légendaires (tirs et zones compris)
  *   hp       (facultatif) × vie seulement, à la place de mul
- *   names    nom dans chaque langue (pas de clé de traduction : « Infierno » est aussi une attaque)
+ *   names    nom en anglais et en français (pas de clé de traduction : « Infierno » est aussi une attaque)
  *   reward   × pièces de fin de partie, × tickets ramassés
  *            (tickets jaunes et ×10 ; les Tickets Légendaires seulement si legendTickets)
  *   xp       × expérience des ennemis (avec base.xp). Avant : reward, soit ×10 en Enfer, et
@@ -57,12 +57,12 @@ G.DIFFICULTY = {
     // hp (facultatif) : × vie de ce niveau à la place de mul. Normal : 0.6 → avec la base,
     // ennemis à 15 % de la vie d'origine (encore trop durs à 25 % le 30/11/2026).
     { id: 'normal', mul: 1, hp: 0.6, reward: 1, color: '#cfe0ff',
-      names: { es: 'Normal', en: 'Normal', fr: 'Normal', it: 'Normale', 'pt-BR': 'Normal', 'zh-Hans': '普通', 'zh-Hant': '普通' } },
+      names: { en: 'Normal', fr: 'Normal' } },
     { id: 'hard', mul: 2, reward: 2, xp: 1.3, color: '#ffd23f',
-      names: { es: 'Difícil', en: 'Hard', fr: 'Difficile', it: 'Difficile', 'pt-BR': 'Difícil', 'zh-Hans': '困难', 'zh-Hant': '困難' } },
+      names: { en: 'Hard', fr: 'Difficile' } },
     { id: 'nightmare', mul: 4, reward: 4, xp: 1.6, color: '#c47bff',
-      names: { es: 'Pesadilla', en: 'Nightmare', fr: 'Cauchemar', it: 'Incubo', 'pt-BR': 'Pesadelo', 'zh-Hans': '噩梦', 'zh-Hant': '噩夢' } },
+      names: { en: 'Nightmare', fr: 'Cauchemar' } },
     { id: 'hell', mul: 10, reward: 10, xp: 2, color: '#ff5f3d',
-      names: { es: 'Infierno', en: 'Hell', fr: 'Enfer', it: 'Inferno', 'pt-BR': 'Inferno', 'zh-Hans': '地狱', 'zh-Hant': '地獄' } }
+      names: { en: 'Hell', fr: 'Enfer' } }
   ]
 };

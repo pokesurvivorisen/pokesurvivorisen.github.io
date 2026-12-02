@@ -46,7 +46,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Carte de niveau | `systems/levelup.js` (`STATS`, `candidates`) |
 | Talent | `js/data/ability-fx.js` (hooks décrits en tête du fichier) |
 | Amélioration permanente | `js/data/upgrades.js` |
-| Texte affiché | clé = phrase en espagnol ; anglais dans `js/data/lang-en.js`, autres langues dans `js/data/lang-updates.js` (au minimum le français) |
+| Texte affiché | le jeu n'existe qu'en **français et anglais** ; clé = phrase en espagnol (l'espagnol ne s'affiche plus) ; anglais dans `js/data/lang-en.js`, français dans `js/data/lang-updates.js` (`[espagnol, français]`) ; voir `docs/LOCALIZATION.md` |
 | Nouveauté pour les joueurs | `js/data/changelog.js` (date du jour, `new`/`chg`/`fix`, espagnol + anglais) |
 | Garde anti-triche | `js/core/guard.js` (`G.FORK.features.guard`) : `G.DB.save` est une vue gardée, toute écriture doit venir d'un fichier sous `js/` ; un essai sous Node doit charger les scripts avec leur chemin absolu et lancer le jeu depuis un `setTimeout` |
 

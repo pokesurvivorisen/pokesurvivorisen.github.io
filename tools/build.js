@@ -55,7 +55,7 @@ const min = fs.readFileSync(outJs);
 // La huella cuenta también el CSS: un cambio sólo de estilos es versión nueva (version.json).
 const hash = crypto.createHash('sha1').update(min).update(fs.readFileSync(path.join(ROOT, 'css', 'style.css'))).digest('hex').slice(0, 10);
 
-// Diccionarios de francés, italiano, portugués y chino (js/lang/), uno por idioma: los pide
+// Diccionario de francés (js/lang/fr.js; FORK : italien, portugais et chinois retirés): lo pide
 // locales.js con su misma huella ?v=, para que al cambiar no se queden en caché.
 const { build: buildLangs } = require('./build_langs');
 const langSizes = buildLangs();

@@ -23,7 +23,9 @@ G.CHANGELOG = [
     ['Gacha: los botones de tirada, ordenados por tipo de ticket y del mismo tamaño. En la tirada automática ya se ven las cartas de cada tirada.',
      'Gacha: pull buttons sorted by ticket type and all the same size. Auto pull now shows the cards of each pull.'],
     ['Protección contra trampas: las monedas, los tickets, los Pokémon y las mejoras ya no se pueden cambiar desde la consola del navegador (la partida se vuelve a cargar), ni tocando la copia guardada en el navegador.',
-     'Anti-cheat: coins, tickets, Pokémon and upgrades can no longer be changed from the browser console (the game reloads), nor by editing the copy saved in the browser.']
+     'Anti-cheat: coins, tickets, Pokémon and upgrades can no longer be changed from the browser console (the game reloads), nor by editing the copy saved in the browser.'],
+    ['Idiomas: el juego queda sólo en francés y en inglés (se quitan el español, el italiano, el portugués y el chino). Si tenías elegido otro, el juego sigue el idioma de tu navegador.',
+     'Languages: the game is now only in French and English (Spanish, Italian, Portuguese and Chinese are gone). If you had picked another one, the game follows your browser language.']
   ], fix: [
     ['Las zonas de ataque en el suelo ya no te alcanzan por encima o por debajo de lo que se ve.',
      'Ground attack zones no longer hit you above or below what is shown.']

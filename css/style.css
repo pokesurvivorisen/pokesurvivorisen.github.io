@@ -1044,11 +1044,6 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
     box-shadow: 0 -6px 10px rgba(5,10,25,.6); }
 }
 
-/* Local CJK fonts: no font service or additional downloads. */
-html:lang(zh-Hant) { --font: 'Pixelify', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', system-ui, sans-serif; }
-html:lang(zh-Hans) { --font: 'Pixelify', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif; }
-html:lang(zh) body { line-height: 1.5; -webkit-font-smoothing: antialiased; }
-html:lang(zh) .btn, html:lang(zh) .chip { letter-spacing: 0; }
 
 /* ============ Casino Rocket (FORK, js/ui/rocket-casino.js) ============ */
 #scr-casino.rocket { background: #14081f; align-items: stretch; overflow: auto; }

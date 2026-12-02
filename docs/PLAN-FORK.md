@@ -12,6 +12,8 @@ L'état des lieux est dans `docs/ARCHITECTURE.md`. Plan validé le 27-11-2026 (n
 | 4. Contenu : cartes de vie coop, moteur d'événements (11 événements), attaques de boss, grandes arènes, décor des biomes | fait | `fork/4-contenu` |
 | 5. Combat · 6. Améliorations | à faire | |
 
+(2026-12-02 : le jeu ne garde plus que le français et l'anglais, voir `docs/LOCALIZATION.md`.)
+
 Ce qui change par rapport au tableau A : les nouveaux textes sont traduits dans les 7 langues
 (le test i18n l'exige ; c'est mieux que de retomber sur l'anglais). JPTER78/pokesurvivor
 n'existe plus et PTMinh96 n'a rien de plus que des traductions de commentaires : les événements
@@ -31,7 +33,7 @@ Goinfrex, Team Rocket et casino seront créés à l'étape 4.
 | 8 | **Embuscade Team Rocket** | Il n'y a que des sprites de Pokémon, pas de dresseurs humains (à vérifier dans `assets/`) | Les « sbires » sont des Pokémon de Rocket (Abo, Smogo, Miaouss) portant une marque « R ». Même chose pour le **Rival** : son Pokémon, sans sprite de dresseur |
 | 9 | **Ensembles d'objets** | **Un seul objet par run** dans ce jeu | Former les ensembles avec **objet + moves + orbe** (par ex. Charbon + 2 moves Feu = bonus) au lieu de porter plusieurs objets. L'autre option est un 2ᵉ emplacement d'objet, mais cela déséquilibre le jeu |
 | 10 | **Natures et talents** | **Ils existent déjà** (25 natures, un talent par Pokémon, Menthes et Capsules) | Ne pas les refaire. À l'étape 6 : donner un vrai effet aux talents qui n'ont que le « +8 % » générique. Optionnel : une **« humeur » de run** tirée au hasard (petit bonus et malus), distincte de la nature |
-| 11 | **Langue** | Le code est commenté en espagnol ; la clé d'un texte est la phrase en espagnol ; le test i18n exige 7 langues | Commentaires des **nouveaux** fichiers en français, sans toucher aux anciens. Pour chaque nouveau texte : clé en espagnol + anglais + français écrits à la main ; it, pt-BR et zh retombent sur l'anglais (le test les signalera sans échouer) |
+| 11 | **Langue** | Le code est commenté en espagnol ; la clé d'un texte est la phrase en espagnol ; le test i18n exige 7 langues | Commentaires des **nouveaux** fichiers en français, sans toucher aux anciens. Pour chaque nouveau texte : clé en espagnol + anglais + français écrits à la main (depuis le 2026-12-02, seules langues du jeu) |
 | 12 | **Légendaire errant** | Les légendaires ne sortent que des failles, et ils valent 5★ au gacha | L'attraper donne des tickets et pièces, avec une **petite** chance de capture (à régler dans les données) |
 
 ## B. Étapes

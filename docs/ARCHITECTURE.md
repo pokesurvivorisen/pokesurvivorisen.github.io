@@ -268,9 +268,11 @@ modificateurs du joueur. Elles s'achètent **par Pokémon** (`save.pupg[dex]`).
 Consommables de la run : 4 emplacements, `foe` ou `buff`.
 
 ### Textes et traductions
-- **La clé d'un texte est la phrase en espagnol**. `data/lang-en.js` donne l'anglais ;
-  `data/lang-updates.js` donne les nouveaux textes dans les 5 autres langues (fr, it,
-  pt-BR, zh-Hans, zh-Hant). S'il manque une traduction, le jeu affiche l'anglais.
+- Le jeu n'existe qu'en **français et anglais** (les autres langues sont retirées
+  depuis le 2026-12-02, voir `docs/LOCALIZATION.md`).
+- **La clé d'un texte est la phrase en espagnol** (l'espagnol ne s'affiche plus).
+  `data/lang-en.js` donne l'anglais ; `data/lang-updates.js` donne les nouveaux textes
+  en français. S'il manque une traduction française, le jeu affiche l'anglais.
 - `node --test tests/i18n.test.cjs` **échoue si un texte n'est pas traduit**.
 - Chaque nouveauté va aussi dans `data/changelog.js` (espagnol + anglais).
 

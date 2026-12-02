@@ -8,6 +8,11 @@
  *   tL   Ticket Légendaire (nouveau) : 100 tirages d'un coup pour un seul ticket
  */
 G.ECONOMY = {
+  // Pokémonedas de fin de partie : multiplicateur pour tout le monde, quels que soient
+  // la difficulté, le niveau et les améliorations (s'ajoute à Fortune et à la difficulté).
+  // 2 depuis le 02/12/2026 (avant : 1).
+  coinGain: 2,
+
   gacha: {
     // Chances par tirage : [rareté, poids]. 5★ = Légendaire (1,5 %, et 3★ 17 %) :
     // divisé par deux en échange de beaucoup plus de tickets.
@@ -77,6 +82,23 @@ G.ECONOMY = {
     netShots: 3, netTime: 10,         // Plan C : filets, et secondes avant que Pikachu s'échappe
     // Ruleta Rocket (FORK, nouveau jeu) : roulette européenne 0-36. Gain = mise × valeur
     // (mise comprise). Retour moyen 36/37 ≈ 97 % quel que soit le pari.
-    roulette: { color: 2, parity: 2, half: 2, dozen: 3, number: 36 }
+    roulette: { color: 2, parity: 2, half: 2, dozen: 3, number: 36 },
+    // Blackjack Rocket (FORK, nouveau jeu, js/ui/casino-cards.js) : règles classiques.
+    // Gains mise comprise : gagner = ×2, égalité = ×1, blackjack = `natural` (2,5 = 3 pour 2).
+    // Doubler sur deux cartes, séparer une paire une fois, pas d'assurance.
+    // Retour moyen ≈ 99 % en jouant bien (moins en jouant au hasard).
+    blackjack: {
+      decks: 6,                       // jeux de 52 cartes dans le sabot
+      reshuffle: 0.25,                // on rebat quand il reste moins de ce quart du sabot
+      natural: 2.5,                   // blackjack d'entrée (2,5 = 3:2 ; 2,2 = 6:5, plus dur)
+      hitSoft17: false                // true = Miaouss tire aussi sur 17 « souple » (As + 6)
+    },
+    // Póker Rocket (FORK, nouveau jeu) : vidéo-poker « Jacks or Better », un jeu de 52 cartes,
+    // un seul échange. Gain = mise × valeur (mise comprise) ; table « 8/5 » avec la quinte
+    // royale à 250 : retour moyen ≈ 96 % en jouant bien.
+    poker: {
+      pays: [['royal', 250], ['sflush', 50], ['quads', 25], ['full', 8], ['flush', 5],
+             ['straight', 4], ['trips', 3], ['twopair', 2], ['jacks', 1]]
+    }
   }
 };

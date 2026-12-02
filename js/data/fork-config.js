@@ -137,6 +137,9 @@ G.FORK = {
     // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
     // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
     plaza: true,
+    // Casino Rocket : Blackjack et Póker (vidéo-poker) en plus des jeux d'origine
+    // (valeurs : casino.blackjack / casino.poker dans js/data/economy.js ; code : js/ui/casino-cards.js).
+    cardGames: true,
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

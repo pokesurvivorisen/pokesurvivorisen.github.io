@@ -371,13 +371,14 @@ G.Game = (() => {
     G.Audio.sfx(dead ? 'gameover' : 'back');
     const save = G.DB.save;
     const mul = pl.coinMul;
+    const gain = G.ECONOMY.coinGain || 1;   // FORK : bonus de pièces pour tous (js/data/economy.js)
     const parts = {
       tiempo: Math.floor(time / 5),
       derrotados: Math.floor(pl.kills * 0.25),
       jefes: pl.bosses * 80,
       recogidas: pl.coins
     };
-    const coins = Math.round((parts.tiempo + parts.derrotados + parts.jefes + parts.recogidas) * mul * G.Diff.reward);   // FORK : × difficulté
+    const coins = Math.round((parts.tiempo + parts.derrotados + parts.jefes + parts.recogidas) * mul * G.Diff.reward * gain);   // FORK : × difficulté × gain global
     const record = time > save.stats.bestTime;
 
     save.coins += coins;
@@ -419,7 +420,8 @@ G.Game = (() => {
       moves: pl.moves, caught,
       breakdown: Object.entries(parts).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(' · ') +
                  (mul > 1 ? ` · ×${mul.toFixed(2)} Fortuna` : '') +
-                 (G.Diff.reward > 1 ? ` · ×${G.Diff.reward} ${G.Diff.nameOf(G.Diff.current)}` : '')
+                 (G.Diff.reward > 1 ? ` · ×${G.Diff.reward} ${G.Diff.nameOf(G.Diff.current)}` : '') +
+                 (gain !== 1 ? ` · ×${gain} bonus` : '')
     }, () => { pl = null; G.Flow.afterRun(); });
   }
 

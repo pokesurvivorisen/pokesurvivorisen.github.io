@@ -16,8 +16,12 @@ G.CHANGELOG = [
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.'],
     ['Logo pixel del ISEN, nuestra escuela, en la esquina de arriba a la izquierda de la pantalla de inicio y del menú.',
-     'Pixel ISEN logo, our school, in the top-left corner of the login screen and the main menu.']
+     'Pixel ISEN logo, our school, in the top-left corner of the login screen and the main menu.'],
+    ['Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker: guarda las cartas buenas y cambia el resto; desde una pareja de J, ganas), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.',
+     'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker: keep the good cards and swap the rest; jacks or better wins), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.']
   ], chg: [
+    ['Pokémonedas al acabar la partida ×2, en todas las dificultades.',
+     'PokéCoins at the end of a run ×2, on every difficulty.'],
     ['Sala más clara: jugadores, invitaciones, modo y dificultad en apartados, y el modo en dos tarjetas con lo que es cada uno. Mejoras > Compañero: su ficha a la izquierda (grande, animado, en shiny si lo eliges, con sus valores al empezar) y la elección o las mejoras a la derecha.',
      'Clearer room: players, invites, mode and difficulty in sections, and the mode as two cards explaining each one. Upgrades > Buddy: its card on the left (big, animated, shiny if you choose, with its starting stats) and the picker or upgrades on the right.'],
     ['Amuletos Iris: cada uno da ahora +2 % de shiny en TODOS los banners del gacha, y se suman: con las 9 regiones completas, 19 % de shiny (antes, 2 % sólo en el banner de su región).',

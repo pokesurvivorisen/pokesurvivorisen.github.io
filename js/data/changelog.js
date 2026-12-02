@@ -17,8 +17,8 @@ G.CHANGELOG = [
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.'],
     ['Logo pixel del ISEN, nuestra escuela, en la esquina de arriba a la izquierda de la pantalla de inicio y del menú.',
      'Pixel ISEN logo, our school, in the top-left corner of the login screen and the main menu.'],
-    ['Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker: guarda las cartas buenas y cambia el resto; desde una pareja de J, ganas), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.',
-     'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker: keep the good cards and swap the rest; jacks or better wins), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.']
+    ['Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker en tres tiros: dos veces guardas las cartas buenas y cambias el resto; desde una doble pareja, cobras), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.',
+     'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker in three rounds: twice you keep the good cards and swap the rest; two pair or better pays), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.']
   ], chg: [
     ['Pokémonedas al acabar la partida ×2, en todas las dificultades.',
      'PokéCoins at the end of a run ×2, on every difficulty.'],

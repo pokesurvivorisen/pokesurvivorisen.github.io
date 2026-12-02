@@ -93,12 +93,18 @@ G.ECONOMY = {
       natural: 2.5,                   // blackjack d'entrée (2,5 = 3:2 ; 2,2 = 6:5, plus dur)
       hitSoft17: false                // true = Miaouss tire aussi sur 17 « souple » (As + 6)
     },
-    // Póker Rocket (FORK, nouveau jeu) : vidéo-poker « Jacks or Better », un jeu de 52 cartes,
-    // un seul échange. Gain = mise × valeur (mise comprise) ; table « 8/5 » avec la quinte
-    // royale à 250 : retour moyen ≈ 96 % en jouant bien.
+    // Póker Rocket (FORK, nouveau jeu) : vidéo-poker, un jeu de 52 cartes, trois tours :
+    // la donne puis `draws` échanges (on garde des cartes et on change les autres à chaque fois).
+    // Gain = mise × valeur (mise comprise) ; une main absente de `pays` ne gagne rien.
+    // Avec deux échanges, la table « Jacks or Better » (paire de valets ×1, double paire ×2...)
+    // rendrait ~165 % des mises : d'où cette table, qui commence à la double paire (rend la mise)
+    // et rend ≈ 93 % en jouant bien (simulation, 02/12/2026). Avec `draws: 1`, reprendre
+    // [['royal', 250], ['sflush', 50], ['quads', 25], ['full', 8], ['flush', 5], ['straight', 4],
+    //  ['trips', 3], ['twopair', 2], ['jacks', 1]] (≈ 96 %).
     poker: {
-      pays: [['royal', 250], ['sflush', 50], ['quads', 25], ['full', 8], ['flush', 5],
-             ['straight', 4], ['trips', 3], ['twopair', 2], ['jacks', 1]]
+      draws: 2,
+      pays: [['royal', 250], ['sflush', 50], ['quads', 20], ['full', 5], ['flush', 4],
+             ['straight', 3], ['trips', 2], ['twopair', 1]]
     }
   }
 };

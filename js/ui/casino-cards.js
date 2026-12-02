@@ -12,8 +12,8 @@
  *
  *   Blackjack Rocket : sabot de `decks` jeux ; Miaouss, le croupier, tire jusqu'à 17.
  *                      Doubler sur deux cartes, séparer une paire une fois (As : une carte chacun).
- *   Póker Rocket     : vidéo-poker « Jacks or Better » : 5 cartes, on touche celles qu'on garde,
- *                      on tire une fois ; gains selon `pays` (mise comprise).
+ *   Póker Rocket     : vidéo-poker : 5 cartes, puis `draws` échanges (2 : trois tours en tout) ;
+ *                      à chaque échange on touche celles qu'on garde ; gains selon `pays` (mise comprise).
  */
 G.CasinoCards = (() => {
   const C = G.ECONOMY.casino;
@@ -549,7 +549,7 @@ G.CasinoCards = (() => {
   }
   function pkCtrl() {
     const p = pk, bet = api.bet();
-    if (p.phase === 'hold') api.ctrl([[T('Cambiar cartas'), pkDraw, true]]);
+    if (p.phase === 'hold') api.ctrl([[F('Cambiar cartas ({x}/{x})', PK.draws - p.left + 1, PK.draws), pkDraw, true]]);
     else api.ctrl([[T('Repartir') + ' · ' + api.fmt(bet), pkDeal, (p.phase === 'bet' || p.phase === 'done') && api.left('poker') > 0 && api.coins() >= bet]]);
   }
   function pkDeal() {
@@ -558,17 +558,23 @@ G.CasinoCards = (() => {
     if (!api.charge(api.bet(), 'poker')) return;
     p.deck = fresh(1);
     p.bet = api.bet();
-    p.win = null; p.held = [false, false, false, false, false];
+    p.win = null; p.held = [false, false, false, false, false]; p.left = Math.max(1, PK.draws || 1);
     p.hand = p.deck.splice(0, 5).map(q => ({ r: q.r, s: q.s, up: false, t: 1, ft: 0 }));
     p.phase = 'deal';
     pkCtrl();
     p.hand.forEach((c, i) => p.q.push(() => { c.up = true; c.ft = 0; G.Audio.sfx('click'); }, i ? 0.12 : 0.05));
     p.q.push(() => {
       p.phase = 'hold';
-      const now = pkEval(p.hand);
-      api.say(now ? F('Ya tienes: {x}. Toca las cartas que quieres guardar.', T(PK_NAMES[now])) : 'Toca las cartas que quieres guardar, luego cambia el resto.');
+      pkHint();
       pkCtrl();
     }, 0.2);
+  }
+  /** Main payante (une main absente de la table ne compte pas). */
+  const pkWin = cards => { const id = pkEval(cards); return id && pkMult(id) > 0 ? id : null; };
+  function pkHint() {
+    const p = pk, now = pkWin(p.hand), last = p.left === 1 && PK.draws > 1;
+    if (last) api.say(now ? F('Tienes: {x}. Último cambio: guarda las buenas y cambia el resto.', T(PK_NAMES[now])) : 'Último cambio: guarda las buenas y cambia el resto.');
+    else api.say(now ? F('Ya tienes: {x}. Toca las cartas que quieres guardar.', T(PK_NAMES[now])) : 'Toca las cartas que quieres guardar, luego cambia el resto.');
   }
   function pkToggle(i) {
     const p = pk;
@@ -589,10 +595,12 @@ G.CasinoCards = (() => {
       p.q.push(() => { p.hand[i].up = true; p.hand[i].ft = 0; G.Audio.sfx('click'); }, first ? 0.1 : 0.14);
       first = false;
     });
-    p.q.push(pkSettle, 0.25);
+    // encore un échange : on revient au choix (les cartes gardées le restent) ; sinon on paie
+    p.left--;
+    p.q.push(() => { if (p.left > 0) { p.phase = 'hold'; pkHint(); pkCtrl(); } else pkSettle(); }, 0.25);
   }
   function pkSettle() {
-    const p = pk, id = pkEval(p.hand), k = id ? pkMult(id) : 0, prize = Math.floor(p.bet * k);
+    const p = pk, id = pkWin(p.hand), k = id ? pkMult(id) : 0, prize = Math.floor(p.bet * k);
     p.win = id; p.prize = prize; p.phase = 'done';
     api.pay(prize);
     if (id) {
@@ -607,9 +615,9 @@ G.CasinoCards = (() => {
     g.drawImage(pkBg(), 0, 0, W, H);
     // table des gains
     api.text(T('PREMIOS'), 118, 36, 18, '#ffe066', 'center', K, 4);
-    const now = p.phase === 'hold' ? pkEval(p.hand) : p.phase === 'done' ? p.win : null, blink = Math.floor(t * 5) % 2;
+    const now = p.phase === 'hold' ? pkWin(p.hand) : p.phase === 'done' ? p.win : null, blink = Math.floor(t * 5) % 2;
     PK.pays.forEach(([id, k], i) => {
-      const y = 46 + i * 26, hit = id === now;
+      const y = 46 + (9 - PK.pays.length) * 13 + i * 26, hit = id === now;   // lignes centrées dans le cadre
       if (hit) panel(14, y, 208, 24, p.phase === 'done' ? (blink ? '#ffd23f' : '#e0a020') : '#2c3a9a', p.phase === 'done' ? '#fff3b0' : '#7f93ff');
       const fg = hit && p.phase === 'done' ? K : '#ffe066';
       api.text(T(PK_NAMES[id]), 22, y + 18, 15, fg, 'left');
@@ -630,7 +638,12 @@ G.CasinoCards = (() => {
     if (p.phase === 'done') {
       if (p.win) banner(T(PK_NAMES[p.win]).toUpperCase(), '+' + api.fmt(p.prize), cx, 122, true);
       api.text(T('Pulsa Repartir para jugar otra vez'), cx, 276, 17, '#cfd8ff', 'center', K, 4);
-    } else if (p.phase === 'hold') api.text(T('Toca una carta para guardarla'), cx, 276, 17, blink ? '#ffffff' : '#cfd8ff', 'center', K, 4);
+    } else if (p.phase === 'hold' || p.phase === 'draw') {
+      // tours : la donne puis chaque échange (pastilles allumées = tours déjà joués)
+      const n = PK.draws + 1, done = n - p.left - (p.phase === 'draw' ? 1 : 0);
+      api.text(F('Cambio {x} de {x}', Math.min(PK.draws, PK.draws - p.left + 1), PK.draws) + ' · ' + T('Toca una carta para guardarla'), cx, 276, 17, blink ? '#ffffff' : '#cfd8ff', 'center', K, 4);
+      for (let i = 0; i < n; i++) panel(cx - n * 11 + i * 22, 232, 16, 16, i < done ? '#ffd23f' : '#1b1528', i < done ? '#fff3b0' : '#7f93ff');
+    }
     else if (p.phase === 'bet') api.text(T('Pulsa Repartir para jugar'), cx, 276, 17, '#ffffff', 'center', K, 4);
   }
   function pkTick(dt) { for (const c of pk.hand) { c.t += dt; c.ft += dt; } pk.q.tick(dt); }
@@ -642,7 +655,7 @@ G.CasinoCards = (() => {
     const p = pk;
     if (!p || p.phase === 'bet' || p.phase === 'done') return;
     p.q.flush();
-    if (p.phase === 'hold') { pkDraw(); p.q.flush(); }
+    for (let n = 0; n < 5 && p.phase === 'hold'; n++) { pkDraw(); p.q.flush(); }
   }
 
   // ---------------- interface pour rocket-casino.js ----------------

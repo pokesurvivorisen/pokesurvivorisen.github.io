@@ -14,7 +14,9 @@ G.CHANGELOG = [
     ['Compañero: puedes elegir su versión shiny (botón «Shiny» en Mejoras > Compañero) si la tienes. Se ve así en la partida, en grupo y en la Plaza.',
      'Buddy: you can pick its shiny version ("Shiny" button in Upgrades > Buddy) if you own it. It shows that way in runs, in groups and in the Plaza.'],
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
-     'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
+     'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.'],
+    ['Logo pixel del ISEN, nuestra escuela, en la esquina de arriba a la izquierda de la pantalla de inicio y del menú.',
+     'Pixel ISEN logo, our school, in the top-left corner of the login screen and the main menu.']
   ], chg: [
     ['Sala más clara: jugadores, invitaciones, modo y dificultad en apartados, y el modo en dos tarjetas con lo que es cada uno. Mejoras > Compañero: su ficha a la izquierda (grande, animado, en shiny si lo eliges, con sus valores al empezar) y la elección o las mejoras a la derecha.',
      'Clearer room: players, invites, mode and difficulty in sections, and the mode as two cards explaining each one. Upgrades > Buddy: its card on the left (big, animated, shiny if you choose, with its starting stats) and the picker or upgrades on the right.'],

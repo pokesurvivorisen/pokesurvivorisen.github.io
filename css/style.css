@@ -303,6 +303,14 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
   to { transform: translateX(62%) rotate(-14deg) scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }
+/* FORK : logo de l'école (sprite pixel 44x20, assets/icons/isen-logo.png), penché dans le coin haut gauche de l'accueil. */
+.isen-badge {
+  position: absolute; top: 14px; left: 18px; z-index: 4; width: 176px; height: auto;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  transform: rotate(-9deg); transform-origin: top left; translate: 0 26px;
+  pointer-events: none; user-select: none;
+}
+@media (max-height: 520px) { .isen-badge { width: 88px; top: 4px; left: 8px; translate: 0 14px; } }
 .partner-card { text-align: center; margin-top: 10px; }
 .partner-card .nm { font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 var(--shadow); }
 .partner-card .lv { color: var(--muted); font-size: 14px; text-shadow: 2px 2px 0 var(--shadow); }

@@ -94,7 +94,7 @@ G.GachaUI = (() => {
       `<span> · ${G.Icons.html('ticketL', 18)} <b>${t.tL || 0}</b> <span>${G.T('Tickets Legendarios')}</span></span>`;
     $('cost-L').innerHTML = `${G.Icons.html('ticketL', 18)} 1`;
     $('pull-L').disabled = !G.Gacha.costOf(s, G.ECONOMY.gacha.legendPulls, 'tL');
-    $('pull-L').firstChild.nodeValue = G.T(G.ECONOMY.gacha.legendPulls === 100 ? 'Tirar ×100 ·' : 'Tirar ×1 ·') + ' ';
+    $('pull-L-n').textContent = '×' + G.ECONOMY.gacha.legendPulls;
     $('pull-10').disabled = !G.Gacha.costOf(s, 10, 't1');
     $('pull-10b').disabled = !G.Gacha.costOf(s, 10, 't10');
     $('pull-100').disabled = !G.Gacha.costOf(s, 100, 't1');
@@ -144,6 +144,7 @@ G.GachaUI = (() => {
       for (let nx = nextAuto(G.DB.save); nx && !autoStop; nx = nextAuto(G.DB.save)) {
         k++;
         info.innerHTML = `${G.I18n.f('Tirada automática n.º {x}', k)} · ${ticketsLine(G.DB.save)}`;
+        $('pull-fx').scrollTop = 0;
         await pull(nx[0], nx[1], true);
         if (autoStop || !nextAuto(G.DB.save)) break;
         // Les résultats restent AUTO_WAIT ms, avec un compte à rebours.
@@ -214,6 +215,8 @@ G.GachaUI = (() => {
       const who = ab ? `<div class="pmon" translate="no">${G.Mons.name(G.Mons.natureOf(r.dex).n)} · <span class="${ab.slot === 2 ? 'gold' : ''}">${G.Mons.abilityName(ab.id)}</span></div>` : '';
       c.insertAdjacentHTML('beforeend', `<b>${r.shiny ? G.Icons.html('shiny', 12) + ' ' : ''}${mon.name}</b>${who}<div class="tag">${tag}</div>`);
       out.appendChild(c);
+      // (FORK : en automatique, les cartes apparaissent vite, une à une pour une ×10.)
+      if (isAuto) { if (r.rarity >= 4 || r.shiny) G.Audio.sfx('reveal', { rarity: r.rarity }); if (n < 100) await wait(60); continue; }
       if (skip) continue;
       if (n < 100 || r.rarity >= 4 || r.shiny) G.Audio.sfx('reveal', { rarity: r.rarity });
       await wait(n === 100 ? 30 : n === 10 ? 150 : 0);

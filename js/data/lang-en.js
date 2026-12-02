@@ -1450,6 +1450,8 @@ G.I18n.add({
   "¡Métete en un círculo azul!": "Get inside a blue circle!",
   "Modificación no permitida: se vuelve a cargar la partida.": "Change not allowed: reloading the game.",
   "Tirada automática": "Auto pull",
+  "Tickets ×10": "×10 Tickets",
+  "Todas tus tiradas, sin animación": "All your pulls, no animation",
   "Detener": "Stop",
   "Tirada automática n.º {x}": "Auto pull #{x}",
   "Siguiente en {x} s": "Next in {x} s",

@@ -14,6 +14,8 @@ G.CHANGELOG = [
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
   ], chg: [
+    ['Gacha: los botones de tirada, ordenados por tipo de ticket y del mismo tamaño. En la tirada automática ya se ven las cartas de cada tirada.',
+     'Gacha: pull buttons sorted by ticket type and all the same size. Auto pull now shows the cards of each pull.'],
     ['Protección contra trampas: las monedas, los tickets, los Pokémon y las mejoras ya no se pueden cambiar desde la consola del navegador (la partida se vuelve a cargar), ni tocando la copia guardada en el navegador.',
      'Anti-cheat: coins, tickets, Pokémon and upgrades can no longer be changed from the browser console (the game reloads), nor by editing the copy saved in the browser.']
   ], fix: [

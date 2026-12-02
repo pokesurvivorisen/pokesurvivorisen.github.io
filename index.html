@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=ecccccdabe">
-<script src="js/core/locales.js?v=32dce98df4"></script>
+<link rel="stylesheet" href="css/style.css?v=edde278aa8">
+<script src="js/core/locales.js?v=f93a15aec6"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -604,13 +604,15 @@
           <p class="sub" id="gacha-owned" style="margin:0"></p>
           <div class="feat" id="gacha-feat"></div>
         </div>
-        <div class="row" style="margin-top:14px">
-          <button id="pull-10" class="btn gold grow" data-sfx="none">Tirar ×10 · <span id="cost-10"></span></button>
-          <button id="pull-10b" class="btn gold grow" data-sfx="none">Tirar ×10 · <span id="cost-10b"></span></button>
-          <button id="pull-100" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100"></span></button>
-          <button id="pull-100b" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100b"></span></button>
-          <button id="pull-L" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-L"></span></button>
-          <button id="pull-auto" class="btn grow" data-sfx="none">Tirada automática</button>
+        <!-- FORK : une colonne par sorte de ticket, des boutons de même taille ; l'automatique dessous. -->
+        <div class="pull-grid">
+          <span class="pg-h">Tickets</span><span class="pg-h">Tickets ×10</span><span class="pg-h">Ticket Legendario</span>
+          <button id="pull-10" class="btn gold pull-tile" data-sfx="none"><b>×10</b><small id="cost-10"></small></button>
+          <button id="pull-10b" class="btn gold pull-tile" data-sfx="none"><b>×10</b><small id="cost-10b"></small></button>
+          <button id="pull-L" class="btn gold pull-tile pull-legend" data-sfx="none"><b id="pull-L-n">×100</b><small id="cost-L"></small></button>
+          <button id="pull-100" class="btn gold pull-tile" data-sfx="none"><b>×100</b><small id="cost-100"></small></button>
+          <button id="pull-100b" class="btn gold pull-tile" data-sfx="none"><b>×100</b><small id="cost-100b"></small></button>
+          <button id="pull-auto" class="btn pull-tile pull-auto" data-sfx="none"><b>Tirada automática</b><small>Todas tus tiradas, sin animación</small></button>
         </div>
         <p class="note tickets-line" id="gacha-tickets"></p>
         <div class="row gacha-buy" id="gacha-buy"></div>
@@ -623,10 +625,10 @@
 
 <div id="pull-fx" class="hidden">
   <canvas id="slot" width="176" height="170" title="Clic para acelerar"></canvas>
-  <div id="pull-auto-info" class="pull-sum hidden"></div>
+  <div id="pull-auto-info" class="pull-auto-info hidden"></div>
   <div class="pull-results" id="pull-results"></div>
   <button id="pull-skip" class="btn small ghost hidden">Saltar</button>
-  <button id="pull-auto-stop" class="btn small ghost hidden">Detener</button>
+  <button id="pull-auto-stop" class="btn small hidden">Detener</button>
   <button id="pull-close" class="btn gold hidden">Continuar</button>
 </div>
 
@@ -685,6 +687,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=7c3c2dea6b"></script>
+<script defer src="js/app.min.js?v=5a70f3b923"></script>
 </body>
 </html>

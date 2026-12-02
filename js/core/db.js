@@ -109,7 +109,7 @@ G.DB = (() => {
       pitems: {},             // FORK : dex -> [[objeto 1, 2, 3 | 'none'], fecha] : ses objets de départ (data/shop.js)
       // FORK (ancien, repris dans pbuddy) : compagnon commun à tous
       buddy: { unlocked: false, on: true, dex: 0, upg: {} },
-      pbuddy: {},             // FORK : dex -> { dex, on, upg } : son petit compagnon (débloqué : pupg[dex].buddy)
+      pbuddy: {},             // FORK : dex -> { dex, on, upg, shiny } : son petit compagnon (débloqué : pupg[dex].buddy ; shiny : sa version shiny, si on l'a)
       pview: {},              // FORK : dex -> recul de caméra choisi (curseur de Vista lejana ; absent = le maximum acheté)
       casinoFree: 0,          // FORK : tours gratuits de la machine à sous (code promo), dans la libreta
       casinoFreeR: 0,         // FORK : giros gratuits de la roulette (code promo), dans la libreta
@@ -225,7 +225,7 @@ G.DB = (() => {
       if (!isObj(b) || (G.DEX_BY && !G.DEX_BY[d])) { delete s.pbuddy[d]; continue; }
       const upg = {};
       for (const k of Object.keys(isObj(b.upg) ? b.upg : {})) { const v = n(b.upg[k]); if (v > 0 && v <= 20) upg[k] = v; }
-      s.pbuddy[d] = { dex: n(b.dex), on: b.on !== false, upg };
+      s.pbuddy[d] = { dex: n(b.dex), on: b.on !== false, upg, shiny: !!b.shiny };
     }
     if (s.buddy.unlocked && s.partner && !s.pbuddy[s.partner]) {
       s.pbuddy[s.partner] = { dex: s.buddy.dex || s.partner, on: s.buddy.on, upg: Object.assign({}, s.buddy.upg) };
@@ -418,7 +418,7 @@ G.DB = (() => {
     for (const d in isObj(older.pbuddy) ? older.pbuddy : {}) {
       const ob = older.pbuddy[d];
       if (!isObj(ob)) continue;
-      const rb = r.pbuddy[d] = isObj(r.pbuddy[d]) ? r.pbuddy[d] : { dex: ob.dex, on: ob.on, upg: {} };
+      const rb = r.pbuddy[d] = isObj(r.pbuddy[d]) ? r.pbuddy[d] : { dex: ob.dex, on: ob.on, upg: {}, shiny: !!ob.shiny };
       rb.upg = isObj(rb.upg) ? rb.upg : {};
       for (const k in isObj(ob.upg) ? ob.upg : {}) rb.upg[k] = Math.max(+rb.upg[k] || 0, +ob.upg[k] || 0);
     }

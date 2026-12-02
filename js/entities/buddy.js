@@ -21,6 +21,12 @@ G.Buddy = (() => {
   /** Niveau acheté d'une de ses améliorations, pour le compagnon du Pokémon `main`. */
   const lv = (id, main) => { const c = cfgOf(main); return Math.max(0, Math.floor((c && c.upg && +c.upg[id]) || 0)); };
 
+  /** FORK (02/12/2026) : le compagnon de `main` en version shiny ? (choisi, et ce shiny est à toi) */
+  function shinyFor(main) {
+    const c = cfgOf(main);
+    return !!(c && c.shiny && G.DB.ownsShiny(c.dex) && G.Sprites.hasShiny(c.dex));
+  }
+
   /** Le compagnon qui suivra le Pokémon `main` en partie (son dex), ou 0 : sert à la salle coop. */
   function dexFor(main) {
     const c = G.FORK.features.buddy && G.BUDDY && cfgOf(main), s = G.DB.save;
@@ -42,7 +48,7 @@ G.Buddy = (() => {
     b = {
       dex: mon.dex, mon, type, cat: (move && move.cat) || 'special',
       x: pl.x - B.follow.dist, y: pl.y + 8, cd: 1.5,
-      anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, false), lvl: null,
+      anim: new G.Sprites.Animator(mon.dex, G.Sprites.playerScale(mon.dex) * B.scale, shinyFor(main)), lvl: null,
       baseScale: G.Sprites.playerScale(mon.dex) * B.scale,          // (il grandit un peu avec ton niveau : stats().size)
       dmg: B.atk.dmg * (mon.atk || 1) * (1 + lv('pow', main) * 0.2),
       every: B.atk.cd * Math.max(0.3, 1 - lv('rate', main) * 0.06),
@@ -91,10 +97,12 @@ G.Buddy = (() => {
       if (!dex || !G.DEX_BY[dex] || !G.SPRITE_META[dex]) continue;
       seen.add(p.uid);
       let f = mates.get(p.uid);
-      if (!f || f.dex !== dex) {
+      const sh = !!p.buddyShiny;
+      if (!f || f.dex !== dex || f.sh !== sh) {
         const sc = G.Sprites.playerScale(dex) * B.scale;
-        f = { dex, x: p.x - B.follow.dist, y: p.y + 8, px: p.x, py: p.y, back: Math.PI / 2, walkT: 0, sc,
-              anim: new G.Sprites.Animator(dex, sc, false) };
+        if (sh) G.Sprites.preload([dex], 8000, true);
+        f = { dex, sh, x: p.x - B.follow.dist, y: p.y + 8, px: p.x, py: p.y, back: Math.PI / 2, walkT: 0, sc,
+              anim: new G.Sprites.Animator(dex, sc, sh) };
         mates.set(p.uid, f);
       }
       f.anim.scale = f.sc * size;                       // (même niveau pour toute l'équipe)
@@ -191,5 +199,5 @@ G.Buddy = (() => {
     return out;
   }
 
-  return { reset, update, drawable, mateDrawables, lv, cfgOf, dexFor, get active() { return !!b; } };
+  return { reset, update, drawable, mateDrawables, lv, cfgOf, dexFor, shinyFor, get active() { return !!b; } };
 })();

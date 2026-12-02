@@ -11,6 +11,8 @@ G.CHANGELOG = [
      'Six new attacks for bosses, rifts and dungeons: Comet (a big zone that follows you, stops and falls with a shockwave), Flurry (lots of small, very fast zones aimed where you are going), Shrapnel (orbs that burst into many fragments), Checkerboard (every other tile explodes, then the rest), Sanctuary (almost everything around the boss explodes except a few blue circles) and Scissors (two lasers closing in on you). Every boss now has one more attack (legendaries too).'],
     ['Vista lejana: el cursor también está en la pausa (Esc) durante la partida, y la vista cambia al momento.',
      'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.'],
+    ['Compañero: puedes elegir su versión shiny (botón «Shiny» en Mejoras > Compañero) si la tienes. Se ve así en la partida, en grupo y en la Plaza.',
+     'Buddy: you can pick its shiny version ("Shiny" button in Upgrades > Buddy) if you own it. It shows that way in runs, in groups and in the Plaza.'],
     ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
      'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
   ], chg: [

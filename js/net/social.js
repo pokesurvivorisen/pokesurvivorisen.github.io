@@ -287,7 +287,7 @@ G.Social = (() => {
   function memberInfo() {
     const s = G.DB.save;
     // FORK : + b, le compagnon de ton Pokémon (0 sans), que les autres voient en coop.
-    return { name: me.name, dex: s.partner, shiny: !!s.partnerShiny && G.DB.ownsShiny(s.partner), b: G.Buddy.dexFor(s.partner), at: ts() };
+    return { name: me.name, dex: s.partner, shiny: !!s.partnerShiny && G.DB.ownsShiny(s.partner), b: G.Buddy.dexFor(s.partner), bs: G.Buddy.shinyFor(s.partner) ? 1 : 0, at: ts() };
   }
 
   /**
@@ -408,7 +408,7 @@ G.Social = (() => {
         if (host !== uid) {
           if (host) throw Error('otra');
           const m = {};
-          for (const x of room.members) m[x.uid] = { name: x.name, dex: x.dex, shiny: !!x.shiny, b: x.b || 0, at: x.at || 0 };
+          for (const x of room.members) m[x.uid] = { name: x.name, dex: x.dex, shiny: !!x.shiny, b: x.b || 0, bs: x.bs ? 1 : 0, at: x.at || 0 };
           m[uid] = Object.assign(memberInfo(), m[uid] ? { at: m[uid].at } : {});
           await within(base.set({ host: uid, open: playing ? false : room.open, at: ts(), m }), 5000);
         }
@@ -445,7 +445,7 @@ G.Social = (() => {
       setTimeout(() => {
         if (!room || room.id !== id || !playing || room.members.some(m => m.uid === x.uid)) return;
         if (!G.Coop.keeps(x.uid)) return;
-        fb.rtdb.ref('rooms/' + id + '/m/' + x.uid).set({ name: x.name, dex: x.dex, shiny: !!x.shiny, b: x.b || 0, at: x.at || 0 }).catch(() => {});
+        fb.rtdb.ref('rooms/' + id + '/m/' + x.uid).set({ name: x.name, dex: x.dex, shiny: !!x.shiny, b: x.b || 0, bs: x.bs ? 1 : 0, at: x.at || 0 }).catch(() => {});
       }, 3000);
     }
   }
@@ -487,7 +487,7 @@ G.Social = (() => {
   /** Actualiza tu Pokémon en la sala (si cambias de compañero). */
   function refreshMember() {
     if (room && me) fb.rtdb.ref('rooms/' + room.id + '/m/' + uid).update(
-      { dex: G.DB.save.partner, shiny: !!G.DB.save.partnerShiny && G.DB.ownsShiny(G.DB.save.partner), b: G.Buddy.dexFor(G.DB.save.partner) }).catch(() => {});
+      { dex: G.DB.save.partner, shiny: !!G.DB.save.partnerShiny && G.DB.ownsShiny(G.DB.save.partner), b: G.Buddy.dexFor(G.DB.save.partner), bs: G.Buddy.shinyFor(G.DB.save.partner) ? 1 : 0 }).catch(() => {});
   }
 
   // ---------------- invitaciones ----------------

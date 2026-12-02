@@ -30,11 +30,13 @@ G.Plaza = (() => {
              anim: new G.Sprites.Animator(dex, sc, !!shiny), bodyH: G.Sprites.bodyHeight(dex, sc),
              buddy: null, bubble: null, name: '', o: 0, k: 0, t: 0 };
   }
-  function setBuddy(a, dex) {
+  function setBuddy(a, dex, shiny = false) {
     if (!dex || !G.DEX_BY[dex] || !G.SPRITE_META[dex]) { a.buddy = null; return; }
-    if (a.buddy && a.buddy.dex === dex) return;
+    shiny = !!shiny && G.Sprites.hasShiny(dex);                  // (FORK : son compagnon en shiny)
+    if (a.buddy && a.buddy.dex === dex && a.buddy.shiny === shiny) return;
     const sc = G.Sprites.playerScale(dex) * ((G.BUDDY && G.BUDDY.scale) || 0.55);
-    a.buddy = { dex, x: a.x - 30, y: a.y + 6, sc, walkT: 0, anim: new G.Sprites.Animator(dex, sc, false) };
+    if (shiny) G.Sprites.preload([dex], 8000, true);
+    a.buddy = { dex, shiny, x: a.x - 30, y: a.y + 6, sc, walkT: 0, anim: new G.Sprites.Animator(dex, sc, shiny) };
   }
   function setMon(a, dex, shiny) {
     if (a.dex === dex && a.shiny === !!shiny) return;
@@ -85,7 +87,7 @@ G.Plaza = (() => {
     me = avatar(s.partner, !!s.partnerShiny && G.DB.ownsShiny(s.partner), x, y);
     me.name = name;
     Object.assign(me, myCounts());
-    setBuddy(me, myBuddyDex());
+    setBuddy(me, myBuddyDex(), G.Buddy.shinyFor(me.dex));
     G.Camera.baseZoom = G.Camera.zoomTo = G.Camera.zoom = 1; G.Camera.fit();
     G.Camera.x = x; G.Camera.y = y; G.Camera.shake = 0;
     G.Sprites.preload([me.dex], 8000, me.shiny);
@@ -145,7 +147,7 @@ G.Plaza = (() => {
 
   /** Lo que escribes de ti en plaza/p/{uid}. */
   function snapshot() {
-    return { n: name, d: me.dex, s: me.shiny ? 1 : 0, b: me.buddy ? me.buddy.dex : 0,
+    return { n: name, d: me.dex, s: me.shiny ? 1 : 0, b: me.buddy ? me.buddy.dex : 0, bs: me.buddy && me.buddy.shiny ? 1 : 0,
              x: Math.round(me.x), y: Math.round(me.y), r: me.dir, m: me.moving ? 1 : 0, o: me.o, k: me.k, t: TS() };
   }
 
@@ -164,7 +166,7 @@ G.Plaza = (() => {
     a.name = String(v.n || '?').slice(0, 24);
     a.tx = v.x; a.ty = v.y; a.dir = v.r | 0; a.netMove = !!v.m;
     a.o = v.o | 0; a.k = v.k | 0; a.t = v.t || a.t;
-    setBuddy(a, v.b | 0);
+    setBuddy(a, v.b | 0, !!v.bs);
     if (isNew && Date.now() - joinedAt > 2500) G.PlazaUI.system(G.I18n.f('{x} ha llegado a la Plaza', a.name));
     G.PlazaUI.count(visible().length + 1);
   }
@@ -226,9 +228,9 @@ G.Plaza = (() => {
   function show(dex, shiny) {
     if (!on || !G.DB.save.owned[dex]) return;
     setMon(me, dex, !!shiny && G.DB.ownsShiny(dex));
-    setBuddy(me, myBuddyDex());
+    setBuddy(me, myBuddyDex(), G.Buddy.shinyFor(me.dex));
     G.Sprites.preload([dex], 8000, me.shiny);
-    myRef.update({ d: me.dex, s: me.shiny ? 1 : 0, b: me.buddy ? me.buddy.dex : 0 }).catch(() => {});
+    myRef.update({ d: me.dex, s: me.shiny ? 1 : 0, b: me.buddy ? me.buddy.dex : 0, bs: me.buddy && me.buddy.shiny ? 1 : 0 }).catch(() => {});
   }
 
   function update(dt) {

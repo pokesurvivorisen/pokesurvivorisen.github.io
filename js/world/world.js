@@ -233,7 +233,13 @@ G.World = (() => {
   /** Tuile dans la zone du labyrinthe (avec une marge de mur) : sa valeur, sinon -1. */
   function mazeTile(tx, ty) {
     const m = arena && arena.maze;
-    if (!m) return -1;
+    if (!m) {
+      // FORK : grottes du salon (buildCaves) : la même chose, pour chacune.
+      const c = arena && arena.caves && caveAt(tx, ty);
+      if (!c) return -1;
+      const lx = tx - c.x0, ly = ty - c.y0;
+      return lx >= 0 && ly >= 0 && lx < c.W && ly < c.H ? c.tiles[ly * c.W + lx] : WALL;
+    }
     const lx = tx - m.x0, ly = ty - m.y0;
     if (lx < -10 || ly < -10 || lx >= m.W + 10 || ly >= m.H + 10) return -1;
     return lx >= 0 && ly >= 0 && lx < m.W && ly < m.H ? m.tiles[ly * m.W + lx] : WALL;
@@ -330,6 +336,13 @@ G.World = (() => {
       const tx = c.cx * N + i, ty = c.cy * N + j;
       if (Math.hypot(tx, ty) < 7) continue;
       if (broken.has(tx + ',' + ty)) continue;
+      // FORK : grottes du salon : seulement leurs décors (échelles, panneau, stalagmites), à leurs couleurs.
+      const cave = arena && arena.caves ? caveAt(tx, ty) : null;
+      if (cave) {
+        const f = cave.props.get(tx + ',' + ty);
+        if (f) { const p = makeProp(f[0], tx, ty, f[1]); p.biForce = cave.bi; c.props.push(p); if (p.solid) c.propAt.set(tx + ',' + ty, p); }
+        continue;
+      }
       if (mazeTile(tx, ty) >= 0) continue;          // FORK : rien dans le labyrinthe (ses objets sont à part)
       // FORK : rien sur les chemins (sauf dans une arène : ils n'y sont pas dessinés).
       if (pathK(tx, ty) > 0 && !(arena && arenaDist(tx, ty) < arena_outer())) continue;
@@ -430,17 +443,24 @@ G.World = (() => {
    * son propre semis et ses décors au sol ; des panneaux secrets cachés dans des fourrés.
    * Tout dépend de la position : chacun voit le même salon.
    */
-  // Décors qu'on peut poser sur la terre battue (places et allées).
-  const ON_PAVED = new Set(['bench', 'lamppost', 'stall', 'barrel', 'crate', 'campfire', 'tent', 'well', 'ballstatue', 'log', 'haystack']);
+  // Décors qu'on peut poser sur la terre battue (places, allées, couloirs du labyrinthe).
+  const ON_PAVED = new Set(['bench', 'lamppost', 'stall', 'barrel', 'crate', 'campfire', 'tent', 'well', 'ballstatue', 'log', 'haystack',
+                            'sign', 'bbq', 'picnic', 'temple', 'obelisk', 'arch', 'speedtower']);
+  // Grands décors : rien n'est semé à moins de ce rayon (cases), pour qu'ils ne se mélangent pas aux arbres.
+  const BIG = { cavemouth: 3, temple: 3, stall: 1, tent: 1, well: 1 };
   function plazaLayout(a) {
     const L = a.decor.layout, at = new Map(), half = (L.paths || 0) / 2, zones = L.zones || [];
+    const mazes = [];                          // labyrinthes de haies : { x0, y0, W, H, tiles } (cases locales)
+    const inMaze = (lx, ly) => mazes.some(m => lx >= m.x0 && ly >= m.y0 && lx < m.x0 + m.W && ly < m.y0 + m.H && m.tiles[(ly - m.y0) * m.W + lx - m.x0] === FLOOR);
     const paved = (lx, ly) => Math.hypot(lx, ly) <= (L.plaza || 0) || (half > 0 && (Math.abs(lx) <= half || Math.abs(ly) <= half)) ||
-      zones.some(z => z.square && Math.hypot(lx - z.at[0], ly - z.at[1]) <= z.square);
+      zones.some(z => z.square && Math.hypot(lx - z.at[0], ly - z.at[1]) <= z.square) || (mazes.length > 0 && inMaze(lx, ly));
     const put = (lx, ly, type, kind = 0) => { if (PROP[type] && (!paved(lx, ly) || ON_PAVED.has(type))) at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]); };
     const ring = (o, type, off, kind = () => 0, cx = 0, cy = 0) => {
       if (!o) return;
       for (let i = 0; i < o.n; i++) { const an = off + i / o.n * 6.2832; put(cx + Math.round(Math.cos(an) * o.r), cy + Math.round(Math.sin(an) * o.r), type, kind(i)); }
     };
+    const signs = [];                          // tous les panneaux secrets : { tx, ty, code } (systems/plaza.js)
+    const sign = (lx, ly, code) => { put(lx, ly, 'sign', signs.length); signs.push({ tx: a.tx + lx, ty: a.ty + ly, code }); };
     ring(L.benches, 'bench', Math.PI / 4);
     ring(L.lamps, 'lamppost', Math.PI / 8);
     ring(L.beds, 'flowerbed', Math.PI / 8, i => i % 4);
@@ -455,7 +475,7 @@ G.World = (() => {
     // Quartiers : [type, rayon, nombre, décalage (rad), variantes] en cercle ; [type, x, y, variante] posés.
     for (const z of zones) {
       const [zx, zy] = z.at;
-      if (z.maze) hedgeMaze(z, put);
+      if (z.maze) hedgeMaze(z, put, mazes, sign);
       if (z.grid) {
         const g = z.grid;
         for (let y = -g.r; y <= g.r; y += g.step) for (let x = -g.r; x <= g.r; x += g.step) {
@@ -465,11 +485,14 @@ G.World = (() => {
       for (const [type, r, n, off = 0, kinds = 1] of z.rings || []) ring({ r, n }, type, off, i => i % kinds, zx, zy);
       for (const [type, x, y, kind = 0] of z.items || []) put(zx + x, zy + y, type, kind);
     }
-    // Panneaux secrets (systems/plaza.js), chacun dans sa cachette (`hide`) :
+    for (const [lx, ly] of L.boosts || []) put(lx, ly, 'speedtower');      // bornes de vitesse (systems/plaza.js)
+    // Entrées des grottes (deux par grotte : `a` et `b`, world.js : caves).
+    for (const c of L.caves || []) { put(c.a[0], c.a[1], 'cavemouth', 0); put(c.b[0], c.b[1], 'cavemouth', 1); }
+    // Panneaux secrets (systems/plaza.js) : [x, y, code, cachette] ; cachette facultative :
     //   'bush'  un fourré (buissons qu'on traverse) de 2 cases autour
     //   autre   un cercle de ce décor (bloquant) tout autour, sauf une entrée juste en dessous
-    for (const [lx, ly] of L.boosts || []) put(lx, ly, 'speedtower');      // bornes de vitesse (systems/plaza.js)
-    (L.signs || []).forEach(([lx, ly, , hide], i) => {
+    // (Les meilleures cachettes : juste derrière un grand décor, qui le recouvre à l'écran.)
+    for (const [lx, ly, code, hide] of L.signs || []) {
       if (hide === 'bush') {
         for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
           if ((x || y) && Math.hypot(x, y) < 2.5 && !at.has((a.tx + lx + x) + ',' + (a.ty + ly + y))) put(lx + x, ly + y, 'bush', (x + y) & 1);
@@ -478,48 +501,135 @@ G.World = (() => {
         for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if ((x || y) && !(x === 0 && y === 1)) put(lx + x, ly + y, hide, (x + 2 * y) & 1);
         at.delete((a.tx + lx) + ',' + (a.ty + ly + 1));
       }
-      put(lx, ly, 'sign', i);
-    });
+      sign(lx, ly, code);
+    }
+    // Autour des grands décors, rien de semé.
+    const clear = new Set();
+    for (const [k, [type]] of at) {
+      const r = BIG[type];
+      if (!r) continue;
+      const [x, y] = k.split(',').map(Number);
+      for (let j = -r; j <= 1; j++) for (let i = -r; i <= r; i++) clear.add((x + i) + ',' + (y + j));
+    }
     const fount = new Set();
     if (L.fountain) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) fount.add((a.tx + i) + ',' + (a.ty + j));
     // Étangs : des cercles d'eau (bord un peu irrégulier), jamais sur la place ni les allées.
     const ponds = L.ponds || [];
-    const pond = (lx, ly) => !paved(lx, ly) && ponds.some(([px, py, r]) => Math.hypot(lx - px, ly - py) < r + (H(lx, ly, seed + 1700) - 0.5) * 0.9);
+    const pond = (lx, ly) => !paved(lx, ly) && !clear.has((a.tx + lx) + ',' + (a.ty + ly)) &&
+      ponds.some(([px, py, r]) => Math.hypot(lx - px, ly - py) < r + (H(lx, ly, seed + 1700) - 0.5) * 0.9);
     const zoneAt = (lx, ly) => zones.find(z => Math.hypot(lx - z.at[0], ly - z.at[1]) < z.r) || null;
-    return { at, paved, pond, fount, zoneAt, center: a.tx + ',' + a.ty, fountain: null };
+    return { at, paved, pond, fount, zoneAt, clear, signs, center: a.tx + ',' + a.ty, fountain: null };
   }
-  /**
-   * FORK : labyrinthe de haies d'un quartier (zone.maze.cells × cells, impair : le centre tombe
-   * pile au centre du quartier). Couloirs d'une case, creusés depuis le centre (même tirage pour
-   * tous) ; une entrée au milieu du bas et une au milieu du haut.
+
+  /*
+   * FORK : les cases d'un labyrinthe fait par buildMaze (cases de 3 tuiles : couloir de 2, mur de 1) :
+   * ses impasses (une seule ouverture, et de quel côté) et la distance à pied depuis des cases de départ.
    */
-  function hedgeMaze(z, put) {
-    const n = z.maze.cells | 1, W = 2 * n + 1, ox = z.at[0] - n, oy = z.at[1] - n, c = n >> 1;
-    const open = new Uint8Array(W * W), seen = new Uint8Array(n * n), st = [[c, c]];
-    seen[c * n + c] = 1; open[(2 * c + 1) * W + 2 * c + 1] = 1;
-    for (let k = 0; st.length && k < 10000; k++) {
-      const [cx, cy] = st[st.length - 1];
-      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => {
-        const x = cx + dx, y = cy + dy;
-        return x >= 0 && y >= 0 && x < n && y < n && !seen[y * n + x];
-      });
-      if (!nb.length) { st.pop(); continue; }
-      const [dx, dy] = nb[Math.floor(H(cx * 31 + k, cy * 17 - k, seed + 1900) * nb.length)];
-      const x = cx + dx, y = cy + dy;
-      seen[y * n + x] = 1;
-      open[(2 * cy + 1 + dy) * W + 2 * cx + 1 + dx] = 1;
-      open[(2 * y + 1) * W + 2 * x + 1] = 1;
-      st.push([x, y]);
+  function mazeCells(m) {
+    const CW = m.cw, CH = m.ch, open = (x, y) => m.tiles[y * m.W + x] === FLOOR;
+    const doors = (i, j) => ({ l: i > 0 && open(i * 3, j * 3 + 1), r: open(i * 3 + 3, j * 3 + 1) && i < CW - 1,
+                              u: j > 0 && open(i * 3 + 1, j * 3), d: open(i * 3 + 1, j * 3 + 3) && j < CH - 1 });
+    const dead = [];
+    for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) {
+      const d = doors(i, j), n = d.l + d.r + d.u + d.d;
+      if (n === 1) dead.push({ i, j, dir: d.l ? 'l' : d.r ? 'r' : d.u ? 'u' : 'd' });
     }
-    open[(W - 1) * W + 2 * c + 1] = open[2 * c + 1] = 1;                    // entrées
-    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) if (!open[j * W + i]) put(ox + i, oy + j, 'hedge', (i + j) & 1);
+    const dist = from => {
+      const D = new Int16Array(CW * CH).fill(-1), q = [];
+      for (const [i, j] of from) { D[j * CW + i] = 0; q.push([i, j]); }
+      while (q.length) {
+        const [i, j] = q.shift(), d = doors(i, j);
+        for (const [k, a, b] of [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]]) {
+          if (!d[k] || D[(j + b) * CW + i + a] >= 0) continue;
+          D[(j + b) * CW + i + a] = D[j * CW + i] + 1; q.push([i + a, j + b]);
+        }
+      }
+      return (i, j) => D[j * CW + i];
+    };
+    return { dead, dist };
   }
+  /** FORK : la tuile d'une impasse au fond, à l'opposé de son ouverture (là où on pose un panneau). */
+  function deadEndTile(m, e) {
+    const x = m.x0 + e.i * 3 + (e.dir === 'l' ? 2 : 1), y = m.y0 + e.j * 3 + (e.dir === 'u' ? 2 : 1);
+    return [x, y];
+  }
+  /** FORK : l'impasse la plus loin des entrées `from` (cases), en sautant `skip` (cases déjà prises). */
+  function farDeadEnd(m, from, skip = []) {
+    const info = mazeCells(m), d = info.dist(from);
+    let best = null, bv = -1;
+    for (const e of info.dead) {
+      if (skip.some(([i, j]) => i === e.i && j === e.j) || from.some(([i, j]) => i === e.i && j === e.j)) continue;
+      const v = d(e.i, e.j) + H(e.i, e.j, seed + 1960);
+      if (v > bv) { bv = v; best = e; }
+    }
+    return best;
+  }
+
+  /*
+   * FORK : labyrinthe de haies d'un quartier (zone.maze : cells, loops, sign). Le même plan que les
+   * tunnels (buildMaze : couloirs de 2 cases, sol de gravier), des haies taillées pour murs, une
+   * entrée en bas à gauche et une en haut à droite. Le panneau secret au fond de l'impasse la plus
+   * loin des deux entrées ; une statue Poké Ball dans une autre impasse (pour faire croire).
+   */
+  function hedgeMaze(z, put, mazes, sign) {
+    const M = z.maze, n = M.cells;
+    const m = buildMaze({ cw: n, ch: n, loops: M.loops || 0, seed: (M.seed || 7) + seed }, z.at[0], z.at[1]);
+    const W = m.W;
+    for (const x of [1, 2]) m.tiles[(m.H - 1) * W + x] = FLOOR;                          // entrée (bas, à gauche)
+    for (const x of [1, 2]) m.tiles[(n - 1) * 3 + x] = FLOOR;                            // sortie (haut, à droite)
+    mazes.push(m);
+    for (let j = 0; j < m.H; j++) for (let i = 0; i < W; i++) {
+      if (m.tiles[j * W + i] !== FLOOR) put(m.x0 + i, m.y0 + j, 'hedge', H(i, j, seed + 1970) < 0.12 ? 1 + (H(i, j, seed + 1971) < 0.5 ? 1 : 0) : 0);
+    }
+    const from = [[0, n - 1], [n - 1, 0]];
+    const e1 = farDeadEnd(m, from), e2 = e1 && farDeadEnd(m, from, [[e1.i, e1.j]]);
+    if (e2) put(...deadEndTile(m, e2), 'ballstatue', 3);
+    if (e1 && M.sign) sign(...deadEndTile(m, e1), M.sign);
+  }
+
+  /*
+   * FORK : grottes du salon (data/plaza.js : decor.layout.caves). Chacune est un labyrinthe de
+   * roche (buildMaze), posé loin à l'est du salon, avec une échelle à chaque bout : on entre par
+   * l'entrée `a` (on arrive au départ) ou `b` (on arrive au bout), et chaque échelle ramène devant
+   * son entrée. Entrées et sorties illimitées (systems/plaza.js). Un panneau secret au fond de
+   * l'impasse la plus loin des deux échelles, et quelques stalagmites.
+   */
+  function buildCaves(a) {
+    const bi = G.Tiles.arenaBiome('cave');
+    return (a.decor.layout.caves || []).map((c, n) => {
+      const m = buildMaze({ cw: c.cells[0], ch: c.cells[1], loops: c.loops || 0, seed: (c.seed || n + 1) * 7919 + seed },
+                          a.tx + 260 + n * 110, a.ty);
+      const props = new Map(), put = (x, y, type, kind = 0) => props.set(x + ',' + y, [type, kind]);
+      const start = m.start, end = m.end;
+      const ladder = ([i, j]) => [m.x0 + i * 3 + 1, m.y0 + j * 3 + 1];
+      const arrive = ([i, j]) => [(m.x0 + i * 3 + 2) * TS + TS / 2, (m.y0 + j * 3 + 2) * TS + TS / 2];
+      put(...ladder(start), 'ladder'); put(...ladder(end), 'ladder');
+      const out = { x0: m.x0, y0: m.y0, W: m.W, H: m.H, tiles: m.tiles, props, bi, signs: [],
+                    a: c.a, b: c.b, ladderA: ladder(start), ladderB: ladder(end), arriveA: arrive(start), arriveB: arrive(end) };
+      const from = [start, end], e = farDeadEnd(m, from);
+      if (e && c.sign) { const [x, y] = deadEndTile(m, e); put(x, y, 'sign'); out.signs.push({ tx: x, ty: y, code: c.sign }); }
+      // Stalagmites dans quelques cases (jamais au départ, au bout ni dans l'impasse du panneau).
+      for (let j = 0; j < c.cells[1]; j++) for (let i = 0; i < c.cells[0]; i++) {
+        if ((i === start[0] && j === start[1]) || (i === end[0] && j === end[1]) || (e && i === e.i && j === e.j)) continue;
+        if (H(i, j, seed + 1980 + n) < 0.22) put(m.x0 + i * 3 + 2, m.y0 + j * 3 + 1, 'stalagmite', H(i, j, seed + 1981) < 0.5 ? 0 : 1);
+      }
+      return out;
+    });
+  }
+  /** FORK : la grotte qui contient cette tuile (avec sa marge de roche), ou null. */
+  function caveAt(tx, ty) {
+    const cs = arena && arena.caves;
+    if (!cs) return null;
+    for (const m of cs) if (tx >= m.x0 - 24 && ty >= m.y0 - 24 && tx < m.x0 + m.W + 24 && ty < m.y0 + m.H + 24) return m;
+    return null;
+  }
+
   /** FORK : le décor d'une case du salon (hors fontaine), ou null. */
   function plazaDecor(tx, ty, open) {
     const Lo = arena.layout, k = tx + ',' + ty, f = Lo.at.get(k);
     if (f) return makeProp(f[0], tx, ty, f[1]);
     const lx = tx - arena.tx, ly = ty - arena.ty;
-    if (Lo.paved(lx, ly)) return null;
+    if (Lo.paved(lx, ly) || Lo.clear.has(k)) return null;
     // Pas collé à un décor posé (banc, lampadaire...).
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (Lo.at.has((tx + i) + ',' + (ty + j))) return null;
     const z = Lo.zoneAt(lx, ly), S = (z && z.scatter) || arena.decor.layout.scatter || {};
@@ -621,7 +731,17 @@ G.World = (() => {
     haystack:   { solid: true,  hp: Infinity, r: 13 },
     well:       { solid: true,  hp: Infinity, r: 15 },
     ballstatue: { solid: true,  hp: Infinity, r: 12 },
-    speedtower: { solid: true,  hp: Infinity, r: 10 }      // borne de vitesse (data/plaza.js : boosts)
+    speedtower: { solid: true,  hp: Infinity, r: 10 },     // borne de vitesse (data/plaza.js : boosts)
+    // FORK : grottes du salon (entrée dans le salon, échelle de sortie dans la grotte), temples et autres décors
+    cavemouth:  { solid: true,  hp: Infinity, r: 30 },
+    ladder:     { solid: false, hp: Infinity, r: 10 },
+    temple:     { solid: true,  hp: Infinity, r: 34 },
+    obelisk:    { solid: true,  hp: Infinity, r: 9 },
+    arch:       { solid: false, hp: Infinity, r: 18 },     // (on passe dessous)
+    bigmushroom: { solid: true, hp: Infinity, r: 12 },
+    boulder:    { solid: true,  hp: Infinity, r: 16 },
+    bbq:        { solid: true,  hp: Infinity, r: 11 },
+    picnic:     { solid: true,  hp: Infinity, r: 18 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -898,6 +1018,9 @@ G.World = (() => {
   }
   /** Ce que tiles.js demande pour peindre un chunk (sauf l'emplacement du tampon). */
   function paintArgs(cx, cy, bi) {
+    // FORK : un morceau de carte dans une grotte du salon se peint en grotte.
+    const cave = arena && arena.caves && caveAt(cx * N + (N >> 1), cy * N + (N >> 1));
+    if (cave) bi = cave.bi;
     const at = (tx, ty) => KIND[terrainAt(tx, ty)];
     // Campo continuo de "tierra"; tiles.js lo muestrea en rejilla y lo
     // interpola por píxel para que las manchas tengan bordes orgánicos.
@@ -997,8 +1120,9 @@ G.World = (() => {
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
                   : p.type === 'campfire' ? Math.floor(t * 7 + p.wiggle) % 3      // (FORK : les flammes bougent)
                   : p.type === 'speedtower' ? Math.floor(t * 4 + p.wiggle) % 2    // (FORK : la borne clignote)
+                  : p.type === 'bbq' ? Math.floor(t * 3 + p.wiggle) % 2           // (FORK : les braises rougeoient)
                   : p.kind || 0;                     // (trampa, columna y decorados del FORK: su variante)
-    const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
+    const img = G.Tiles.propSprite(p.biForce != null ? p.biForce : override != null ? override : p.bi || 0, p.type, variant);   // (FORK : biForce, grottes)
     const w = img.width * P, h = img.height * P;
     if (p.flat) {
       // Planos (manantial, trampa): pegados al suelo, centrados en su casilla.
@@ -1213,6 +1337,7 @@ G.World = (() => {
       forget(); bakeKey = '';
       if (a.decor) a.trapAt = arenaTraps(a);
       if (a.decor && a.decor.layout) a.layout = plazaLayout(a);   // FORK : salon global
+      if (a.decor && a.decor.layout && a.decor.layout.caves) a.caves = buildCaves(a);   // FORK : ses grottes
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
     /** Biome imposé (null = régions) : ce que la faille garde pour le remettre en sortant. */

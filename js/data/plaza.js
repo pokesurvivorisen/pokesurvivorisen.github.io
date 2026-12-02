@@ -28,8 +28,10 @@ G.PLAZA = {
   //     at [x, y] et r : centre et rayon · square : rayon d'une place de terre au centre
   //     rings [décor, rayon, nombre, décalage (rad), variantes] · items [décor, x, y, variante]
   //     grid { type, step, r, kinds } : un décor tous les `step` cases (verger)
-  //     maze { cells } : labyrinthe de haies (cells impair) · scatter / ground : les siens
-  //   signs      panneaux secrets [x, y, code (data/promo-codes.js), cachette] ; cachette :
+  //     maze { cells, loops, seed, sign } : labyrinthe de haies, son panneau au fond d'une impasse
+  //     scatter / ground : les siens
+  //   caves      grottes : deux entrées `a` / `b`, un labyrinthe de roche entre les deux (world.js : buildCaves)
+  //   signs      panneaux secrets [x, y, code (data/promo-codes.js), cachette] ; cachette (facultative) :
   //              'bush' = au milieu d'un fourré, ou un décor bloquant tout autour (entrée par le bas)
   decor: {
     traps: 0, grass: 0.1,
@@ -50,39 +52,51 @@ G.PLAZA = {
           scatter: { haystack: 0.012, bush: 0.01 }, ground: { flower: 0.22, leaves: 0.03 } },
         // Lac (sud) : roseaux, nénuphars, rondins et arbres sur les rives
         { at: [0, 62], r: 19, scatter: { tree: 0.025, bush: 0.035, log: 0.01, rock: 0.01 }, ground: { reeds: 0.09, lilypad: 0.22, pebbles: 0.03 } },
-        // Ruines (sud-ouest) : colonnes, statues Zarbi, gravats
-        { at: [-42, 42], r: 15, rings: [['pillar', 6, 8, 0, 2], ['statue', 10, 5, 0.4, 2]],
+        // Ruines (sud-ouest) : un temple écroulé, colonnes, statues Zarbi, une arche, gravats
+        { at: [-42, 42], r: 15, rings: [['pillar', 6, 8, 0, 2], ['statue', 10, 5, 0.4, 2]], items: [['temple', 0, -1, 1], ['arch', 0, 8], ['obelisk', -9, -6], ['obelisk', 9, -6]],
           scatter: { rock: 0.03, pillar: 0.012, stump: 0.01 }, ground: { rubble: 0.12, pebbles: 0.05, bone: 0.006 } },
         // Camp (ouest) : un feu au milieu, des rondins pour s'asseoir, des tentes, la forêt autour
         { at: [-56, -7], r: 14, square: 6, items: [['campfire', 0, 0]], rings: [['log', 2.6, 4, 0], ['tent', 6, 4, 0.785, 4]],
           scatter: { tree: 0.07, bush: 0.03, stump: 0.015 }, ground: { leaves: 0.08, mushroom: 0.03 } },
-        // Labyrinthe de haies (nord-ouest), des lampadaires autour
-        { at: [-42, -42], r: 13, maze: { cells: 9 }, rings: [['lamppost', 11.5, 8, 0.39]], scatter: {}, ground: { flower: 0.08 } },
+        // Labyrinthe de haies (nord-ouest) : couloirs de gravier, une statue au fond d'une impasse,
+        // le panneau au fond d'une autre (world.js : hedgeMaze), des lampadaires autour.
+        { at: [-42, -42], r: 21, maze: { cells: 8, loops: 0.06, seed: 5, sign: 'brochette' },
+          rings: [['lamppost', 19, 12, 0.26]], scatter: {}, ground: { flower: 0.1 } },
         // Place du monument (nord, sur l'allée) : statues Poké Ball, massifs, bancs
         { at: [0, -58], r: 14, square: 9, rings: [['ballstatue', 5, 4, 0.785, 4], ['flowerbed', 11, 8, 0.39, 4], ['bench', 8, 4, 0.785]],
           items: [['lamppost', -3, -3], ['lamppost', 3, -3], ['lamppost', -3, 3], ['lamppost', 3, 3]], scatter: { bush: 0.02 }, ground: { flower: 0.2 } },
-        // Forêt profonde (nord-est) : très dense, champignons et feuilles mortes
-        { at: [44, -44], r: 17, scatter: { tree: 0.17, bush: 0.07, stump: 0.02, rock: 0.01 }, ground: { mushroom: 0.07, leaves: 0.14, flower: 0.02 } }
+        // Forêt profonde (nord-est) : très dense, champignons géants et feuilles mortes
+        { at: [44, -44], r: 17, scatter: { tree: 0.16, bush: 0.07, stump: 0.02, bigmushroom: 0.012, boulder: 0.006 }, ground: { mushroom: 0.07, leaves: 0.14, flower: 0.02 } },
+        // Temple (ouest-nord-ouest) : le temple sur sa place de pierre, deux obélisques, une arche devant
+        { at: [-66, -30], r: 12, square: 7, items: [['temple', 0, 0], ['obelisk', -6, 1], ['obelisk', 6, 1], ['arch', 0, 5], ['lamppost', -3, 4], ['lamppost', 3, 4]],
+          scatter: { boulder: 0.01, bush: 0.02 }, ground: { rubble: 0.04, flower: 0.06 } },
+        // Coin barbecue (sud-ouest du parc) : barbecues, tables de pique-nique, tonneaux
+        { at: [-18, 40], r: 9, square: 6, items: [['bbq', -2, -2], ['bbq', 2, -2, 1], ['picnic', -3, 2], ['picnic', 3, 2], ['picnic', 0, 5], ['barrel', 5, -3], ['barrel', -5, -3]],
+          rings: [['lamppost', 7.5, 6, 0]], scatter: { tree: 0.03 }, ground: { flower: 0.1 } }
       ],
-      // Dix panneaux secrets bien cachés (02/12/2026) : chacun donne 10 à 20 parties gratuites
-      // d'un jeu du casino (data/promo-codes.js). Les codes des quatre anciens panneaux restent valables.
+      // Grottes (02/12/2026, world.js : buildCaves) : deux entrées chacune (`a`, `b`, en cases depuis
+      // le centre), un labyrinthe de roche de `cells` cases entre les deux, un panneau au fond.
+      caves: [
+        { a: [36, -66], b: [74, -14], cells: [9, 6], loops: 0.1, seed: 11, sign: 'grillade' },
+        { a: [-76, 12], b: [-34, 64], cells: [8, 7], loops: 0.08, seed: 22, sign: 'braise' },
+        { a: [24, 34], b: [58, 52], cells: [10, 5], loops: 0.12, seed: 33, sign: 'marinade' }
+      ],
+      // Dix panneaux secrets (refaits le 02/12/2026, codes du barbecue) : 10 à 20 parties gratuites d'un
+      // jeu du casino (data/promo-codes.js). Trois sont au fond des grottes et un dans le labyrinthe
+      // (ci-dessus) ; les autres juste derrière un grand décor, qui les cache à l'écran.
       signs: [
-        [-42, -42, 'minotaure'],              // au centre du labyrinthe de haies
-        [49, -49, 'sylveroy', 'bush'],        // au fond de la forêt profonde
-        [80, -35, 'murmure'],                 // derrière la grande rangée d'arbres, contre le mur (est)
-        [47, 47, 'meulefoin', 'haystack'],    // enfermé dans les bottes de foin du verger
-        [-47, 47, 'zarbiscuit', 'bush'],      // dans un fourré des ruines
-        [-56, -16, 'feudecamp', 'bush'],      // derrière la tente du nord du camp
-        [65, 7, 'caissetout', 'crate'],       // au milieu des caisses du marché
-        [13, 75, 'rivelac', 'bush'],          // sur l'autre rive du lac
-        [20, 13, 'fontainebleau', 'bush'],    // dans un fourré du parc central
-        [-24, -74, 'ronce', 'bush']           // dans un roncier, en pleine campagne
+        [-66, -32, 'entrecote'],              // derrière le temple
+        [-76, 10, 'charbon'],                 // derrière l'entrée de la grotte de l'ouest
+        [62, 2, 'andouillette'],              // derrière un étal du marché
+        [-60, -12, 'brasero'],                // derrière une tente du camp
+        [49, -50, 'plancha'],                 // au fond de la forêt profonde
+        [80, -35, 'travers']                  // derrière la grande rangée d'arbres, contre le mur (est)
       ],
       // Bornes de vitesse (02/12/2026) : [x, y] ; en passant à côté, ton Pokémon court plus vite (`boost`).
       // Le long des quatre allées, et entre les quartiers.
       boosts: [[3, -32], [-3, -45], [3, -72], [-3, 32], [3, 45], [-3, 80], [32, 3], [45, -3], [72, 3], [82, -3],
-               [-32, -3], [-45, 3], [-72, -3], [30, 30], [-30, 30], [30, -30], [-30, -30], [65, -25], [-65, 25], [25, 65], [-20, -62]],
-      scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008, log: 0.003 },
+               [-32, -3], [-45, 3], [-72, -3], [30, 30], [-30, 30], [30, -30], [-24, -24], [65, -25], [-65, 25], [25, 65], [-20, -62]],
+      scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008, log: 0.003, boulder: 0.003, bigmushroom: 0.0015 },
       ground: { flower: 0.14, pebbles: 0.02, mushroom: 0.01, leaves: 0.03, lilypad: 0.12 }
     }
   },
@@ -93,7 +107,9 @@ G.PLAZA = {
   // Bornes de vitesse (decor.layout.boosts) : à moins de `reach` px d'une borne, la vitesse est
   // multipliée par `mul` pendant `time` s (une autre borne relance le compte).
   boost: { mul: 1.8, time: 6, reach: 56 },
-  signReach: 70,           // px : distance à laquelle un panneau secret montre son code
+  caveReach: 58,           // px : en touchant une entrée de grotte, on y entre
+  ladderReach: 24,         // px : sur l'échelle d'une grotte, on en sort
+  signReach: 56,           // px : distance à laquelle un panneau secret montre son code (70 avant le 02/12/2026)
   sendHz: 5,               // positions envoyées par seconde au plus (et seulement en bougeant)
   beat: 30,                // s : « je suis toujours là », même sans bouger
   stale: 75,               // s : un joueur sans nouvelles depuis n'est plus affiché (onglet fermé

@@ -27,16 +27,16 @@ G.PROMO_CODES = {
   tortank: { tL: 3, coins: 50000 },
   florizarre: { tL: 3, coins: 50000 },
   pikachu: { tL: 3, coins: 50000 },
-  // Les dix panneaux cachés du grand salon (02/12/2026, data/plaza.js : decor.layout.signs) :
+  // Les dix panneaux cachés du grand salon (02/12/2026, codes du barbecue ; data/plaza.js : decor.layout) :
   // 10 à 20 parties gratuites d'un jeu du casino.
-  minotaure: { bjspins: 20 },        // au centre du labyrinthe de haies
-  sylveroy: { pkspins: 15 },         // au fond de la forêt profonde
-  murmure: { spins: 18 },            // derrière la rangée d'arbres, contre le mur
-  meulefoin: { rspins: 12 },         // entre les bottes de foin du verger
-  zarbiscuit: { pkspins: 20 },       // dans un fourré des ruines
-  feudecamp: { bjspins: 12 },        // derrière une tente du camp
-  caissetout: { spins: 10 },         // au milieu des caisses du marché
-  rivelac: { rspins: 20 },           // dans un fourré sur l'autre rive du lac
-  fontainebleau: { pkspins: 10 },    // dans un fourré du parc central
-  ronce: { rspins: 15 }              // dans un roncier, en pleine campagne
+  brochette: { bjspins: 20 },        // au fond d'une impasse du labyrinthe de haies
+  grillade: { pkspins: 15 },         // au fond de la grotte du nord-est
+  braise: { rspins: 20 },            // au fond de la grotte de l'ouest
+  marinade: { spins: 18 },           // au fond de la grotte du sud-est
+  entrecote: { pkspins: 20 },        // derrière le temple
+  charbon: { bjspins: 12 },          // derrière l'entrée de la grotte de l'ouest
+  andouillette: { spins: 10 },       // derrière un étal du marché
+  brasero: { pkspins: 10 },          // derrière une tente du camp
+  plancha: { rspins: 12 },           // au fond de la forêt profonde
+  travers: { rspins: 15 }            // derrière la grande rangée d'arbres, contre le mur
 };

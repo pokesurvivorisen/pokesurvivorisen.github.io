@@ -22,6 +22,7 @@ G.Plaza = (() => {
   let sendT = 0, beatT = 0, lastSent = null, lastMsgAt = -1e9, joinedAt = 0, admin = false;
   let signs = [];                      // panneaux secrets : { x, y, code, near }
   let boosts = [];                     // FORK : bornes de vitesse : { x, y } (data/plaza.js : decor.layout.boosts)
+  let portals = [], lock = null;       // FORK : entrées et échelles des grottes : { x, y, r, to: [x, y], back } ; `lock` = celle où on vient d'arriver
   let trailT = 0;
   const TS = () => firebase.database.ServerValue.TIMESTAMP;
 
@@ -78,7 +79,19 @@ G.Plaza = (() => {
     G.World.setBiome(G.Tiles.arenaBiome(P.theme), true);
     const ts = G.Tiles.T * G.Sprites.PX, cx = P.tx * ts + ts / 2, cy = P.ty * ts + ts / 2;
     // Les panneaux secrets (data/plaza.js : decor.layout.signs) : leur place, comme les décors (world.js).
-    signs = ((P.decor.layout || {}).signs || []).map(([lx, ly, code]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4, code, near: false }));
+    // (FORK : la liste vient de world.js : ceux du salon, du labyrinthe et des grottes)
+    const A = G.World.arena, px = ([tx, ty]) => [tx * ts + ts / 2, ty * ts + ts - 4];
+    signs = [...A.layout.signs, ...(A.caves || []).flatMap(c => c.signs)].map(s => ({ x: s.tx * ts + ts / 2, y: s.ty * ts + ts - 4, code: s.code, near: false }));
+    // Grottes : l'entrée `a` mène au départ, `b` au bout ; chaque échelle ramène devant son entrée.
+    portals = []; lock = null;
+    for (const c of A.caves || []) {
+      const ma = px([P.tx + c.a[0], P.ty + c.a[1]]), mb = px([P.tx + c.b[0], P.ty + c.b[1]]);
+      const la = px(c.ladderA), lb = px(c.ladderB);
+      const A1 = { x: ma[0], y: ma[1], r: P.caveReach, to: c.arriveA }, B1 = { x: mb[0], y: mb[1], r: P.caveReach, to: c.arriveB };
+      const A2 = { x: la[0], y: la[1], r: P.ladderReach, to: [ma[0], ma[1] + 56] }, B2 = { x: lb[0], y: lb[1], r: P.ladderReach, to: [mb[0], mb[1] + 56] };
+      A1.back = A2; B1.back = B2; A2.back = A1; B2.back = B1;
+      portals.push(A1, B1, A2, B2);
+    }
     boosts = ((P.decor.layout || {}).boosts || []).map(([lx, ly]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4 }));
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
@@ -258,6 +271,19 @@ G.Plaza = (() => {
       }
     }
     const speed = P.speed * (Bo && me.boost > 0 ? Bo.mul : 1);
+    // Grottes : en touchant une entrée (ou une échelle), on passe de l'autre côté. Celle où l'on
+    // arrive ne renvoie pas tout de suite : il faut d'abord s'en éloigner (`lock`).
+    if (lock && G.U.dist2(me.x, me.y, lock.x, lock.y) > (lock.r + 30) ** 2) lock = null;
+    for (const pt of portals) {
+      if (pt === lock || G.U.dist2(me.x, me.y, pt.x, pt.y) >= pt.r * pt.r) continue;
+      me.x = pt.to[0]; me.y = pt.to[1]; lock = pt.back;
+      if (me.buddy) { me.buddy.x = me.x - 30; me.buddy.y = me.y + 6; }
+      G.Camera.x = me.x; G.Camera.y = me.y;
+      G.Audio.sfx('select');
+      G.FX.burst(me.x, me.y - 20, '#c8a27a', 14, 120);
+      lastSent = null;
+      break;
+    }
     if (me.moving) {
       me.x += ax * speed * dt; me.y += ay * speed * dt;
       // (une traînée d'étincelles tant que ça dure)

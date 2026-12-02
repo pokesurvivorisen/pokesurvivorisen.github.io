@@ -1161,6 +1161,7 @@
     ["Doble pareja", "Double paire"],
     ["Pareja de J o más", "Paire de valets ou +"],
     ["Cambiar cartas", "Changer les cartes"],
+    ["Plaza: tres cuevas con dos entradas cada una (entra y sal cuantas veces quieras), un templo, ruinas con un templo derrumbado, obeliscos, arcos, champiñones gigantes, rocas y un rincón barbacoa. El laberinto de setos es más bonito (pasillos de grava, setos con flores) y los diez carteles secretos están mejor escondidos, con códigos nuevos.", "Place : trois grottes à deux entrées chacune (on entre et on sort autant qu'on veut), un temple, des ruines avec un temple écroulé, des obélisques, des arches, des champignons géants, des rochers et un coin barbecue. Le labyrinthe de haies est plus joli (allées de gravier, haies fleuries) et les dix panneaux secrets sont mieux cachés, avec de nouveaux codes."],
     ["¡Turbo!", "Turbo !"],
     ["La Plaza tiene bornes de velocidad: pasa junto a una (a lo largo de las avenidas y entre los barrios) y tu Pokémon corre mucho más rápido durante 6 segundos.", "La Place a des bornes de vitesse : passe à côté d'une (le long des allées et entre les quartiers) et ton Pokémon court bien plus vite pendant 6 secondes."],
     ["+{x} manos gratis en el blackjack ({x})", "+{x} mains gratuites au blackjack ({x})"],

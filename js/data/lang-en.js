@@ -1557,6 +1557,7 @@ G.I18n.add({
   "Doble pareja": "Two Pair",
   "Pareja de J o más": "Jacks or Better",
   "Cambiar cartas": "Draw",
+  "Plaza: tres cuevas con dos entradas cada una (entra y sal cuantas veces quieras), un templo, ruinas con un templo derrumbado, obeliscos, arcos, champiñones gigantes, rocas y un rincón barbacoa. El laberinto de setos es más bonito (pasillos de grava, setos con flores) y los diez carteles secretos están mejor escondidos, con códigos nuevos.": "Plaza: three caves with two entrances each (go in and out as often as you like), a temple, ruins with a fallen temple, obelisks, arches, giant mushrooms, boulders and a barbecue corner. The hedge maze looks nicer (gravel paths, flowering hedges) and the ten secret signs are better hidden, with new codes.",
   "¡Turbo!": "Turbo!",
   "La Plaza tiene bornes de velocidad: pasa junto a una (a lo largo de las avenidas y entre los barrios) y tu Pokémon corre mucho más rápido durante 6 segundos.": "The Plaza has speed towers: walk past one (along the avenues and between the districts) and your Pokémon runs much faster for 6 seconds.",
   "+{x} manos gratis en el blackjack ({x})": "+{x} free blackjack hands ({x})",

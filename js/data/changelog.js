@@ -22,7 +22,9 @@ G.CHANGELOG = [
     ['La Plaza es tres veces más ancha (nueve veces más grande): mercado, huerto de bayas, lago, ruinas, campamento, laberinto de setos, plaza del monumento y bosque profundo, con muchos decorados nuevos (puestos, tiendas de campaña, hoguera, setos, pozo, estatuas de Poké Ball...). Y diez carteles secretos bien escondidos, con códigos de 10 a 20 partidas gratis en el casino (tragaperras, ruleta, blackjack o póker).',
      'The Plaza is three times wider (nine times bigger): market, berry orchard, lake, ruins, camp, hedge maze, monument square and deep forest, with lots of new decorations (stalls, tents, campfire, hedges, well, Poké Ball statues...). And ten well-hidden secret signs, with codes for 10 to 20 free plays at the casino (slots, roulette, blackjack or poker).'],
     ['La Plaza tiene bornes de velocidad: pasa junto a una (a lo largo de las avenidas y entre los barrios) y tu Pokémon corre mucho más rápido durante 6 segundos.',
-     'The Plaza has speed towers: walk past one (along the avenues and between the districts) and your Pokémon runs much faster for 6 seconds.']
+     'The Plaza has speed towers: walk past one (along the avenues and between the districts) and your Pokémon runs much faster for 6 seconds.'],
+    ['Plaza: tres cuevas con dos entradas cada una (entra y sal cuantas veces quieras), un templo, ruinas con un templo derrumbado, obeliscos, arcos, champiñones gigantes, rocas y un rincón barbacoa. El laberinto de setos es más bonito (pasillos de grava, setos con flores) y los diez carteles secretos están mejor escondidos, con códigos nuevos.',
+     'Plaza: three caves with two entrances each (go in and out as often as you like), a temple, ruins with a fallen temple, obelisks, arches, giant mushrooms, boulders and a barbecue corner. The hedge maze looks nicer (gravel paths, flowering hedges) and the ten secret signs are better hidden, with new codes.']
   ], chg: [
     ['Vista lejana: +25 % de vista con cada compra (×2 como máximo con las cuatro; antes ×3).',
      'Far sight: +25% view with each purchase (×2 at most with all four; was ×3).'],

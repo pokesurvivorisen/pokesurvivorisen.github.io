@@ -116,7 +116,9 @@ G.Minimap = (() => {
     flowerbed: ['YPY', 'PYP'],
     // FORK : quartiers du grand salon (pas les panneaux secrets : ils restent cachés)
     hedge: ['DD', 'DD'], barrel: ['B'], stall: ['YYY', 'BBB'], tent: ['.Y.', 'YYY'], campfire: ['Y'], log: ['BB'],
-    berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S'], speedtower: ['C', 'S']
+    berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S'], speedtower: ['C', 'S'],
+    cavemouth: ['.RR.', 'RRRR', 'R..R'], temple: ['sss', 'SSS'], obelisk: ['s', 'S'], arch: ['S.S'], bigmushroom: ['P'], boulder: ['RR'],
+    bbq: ['Y'], picnic: ['PP']
   };
 
   // ---------------- icônes pixel ----------------
@@ -309,8 +311,10 @@ G.Minimap = (() => {
     const at = (x, y) => [x0 + (x - cx) / TS * K, y0 + (y - cy) / TS * K];
     // Les autres d'abord, toi par-dessus : de gros points (×3) bien visibles.
     const big = small ? 2 : 3;
-    for (const p of list) if (!p.me) put(ctx, ICON.player(colorOf(p.name)), ...at(p.x, p.y), big);
-    for (const p of list) if (p.me) put(ctx, ICON.me(), ...at(p.x, p.y), big);
+    // (FORK : ceux qui sont dans une grotte, loin du salon, ne sont pas sur la carte)
+    const inside = p => Math.hypot(p.x / TS - a.tx, p.y / TS - a.ty) < R;
+    for (const p of list) if (!p.me && inside(p)) put(ctx, ICON.player(colorOf(p.name)), ...at(p.x, p.y), big);
+    for (const p of list) if (p.me && inside(p)) put(ctx, ICON.me(), ...at(p.x, p.y), big);
     ctx.restore();
   }
 

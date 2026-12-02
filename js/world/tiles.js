@@ -1194,16 +1194,145 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
-    /** Haie taillée : un bloc de feuilles d'une case de large, sans contour sur les côtés (elles se touchent en murs). */
+    /**
+     * Haie taillée (labyrinthe) : le dessus clair et bombé, la face avant plus sombre ; une case de
+     * large, sans contour sur les côtés (elles se touchent en murs). Variante 1 / 2 : fleurs roses / blanches.
+     */
     hedge(B, variant) {
-      const P = Pix(16, 21), L = ['#1f4a22', '#2c6a2e', '#3a8a3a', '#5aaa4a', '#7cc45a'].map(h => pack(h)), edge = pack('#14301a');
-      for (let y = 1; y < 20; y++) for (let x = 0; x < 16; x++) {
-        const h = H(x + variant * 16, y, 2311);
-        let c = y < 3 ? 4 : y < 6 ? 3 : y > 16 ? 0 : 2;
-        if (h < 0.2) c = Math.max(0, c - 1); else if (h > 0.85) c = Math.min(4, c + 1);
-        P.set(x, y, L[c]);
+      const P = Pix(16, 26), top = ['#4f9a3e', '#64b04a', '#7fc85c', '#a0e070'].map(h => pack(h));
+      const face = ['#163a1c', '#1f4c24', '#2a6230', '#357436'].map(h => pack(h)), edge = pack('#102614');
+      const FL = variant === 1 ? [pack('#ff8ad8'), pack('#ffd0f0')] : [pack('#ffffff'), pack('#ffe9a0')];
+      for (let x = 0; x < 16; x++) {
+        const bump = H(x >> 1, variant, 2310) < 0.5 ? 1 : 0;             // bord du dessus un peu bosselé
+        for (let y = 1 + bump; y < 25; y++) {
+          let c;
+          if (y < 11) {
+            const h = H(x, y, 2311);
+            c = top[y < 3 + bump ? 3 : h < 0.2 ? 0 : h > 0.8 ? 3 : y < 6 ? 2 : 1];
+            if (y === 10) c = top[0];
+          } else {
+            const h = H(x, y, 2312);
+            c = face[y > 22 ? 0 : (x + (y >> 1)) % 4 === 0 || h < 0.15 ? 1 : h > 0.85 ? 3 : 2];
+          }
+          P.set(x, y, c);
+        }
+        P.set(x, bump, edge); P.set(x, 25, edge);
       }
-      for (let x = 0; x < 16; x++) { P.set(x, 0, edge); P.set(x, 20, edge); }
+      if (variant) for (const [x, y] of [[3, 5], [10, 3], [6, 8], [13, 7], [4, 14], [11, 17]]) { P.set(x, y, FL[0]); P.set(x + 1, y, FL[1]); }
+      return P.canvas();
+    },
+
+    /** Temple de pierre : marches, quatre colonnes, fronton avec une Poké Ball. Variante 1 = en ruine, moussu. */
+    temple(B, variant) {
+      const W = 68, Hh = 60, P = Pix(W, Hh), ruin = variant === 1;
+      const S = ['#6a6672', '#8e8a96', '#b4b0bc', '#d8d4de', '#f0eef4'].map(h => pack(h)), dark = pack('#1a1620');
+      const moss = [pack('#4a7a32'), pack('#6a9a42')];
+      // marches
+      for (let k = 0; k < 3; k++) for (let y = 52 + k * 2; y < 54 + k * 2 + (k === 2 ? 1 : 0); y++) for (let x = 6 - k * 2; x < W - 6 + k * 2; x++) P.set(x, y, S[y === 52 + k * 2 ? 4 : 2]);
+      // salle (fond sombre) et colonnes
+      for (let y = 22; y < 52; y++) for (let x = 10; x < W - 10; x++) P.set(x, y, pack('#3a3640'));
+      for (let y = 30; y < 52; y++) for (let x = 29; x < 39; x++) P.set(x, y, dark);                // porte
+      for (const cx of [12, 23, 40, 51]) {
+        const broken = ruin && cx === 51;
+        for (let y = broken ? 36 : 22; y < 52; y++) for (let x = cx; x < cx + 6; x++) P.set(x, y, S[x === cx ? 4 : x === cx + 5 ? 1 : (x - cx) % 2 ? 3 : 2]);
+        for (let x = cx - 1; x < cx + 7; x++) { P.set(x, 51, S[1]); if (!broken) P.set(x, 22, S[3]); }
+      }
+      // architrave et fronton
+      for (let y = 17; y < 22; y++) for (let x = 7; x < W - 7; x++) P.set(x, y, S[y === 17 ? 4 : y === 21 ? 1 : 3]);
+      for (let y = 3; y < 17; y++) {
+        const hw = (y - 3) * 2.2 + 4;
+        for (let x = Math.ceil(W / 2 - hw); x < W / 2 + hw; x++) {
+          if (ruin && x > W / 2 + 8 && y < 12) continue;                                          // un coin tombé
+          P.set(x, y, S[y === 16 ? 1 : Math.abs(x - W / 2) > hw - 2 ? 4 : 2]);
+        }
+      }
+      disc(P, W / 2 - 0.5, 11, 3.6, (x, y) => (y === 11 ? dark : y < 11 ? pack('#e8333f') : S[4]));     // Poké Ball du fronton
+      P.set(33, 11, S[4]); P.set(34, 11, S[4]);
+      if (ruin) for (const [x, y] of [[12, 30], [13, 31], [24, 44], [41, 25], [8, 55], [20, 56], [55, 54], [30, 18], [46, 19]]) { P.set(x, y, moss[0]); P.set(x + 1, y, moss[1]); }
+      if (ruin) for (const [x, y] of [[54, 55], [57, 55], [56, 54]]) P.set(x, y, S[1]);                // débris
+      outline(P, pack('#121018'));
+      return P.canvas();
+    },
+
+    /** Obélisque gravé de signes Zarbi, pointe dorée. */
+    obelisk() {
+      const P = Pix(16, 46), S = ['#4a4652', '#6e6a78', '#948f9e', '#bcb8c6'].map(h => pack(h)), gold = [pack('#ffd23f'), pack('#fff3a0')], gl = pack('#2a2632');
+      for (let y = 8; y < 40; y++) { const hw = 3 + (y - 8) * 0.06; for (let x = Math.round(8 - hw); x < Math.round(8 + hw); x++) P.set(x, y, S[x < 7 ? 3 : x < 9 ? 2 : 1]); }
+      for (let k = 0; k < 5; k++) { P.set(7 - (k > 2 ? 1 : 0), 3 + k, gold[k < 2 ? 1 : 0]); for (let x = 8 - k / 2 - 0.5; x < 8 + k / 2 + 0.5; x++) P.set(Math.round(x), 3 + k, gold[x < 8 ? 1 : 0]); }
+      for (const y of [12, 18, 24, 30]) { P.set(7, y, gl); P.set(8, y + 1, gl); P.set(7, y + 2, gl); P.set(9, y + 2, gl); }    // signes
+      for (let y = 40; y < 45; y++) for (let x = 2; x < 14; x++) P.set(x, y, S[y === 40 ? 3 : y > 43 ? 0 : 1]);
+      outline(P, pack('#121018'));
+      return P.canvas();
+    },
+
+    /** Arche de pierre en ruine (on passe dessous). */
+    arch() {
+      const W = 44, Hh = 44, P = Pix(W, Hh), S = ['#5e5a66', '#827e8c', '#a8a4b2', '#ccc8d4'].map(h => pack(h)), moss = pack('#5a8a3a');
+      for (const x0 of [3, W - 11]) for (let y = 12; y < 42; y++) for (let x = x0; x < x0 + 8; x++) P.set(x, y, S[(Math.floor(y / 5) + (x > x0 + 3 ? 1 : 0)) % 2 ? 2 : x === x0 ? 3 : 1]);
+      for (let y = 2; y < 16; y++) for (let x = 3; x < W - 3; x++) {
+        const d = Math.hypot(x + 0.5 - W / 2, (y - 16) * 1.25);
+        if (d <= 19 && d >= 12) P.set(x, y, S[d > 17.5 ? 3 : (Math.floor(Math.atan2(y - 16, x - W / 2) * 4) & 1) ? 2 : 1]);
+      }
+      for (const [x, y] of [[6, 20], [7, 21], [36, 30], [12, 6], [30, 5]]) P.set(x, y, moss);
+      outline(P, pack('#121018'));
+      return P.canvas();
+    },
+
+    /** Champignon géant (forêt) : chapeau rouge à pois blancs. */
+    bigmushroom(B, variant) {
+      const P = Pix(30, 34), cap = (variant ? ['#7a3ab0', '#a060d8', '#c890f0'] : ['#a81c2a', '#d8333f', '#ff6a70']).map(h => pack(h));
+      const stem = ['#c8bca8', '#e8dcc8', '#fff6e8'].map(h => pack(h)), dot = pack('#ffffff');
+      for (let y = 17; y < 32; y++) for (let x = 11; x < 19; x++) P.set(x, y, stem[x < 13 ? 2 : x > 16 ? 0 : 1]);
+      for (let y = 2; y < 19; y++) for (let x = 1; x < 29; x++) {
+        const v = ((x + 0.5 - 15) / 14) ** 2 + ((y + 0.5 - 17) / 15) ** 2;
+        if (v > 1 || y > 18) continue;
+        P.set(x, y, y === 18 ? cap[0] : cap[(15 - x) * 0.5 + (17 - y) * 0.6 > 6 ? 2 : (15 - x) * 0.5 + (17 - y) * 0.6 > 0 ? 1 : 0]);
+      }
+      for (const [x, y, r] of [[9, 8, 2], [18, 6, 1.6], [22, 12, 1.8], [13, 13, 1.3], [5, 14, 1.2]]) disc(P, x, y, r, () => dot);
+      outline(P, pack('#1a0c10'));
+      return P.canvas();
+    },
+
+    /** Gros rocher couvert de mousse. */
+    boulder(B, variant) {
+      const P = Pix(30, 24), R = ['#4e4c56', '#6c6a76', '#8e8c98', '#b0aeba'].map(h => pack(h)), moss = [pack('#4a7a32'), pack('#6a9a42')];
+      for (let y = 2; y < 23; y++) for (let x = 1; x < 29; x++) {
+        const nx = (x + 0.5 - 15) / 14, ny = (y + 0.5 - 15) / 13;
+        if (nx * nx + ny * ny + (H(x >> 1, y >> 1, 2320 + variant) - 0.5) * 0.18 > 1 || y > 22) continue;
+        const lit = -nx * 0.6 - ny * 0.9 + (H(x >> 2, y >> 2, 2321) - 0.5) * 0.3;
+        P.set(x, y, lit > 0.7 && y < 9 && variant ? moss[(x + y) & 1] : R[lit > 0.55 ? 3 : lit > 0.05 ? 2 : lit > -0.45 ? 1 : 0]);
+      }
+      outline(P, pack('#121218'));
+      return P.canvas();
+    },
+
+    /** Barbecue à charbon (coin barbecue) : cuve noire, braises qui rougeoient (variante 1), saucisses. */
+    bbq(B, variant) {
+      const P = Pix(24, 26), K = ['#1a1a20', '#2e2e38', '#4a4a56'].map(h => pack(h)), legs = pack('#3a3a44');
+      const ember = (variant ? ['#ff4a1a', '#ffa020'] : ['#c0300c', '#ff6a1a']).map(h => pack(h)), grill = pack('#9a9aa8');
+      const sau = [pack('#a0402a'), pack('#d06a40')], smoke = [pack('#c8c8d0', 180), pack('#e8e8f0', 140)];
+      for (let y = 18; y < 25; y++) { P.set(Math.round(5 + (y - 18) / 2), y, legs); P.set(Math.round(18 - (y - 18) / 2), y, legs); P.set(12, y, legs); }
+      for (let y = 10; y < 19; y++) for (let x = 2; x < 22; x++) {
+        const v = ((x + 0.5 - 12) / 10) ** 2 + ((y + 0.5 - 10) / 8.5) ** 2;
+        if (v <= 1) P.set(x, y, K[x < 7 ? 2 : x > 17 ? 0 : 1]);
+      }
+      for (let x = 3; x < 21; x++) { P.set(x, 10, ember[(x * 7 + variant) % 3 === 0 ? 1 : 0]); P.set(x, 9, (x & 1) ? grill : ember[1]); }
+      for (const x0 of [5, 10, 15]) for (let x = x0; x < x0 + 4; x++) { P.set(x, 8, sau[1]); P.set(x, 9, sau[0]); }   // saucisses
+      outline(P, pack('#0c0c10'));
+      for (const [x, y] of variant ? [[8, 5], [9, 3], [14, 4], [15, 2]] : [[9, 5], [8, 3], [15, 5], [14, 3]]) P.set(x, y, smoke[(x + y) & 1]);   // fumée
+      return P.canvas();
+    },
+
+    /** Table de pique-nique avec sa nappe à carreaux rouges et blancs et ses bancs. */
+    picnic() {
+      const W = 40, Hh = 24, P = Pix(W, Hh), wood = ['#5a3a20', '#8a5a30', '#b07a42'].map(h => pack(h));
+      const cloth = [pack('#d8333f'), pack('#f4f0e8')];
+      for (let y = 4; y < 13; y++) for (let x = 4; x < W - 4; x++) P.set(x, y, cloth[((x >> 2) + (y >> 1)) & 1]);
+      for (let x = 4; x < W - 4; x++) P.set(x, 13, wood[1]);
+      for (const x of [7, W - 9]) for (let y = 14; y < 21; y++) { P.set(x, y, wood[0]); P.set(x + 1, y, wood[1]); }
+      for (const y of [1, 18]) for (let x = 2; x < W - 2; x++) { P.set(x, y, wood[2]); P.set(x, y + 1, wood[0]); }    // les bancs
+      for (const [x, y, c] of [[12, 7, '#ffd23f'], [20, 6, '#ffffff'], [27, 8, '#7a4a2a'], [16, 9, '#5fd04a']]) { P.set(x, y, pack(c)); P.set(x + 1, y, pack(c)); }
+      outline(P, pack('#1a1008'));
       return P.canvas();
     },
 

@@ -1161,6 +1161,8 @@
     ["Doble pareja", "Double paire"],
     ["Pareja de J o más", "Paire de valets ou +"],
     ["Cambiar cartas", "Changer les cartes"],
+    ["Unirte termina tu partida actual.", "Rejoindre termine ta partie en cours."],
+    ["Las invitaciones de tus amigos también salen en plena partida, arriba de la pantalla (como mucho una cada 30 segundos). Si te unes, tu partida termina y entras en su sala.", "Les invitations de tes amis s'affichent aussi en pleine partie, en haut de l'écran (au plus une toutes les 30 secondes). Si tu rejoins, ta partie se termine et tu entres dans son salon."],
     ["Cambiar cartas ({x}/{x})", "Changer les cartes ({x}/{x})"],
     ["Cambio {x} de {x}", "Échange {x} sur {x}"],
     ["Tienes: {x}. Último cambio: guarda las buenas y cambia el resto.", "Tu as : {x}. Dernier échange : garde les bonnes et change les autres."],

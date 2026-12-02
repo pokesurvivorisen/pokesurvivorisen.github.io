@@ -417,34 +417,86 @@
 
   // ======================= INVITACIONES =======================
 
+  /*
+   * FORK : l'invitation s'affiche aussi en pleine partie (G.FORK.features.invitePop).
+   * Dans les menus et sur la Place : tout de suite, comme avant. En partie : en haut de
+   * l'écran, une seule toutes les `every` secondes, chacune une seule fois, et elle se
+   * range seule après `show` secondes (elle reste valable et revient au menu).
+   * « Unirme » en partie : la partie se termine (récompenses et résumé comme « Abandonner »),
+   * puis on rejoint la salle en fermant le résumé (joinAfter).
+   */
   G.InvitePop = (() => {
-    let cur = null;
+    let cur = null, until = 0, lastGame = 0, joinAfter = null;
+    const seen = new Set();                    // invitations déjà montrées en partie (de qui + quand)
+    const cfg = () => (G.FORK && G.FORK.features && G.FORK.features.invitePop) || null;
+    const inMenus = () => G.Game.state === 'ui' || G.Game.state === 'plaza';
+    const keyOf = i => i.from + '@' + i.at;
+
+    async function join(from) {
+      if (G.Game.state === 'plaza') G.Plaza.leave();
+      const r = await G.Social.acceptInvite(from);
+      if (!r.ok) { G.UI.toast(r.error, 3000); return; }
+      G.LobbyUI.open();
+    }
 
     function init() {
-      $('inv-yes').onclick = async () => {
+      $('inv-yes').onclick = () => {
         if (!cur) return;
-        const from = cur.from;
+        const from = cur.from, game = cur.game;
         hide();
-        const r = await G.Social.acceptInvite(from);
-        if (!r.ok) { G.UI.toast(r.error, 3000); return; }
-        G.LobbyUI.open();
+        if (game && !inMenus()) { joinAfter = from; G.Game.quit(); refresh(); return; }
+        join(from);
       };
       $('inv-no').onclick = () => { if (cur) G.Social.declineInvite(cur.from); hide(); };
       G.Social.on(what => { if (what === 'invites' || what === 'room') refresh(); });
+      // En partie, rien ne prévient quand le délai est passé ou que l'écran change : on regarde chaque seconde.
+      setInterval(() => { if (cur || joinAfter || G.Social.invites.length) refresh(); }, 1000);
     }
 
-    function hide() { cur = null; $('invite-pop').classList.add('hidden'); }
+    function hide() { cur = null; until = 0; $('invite-pop').classList.add('hidden'); }
 
-    /** Enseña la invitación más antigua si estás en los menús (no en plena partida). */
+    function show(inv, game) {
+      cur = Object.assign({ game }, inv);
+      const pop = $('invite-pop'), c = cfg();
+      $('inv-text').innerHTML = `${G.Icons.html('friends', 22)} <b class="gold" translate="no">${esc(cur.name)}</b> te invita a jugar en su sala` +
+        (game ? '<small class="inv-note">Unirte termina tu partida actual.</small>' : '');
+      pop.classList.toggle('ingame', game);
+      pop.style.setProperty('--inv-show', (game && c ? c.show : 0) + 's');
+      pop.classList.remove('hidden');
+      // (la barre qui se vide : on relance son animation)
+      pop.classList.remove('timed'); void pop.offsetWidth; pop.classList.toggle('timed', game);
+      until = game && c ? Date.now() + c.show * 1000 : 0;
+      G.Audio.sfx('shiny');
+    }
+
+    /** L'invitation la plus ancienne : tout de suite dans les menus ; en partie, avec la limite. */
     function refresh() {
       const room = G.Social.room;
       const list = G.Social.invites.filter(i => !room || i.room !== room.id).sort((a, b) => a.at - b.at);
-      if (!list.length || G.Game.state !== 'ui' || !G.DB.loggedIn) { hide(); return; }
-      if (cur && cur.from === list[0].from) return;
-      cur = list[0];
-      $('inv-text').innerHTML = `${G.Icons.html('friends', 22)} <b class="gold" translate="no">${esc(cur.name)}</b> te invita a jugar en su sala`;
-      $('invite-pop').classList.remove('hidden');
-      G.Audio.sfx('shiny');
+      if (!G.DB.loggedIn || !list.length) { joinAfter = null; hide(); return; }
+      if (joinAfter && G.Game.state === 'ui') {
+        const from = joinAfter;
+        joinAfter = null;
+        hide();
+        if (list.some(i => i.from === from)) join(from);
+        return;
+      }
+      if (joinAfter) return;                     // on attend la fin du résumé de la partie
+      if (inMenus()) {
+        if (cur && !cur.game && cur.from === list[0].from) return;
+        show(list[0], false);
+        return;
+      }
+      const c = cfg();
+      if (!c) { hide(); return; }
+      if (cur && !cur.game) { seen.add(keyOf(cur)); hide(); }   // affichée au menu, puis la partie a commencé
+      if (cur && list.some(i => i.from === cur.from) && Date.now() < until) return;
+      if (cur) hide();
+      const next = list.find(i => !seen.has(keyOf(i)));
+      if (!next || Date.now() - lastGame < c.every * 1000) return;
+      seen.add(keyOf(next));
+      lastGame = Date.now();
+      show(next, true);
     }
 
     return { init, refresh };

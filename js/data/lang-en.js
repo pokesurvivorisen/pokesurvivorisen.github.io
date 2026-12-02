@@ -1557,6 +1557,8 @@ G.I18n.add({
   "Doble pareja": "Two Pair",
   "Pareja de J o más": "Jacks or Better",
   "Cambiar cartas": "Draw",
+  "Unirte termina tu partida actual.": "Joining ends your current run.",
+  "Las invitaciones de tus amigos también salen en plena partida, arriba de la pantalla (como mucho una cada 30 segundos). Si te unes, tu partida termina y entras en su sala.": "Friend invites now also show up mid-run, at the top of the screen (at most one every 30 seconds). If you join, your run ends and you enter their room.",
   "Cambiar cartas ({x}/{x})": "Draw ({x}/{x})",
   "Cambio {x} de {x}": "Draw {x} of {x}",
   "Tienes: {x}. Último cambio: guarda las buenas y cambia el resto.": "You have: {x}. Last draw: keep the good ones and swap the rest.",

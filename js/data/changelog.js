@@ -20,6 +20,8 @@ G.CHANGELOG = [
     ['Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker en tres tiros: dos veces guardas las cartas buenas y cambias el resto; desde una doble pareja, cobras), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.',
      'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker in three rounds: twice you keep the good cards and swap the rest; two pair or better pays), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.']
   ], chg: [
+    ['Las invitaciones de tus amigos también salen en plena partida, arriba de la pantalla (como mucho una cada 30 segundos). Si te unes, tu partida termina y entras en su sala.',
+     'Friend invites now also show up mid-run, at the top of the screen (at most one every 30 seconds). If you join, your run ends and you enter their room.'],
     ['Pokémonedas al acabar la partida ×2, en todas las dificultades.',
      'PokéCoins at the end of a run ×2, on every difficulty.'],
     ['Sala más clara: jugadores, invitaciones, modo y dificultad en apartados, y el modo en dos tarjetas con lo que es cada uno. Mejoras > Compañero: su ficha a la izquierda (grande, animado, en shiny si lo eliges, con sus valores al empezar) y la elección o las mejoras a la derecha.',

@@ -680,6 +680,16 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   padding: 14px 16px; animation: pop .2s ease-out;
 }
 .invite-pop img { vertical-align: middle; }
+/* FORK : en pleine partie, en haut au centre (sans cacher les commandes du bas), avec une
+   barre qui se vide pendant --inv-show secondes avant qu'elle se range (js/ui/social-ui.js). */
+.invite-pop.ingame { top: 96px; bottom: auto; left: 0; right: 0; margin: 0 auto; overflow: hidden; }
+.invite-pop .inv-note { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+.invite-pop.timed::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--gold);
+  transform-origin: left; animation: inv-left var(--inv-show, 12s) linear forwards;
+}
+@keyframes inv-left { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (max-height: 520px) { .invite-pop.ingame { top: 44px; padding: 8px 12px; } }
 
 .rk-tools { gap: 8px; margin-bottom: 8px; }
 .rk-tools .field { width: 220px; padding: 6px 10px; font-size: 15px; }

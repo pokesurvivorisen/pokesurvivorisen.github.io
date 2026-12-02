@@ -137,6 +137,11 @@ G.FORK = {
     // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
     // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
     plaza: true,
+    // Invitation d'un ami aussi en pleine partie (js/ui/social-ui.js : G.InvitePop), en haut de
+    // l'écran : au plus une toutes les `every` secondes, rangée seule après `show` secondes
+    // (elle revient au menu). « Rejoindre » termine la partie puis entre dans la salle.
+    // false = comme le jeu d'origine (seulement dans les menus).
+    invitePop: { every: 30, show: 12 },
     // Casino Rocket : Blackjack et Póker (vidéo-poker) en plus des jeux d'origine
     // (valeurs : casino.blackjack / casino.poker dans js/data/economy.js ; code : js/ui/casino-cards.js).
     cardGames: true,

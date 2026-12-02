@@ -53,7 +53,8 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 et `<!-- scripts:end -->`, **au bon endroit dans l'ordre** (les données avant les systèmes
 qui les lisent). Si le jeu ne peut pas fonctionner sans lui, l'ajouter aussi à `NEED`
 dans `js/main.js`. Le menu debug (`js/debug/`) se charge **en dehors** de ce bloc pour ne
-jamais être inclus dans la version publiée.
+jamais être inclus dans la version publiée ; en ligne, `js/core/debug-gate.js` le charge
+sur F3 seulement pour un compte admin (`admins/{uid}` dans la Realtime Database).
 
 ## Conventions de code
 - Un module par fichier : `G.Nom = (() => { … return { … }; })();`. Imiter le style

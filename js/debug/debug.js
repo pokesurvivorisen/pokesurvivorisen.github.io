@@ -1,6 +1,7 @@
 /* ============ debug.js — menu de test (F3) ============
  * Chargé SEULEMENT par dev.html, entre <!-- debug:begin --> et <!-- debug:end -->.
  * tools/build.js retire ce bloc : il n'existe pas dans index.html (la version publiée).
+ * En ligne, F3 le charge à la demande pour un compte admin seulement (js/core/debug-gate.js).
  *
  * F3 ouvre / ferme le panneau. Tout passe par les fonctions debug* des systèmes
  * (Game.debugTime, Spawner.debugBoss, Events.debugStart...), sans logique de jeu ici.

@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=682089016f">
-<script src="js/core/locales.js?v=17c721a35f"></script>
+<link rel="stylesheet" href="css/style.css?v=ecccccdabe">
+<script src="js/core/locales.js?v=32dce98df4"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -610,6 +610,7 @@
           <button id="pull-100" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100"></span></button>
           <button id="pull-100b" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-100b"></span></button>
           <button id="pull-L" class="btn gold grow" data-sfx="none">Tirar ×100 · <span id="cost-L"></span></button>
+          <button id="pull-auto" class="btn grow" data-sfx="none">Tirada automática</button>
         </div>
         <p class="note tickets-line" id="gacha-tickets"></p>
         <div class="row gacha-buy" id="gacha-buy"></div>
@@ -622,8 +623,10 @@
 
 <div id="pull-fx" class="hidden">
   <canvas id="slot" width="176" height="170" title="Clic para acelerar"></canvas>
+  <div id="pull-auto-info" class="pull-sum hidden"></div>
   <div class="pull-results" id="pull-results"></div>
   <button id="pull-skip" class="btn small ghost hidden">Saltar</button>
+  <button id="pull-auto-stop" class="btn small ghost hidden">Detener</button>
   <button id="pull-close" class="btn gold hidden">Continuar</button>
 </div>
 
@@ -682,6 +685,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=6fd7607dc9"></script>
+<script defer src="js/app.min.js?v=7c3c2dea6b"></script>
 </body>
 </html>

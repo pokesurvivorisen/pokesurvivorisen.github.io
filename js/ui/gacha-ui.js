@@ -1,10 +1,18 @@
 /* ============ gacha-ui.js — banners por generación y animación de tirada ============
  * La lógica (probabilidades, pity, shiny, repetidos) está en systems/gacha.js.
+ *
+ * FORK (02/12/2026) : « Tirada automática » enchaîne les plus grosses tirades possibles avec
+ * tes tickets (Légendaire, puis ×100, puis ×10 : AUTO_ORDER), sans la machine à sous ; chaque
+ * résultat reste AUTO_WAIT ms, puis la suivante. « Detener » (ou Échap) arrête après celle en cours.
  */
 G.GachaUI = (() => {
   const $ = G.UI.$;
   let busy = false, skip = false;
   let gen = 1;
+  // FORK : tirage automatique.
+  const AUTO_WAIT = 3000;
+  const AUTO_ORDER = () => [[G.ECONOMY.gacha.legendPulls, 'tL'], [100, 't10'], [100, 't1'], [10, 't10'], [10, 't1']];
+  let auto = false, autoStop = false;
 
   function init() {
     $('pull-10').onclick = () => pull(10, 't1');
@@ -13,9 +21,14 @@ G.GachaUI = (() => {
     $('pull-100b').onclick = () => pull(100, 't10');
     $('pull-L').onclick = () => pull(G.ECONOMY.gacha.legendPulls, 'tL');   // FORK : Ticket Légendaire
     $('pull-close').onclick = close;
+    $('pull-auto').onclick = autoPull;
+    $('pull-auto-stop').onclick = stopAuto;
     // Saltar: se acaba la tragaperras y salen todas las cartas de golpe (también con Esc).
     $('pull-skip').onclick = skipNow;
-    addEventListener('keydown', e => { if (e.key === 'Escape' && busy && !$('pull-fx').classList.contains('hidden')) skipNow(); });
+    addEventListener('keydown', e => {
+      if (e.key !== 'Escape' || $('pull-fx').classList.contains('hidden')) return;
+      if (auto) stopAuto(); else if (busy) skipNow();
+    });
 
     const tabs = $('gacha-gens');
     G.Gacha.BANNERS.forEach(b => {
@@ -86,6 +99,7 @@ G.GachaUI = (() => {
     $('pull-10b').disabled = !G.Gacha.costOf(s, 10, 't10');
     $('pull-100').disabled = !G.Gacha.costOf(s, 100, 't1');
     $('pull-100b').disabled = !G.Gacha.costOf(s, 100, 't10');
+    $('pull-auto').disabled = !nextAuto(s);
     renderBuy(s);
     G.UI.refreshCoins();
   }
@@ -111,28 +125,68 @@ G.GachaUI = (() => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
 
-  async function pull(n, use = 't1') {
+  /** FORK : la plus grosse tirade que tes tickets paient maintenant : [n, ticket] ou null. */
+  function nextAuto(s) {
+    for (const [n, use] of AUTO_ORDER()) if (G.Gacha.costOf(s, n, use)) return [n, use];
+    return null;
+  }
+  const ticketsLine = s => `${G.Icons.html('ticket', 16)} ${s.tickets.t1} · ${G.Icons.html('ticket10', 16)} ${s.tickets.t10} · ${G.Icons.html('ticketL', 16)} ${s.tickets.tL || 0}`;
+
+  /** FORK : tirage automatique, jusqu'à plus de tickets (ou « Detener »). */
+  async function autoPull() {
+    if (busy || auto || !nextAuto(G.DB.save)) { if (!busy && !auto) { G.Audio.sfx('error'); G.UI.toast('No tienes tickets suficientes: consíguelos jugando'); } return; }
+    auto = true; autoStop = false;
+    const info = $('pull-auto-info');
+    info.classList.remove('hidden');
+    $('pull-auto-stop').classList.remove('hidden');
+    let k = 0;
+    try {
+      for (let nx = nextAuto(G.DB.save); nx && !autoStop; nx = nextAuto(G.DB.save)) {
+        k++;
+        info.innerHTML = `${G.I18n.f('Tirada automática n.º {x}', k)} · ${ticketsLine(G.DB.save)}`;
+        await pull(nx[0], nx[1], true);
+        if (autoStop || !nextAuto(G.DB.save)) break;
+        // Les résultats restent AUTO_WAIT ms, avec un compte à rebours.
+        for (let left = AUTO_WAIT; left > 0 && !autoStop; left -= 100) {
+          info.innerHTML = `${G.I18n.f('Tirada automática n.º {x}', k)} · ${ticketsLine(G.DB.save)} · ${G.I18n.f('Siguiente en {x} s', Math.ceil(left / 1000))}`;
+          await wait(100);
+        }
+      }
+    } finally {
+      auto = false;
+      info.innerHTML = `${G.I18n.f('Tirada automática: {x} tiradas', k)} · ${ticketsLine(G.DB.save)}`;
+      $('pull-auto-stop').classList.add('hidden');
+      $('pull-close').classList.remove('hidden');
+    }
+  }
+  function stopAuto() {
+    autoStop = true;
+    $('pull-auto-stop').classList.add('hidden');
+  }
+
+  async function pull(n, use = 't1', isAuto = false) {
     if (busy) return;
     const res = G.Gacha.pull(G.DB.save, n, gen, use);
     if (!res) { G.Audio.sfx('error'); G.UI.toast('No tienes tickets suficientes: consíguelos jugando'); return; }
     G.Progress.checkAch();
     G.DB.commit(true);
-    busy = true; skip = false;
+    busy = true; skip = isAuto;                  // (FORK : en automatique, sans animation)
 
     const best = Math.max(...res.map(r => r.rarity));
     const fx = $('pull-fx'), slot = $('slot'), out = $('pull-results');
     out.innerHTML = '';
     out.classList.toggle('many', n === 100);
     $('pull-close').classList.add('hidden');
-    $('pull-skip').classList.remove('hidden');
-    slot.style.display = '';
+    $('pull-skip').classList.toggle('hidden', isAuto);
+    if (!isAuto) $('pull-auto-info').classList.add('hidden');
+    slot.style.display = isAuto ? 'none' : '';
     fx.classList.remove('hidden');
 
     // La tragaperras (ui/slots.js) y luego las cartas.
     // La ×100 gira 10 veces: una por cada ×10, enseñando lo mejor de cada una.
     const rank = r => (r.shiny ? 100 : 0) + r.rarity * 10 + (r.isNew ? 1 : 0);
     const spins = n === 100 ? Array.from({ length: 10 }, (_, k) => res.slice(k * 10, k * 10 + 10).reduce((a, b) => (rank(b) > rank(a) ? b : a))) : res;
-    await G.Slots.play(slot, spins, n);
+    if (!isAuto) await G.Slots.play(slot, spins, n);
     G.Audio.sfx('burst', { rarity: best });
     slot.style.display = 'none';
 
@@ -173,7 +227,7 @@ G.GachaUI = (() => {
         <div class="sub">${G.I18n.f('Has completado la Pokédex de {x}: en su banner, los shiny salen el doble (2 %). Lo tienes en la Mochila.', name)}</div></div></div>`);
       G.Audio.sfx('shinyGet');
     }
-    $('pull-close').classList.remove('hidden');
+    if (!isAuto) $('pull-close').classList.remove('hidden');
     busy = false;
   }
 
@@ -185,7 +239,9 @@ G.GachaUI = (() => {
   }
 
   function close() {
+    if (auto) return;
     $('pull-fx').classList.add('hidden');
+    $('pull-auto-info').classList.add('hidden');
     refresh();
   }
 

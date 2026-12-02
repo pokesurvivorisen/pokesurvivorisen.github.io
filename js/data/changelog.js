@@ -10,7 +10,9 @@ G.CHANGELOG = [
     ['Seis ataques nuevos para los jefes, las grietas y las mazmorras: Cometa (una gran zona que te sigue, se para y cae con una onda de choque), Ráfaga (muchas zonas pequeñas y muy rápidas que apuntan a donde vas), Metralla (bolas que estallan en muchos fragmentos), Damero (una casilla de cada dos explota, luego las otras), Santuario (casi todo explota alrededor del jefe salvo unos círculos azules) y Tijeras (dos láseres que se cierran sobre ti). Cada jefe tiene ahora un ataque más (y los legendarios también).',
      'Six new attacks for bosses, rifts and dungeons: Comet (a big zone that follows you, stops and falls with a shockwave), Flurry (lots of small, very fast zones aimed where you are going), Shrapnel (orbs that burst into many fragments), Checkerboard (every other tile explodes, then the rest), Sanctuary (almost everything around the boss explodes except a few blue circles) and Scissors (two lasers closing in on you). Every boss now has one more attack (legendaries too).'],
     ['Vista lejana: el cursor también está en la pausa (Esc) durante la partida, y la vista cambia al momento.',
-     'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.']
+     'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.'],
+    ['Gacha: botón «Tirada automática», que hace todas las tiradas que te permiten tus tickets (las más grandes primero), sin la animación, con 3 segundos para ver cada resultado. «Detener» (o Esc) para parar.',
+     'Gacha: "Auto pull" button, which does every pull your tickets allow (biggest first), without the animation, with 3 seconds to see each result. "Stop" (or Esc) to stop.']
   ], chg: [
     ['Protección contra trampas: las monedas, los tickets, los Pokémon y las mejoras ya no se pueden cambiar desde la consola del navegador (la partida se vuelve a cargar), ni tocando la copia guardada en el navegador.',
      'Anti-cheat: coins, tickets, Pokémon and upgrades can no longer be changed from the browser console (the game reloads), nor by editing the copy saved in the browser.']

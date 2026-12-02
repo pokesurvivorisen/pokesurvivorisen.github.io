@@ -18,8 +18,12 @@ G.CHANGELOG = [
     ['Logo pixel del ISEN, nuestra escuela, en la esquina de arriba a la izquierda de la pantalla de inicio y del menú.',
      'Pixel ISEN logo, our school, in the top-left corner of the login screen and the main menu.'],
     ['Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker en tres tiros: dos veces guardas las cartas buenas y cambias el resto; desde una doble pareja, cobras), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.',
-     'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker in three rounds: twice you keep the good cards and swap the rest; two pair or better pays), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.']
+     'Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker in three rounds: twice you keep the good cards and swap the rest; two pair or better pays), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.'],
+    ['La Plaza es tres veces más ancha (nueve veces más grande): mercado, huerto de bayas, lago, ruinas, campamento, laberinto de setos, plaza del monumento y bosque profundo, con muchos decorados nuevos (puestos, tiendas de campaña, hoguera, setos, pozo, estatuas de Poké Ball...). Y diez carteles secretos bien escondidos, con códigos de 10 a 20 partidas gratis en el casino (tragaperras, ruleta, blackjack o póker).',
+     'The Plaza is three times wider (nine times bigger): market, berry orchard, lake, ruins, camp, hedge maze, monument square and deep forest, with lots of new decorations (stalls, tents, campfire, hedges, well, Poké Ball statues...). And ten well-hidden secret signs, with codes for 10 to 20 free plays at the casino (slots, roulette, blackjack or poker).']
   ], chg: [
+    ['Vista lejana: +25 % de vista con cada compra (×2 como máximo con las cuatro; antes ×3).',
+     'Far sight: +25% view with each purchase (×2 at most with all four; was ×3).'],
     ['Las invitaciones de tus amigos también salen en plena partida, arriba de la pantalla (como mucho una cada 30 segundos). Si te unes, tu partida termina y entras en su sala.',
      'Friend invites now also show up mid-run, at the top of the screen (at most one every 30 seconds). If you join, your run ends and you enter their room.'],
     ['Pokémonedas al acabar la partida ×2, en todas las dificultades.',

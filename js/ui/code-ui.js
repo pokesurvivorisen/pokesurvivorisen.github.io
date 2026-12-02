@@ -39,6 +39,10 @@ G.CodeUI = (() => {
       G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
     if (def.rspins > 0) h.push(`${G.Icons.html('coin', 18)} <b>${G.I18n.f('+{x} giros gratis en la ruleta ({x})', def.rspins,
       G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
+    if (def.bjspins > 0) h.push(`${G.Icons.html('coin', 18)} <b>${G.I18n.f('+{x} manos gratis en el blackjack ({x})', def.bjspins,
+      G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
+    if (def.pkspins > 0) h.push(`${G.Icons.html('coin', 18)} <b>${G.I18n.f('+{x} manos gratis en el póker ({x})', def.pkspins,
+      G.ECONOMY.casino.freeBet.toLocaleString(G.I18n.locale))}</b>`);
     return h.join(' &nbsp;');
   }
 
@@ -58,6 +62,8 @@ G.CodeUI = (() => {
     s.tickets.tL = (s.tickets.tL || 0) + (def.tL || 0);
     s.casinoFree = (s.casinoFree || 0) + (def.spins || 0);   // FORK : tours gratuits du casino
     s.casinoFreeR = (s.casinoFreeR || 0) + (def.rspins || 0);
+    s.casinoFreeB = (s.casinoFreeB || 0) + (def.bjspins || 0);
+    s.casinoFreeP = (s.casinoFreeP || 0) + (def.pkspins || 0);
     s.codes[code] = Date.now();
     G.DB.commit(true);
     G.UI.refreshCoins();

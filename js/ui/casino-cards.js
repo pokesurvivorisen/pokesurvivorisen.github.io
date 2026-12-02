@@ -305,7 +305,7 @@ G.CasinoCards = (() => {
     bjCtrl();
   }
   function bjCtrl() {
-    const b = bj, h = b.hands[b.cur], bet = api.bet();
+    const b = bj, h = b.hands[b.cur];
     if (b.phase === 'play' && h) {
       const two = h.cards.length === 2 && !h.split1;
       api.ctrl([
@@ -314,13 +314,20 @@ G.CasinoCards = (() => {
         [T('Doblar') + ' · ' + api.fmt(h.bet), bjDouble, two && api.coins() >= h.bet],
         [T('Dividir') + ' · ' + api.fmt(h.bet), bjSplit, two && b.hands.length === 1 && rank10(h.cards[0]) === rank10(h.cards[1]) && api.coins() >= h.bet]
       ]);
-    } else api.ctrl([[T('Repartir') + ' · ' + api.fmt(bet), bjDeal, b.phase === 'bet' || b.phase === 'done' ? api.left('blackjack') > 0 && api.coins() >= bet : false]]);
+    } else api.ctrl([dealBtn('blackjack', bjDeal, b.phase === 'bet' || b.phase === 'done')]);
+  }
+  /** Bouton « Repartir » : partie gratuite (codes promo) s'il en reste, sinon à la mise choisie. */
+  function dealBtn(game, fn, idle) {
+    const fr = api.freeOf(game), bet = api.bet();
+    return fr > 0 ? [F('Mano gratis ({x}) · {x}', fr, api.fmt(api.freeBet)), fn, idle && api.left(game) > 0]
+                  : [T('Repartir') + ' · ' + api.fmt(bet), fn, idle && api.left(game) > 0 && api.coins() >= bet];
   }
   function bjDeal() {
     const b = bj;
     if (b.q.busy || (b.phase !== 'bet' && b.phase !== 'done')) return;
-    if (!api.charge(api.bet(), 'blackjack')) return;
-    const h = { cards: [], bet: api.bet(), chip: Math.max(0, C.bets.indexOf(api.bet())), done: false, res: null };
+    const amt = api.stake('blackjack');
+    if (!amt) return;
+    const h = { cards: [], bet: amt, chip: Math.max(0, C.bets.indexOf(amt)), done: false, res: null };
     Object.assign(b, { phase: 'deal', dealer: [], hands: [h], cur: 0, dealerMsg: null });
     api.say('Miaouss reparte, miau.');
     bjCtrl();
@@ -548,16 +555,17 @@ G.CasinoCards = (() => {
     pkCtrl();
   }
   function pkCtrl() {
-    const p = pk, bet = api.bet();
+    const p = pk;
     if (p.phase === 'hold') api.ctrl([[F('Cambiar cartas ({x}/{x})', PK.draws - p.left + 1, PK.draws), pkDraw, true]]);
-    else api.ctrl([[T('Repartir') + ' · ' + api.fmt(bet), pkDeal, (p.phase === 'bet' || p.phase === 'done') && api.left('poker') > 0 && api.coins() >= bet]]);
+    else api.ctrl([dealBtn('poker', pkDeal, p.phase === 'bet' || p.phase === 'done')]);
   }
   function pkDeal() {
     const p = pk;
     if (p.q.busy || (p.phase !== 'bet' && p.phase !== 'done')) return;
-    if (!api.charge(api.bet(), 'poker')) return;
+    const amt = api.stake('poker');
+    if (!amt) return;
     p.deck = fresh(1);
-    p.bet = api.bet();
+    p.bet = amt;
     p.win = null; p.held = [false, false, false, false, false]; p.left = Math.max(1, PK.draws || 1);
     p.hand = p.deck.splice(0, 5).map(q => ({ r: q.r, s: q.s, up: false, t: 1, ft: 0 }));
     p.phase = 'deal';

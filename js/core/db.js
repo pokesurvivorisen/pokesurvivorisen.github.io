@@ -113,6 +113,8 @@ G.DB = (() => {
       pview: {},              // FORK : dex -> recul de caméra choisi (curseur de Vista lejana ; absent = le maximum acheté)
       casinoFree: 0,          // FORK : tours gratuits de la machine à sous (code promo), dans la libreta
       casinoFreeR: 0,         // FORK : giros gratuits de la roulette (code promo), dans la libreta
+      casinoFreeB: 0,         // FORK : mains gratuites du blackjack (code promo), dans la libreta
+      casinoFreeP: 0,         // FORK : mains gratuites du poker (code promo), dans la libreta
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
@@ -164,6 +166,8 @@ G.DB = (() => {
     s.tickets.tL = n(s.tickets.tL);
     s.casinoFree = n(s.casinoFree);          // FORK : tours gratuits du casino
     s.casinoFreeR = n(s.casinoFreeR);
+    s.casinoFreeB = n(s.casinoFreeB);
+    s.casinoFreeP = n(s.casinoFreeP);
     if (isObj(s.led)) {
       for (const dev of Object.keys(s.led)) {
         const e = s.led[dev];
@@ -309,7 +313,9 @@ G.DB = (() => {
     t10: [s => s.tickets.t10, (s, v) => { s.tickets.t10 = v; }],
     tL: [s => s.tickets.tL || 0, (s, v) => { s.tickets.tL = v; }],     // FORK : Ticket Légendaire
     fs: [s => s.casinoFree || 0, (s, v) => { s.casinoFree = v; }],     // FORK : tours gratuits du casino (machine à sous)
-    fr: [s => s.casinoFreeR || 0, (s, v) => { s.casinoFreeR = v; }]    // FORK : giros gratuits de la roulette
+    fr: [s => s.casinoFreeR || 0, (s, v) => { s.casinoFreeR = v; }],   // FORK : giros gratuits de la roulette
+    fb: [s => s.casinoFreeB || 0, (s, v) => { s.casinoFreeB = v; }],   // FORK : mains gratuites du blackjack
+    fp: [s => s.casinoFreeP || 0, (s, v) => { s.casinoFreeP = v; }]    // FORK : mains gratuites du poker
   };
   /*
    * Desde el 20-10-2026 también la Mochila y las MT (Tienda Kecleon), con la misma

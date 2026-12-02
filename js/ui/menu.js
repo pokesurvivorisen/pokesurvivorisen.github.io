@@ -547,7 +547,7 @@ G.MenuUI = (() => {
     const el = document.createElement('div');
     el.className = 'panel upg-view';
     el.innerHTML = `<div class="upg-view-row"><span>${G.T('Vista en la partida')}</span>
-      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b></div>
+      <input type="range" min="1" max="${max}" step="0.05" value="${cur}"><b>${fmt(cur)}</b></div>
       <p class="upg-view-hint">${G.T('También se cambia durante la partida: pulsa Esc (o el botón de pausa).')}</p>`;
     const inp = el.querySelector('input'), out = el.querySelector('b');
     inp.oninput = () => { out.textContent = fmt(+inp.value); };

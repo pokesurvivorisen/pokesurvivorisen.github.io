@@ -340,7 +340,7 @@ G.RunUI = (() => {
     if (!(max > 1) || !dex) { box.innerHTML = ''; return; }
     const cur = Math.min(max, C.baseZoom || 1);
     box.innerHTML = `<div class="snd-row">${G.Icons.html('cursor', 18)}<span>${G.T('Vista')}</span>
-      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b></div>`;
+      <input type="range" min="1" max="${max}" step="0.05" value="${cur}"><b>${fmt(cur)}</b></div>`;
     const inp = box.querySelector('input'), out = box.querySelector('b');
     inp.oninput = () => {
       const v = +inp.value, pl = G.Game.player, lum = pl && pl.orbBuff && pl.orbBuff.luminous > 0;

@@ -423,36 +423,95 @@ G.World = (() => {
   /*
    * FORK : l'aménagement du salon global (data/plaza.js : decor.layout). Une place de terre au
    * centre avec sa fontaine (3 × 3 cases), quatre allées vers les bords, des bancs, lampadaires,
-   * massifs de fleurs et statues en cercles (entre les allées), une rangée d'arbres le long du
-   * mur ; ailleurs, des arbres, buissons et rochers semés, de l'herbe et des fleurs au sol.
+   * massifs de fleurs et statues en cercles (entre les allées), des rangées d'arbres en cercle ;
+   * ailleurs, des arbres, buissons et rochers semés, de l'herbe et des fleurs au sol.
+   * FORK (02/12/2026) : des quartiers (`zones`) autour du parc, chacun avec sa place de terre,
+   * ses cercles de décors, ses décors posés, son verger (grille), son labyrinthe de haies, et
+   * son propre semis et ses décors au sol ; des panneaux secrets cachés dans des fourrés.
    * Tout dépend de la position : chacun voit le même salon.
    */
+  // Décors qu'on peut poser sur la terre battue (places et allées).
+  const ON_PAVED = new Set(['bench', 'lamppost', 'stall', 'barrel', 'crate', 'campfire', 'tent', 'well', 'ballstatue', 'log', 'haystack']);
   function plazaLayout(a) {
-    const L = a.decor.layout, at = new Map(), half = (L.paths || 0) / 2;
-    const paved = (lx, ly) => Math.hypot(lx, ly) <= (L.plaza || 0) || (half > 0 && (Math.abs(lx) <= half || Math.abs(ly) <= half));
-    const put = (lx, ly, type, kind = 0) => { if (!paved(lx, ly) || type === 'bench' || type === 'lamppost') at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]); };
-    const ring = (o, type, off, kind = () => 0) => {
+    const L = a.decor.layout, at = new Map(), half = (L.paths || 0) / 2, zones = L.zones || [];
+    const paved = (lx, ly) => Math.hypot(lx, ly) <= (L.plaza || 0) || (half > 0 && (Math.abs(lx) <= half || Math.abs(ly) <= half)) ||
+      zones.some(z => z.square && Math.hypot(lx - z.at[0], ly - z.at[1]) <= z.square);
+    const put = (lx, ly, type, kind = 0) => { if (PROP[type] && (!paved(lx, ly) || ON_PAVED.has(type))) at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]); };
+    const ring = (o, type, off, kind = () => 0, cx = 0, cy = 0) => {
       if (!o) return;
-      for (let i = 0; i < o.n; i++) { const an = off + i / o.n * 6.2832; put(Math.round(Math.cos(an) * o.r), Math.round(Math.sin(an) * o.r), type, kind(i)); }
+      for (let i = 0; i < o.n; i++) { const an = off + i / o.n * 6.2832; put(cx + Math.round(Math.cos(an) * o.r), cy + Math.round(Math.sin(an) * o.r), type, kind(i)); }
     };
     ring(L.benches, 'bench', Math.PI / 4);
     ring(L.lamps, 'lamppost', Math.PI / 8);
     ring(L.beds, 'flowerbed', Math.PI / 8, i => i % 4);
     ring(L.statues, 'statue', Math.PI / 4);
-    (L.signs || []).forEach(([lx, ly], i) => put(lx, ly, 'sign', i));      // panneaux secrets (systems/plaza.js)
-    if (L.treeRing) {
-      const R = L.treeRing.r, n = Math.round(6.2832 * R / L.treeRing.every);
+    for (const T of [].concat(L.treeRing || [])) {
+      const R = T.r, n = Math.round(6.2832 * R / T.every);
       for (let i = 0; i < n; i++) {
         const an = i / n * 6.2832, lx = Math.round(Math.cos(an) * R), ly = Math.round(Math.sin(an) * R);
         if (!paved(lx, ly)) at.set((a.tx + lx) + ',' + (a.ty + ly), ['tree', 0]);
       }
     }
+    // Quartiers : [type, rayon, nombre, décalage (rad), variantes] en cercle ; [type, x, y, variante] posés.
+    for (const z of zones) {
+      const [zx, zy] = z.at;
+      if (z.maze) hedgeMaze(z, put);
+      if (z.grid) {
+        const g = z.grid;
+        for (let y = -g.r; y <= g.r; y += g.step) for (let x = -g.r; x <= g.r; x += g.step) {
+          if (Math.hypot(x, y) <= g.r && !paved(zx + x, zy + y)) put(zx + x, zy + y, g.type, Math.floor(H(zx + x, zy + y, seed + 1950) * (g.kinds || 1)));
+        }
+      }
+      for (const [type, r, n, off = 0, kinds = 1] of z.rings || []) ring({ r, n }, type, off, i => i % kinds, zx, zy);
+      for (const [type, x, y, kind = 0] of z.items || []) put(zx + x, zy + y, type, kind);
+    }
+    // Panneaux secrets (systems/plaza.js), chacun dans sa cachette (`hide`) :
+    //   'bush'  un fourré (buissons qu'on traverse) de 2 cases autour
+    //   autre   un cercle de ce décor (bloquant) tout autour, sauf une entrée juste en dessous
+    (L.signs || []).forEach(([lx, ly, , hide], i) => {
+      if (hide === 'bush') {
+        for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) {
+          if ((x || y) && Math.hypot(x, y) < 2.5 && !at.has((a.tx + lx + x) + ',' + (a.ty + ly + y))) put(lx + x, ly + y, 'bush', (x + y) & 1);
+        }
+      } else if (hide) {
+        for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if ((x || y) && !(x === 0 && y === 1)) put(lx + x, ly + y, hide, (x + 2 * y) & 1);
+        at.delete((a.tx + lx) + ',' + (a.ty + ly + 1));
+      }
+      put(lx, ly, 'sign', i);
+    });
     const fount = new Set();
     if (L.fountain) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) fount.add((a.tx + i) + ',' + (a.ty + j));
     // Étangs : des cercles d'eau (bord un peu irrégulier), jamais sur la place ni les allées.
     const ponds = L.ponds || [];
     const pond = (lx, ly) => !paved(lx, ly) && ponds.some(([px, py, r]) => Math.hypot(lx - px, ly - py) < r + (H(lx, ly, seed + 1700) - 0.5) * 0.9);
-    return { at, paved, pond, fount, center: a.tx + ',' + a.ty, fountain: null };
+    const zoneAt = (lx, ly) => zones.find(z => Math.hypot(lx - z.at[0], ly - z.at[1]) < z.r) || null;
+    return { at, paved, pond, fount, zoneAt, center: a.tx + ',' + a.ty, fountain: null };
+  }
+  /**
+   * FORK : labyrinthe de haies d'un quartier (zone.maze.cells × cells, impair : le centre tombe
+   * pile au centre du quartier). Couloirs d'une case, creusés depuis le centre (même tirage pour
+   * tous) ; une entrée au milieu du bas et une au milieu du haut.
+   */
+  function hedgeMaze(z, put) {
+    const n = z.maze.cells | 1, W = 2 * n + 1, ox = z.at[0] - n, oy = z.at[1] - n, c = n >> 1;
+    const open = new Uint8Array(W * W), seen = new Uint8Array(n * n), st = [[c, c]];
+    seen[c * n + c] = 1; open[(2 * c + 1) * W + 2 * c + 1] = 1;
+    for (let k = 0; st.length && k < 10000; k++) {
+      const [cx, cy] = st[st.length - 1];
+      const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => {
+        const x = cx + dx, y = cy + dy;
+        return x >= 0 && y >= 0 && x < n && y < n && !seen[y * n + x];
+      });
+      if (!nb.length) { st.pop(); continue; }
+      const [dx, dy] = nb[Math.floor(H(cx * 31 + k, cy * 17 - k, seed + 1900) * nb.length)];
+      const x = cx + dx, y = cy + dy;
+      seen[y * n + x] = 1;
+      open[(2 * cy + 1 + dy) * W + 2 * cx + 1 + dx] = 1;
+      open[(2 * y + 1) * W + 2 * x + 1] = 1;
+      st.push([x, y]);
+    }
+    open[(W - 1) * W + 2 * c + 1] = open[2 * c + 1] = 1;                    // entrées
+    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) if (!open[j * W + i]) put(ox + i, oy + j, 'hedge', (i + j) & 1);
   }
   /** FORK : le décor d'une case du salon (hors fontaine), ou null. */
   function plazaDecor(tx, ty, open) {
@@ -462,7 +521,7 @@ G.World = (() => {
     if (Lo.paved(lx, ly)) return null;
     // Pas collé à un décor posé (banc, lampadaire...).
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (Lo.at.has((tx + i) + ',' + (ty + j))) return null;
-    const S = arena.decor.layout.scatter || {};
+    const z = Lo.zoneAt(lx, ly), S = (z && z.scatter) || arena.decor.layout.scatter || {};
     let r = H(tx, ty, seed + 1600);
     if (open) for (const type in S) { if (PROP[type] && (r -= S[type]) < 0) return makeProp(type, tx, ty, H(tx, ty, seed + 1601) < 0.5 ? 0 : 1); }
     if (H(tx, ty, seed + 777) > 1 - (arena.decor.grass || 0)) return makeProp('grass', tx, ty);
@@ -503,7 +562,9 @@ G.World = (() => {
     // FORK : dans le salon global, ses fleurs et cailloux (data/plaza.js : decor.layout.ground), pas sur la terre.
     const inPlaza = arena && arena.layout && arenaDist(tx, ty) < arena.r;
     if (inPlaza && arena.layout.paved(tx - arena.tx, ty - arena.ty)) return null;
-    const B = G.Tiles.BIOMES[bi], D = inPlaza ? arena.decor.layout.ground : B && B.def && B.def.decor;
+    // (chaque quartier peut avoir les siens : zones[].ground)
+    const z = inPlaza && arena.layout.zoneAt(tx - arena.tx, ty - arena.ty);
+    const B = G.Tiles.BIOMES[bi], D = inPlaza ? (z && z.ground) || arena.decor.layout.ground : B && B.def && B.def.decor;
     if (!D) return null;
     const t = terrainAt(tx, ty);
     if (t === WALL || (t === FLOOR && Math.hypot(tx, ty) < 4)) return null;
@@ -547,7 +608,18 @@ G.World = (() => {
     fountain:   { solid: true,  hp: Infinity, r: 44 },
     bench:      { solid: true,  hp: Infinity, r: 14 },
     flowerbed:  { solid: false, hp: Infinity, r: 16, flat: true },
-    sign:       { solid: true,  hp: Infinity, r: 8 }
+    sign:       { solid: true,  hp: Infinity, r: 8 },
+    // FORK (02/12/2026) : quartiers du grand salon (data/plaza.js : zones) ; dessins : world/tiles.js (PAINT).
+    barrel:     { solid: true,  hp: Infinity, r: 9 },
+    stall:      { solid: true,  hp: Infinity, r: 20 },
+    tent:       { solid: true,  hp: Infinity, r: 18 },
+    campfire:   { solid: true,  hp: Infinity, r: 10 },
+    log:        { solid: true,  hp: Infinity, r: 13 },
+    hedge:      { solid: true,  hp: Infinity, r: 15 },
+    berrytree:  { solid: true,  hp: Infinity, r: 12 },
+    haystack:   { solid: true,  hp: Infinity, r: 13 },
+    well:       { solid: true,  hp: Infinity, r: 15 },
+    ballstatue: { solid: true,  hp: Infinity, r: 12 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -921,6 +993,7 @@ G.World = (() => {
                   : p.type === 'rock' ? (p.hp < p.maxHp * 0.5 ? 1 : 0)
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
                   : p.type === 'spring' ? (p.charge < 0.15 ? 1 : 0)
+                  : p.type === 'campfire' ? Math.floor(t * 7 + p.wiggle) % 3      // (FORK : les flammes bougent)
                   : p.kind || 0;                     // (trampa, columna y decorados del FORK: su variante)
     const img = G.Tiles.propSprite(override != null ? override : p.bi || 0, p.type, variant);
     const w = img.width * P, h = img.height * P;

@@ -113,7 +113,10 @@ G.Minimap = (() => {
     // FORK : salon global
     fountain: ['.ssss.', 'sCCCCs', 'sCcCCs', 'sCCCCs', '.ssss.'],
     bench: ['BBB'],
-    flowerbed: ['YPY', 'PYP']
+    flowerbed: ['YPY', 'PYP'],
+    // FORK : quartiers du grand salon (pas les panneaux secrets : ils restent cachés)
+    hedge: ['DD', 'DD'], barrel: ['B'], stall: ['YYY', 'BBB'], tent: ['.Y.', 'YYY'], campfire: ['Y'], log: ['BB'],
+    berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S']
   };
 
   // ---------------- icônes pixel ----------------
@@ -291,7 +294,9 @@ G.Minimap = (() => {
   function drawPlaza(ctx, w, h, list) {
     const P = G.PLAZA, W = G.World, TS = W.TS, a = W.arena;
     if (!P || !a) return;
-    const small = w < 700, K = small ? 2 : P.mapScale || 3, R = a.r + 1;
+    // (FORK, 02/12/2026 : le salon est bien plus grand : px par case réduits pour que la carte tienne)
+    const R = a.r + 1, small = w < 700, fit = Math.floor((small ? 200 : 380) / (2 * R + 1));
+    const K = Math.max(1, Math.min(small ? 2 : P.mapScale || 3, fit));
     const key = a.tx + ',' + a.ty + ',' + K;
     if (plz.key !== key) { paintBg(plz, a.tx - R, a.ty - R, 2 * R + 1, K, () => 1); plz.key = key; }
     const S = (2 * R + 1) * K;

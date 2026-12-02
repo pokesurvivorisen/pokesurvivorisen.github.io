@@ -1109,6 +1109,171 @@ G.Tiles = (() => {
       return P.canvas();
     },
 
+    // ---------- FORK (02/12/2026) : décors des quartiers du grand salon (data/plaza.js : zones) ----------
+
+    /** Tonneau de bois cerclé de fer (marché). */
+    barrel() {
+      const P = Pix(14, 17), w = ['#5a3a20', '#8a5a30', '#b07a42', '#d6a060'].map(h => pack(h)), hp = [pack('#3e3e46'), pack('#8a8a96')];
+      for (let y = 1; y <= 15; y++) {
+        const b = y <= 2 || y >= 14 ? 1 : 0;              // bords arrondis
+        for (let x = 1 + b; x <= 12 - b; x++) {
+          if (y === 4 || y === 12) P.set(x, y, hp[x < 6 ? 1 : 0]);
+          else if (y <= 2) P.set(x, y, w[x > 3 && x < 10 ? 2 : 3]);
+          else P.set(x, y, w[x <= 2 + b ? 2 : x >= 11 - b ? 0 : x % 3 === 0 ? 0 : 1]);
+        }
+      }
+      outline(P, pack('#20140a'));
+      return P.canvas();
+    },
+
+    /** Étal du marché : auvent rayé (variante = couleur), comptoir et marchandises. */
+    stall(B, variant) {
+      const W = 44, Hh = 38, P = Pix(W, Hh);
+      const AW = [['#e8333f', '#f4f0e8'], ['#3a7ae0', '#f4f0e8'], ['#3aa04a', '#f4f0e8'], ['#f0b020', '#f4f0e8']][variant % 4].map(h => pack(h));
+      const wood = ['#4a3018', '#8a5a30', '#b07a42'].map(h => pack(h));
+      for (let y = 12; y < 24; y++) for (let x = 5; x < W - 5; x++) P.set(x, y, (x + y) % 7 === 0 ? wood[1] : wood[0]);   // fond de l'étal
+      for (let y = 8; y < 36; y++) { P.set(3, y, wood[2]); P.set(4, y, wood[1]); P.set(W - 5, y, wood[2]); P.set(W - 4, y, wood[1]); }
+      for (let y = 2; y < 12; y++) for (let x = 1; x < W - 1; x++) {
+        if (y < 4 && (x < 3 || x > W - 4)) continue;
+        P.set(x, y, y === 2 ? pack('#ffffff') : AW[Math.floor((x - 1) / 5) % 2]);
+      }
+      for (let x = 1; x < W - 1; x++) if ((x - 1) % 5 < 3) P.set(x, 12, AW[Math.floor((x - 1) / 5) % 2]);   // festons
+      for (let y = 24; y < 36; y++) for (let x = 2; x < W - 2; x++) P.set(x, y, y === 24 ? wood[2] : y === 25 || x % 6 === 0 ? wood[0] : wood[1]);
+      const goods = ['#e8333f', '#ffd23f', '#5fd04a', '#ff8a3d', '#7f5fe0'].map(h => pack(h)), hi = pack('#ffffff');
+      for (let i = 0; i < 8; i++) {
+        const gx = 6 + i * 4, c = goods[(i + variant) % 5];
+        P.set(gx, 22, c); P.set(gx + 1, 22, c); P.set(gx, 23, c); P.set(gx + 1, 23, c); P.set(gx, 22, hi);
+        if (i % 2) { P.set(gx, 21, c); P.set(gx + 1, 21, c); }
+      }
+      outline(P, pack('#1a1008'));
+      return P.canvas();
+    },
+
+    /** Tente du camp (variante = couleur de la toile), porte ouverte. */
+    tent(B, variant) {
+      const W = 36, Hh = 31, P = Pix(W, Hh), cx = 17.5;
+      const C = [['#e07a2a', '#b85a18', '#ffb060'], ['#3a8ad0', '#2a68a8', '#7fc0f4'], ['#5aa04a', '#3a7a32', '#8ad07a'], ['#c04aa0', '#902a78', '#f08ad0']][variant % 4].map(h => pack(h));
+      const dark = pack('#2a1a10'), wood = pack('#6e4424');
+      for (let y = 3; y < 29; y++) {
+        const hw = (y - 3) * 0.6;
+        for (let x = Math.ceil(cx - hw); x <= Math.floor(cx + hw); x++) {
+          const dx = x - cx, door = y > 15 && Math.abs(dx) < (y - 15) * 0.42;
+          P.set(x, y, door ? dark : y === 28 ? C[1] : dx < -hw + 2 ? C[2] : dx > 0 ? C[1] : C[0]);
+        }
+      }
+      for (let y = 1; y < 4; y++) P.set(17, y, wood); P.set(18, 1, pack('#ffd23f'));   // mât et fanion
+      outline(P, pack('#1a1008'));
+      return P.canvas();
+    },
+
+    /** Feu de camp : pierres, bûches croisées et flammes (3 images, world.js les fait défiler). */
+    campfire(B, variant) {
+      const P = Pix(18, 19), lg = ['#4a2e18', '#7a4e2a', '#a06a3a'].map(h => pack(h)), st = [pack('#5a5a62'), pack('#9a9aa4')];
+      for (let i = 0; i < 10; i++) { P.set(4 + i, 15 - (i >> 2), lg[1]); P.set(4 + i, 16 - (i >> 2), lg[0]); P.set(13 - i, 15 - (i >> 2), lg[2]); P.set(13 - i, 16 - (i >> 2), lg[0]); }
+      for (const [x, y] of [[1, 14], [3, 16], [6, 17], [10, 17], [13, 16], [15, 14], [2, 12], [14, 12]]) { P.set(x, y, st[1]); P.set(x + 1, y, st[0]); P.set(x, y + 1, st[0]); P.set(x + 1, y + 1, st[0]); }
+      outline(P, pack('#141010'));
+      const FR = [
+        ['....a....', '...aba...', '..abba...', '..abcba..', '.abccba..', '.abcdcba.', 'abccdccba', 'abcccccba', '.abbbbba.'],
+        ['.....a...', '....aba..', '...abba..', '..abcba..', '..abccba.', '.abcdcba.', 'abccdccba', 'abcccccba', '.abbbbba.'],
+        ['...a.....', '..aba..a.', '..abba.a.', '.abcbaba.', '.abccbba.', '.abcdcba.', 'abccdccba', 'abcccccba', '.abbbbba.']
+      ][variant % 3];
+      const F = { a: pack('#ff4a1a'), b: pack('#ffa020'), c: pack('#ffe060'), d: pack('#fffbe0') };
+      FR.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (F[row[x]]) P.set(4 + x, 3 + y, F[row[x]]); });
+      return P.canvas();
+    },
+
+    /** Rondin couché (on s'assoit dessus au camp, il traîne au bord du lac). */
+    log() {
+      const P = Pix(29, 12), b = ['#4a2e18', '#6e4424', '#8e5a30', '#a8703c'].map(h => pack(h)), ring = ['#c89a5a', '#e0b878', '#8a5a30'].map(h => pack(h));
+      for (let y = 2; y <= 9; y++) for (let x = 2; x <= 23; x++) P.set(x, y, b[y <= 3 ? 3 : y >= 8 ? 0 : (x * 7 + y * 3) % 11 === 0 ? 0 : y <= 5 ? 2 : 1]);
+      for (let y = 2; y <= 9; y++) for (let x = 21; x <= 27; x++) {
+        const v = ((x + 0.5 - 24) / 3.2) ** 2 + ((y + 0.5 - 6) / 4.2) ** 2;
+        if (v <= 1) P.set(x, y, v > 0.7 ? b[1] : v > 0.4 ? ring[1] : v > 0.15 ? ring[0] : ring[2]);
+      }
+      outline(P, pack('#1a1008'));
+      return P.canvas();
+    },
+
+    /** Haie taillée : un bloc de feuilles d'une case de large, sans contour sur les côtés (elles se touchent en murs). */
+    hedge(B, variant) {
+      const P = Pix(16, 21), L = ['#1f4a22', '#2c6a2e', '#3a8a3a', '#5aaa4a', '#7cc45a'].map(h => pack(h)), edge = pack('#14301a');
+      for (let y = 1; y < 20; y++) for (let x = 0; x < 16; x++) {
+        const h = H(x + variant * 16, y, 2311);
+        let c = y < 3 ? 4 : y < 6 ? 3 : y > 16 ? 0 : 2;
+        if (h < 0.2) c = Math.max(0, c - 1); else if (h > 0.85) c = Math.min(4, c + 1);
+        P.set(x, y, L[c]);
+      }
+      for (let x = 0; x < 16; x++) { P.set(x, 0, edge); P.set(x, 20, edge); }
+      return P.canvas();
+    },
+
+    /** Arbre à baies du verger : variante 0 = baies rouges (Ceriz), 1 = bleues (Oran). */
+    berrytree(B, variant) {
+      const P = Pix(26, 34), L = ['#1f5a26', '#2f7a32', '#46a040', '#6cc456'].map(h => pack(h)), Tr = ['#4a2e18', '#6e4424'].map(h => pack(h));
+      const BE = (variant ? ['#2a5ad0', '#9ac4ff'] : ['#d0283c', '#ff9aa4']).map(h => pack(h));
+      for (let y = 22; y < 32; y++) for (let x = 11; x <= 14; x++) P.set(x, y, Tr[x === 11 ? 1 : 0]);
+      disc(P, 12.5, 13, 10.5, (x, y) => { const lit = (12.5 - x) * 0.4 + (13 - y) * 0.6; return L[lit > 4 ? 3 : lit > 0 ? 2 : lit > -4 ? 1 : 0]; });
+      for (const [x, y] of [[6, 9], [15, 6], [18, 14], [8, 16], [13, 11], [4, 14], [16, 19], [11, 20], [19, 9]]) {
+        P.set(x, y, BE[1]); P.set(x + 1, y, BE[0]); P.set(x, y + 1, BE[0]); P.set(x + 1, y + 1, BE[0]);
+      }
+      outline(P, pack('#14200f'));
+      return P.canvas();
+    },
+
+    /** Botte de foin en dôme (verger). */
+    haystack() {
+      const W = 24, Hh = 20, P = Pix(W, Hh), Y = ['#a07a20', '#c89a30', '#e8c050', '#f8e08a'].map(h => pack(h));
+      for (let y = 2; y <= 17; y++) for (let x = 1; x < W - 1; x++) {
+        const nx = (x + 0.5 - 12) / 10.5, ny = (y + 0.5 - 14) / 12;
+        if (nx * nx + ny * ny > 1) continue;
+        const lit = -nx * 1.2 - ny;
+        let c = lit > 0.9 ? 3 : lit > 0.2 ? 2 : lit > -0.5 ? 1 : 0;
+        if ((x * 3 + y * 7) % 9 === 0) c = Math.max(0, c - 1);       // des brins
+        P.set(x, y, Y[c]);
+      }
+      outline(P, pack('#3a2a08'));
+      return P.canvas();
+    },
+
+    /** Puits de pierre avec son toit, sa corde et son seau. */
+    well() {
+      const W = 28, Hh = 32, P = Pix(W, Hh);
+      const st = ['#5a5a66', '#7e7e8c', '#a4a4b2'].map(h => pack(h)), wood = ['#5a3a20', '#8a5a30'].map(h => pack(h));
+      const roof = ['#8a2a20', '#c0402c', '#e06a48'].map(h => pack(h)), water = pack('#2f6fb8');
+      for (let y = 17; y < 30; y++) for (let x = 3; x < 25; x++) {
+        if (y < 22) {
+          const v = ((x + 0.5 - 14) / 11) ** 2 + ((y + 0.5 - 20) / 3) ** 2;
+          if (v <= 1) P.set(x, y, ((x + 0.5 - 14) / 8) ** 2 + ((y + 0.5 - 20) / 1.8) ** 2 <= 1 ? water : st[2]);
+        } else P.set(x, y, st[(Math.floor(x / 4) + Math.floor(y / 3)) % 2 ? 1 : 0]);
+      }
+      for (let y = 6; y < 20; y++) { P.set(5, y, wood[1]); P.set(22, y, wood[0]); }
+      for (let x = 6; x < 22; x++) P.set(x, 9, wood[0]);
+      for (let y = 10; y < 14; y++) P.set(14, y, pack('#d8d0c0'));
+      for (let y = 14; y < 17; y++) for (let x = 12; x <= 16; x++) P.set(x, y, wood[y === 14 ? 1 : 0]);
+      for (let y = 1; y < 7; y++) { const hw = 4 + y * 2; for (let x = 14 - hw; x < 14 + hw; x++) if (x >= 1 && x < W - 1) P.set(x, y, roof[y < 3 ? 2 : (x + y) % 4 === 0 ? 0 : 1]); }
+      outline(P, pack('#141418'));
+      return P.canvas();
+    },
+
+    /** Statue Poké Ball sur socle (place du monument) : 0 Poké, 1 Super, 2 Hyper, 3 Master Ball. */
+    ballstatue(B, variant) {
+      const v = variant % 4, P = Pix(18, 30), st = ['#5a5a66', '#8a8a96', '#b4b4c0'].map(h => pack(h));
+      const top = [['#e8333f', '#ff7a80'], ['#3a6ad8', '#8ab0ff'], ['#2a2a32', '#4a4a56'], ['#7a3ab0', '#b070e0']][v].map(h => pack(h));
+      const white = [pack('#d8d8e4'), pack('#ffffff')], band = pack('#1b1528'), extra = v === 1 ? pack('#e8333f') : v === 2 ? pack('#f0c020') : pack('#ff8ad8');
+      for (let y = 19; y < 29; y++) for (let x = 2; x < 16; x++) P.set(x, y, st[y === 19 ? 2 : y > 26 ? 0 : x < 4 ? 2 : x > 13 ? 0 : 1]);
+      disc(P, 8.5, 10, 7.5, (x, y) => {
+        if (y === 10) return band;
+        const up = y < 10, lit = (8.5 - x) * 0.4 + (10 - y) * 0.4 > 1.8;
+        if (up && v === 1 && (y === 5 || y === 6) && (x <= 4 || x >= 12)) return extra;                // Super Ball : les ailettes rouges
+        if (up && v === 2 && (x === 5 || x === 6 || x === 11 || x === 12)) return extra;                // Hyper Ball : les bandes jaunes
+        if (up && v === 3 && ((x === 4 || x === 12) && y === 6)) return extra;                          // Master Ball : les ronds roses
+        return up ? top[lit ? 1 : 0] : white[lit ? 1 : 0];
+      });
+      disc(P, 8.5, 10.5, 2.2, () => band); disc(P, 8.5, 10.5, 1.2, () => white[1]);
+      outline(P, pack('#121218'));
+      return P.canvas();
+    },
+
     // ---------- objetos interactivos ----------
 
     /** Altar de poder. variante = efecto*2 + (usado ? 1 : 0). */

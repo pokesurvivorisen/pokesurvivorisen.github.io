@@ -35,8 +35,8 @@ G.Upgrades = (() => {
     { id: 'steal',  icon: 'heart', name: 'Absorción', unit: '+0,5% del daño que haces, en vida', max: 5, base: 250, grow: 1.5 },
     { id: 'boss',   icon: 'crown', name: 'Cazajefes', unit: '+6% de daño a jefes y legendarios', max: 5, base: 300, grow: 1.5 },
     // Vista lejana : la caméra recule à chaque niveau (perks.viewZoom : 1 + VIEW_STEP × niveau ;
-    // 01/12/2026 : +50 % de vue à chaque achat dans le menu, 4 achats : ×1,5 / ×2 / ×2,5 / ×3 ; avant ×1,1 à ×1,3).
-    { id: 'view',   icon: 'cursor', name: 'Vista lejana', unit: 'Ves un 50 % más lejos con cada compra', max: 4, prices: [10000, 20000, 40000, 80000] }
+    // 02/12/2026 : +25 % de vue à chaque achat, 4 achats : ×1,25 / ×1,5 / ×1,75 / ×2 (01/12 : ×1,5 à ×3 ; avant ×1,1 à ×1,3).
+    { id: 'view',   icon: 'cursor', name: 'Vista lejana', unit: 'Ves un 25 % más lejos con cada compra', max: 4, prices: [10000, 20000, 40000, 80000] }
   ];
   const BY = {};
   for (const u of LIST) BY[u.id] = u;
@@ -45,7 +45,7 @@ G.Upgrades = (() => {
   // (on gagnait trop vite de quoi tout acheter). Les niveaux déjà achetés restent.
   const PRICE_K = 5;
   // FORK : Vista lejana : recul de la caméra par niveau (0,1 jusqu'au 01/12/2026).
-  const VIEW_STEP = 0.5;           // +50 % de vue par amélioration achetée (01/12/2026 ; ×3 au maximum avec 4 achats)
+  const VIEW_STEP = 0.25;          // +25 % de vue par amélioration achetée (02/12/2026 : ×2 au maximum avec 4 achats ; 0,5 et ×3 le 01/12)
 
   function cost(id, lvl) {
     const u = BY[id];
@@ -101,7 +101,7 @@ G.Upgrades = (() => {
     if (v >= max) delete s.pview[dex]; else s.pview[dex] = v;
     G.DB.commit();
   }
-  const fmtView = v => '×' + (+v).toLocaleString(G.I18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmtView = v => '×' + (+v).toLocaleString(G.I18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
   return { LIST, BY, VIEW_STEP, cost, perks, viewOf, setView, fmtView };
 })();

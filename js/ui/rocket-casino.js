@@ -40,7 +40,7 @@ G.CasinoUI = (() => {
   const bet = () => C.bets[betI];
   // FORK : tours gratuits (codes promo) de la machine à sous (save.casinoFree) et de la roulette
   // (save.casinoFreeR) : joués à C.freeBet, sans payer.
-  const FREE = { slots: 'casinoFree', roulette: 'casinoFreeR' };
+  const FREE = { slots: 'casinoFree', roulette: 'casinoFreeR', blackjack: 'casinoFreeB', poker: 'casinoFreeP' };
   const freeOf = id => (FREE[id] && save() && save()[FREE[id]]) || 0;
   const free = () => freeOf('slots');
   /** Consomme un tour gratuit du jeu `id` (comme charge, sans payer). → true s'il y en avait un. */
@@ -65,7 +65,7 @@ G.CasinoUI = (() => {
   function init() {
     $('rc-exit').onclick = close;
     // FORK : les jeux de cartes (js/ui/casino-cards.js) utilisent le terrain, la mise et la caisse d'ici.
-    cards.attach({ ctx: () => ctx, t: () => t, mon, text, ctrl, bet, coins, left, fmt, charge, spend, pay,
+    cards.attach({ ctx: () => ctx, t: () => t, mon, text, ctrl, bet, coins, left, fmt, charge, spend, pay, stake, freeOf, freeBet: C.freeBet,
                    say: (msg, good) => say(msg, good) });
   }
 
@@ -126,6 +126,12 @@ G.CasinoUI = (() => {
     return true;
   }
 
+  /** FORK : mise d'une partie de cartes : une partie gratuite s'il en reste (C.freeBet), sinon la mise choisie. → 0 si impossible. */
+  function stake(game) {
+    if (useFree(game)) return C.freeBet;
+    return charge(bet(), game) ? bet() : 0;
+  }
+
   function pay(amount) {
     if (amount > 0) { save().coins += amount; G.DB.commit(); G.Audio.sfx('coin'); }
     say('');
@@ -145,6 +151,8 @@ G.CasinoUI = (() => {
         `<button class="btn small ${i === betI ? 'gold' : 'ghost'}" data-bet="${i}" ${coins() < v ? 'disabled' : ''}><span class="coin"></span> ${fmt(v)}</button>`).join('')}</div>
       ${free() > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('ball4', 16)} ${F('Tienes {x} tiradas gratis en la tragaperras ({x} cada una).', free(), fmt(C.freeBet))}</p>` : ''}
       ${freeOf('roulette') > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('coin', 16)} ${F('Tienes {x} giros gratis en la ruleta ({x} cada uno).', freeOf('roulette'), fmt(C.freeBet))}</p>` : ''}
+      ${freeOf('blackjack') > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('coin', 16)} ${F('Tienes {x} manos gratis en el blackjack ({x} cada una).', freeOf('blackjack'), fmt(C.freeBet))}</p>` : ''}
+      ${freeOf('poker') > 0 ? `<p class="note center" style="margin:4px 0">${G.Icons.html('coin', 16)} ${F('Tienes {x} manos gratis en el póker ({x} cada una).', freeOf('poker'), fmt(C.freeBet))}</p>` : ''}
       <div class="rc-games">
         ${card('slots', 'Tragaperras Rocket', 'Tres iguales ganan. Tres R: el premio gordo y un Ticket Legendario.')}
         ${card('voltorb', 'Voltorb escondido', 'Abre Poké Balls y el premio sube. Hay 2 Voltorb: plántate antes de que explote uno.')}

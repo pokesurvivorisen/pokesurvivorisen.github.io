@@ -329,9 +329,32 @@ G.RunUI = (() => {
       + (on ? `<div class="chips">${on}</div>` : '');
   }
 
+  /*
+   * FORK : curseur de la Vista lejana dans la pause (comme dans Mejoras, menu.js : viewSlider).
+   * La caméra suit tout de suite (avec la Luminosfera par-dessus si elle est active) et le
+   * choix est gardé pour ce Pokémon. Caché sans la mejora (et en duel équitable).
+   */
+  function viewControls(box) {
+    const C = G.Camera, max = C.viewMax || 1, dex = C.viewDex, fmt = G.Upgrades.fmtView;
+    box.classList.toggle('hidden', !(max > 1) || !dex);
+    if (!(max > 1) || !dex) { box.innerHTML = ''; return; }
+    const cur = Math.min(max, C.baseZoom || 1);
+    box.innerHTML = `<div class="snd-row">${G.Icons.html('cursor', 18)}<span>${G.T('Vista')}</span>
+      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b></div>`;
+    const inp = box.querySelector('input'), out = box.querySelector('b');
+    inp.oninput = () => {
+      const v = +inp.value, pl = G.Game.player, lum = pl && pl.orbBuff && pl.orbBuff.luminous > 0;
+      C.baseZoom = v;
+      C.zoomTo = lum ? Math.min(3.5, v * 1.35) : v;       // (même calcul que la Luminosfera, systems/orbs.js)
+      out.textContent = fmt(v);
+    };
+    inp.onchange = () => { G.Upgrades.setView(dex, +inp.value, max); G.Audio.sfx('click'); };
+  }
+
   function showPause(coop = false) {
     $('pause-sum').innerHTML = pauseSummary();
     G.UI.soundControls($('pause-sound'));
+    viewControls($('pause-view'));
     $('pause-coop').classList.toggle('hidden', !coop);
     $('btn-quit').textContent = coop ? 'Salir de la partida' : 'Abandonar run';
     G.UI.show('scr-pause');

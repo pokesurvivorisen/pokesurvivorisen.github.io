@@ -538,24 +538,19 @@ G.MenuUI = (() => {
 
   // ---------------- FORK : curseur de la Vista lejana ----------------
   // On peut voir moins loin que ce qu'on a acheté : de ×1 (vue normale) au maximum, par pas de 0,1.
-  // Le choix est gardé pour ce Pokémon (save.pview) ; au maximum, on l'efface (les achats suivants comptent).
+  // Le choix est gardé pour ce Pokémon (save.pview, G.Upgrades.setView). Aussi réglable en partie,
+  // dans la pause (run-ui.js : viewControls).
   function viewSlider(lvl) {
-    const s = G.DB.save, max = 1 + lvl * G.Upgrades.VIEW_STEP;
+    const max = 1 + lvl * G.Upgrades.VIEW_STEP, fmt = G.Upgrades.fmtView;
     const cur = G.Upgrades.viewOf(upgDex, { viewZoom: max });
-    const fmt = v => '×' + v.toLocaleString(G.I18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     const el = document.createElement('div');
     el.className = 'panel upg-view';
-    el.innerHTML = `<span>${G.T('Vista en la partida')}</span>
-      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b>`;
+    el.innerHTML = `<div class="upg-view-row"><span>${G.T('Vista en la partida')}</span>
+      <input type="range" min="1" max="${max}" step="0.1" value="${cur}"><b>${fmt(cur)}</b></div>
+      <p class="upg-view-hint">${G.T('También se cambia durante la partida: pulsa Esc (o el botón de pausa).')}</p>`;
     const inp = el.querySelector('input'), out = el.querySelector('b');
     inp.oninput = () => { out.textContent = fmt(+inp.value); };
-    inp.onchange = () => {
-      const v = Math.round(+inp.value * 10) / 10;
-      s.pview = s.pview || {};
-      if (v >= max) delete s.pview[upgDex]; else s.pview[upgDex] = v;
-      G.DB.commit();
-      G.Audio.sfx('select');
-    };
+    inp.onchange = () => { G.Upgrades.setView(upgDex, +inp.value, max); G.Audio.sfx('select'); };
     return el;
   }
 

@@ -93,5 +93,15 @@ G.Upgrades = (() => {
     return v >= 1 ? Math.min(max, v) : max;
   }
 
-  return { LIST, BY, VIEW_STEP, cost, perks, viewOf };
+  /** FORK : garde le recul choisi `v` pour `dex` (au maximum `max`, on l'efface : les achats suivants comptent). */
+  function setView(dex, v, max) {
+    const s = G.DB.save;
+    v = Math.round(v * 10) / 10;
+    s.pview = s.pview || {};
+    if (v >= max) delete s.pview[dex]; else s.pview[dex] = v;
+    G.DB.commit();
+  }
+  const fmtView = v => '×' + (+v).toLocaleString(G.I18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  return { LIST, BY, VIEW_STEP, cost, perks, viewOf, setView, fmtView };
 })();

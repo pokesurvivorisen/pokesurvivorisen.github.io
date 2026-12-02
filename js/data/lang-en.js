@@ -1431,6 +1431,8 @@ G.I18n.add({
   // FORK : mejora « Vista lejana » (data/upgrades.js : view)
   "Vista lejana": "Far sight",
   "Vista en la partida": "View in the run",
+  "Vista": "View",
+  "También se cambia durante la partida: pulsa Esc (o el botón de pausa).": "You can also change it during the run: press Esc (or the pause button).",
   "La cámara se aleja un poco: ves más lejos": "The camera pulls back a bit: you see farther",
   "La cámara se aleja: ves un 20 % más lejos por nivel": "The camera pulls back: you see 20% farther per level",
   "La cámara se aleja: ves un 30 % más lejos por nivel": "The camera pulls back: you see 30% farther per level",

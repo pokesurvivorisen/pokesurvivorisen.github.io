@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-12-02', title: ['Vista a tu gusto', 'View your way'], new: [
+    ['Vista lejana: el cursor también está en la pausa (Esc) durante la partida, y la vista cambia al momento.',
+     'Far sight: the slider is also in the pause menu (Esc) during the run, and the view changes right away.']
+  ] },
   { d: '2026-12-01', title: ['Nidos con huevos', 'Nests with eggs'], new: [
     ['«Jugar» lleva siempre a la sala, aunque estés solo: invita a tus amigos (lista con barra), elige el modo y la dificultad (ya no están en el menú) y pulsa el gran botón «Jugar». Y desde el perfil de cualquier jugador (ranking, amigos, Plaza) puedes añadirlo a tus amigos.',
      '"Play" always takes you to the room, even alone: invite your friends (scrolling list), pick the mode and the difficulty (no longer in the menu) and press the big "Play" button. And from any player\'s profile (ranking, friends, Plaza) you can add them as a friend.'],

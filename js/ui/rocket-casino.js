@@ -197,7 +197,7 @@ G.CasinoUI = (() => {
                    race: 'Apuestas {x} por carrera, miau. ¿Por quién?', roulette: 'Apuestas {x} por tirada, miau. ¿A qué?',
                    blackjack: 'Apuestas {x} por mano, miau. Acércate a 21 sin pasarte.', poker: 'Apuestas {x} por mano, miau. Tienes dos cambios; desde una doble pareja, cobras.', pika: 'Tres planes del Team Rocket. Si falla uno, Pikachu os manda volando.' };
     say(id === 'pika' ? msgs.pika : F(msgs[id], fmt(bet())));
-    $('rc-body').innerHTML = `<div class="rc-field rc-f-${id}"><canvas id="rc-cv" width="${W}" height="${H}"></canvas></div><div class="rc-ctrl" id="rc-ctrl"></div>`;
+    $('rc-body').innerHTML = `<div class="rc-stage" id="rc-stage"><div class="rc-field rc-f-${id}"><canvas id="rc-cv" width="${W}" height="${H}"></canvas></div></div><div class="rc-ctrl" id="rc-ctrl"></div>`;
     cv = $('rc-cv'); ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
     cv.onpointerdown = tap;
     if (id === 'slots') { g = { reels: ['ball', 'ball2', 'ball'], spin: -1 }; ctrl([slotBtn()]); }

@@ -300,12 +300,146 @@ G.CasinoCards = (() => {
   /** « 3:2 » à partir du gain d'un blackjack (2,5 = la mise + 1,5 fois la mise). */
   function ratio(k) { const v = k - 1; for (let d = 1; d <= 10; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-6) return Math.round(v * d) + ':' + d; return '×' + k; }
 
+  // ---------------- tableau de stratégie de base (Blackjack) ----------------
+  const BJ_COLS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'];
+  const BJ_ROWS = [
+    // Totaux durs
+    ['H:21', '21',   'RRRRRRRRRR'],
+    ['H:20', '20',   'RRRRRRRRRR'],
+    ['H:19', '19',   'RRRRRRRRRR'],
+    ['H:18', '18',   'RRRRRRRRRR'],
+    ['H:17', '17',   'RRRRRRRRRr'],
+    ['H:16', '16',   'RRRRRTTttt'],
+    ['H:15', '15',   'RRRRRTTTtt'],
+    ['H:14', '14',   'RRRRRTTTTt'],
+    ['H:13', '13',   'RRRRRTTTTt'],
+    ['H:12', '12',   'TTRRRTTTTt'],
+    ['H:11', '11',   'DDDDDDDDDT'],
+    ['H:10', '10',   'DDDDDDDDTT'],
+    ['H:9',  '9',    'TDDDDTTTTT'],
+    ['H:8',  '8',    'TTTTTTTTTT'],
+    ['H:7',  '7',    'TTTTTTTTTt'],
+    ['H:6',  '6',    'TTTTTTTTTt'],
+    ['H:5',  '5',    'TTTTTTTTTt'],
+    // Paires
+    ['P:A A',   'A A',   'PPPPPPPPPT'],
+    ['P:10 10', '10 10', 'RRRRRRRRRR'],
+    ['P:9 9',   '9 9',   'PPPPPRPPPR'],
+    ['P:8 8',   '8 8',   'PPPPPPPPtt'],
+    ['P:7 7',   '7 7',   'PPPPPPTTtt'],
+    ['P:6 6',   '6 6',   'PPPPPTTTTt'],
+    ['P:5 5',   '5 5',   'DDDDDDDDTT'],
+    ['P:4 4',   '4 4',   'TTTPPTTTTT'],
+    ['P:3 3',   '3 3',   'PPPPPPTTtt'],
+    ['P:2 2',   '2 2',   'PPPPPPTTTT'],
+    // Mains souples
+    ['S:A 10', 'A 10', 'RRRRRRRRRR'],
+    ['S:A 9',  'A 9',  'RRRRRRRRRR'],
+    ['S:A 8',  'A 8',  'RRRRRRRRRR'],
+    ['S:A 7',  'A 7',  'RDDDDRRTTT'],
+    ['S:A 6',  'A 6',  'TDDDDTTTTT'],
+    ['S:A 5',  'A 5',  'TTDDDTTTTT'],
+    ['S:A 4',  'A 4',  'TTDDDTTTTT'],
+    ['S:A 3',  'A 3',  'TTTDDTTTTT'],
+    ['S:A 2',  'A 2',  'TTTDDTTTTT']
+  ];
+  const BJ_CLS = { R: 'bj-r', T: 'bj-t', D: 'bj-d', P: 'bj-p', t: 'bj-ab', r: 'bj-ab' };
+  const bjCodes = () => (G.I18n && G.I18n.lang === 'en')
+    ? { R: 'S', T: 'H', D: 'D', P: 'P', t: 'Sr/H', r: 'Sr/S' }
+    : { R: 'R', T: 'T', D: 'D', P: 'P', t: 'Ab/T', r: 'Ab/R' };
+  let bjChartOpen = false;
+
+  function bjHandKey() {
+    const b = bj, h = b && b.hands && b.hands[b.cur];
+    if (!b || b.phase !== 'play' || !h || !b.dealer.length) return null;
+    const up = b.dealer[0];
+    const col = up.r === 1 ? 'A' : String(Math.min(10, up.r));
+    let row = null;
+    if (h.cards.length === 2 && !h.splitHand && rank10(h.cards[0]) === rank10(h.cards[1])) {
+      const rk = h.cards[0].r === 1 ? 'A' : String(rank10(h.cards[0]));
+      row = 'P:' + rk + ' ' + rk;
+    } else {
+      const v = total(h.cards);
+      row = (v.soft && v.s >= 13 && v.s <= 21) ? ('S:A ' + (v.s - 11)) : ('H:' + Math.min(21, Math.max(5, v.s)));
+    }
+    return { row, col };
+  }
+
+  function bjBuildChart() {
+    const L = bjCodes();
+    const rowsHtml = BJ_ROWS.map(([key, lab, cells]) => {
+      const tds = [...cells].map((ch, ci) => {
+        const star = key === 'H:16' && BJ_COLS[ci] === '10' ? '<span class="bj-star">*</span>' : '';
+        return `<td class="${BJ_CLS[ch]}" data-c="${BJ_COLS[ci]}">${L[ch]}${star}</td>`;
+      }).join('');
+      return `<tr data-r="${key}"><th>${lab}</th>${tds}</tr>`;
+    }).join('');
+    return `
+      <aside class="bj-chart" id="bj-chart">
+        <div class="bj-chart-head">
+          <b>${T('Estrategia básica')}</b>
+          <button type="button" class="btn small ghost" id="bj-chart-x">✕</button>
+        </div>
+        <div class="bj-table-wrap">
+          <table class="bj-tbl">
+            <thead>
+              <tr><th rowspan="2" class="bj-you">${T('Jugador')}</th><th colspan="10">${T('Carta del crupier')}</th></tr>
+              <tr>${BJ_COLS.map(c => `<th data-hc="${c}">${c}</th>`).join('')}</tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div class="bj-chart-note">${T('No cojas nunca el seguro.')}</div>
+        <div class="bj-legend">
+          <span><i class="bj-r">${L.R}</i> ${T('Plantarse')}</span>
+          <span><i class="bj-t">${L.T}</i> ${T('Pedir')}</span>
+          <span><i class="bj-d">${L.D}</i> ${T('Doblar')}</span>
+          <span><i class="bj-p">${L.P}</i> ${T('Dividir')}</span>
+          <span class="bj-leg-ab"><i class="bj-ab">${L.t}</i> ${T('Abandonar si se puede, si no pedir')}</span>
+          <span class="bj-leg-ab"><i class="bj-ab">${L.r}</i> ${T('Abandonar si se puede, si no plantarse')}</span>
+        </div>
+        <div class="bj-chart-star">* ${T('Quédate con 16 contra 10 si llevas 3 o más cartas (si no, pide).')}</div>
+      </aside>`;
+  }
+
+  function bjSyncChart() {
+    const stage = document.getElementById('rc-stage');
+    if (!stage) return;
+    stage.classList.toggle('bj-open', bjChartOpen);
+    let el = document.getElementById('bj-chart');
+    if (!bjChartOpen) { if (el) el.remove(); return; }
+    if (!el) {
+      stage.insertAdjacentHTML('beforeend', bjBuildChart());
+      el = document.getElementById('bj-chart');
+      const x = document.getElementById('bj-chart-x');
+      if (x) x.onclick = bjToggleChart;
+    }
+    el.querySelectorAll('.on,.on-h').forEach(n => n.classList.remove('on', 'on-h'));
+    const cur = bjHandKey();
+    if (!cur) return;
+    const tr = el.querySelector(`tr[data-r="${cur.row}"]`);
+    const th = el.querySelector(`th[data-hc="${cur.col}"]`);
+    if (th) th.classList.add('on-h');
+    if (tr) {
+      tr.classList.add('on-h');
+      const td = tr.querySelector(`td[data-c="${cur.col}"]`);
+      if (td) td.classList.add('on');
+    }
+  }
+
+  function bjToggleChart() {
+    bjChartOpen = !bjChartOpen;
+    G.Audio.sfx('click');
+    bjCtrl();
+  }
+
   function bjStart() {
     bj = { phase: 'bet', dealer: [], hands: [], cur: 0, q: queue(), dealerMsg: null };
     bjCtrl();
   }
   function bjCtrl() {
     const b = bj, h = b.hands[b.cur];
+    const statBtn = `<button type="button" id="bj-chart-btn" class="btn small ${bjChartOpen ? 'gold' : 'ghost'}">${T('Tabla de estrategia')}</button>`;
     if (b.phase === 'play' && h) {
       const two = h.cards.length === 2 && !h.split1;
       api.ctrl([
@@ -313,8 +447,11 @@ G.CasinoCards = (() => {
         [T('Plantarse'), bjStand, true],
         [T('Doblar') + ' · ' + api.fmt(h.bet), bjDouble, two && api.coins() >= h.bet],
         [T('Dividir') + ' · ' + api.fmt(h.bet), bjSplit, two && b.hands.length === 1 && rank10(h.cards[0]) === rank10(h.cards[1]) && api.coins() >= h.bet]
-      ]);
-    } else api.ctrl([dealBtn('blackjack', bjDeal, b.phase === 'bet' || b.phase === 'done')]);
+      ], statBtn);
+    } else api.ctrl([dealBtn('blackjack', bjDeal, b.phase === 'bet' || b.phase === 'done')], statBtn);
+    const btn = document.getElementById('bj-chart-btn');
+    if (btn) btn.onclick = bjToggleChart;
+    bjSyncChart();
   }
   /** Bouton « Repartir » : partie gratuite (codes promo) s'il en reste, sinon à la mise choisie. */
   function dealBtn(game, fn, idle) {

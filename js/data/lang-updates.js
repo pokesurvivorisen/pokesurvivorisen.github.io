@@ -1333,6 +1333,15 @@
     ["Golpe veloz con garrote de hiedra en arco amplio.", "Coup vif de massue liane en large arc."],
     ["Cristales brillantes en todas direcciones que lo atraviesan todo.", "Cristaux étincelants dans toutes les directions qui traversent tout."],
     ["Movimientos exclusivos: desde el nivel 10, si tu Pokémon tiene un ataque exclusivo y aún no lo ha aprendido, siempre sale en las cartas de nivel (y se añade aunque los 4 huecos estén llenos). Más de 30 nuevos movimientos exclusivos (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, iniciales finales de Paldea...).", "Attaques exclusives : à partir du niveau 10, si ton Pokémon a une attaque signature et ne l’a pas encore apprise, elle est toujours proposée en montant de niveau (et s’ajoute même si tes 4 emplacements sont pleins). Plus de 30 nouvelles attaques exclusives (Lunala, Zacian, Zamazenta, Éthernatos, Koraidon, Ogerpon, Terapagos, Amphinobi, starters finaux de Paldea…)."],
+    ["Tabla de estrategia", "Tableau de stratégie"],
+    ["Estrategia básica", "Stratégie de base"],
+    ["Jugador", "Joueur"],
+    ["Carta del crupier", "Carte du croupier"],
+    ["No cojas nunca el seguro.", "Ne jamais prendre l’assurance."],
+    ["Abandonar si se puede, si no pedir", "Abandon si permis, sinon tirer"],
+    ["Abandonar si se puede, si no plantarse", "Abandon si permis, sinon rester"],
+    ["Quédate con 16 contra 10 si llevas 3 o más cartas (si no, pide).", "Rester à 16 vs 10 avec 3 cartes ou plus (sinon tirer)."],
+    ["Blackjack Rocket: botón «Tabla de estrategia» para abrir al lado la tabla de estrategia básica (con tu mano y la carta del crupier marcadas al momento).", "Blackjack Rocket : bouton « Tableau de stratégie » pour afficher le tableau de stratégie de base sur le côté (avec ta main et la carte du croupier surlignées en direct)."],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

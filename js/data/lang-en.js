@@ -1639,5 +1639,14 @@ G.I18n.add({
   "Embestida prehistórica a toda velocidad que arrasa el paso.": "A prehistoric full-speed charge that sweeps the path.",
   "Golpe veloz con garrote de hiedra en arco amplio.": "A swift ivy-cudgel strike in a wide arc.",
   "Cristales brillantes en todas direcciones que lo atraviesan todo.": "Shining crystals in every direction that pierce everything.",
-  "Movimientos exclusivos: desde el nivel 10, si tu Pokémon tiene un ataque exclusivo y aún no lo ha aprendido, siempre sale en las cartas de nivel (y se añade aunque los 4 huecos estén llenos). Más de 30 nuevos movimientos exclusivos (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, iniciales finales de Paldea...).": "Signature moves: from level 10 on, if your Pokémon has a signature move and hasn't learned it yet, it always appears in the level-up cards (and is added even if all 4 slots are full). Over 30 new signature moves (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, final Paldea starters...)."
+  "Movimientos exclusivos: desde el nivel 10, si tu Pokémon tiene un ataque exclusivo y aún no lo ha aprendido, siempre sale en las cartas de nivel (y se añade aunque los 4 huecos estén llenos). Más de 30 nuevos movimientos exclusivos (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, iniciales finales de Paldea...).": "Signature moves: from level 10 on, if your Pokémon has a signature move and hasn't learned it yet, it always appears in the level-up cards (and is added even if all 4 slots are full). Over 30 new signature moves (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, final Paldea starters...).",
+  "Tabla de estrategia": "Strategy chart",
+  "Estrategia básica": "Basic strategy",
+  "Jugador": "Player",
+  "Carta del crupier": "Dealer upcard",
+  "No cojas nunca el seguro.": "Never take insurance.",
+  "Abandonar si se puede, si no pedir": "Surrender if allowed, else hit",
+  "Abandonar si se puede, si no plantarse": "Surrender if allowed, else stand",
+  "Quédate con 16 contra 10 si llevas 3 o más cartas (si no, pide).": "Stand on 16 vs 10 with 3+ cards (otherwise hit).",
+  "Blackjack Rocket: botón «Tabla de estrategia» para abrir al lado la tabla de estrategia básica (con tu mano y la carta del crupier marcadas al momento).": "Rocket Blackjack: \"Strategy chart\" button to show the basic strategy table on the side (highlighting your active hand and the dealer's upcard)."
 });

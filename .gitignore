@@ -21,3 +21,6 @@ docs/CONTACTOS_CREADORES.md
 
 # Caché local de wrangler (Cloudflare)
 .wrangler/
+
+# Clés de compte de service Firebase (droits admin complets) : jamais au dépôt
+*firebase-adminsdk*.json

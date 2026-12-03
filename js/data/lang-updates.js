@@ -1286,6 +1286,7 @@
     ["Consejo: en horizontal ves más campo.", "Conseil : à l’horizontale, tu vois plus de terrain."],
     ["Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.", "Mobile et plein écran : menus adaptés au portrait et au paysage (barre du haut, menu, collection, améliorations et casino sans débordement), bouton plein écran accessible dès la connexion, en pause et sur la Place, possibilité de jouer en portrait avec caméra adaptée, chat de la Place repliable avec compteur de non-lus et barre d’attaques ajustée aux écrans étroits."],
     ["Rendimiento: juego más fluido cuando se juntan muchos ataques a la vez (proyectiles, rayos, cortes, partículas, números de daño y búsqueda de objetivos).", "Performance : jeu plus fluide lorsque beaucoup d’attaques se déclenchent en même temps (projectiles, rayons, coups, particules, chiffres de dégâts et recherche de cibles)."],
+    ["Plaza: Pokémon aleatorios (algunos shiny) pasean ahora por el parque, los barrios y las cuevas.", "Place : des Pokémon aléatoires (parfois shiny) se baladent maintenant dans le parc, les quartiers et les grottes."],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

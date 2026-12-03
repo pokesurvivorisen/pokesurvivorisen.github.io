@@ -105,6 +105,14 @@ G.PLAZA = {
   mapScale: 3,             // grande carte en haut à droite (ui/minimap.js) : px par case au plus (moins si le salon ne tient pas)
 
   speed: 150,              // px/s de ton Pokémon
+  // Pokémon libres qui se baladent partout sur la Place (systems/plaza.js)
+  wanderers: {
+    count: 55,             // nombre de Pokémon répartis dans le parc, les quartiers et les grottes
+    center: 14,            // dont ce nombre autour du parc central et des allées
+    shiny: 0.03,           // probabilité qu'un promeneur soit shiny
+    speed: [26, 56],       // vitesse de promenade (px/s)
+    roam: 340              // rayon d'errance autour de leur point d'apparition
+  },
   // Bornes de vitesse (decor.layout.boosts) : à moins de `reach` px d'une borne, la vitesse est
   // multipliée par `mul` pendant `time` s (une autre borne relance le compte).
   boost: { mul: 1.8, time: 6, reach: 56 },

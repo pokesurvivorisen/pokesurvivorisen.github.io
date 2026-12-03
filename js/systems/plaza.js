@@ -23,6 +23,8 @@ G.Plaza = (() => {
   let signs = [];                      // panneaux secrets : { x, y, code, near }
   let boosts = [];                     // FORK : bornes de vitesse : { x, y } (data/plaza.js : decor.layout.boosts)
   let portals = [], lock = null;       // FORK : entrées et échelles des grottes : { x, y, r, to: [x, y], back } ; `lock` = celle où on vient d'arriver
+  let wanderers = [];                  // FORK : Pokémon libres qui se baladent sur la Place
+  let pool = null;                     // espèces disponibles pour wanderers
   let trailT = 0;
   const TS = () => firebase.database.ServerValue.TIMESTAMP;
 
@@ -61,6 +63,97 @@ G.Plaza = (() => {
 
   // ---------------- entrer / sortir ----------------
 
+  function spawnWanderer(ax, ay, minR, maxR) {
+    if (!pool) pool = G.DEX.filter(p => G.SPRITE_META[p.dex]);
+    if (!pool.length) return null;
+    const W = C().wanderers || {};
+    let x = ax, y = ay, ok = false;
+    for (let i = 0; i < 24; i++) {
+      const a = Math.random() * 6.2832;
+      const u = minR === 0 ? Math.sqrt(Math.random()) * maxR : minR + Math.random() * (maxR - minR);
+      const tx = ax + Math.cos(a) * u, ty = ay + Math.sin(a) * u;
+      if (G.World.isFree(tx, ty, 12)) { x = tx; y = ty; ok = true; break; }
+    }
+    if (!ok) return null;
+    const dex = pool[Math.floor(Math.random() * pool.length)].dex;
+    const shiny = Math.random() < (W.shiny || 0) && G.Sprites.hasShiny(dex);
+    const sc = G.Sprites.playerScale(dex);
+    return {
+      dex, shiny, sc, x, y, homeX: x, homeY: y, r: 10,
+      vx: 0, vy: 0, t: G.U.rand(0.2, 2.8), dir: G.U.randInt(0, 7),
+      hovers: G.Sprites.hovers(dex),
+      anim: new G.Sprites.Animator(dex, sc, shiny)
+    };
+  }
+
+  function populateWanderers(cx, cy, ts, caves) {
+    wanderers = [];
+    const W = C().wanderers;
+    if (!W) return;
+    const inCenter = Math.min(W.count, W.center || 0);
+    const perCave = caves && caves.length ? Math.min(2, Math.floor((W.count - inCenter) / (caves.length * 2))) : 0;
+    const totalOutside = W.count - perCave * (caves ? caves.length : 0);
+    for (let i = 0; i < totalOutside; i++) {
+      const w = i < inCenter
+        ? spawnWanderer(cx, cy, 3 * ts, 27 * ts)
+        : spawnWanderer(cx, cy, 10 * ts, (C().r - 4) * ts);
+      if (w) wanderers.push(w);
+    }
+    for (const c of caves || []) {
+      for (let i = 0; i < perCave; i++) {
+        const pt = i % 2 === 0 ? c.arriveA : c.arriveB;
+        const w = spawnWanderer(pt[0], pt[1], ts, 6 * ts);
+        if (w) wanderers.push(w);
+      }
+    }
+  }
+
+  function updateWanderers(dt) {
+    const W = C().wanderers;
+    if (!W || !wanderers.length) return;
+    const spMin = (W.speed && W.speed[0]) || 26, spMax = (W.speed && W.speed[1]) || 56;
+    const roam2 = (W.roam || 340) ** 2;
+    for (let i = 0; i < wanderers.length; i++) {
+      const w = wanderers[i];
+      w.t -= dt;
+      if (w.t <= 0) {
+        if (G.U.dist2(w.x, w.y, w.homeX, w.homeY) > roam2) {
+          const a = Math.atan2(w.homeY - w.y, w.homeX - w.x) + G.U.rand(-0.6, 0.6);
+          const s = G.U.rand(spMin, spMax);
+          w.vx = Math.cos(a) * s; w.vy = Math.sin(a) * s;
+          w.t = G.U.rand(1.4, 2.8);
+        } else {
+          const r = Math.random();
+          if (r < 0.62) {
+            const a = Math.random() * 6.2832, s = G.U.rand(spMin, spMax);
+            w.vx = Math.cos(a) * s; w.vy = Math.sin(a) * s;
+            w.t = G.U.rand(1.4, 3.6);
+          } else {
+            w.vx = 0; w.vy = 0;
+            w.t = G.U.rand(1.0, 3.2);
+            if (r > 0.93) w.anim.play('Attack');
+            else if (r > 0.87) w.dir = G.U.randInt(0, 7);
+          }
+        }
+      }
+      const moving = !!(w.vx || w.vy);
+      if (moving) {
+        const ox = w.x, oy = w.y;
+        w.x += w.vx * dt; w.y += w.vy * dt;
+        const wet = !w.hovers && G.World.isLiquid(w.x, w.y);
+        if (wet) { w.x = ox; w.y = oy; }
+        const blocked = wet || G.World.collide(w);
+        if (blocked) { w.vx = -w.vx; w.vy = -w.vy; w.t = Math.min(w.t, 0.15); }
+        w.dir = G.Sprites.dirFromAngle(Math.atan2(w.vy, w.vx));
+      }
+      if (G.Camera.sees(w.x, w.y, 120)) {
+        w.anim.dir = w.dir;
+        w.anim.loop(moving ? 'Walk' : 'Idle');
+        w.anim.update(dt);
+      }
+    }
+  }
+
   /** Entre dans la Place (il faut un compte en ligne et un apodo : plaza-ui.js le vérifie). */
   function enter() {
     if (on) return true;
@@ -93,6 +186,7 @@ G.Plaza = (() => {
       portals.push(A1, B1, A2, B2);
     }
     boosts = ((P.decor.layout || {}).boosts || []).map(([lx, ly]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4 }));
+    populateWanderers(cx, cy, ts, A.caves);
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
       const a = Math.random() * 6.2832, d = (2.6 + Math.random() * 2.4) * ts;   // (autour de la fontaine)
@@ -145,7 +239,7 @@ G.Plaza = (() => {
       if (myRef) myRef.remove().then(off, off); else off();
     } catch (e) { console.warn('[Plaza]', e); }
     myRef = pRef = cQuery = null;
-    others.clear(); me = null;
+    others.clear(); me = null; wanderers = [];
     G.PlazaUI.close();
     G.Audio.music(null);
     G.Game.toUI();
@@ -295,6 +389,7 @@ G.Plaza = (() => {
       me.dir = G.Sprites.dirFromAngle(Math.atan2(ay, ax));
     }
     animate(me, me.moving, dt);
+    updateWanderers(dt);
     for (const [, a] of others) {
       const ox = a.x, oy = a.y;
       if (G.U.dist2(a.x, a.y, a.tx, a.ty) > 400 * 400) { a.x = a.tx; a.y = a.ty; }
@@ -357,6 +452,11 @@ G.Plaza = (() => {
       out.push({ y: a.y, draw(ctx) { G.Sprites.drawShadow(ctx, a.dex, a.x, a.y, a.sc); a.anim.draw(ctx, a.x, a.y, {}); } });
       const b = a.buddy;
       if (b) out.push({ y: b.y, draw(ctx) { G.Sprites.drawShadow(ctx, b.dex, b.x, b.y, b.sc); b.anim.draw(ctx, b.x, b.y, {}); } });
+    }
+    for (let i = 0; i < wanderers.length; i++) {
+      const w = wanderers[i];
+      if (!G.Camera.sees(w.x, w.y, 64)) continue;
+      out.push({ y: w.y, draw(ctx) { G.Sprites.drawShadow(ctx, w.dex, w.x, w.y, w.sc); w.anim.draw(ctx, w.x, w.y, {}); } });
     }
     return out;
   }

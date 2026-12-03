@@ -10,7 +10,9 @@ G.CHANGELOG = [
     ['Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.',
      'Mobile and fullscreen: menus adapted to portrait and landscape (topbar, menu, collection, upgrades and casino without overflow), fullscreen button available from login, pause and the Plaza, option to play in portrait with an adapted camera, collapsible Plaza chat with unread count and move bar fitted to narrow screens.'],
     ['Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).',
-     'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).']
+     'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).'],
+    ['Plaza: Pokémon aleatorios (algunos shiny) pasean ahora por el parque, los barrios y las cuevas.',
+     'Plaza: random Pokémon (some shiny) now roam around the park, the districts and the caves.']
   ], chg: [
     ['Rendimiento: juego más fluido cuando se juntan muchos ataques a la vez (proyectiles, rayos, cortes, partículas, números de daño y búsqueda de objetivos).',
      'Performance: smoother gameplay when many attacks go off at once (projectiles, beams, slashes, particles, damage numbers and target lookups).'],

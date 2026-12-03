@@ -134,8 +134,8 @@ G.Player = class Player {
   get regen() { return this.regenFlat + this.buffs.regen.n * this.buffs.regen.amount; }
 
   // ---------------- movimientos ----------------
-  addMove(id) {
-    if (this.slots.length >= this.maxMoves || this.hasMove(id)) return false;
+  addMove(id, bonus = false) {
+    if ((!bonus && this.slots.length >= this.maxMoves) || this.hasMove(id)) return false;
     const m = G.Moves.instance(id, 1);
     m.since = G.Game.st.time;          // desde cuándo lo tienes (daño por segundo en el resumen)
     this.moves.push(m);

@@ -42,18 +42,21 @@ G.LevelUp = (() => {
   function candidates(pl) {
     const out = [];
 
+    const fitNote = (mon, cat) => {
+      const f = G.Stats.fit(mon, cat);
+      return f < 0.95 ? ` <span class="fit-low">Con ${mon.name} rinde un ${Math.round(f * 100)} %: pega mejor con ataques ${G.Stats.sideOf(mon) === 'special' ? 'especiales' : 'físicos'}.</span>` : '';
+    };
+    const moveCat = d => G.Stats.NAME[d.cat || (d.stat === 'patk' ? 'physical' : d.stat === 'satk' ? 'special' : '')] || '';
+
     // --- movimientos nuevos ---
     if (pl.slots.length < pl.maxMoves) {
       // Con 2 potenciadores ya no se ofrecen más: los buff no hacen daño y
       // llenar los 4 huecos con ellos deja la run sin salida.
       const buffs = pl.moves.filter(m => m.kind === 'buff').length;
-      // Si es de su lado flojo, cuánto rinde (Machamp con Bola Sombra...).
-      const fitNote = (mon, cat) => {
-        const f = G.Stats.fit(mon, cat);
-        return f < 0.95 ? ` <span class="fit-low">Con ${mon.name} rinde un ${Math.round(f * 100)} %: pega mejor con ataques ${G.Stats.sideOf(mon) === 'special' ? 'especiales' : 'físicos'}.</span>` : '';
-      };
       const pool = G.Moves.poolFor(pl.mon).filter(id =>
-        !pl.hasMove(id) && !(pl.banned && pl.banned.has(id)) && !(buffs >= 2 && G.Moves.BY_ID[id].kind === 'buff'));
+        !pl.hasMove(id) && !(pl.banned && pl.banned.has(id))
+        && !(pl.level >= 10 && G.Moves.isSig(id))
+        && !(buffs >= 2 && G.Moves.BY_ID[id].kind === 'buff'));
       // Los de su lado bueno (y los empatados y mejoras) salen el doble.
       // (FORK : son movimiento exclusivo — Onda Mental de Mewtwo... — sale casi siempre.)
       const weight = id => { const d = G.Moves.BY_ID[id]; return (G.Moves.isSig(id) ? 8 : 1) * (G.Stats.fit(pl.mon, d.cat) >= 0.999 ? 2 : 1); };
@@ -66,9 +69,29 @@ G.LevelUp = (() => {
           // potenciadores no tienen categoría, pero Danza Espada y Danza Dragón suben el
           // ataque físico y Maquinación el especial: llevan la del lado que suben.)
           tag: G.U.TYPE_NAME[d.type],
-          cat: G.Stats.NAME[d.cat || (d.stat === 'patk' ? 'physical' : d.stat === 'satk' ? 'special' : '')] || '',
+          cat: moveCat(d),
           title: G.T(d.name, 'move'), desc: d.desc + fitNote(pl.mon, d.cat),
           apply: p => p.addMove(id)
+        });
+      }
+    }
+
+    // --- FORK : movimientos exclusivos desde el nivel 10 (aunque estén llenos los 4 huecos) ---
+    if (pl.level >= 10 && G.Moves.sigFor) {
+      for (const id of G.Moves.sigFor(pl.mon)) {
+        if (pl.hasMove(id) || (pl.banned && pl.banned.has(id))) continue;
+        const d = G.Moves.BY_ID[id];
+        if (!d) continue;
+        out.push({
+          w: 50, type: 'sig', key: 'sig:' + id,
+          icon: 'move:' + id, color: '#ffd23f', tag: G.T('Exclusivo'),
+          cat: moveCat(d),
+          title: G.T(d.name, 'move'), desc: d.desc + fitNote(pl.mon, d.cat),
+          apply: p => {
+            p.addMove(id, true);
+            G.FX.ring(p.x, p.y, 8, 110, '#ffd23f', 0.7, 5);
+            G.Audio.sfx('legend');
+          }
         });
       }
     }
@@ -148,9 +171,11 @@ G.LevelUp = (() => {
     const pool = candidates(pl);
     const picked = [];
     const used = new Set();
-    // Si hay una evolución lista, su carta dorada sale siempre.
+    // Si hay una evolución lista o su movimiento exclusivo desde el nivel 10, salen siempre.
     const evo = pool.findIndex(c => c.type === 'evo');
     if (evo >= 0) { const c = pool.splice(evo, 1)[0]; used.add(c.key); picked.push(c); }
+    const sig = pool.findIndex(c => c.type === 'sig');
+    if (sig >= 0 && picked.length < n) { const c = pool.splice(sig, 1)[0]; used.add(c.key); picked.push(c); }
 
     while (picked.length < n && pool.length) {
       const total = pool.reduce((a, c) => a + c.w, 0);

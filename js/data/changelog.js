@@ -12,7 +12,9 @@ G.CHANGELOG = [
     ['Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).',
      'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).'],
     ['Plaza: Pokémon aleatorios (algunos shiny) pasean ahora por el parque, los barrios y las cuevas.',
-     'Plaza: random Pokémon (some shiny) now roam around the park, the districts and the caves.']
+     'Plaza: random Pokémon (some shiny) now roam around the park, the districts and the caves.'],
+    ['Movimientos exclusivos: desde el nivel 10, si tu Pokémon tiene un ataque exclusivo y aún no lo ha aprendido, siempre sale en las cartas de nivel (y se añade aunque los 4 huecos estén llenos). Más de 30 nuevos movimientos exclusivos (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, iniciales finales de Paldea...).',
+     'Signature moves: from level 10 on, if your Pokémon has a signature move and hasn\'t learned it yet, it always appears in the level-up cards (and is added even if all 4 slots are full). Over 30 new signature moves (Lunala, Zacian, Zamazenta, Eternatus, Koraidon, Ogerpon, Terapagos, Greninja, final Paldea starters...).']
   ], chg: [
     ['Rendimiento: juego más fluido cuando se juntan muchos ataques a la vez (proyectiles, rayos, cortes, partículas, números de daño y búsqueda de objetivos).',
      'Performance: smoother gameplay when many attacks go off at once (projectiles, beams, slashes, particles, damage numbers and target lookups).'],

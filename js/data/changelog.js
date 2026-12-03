@@ -12,6 +12,8 @@ G.CHANGELOG = [
     ['Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).',
      'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).']
   ], chg: [
+    ['Rendimiento: juego más fluido cuando se juntan muchos ataques a la vez (proyectiles, rayos, cortes, partículas, números de daño y búsqueda de objetivos).',
+     'Performance: smoother gameplay when many attacks go off at once (projectiles, beams, slashes, particles, damage numbers and target lookups).'],
     ['Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).',
      'Far sight: +12.5% view with each purchase (×1.5 at most with all four; was ×2).']
   ] },

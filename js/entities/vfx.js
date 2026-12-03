@@ -258,6 +258,31 @@ G.VFX = (() => {
   // ---------------- caché y dibujo ----------------
 
   const cache = new Map();
+  const rotCache = new Map();
+  const MAX_ROT_CACHE = 900;
+  const EMPTY_OPTS = {};
+  const moveCache = new Map();
+  const typeCache = new Map();
+
+  function rotSprite(shape, pal, frame, q16) {
+    const S = SHAPES[shape] || SHAPES.ball;
+    const f = (frame | 0) % (S.frames || 1);
+    const k = shape + '|' + pal + '|' + f + '|' + q16;
+    let rc = rotCache.get(k);
+    if (rc) return rc;
+    const cv = sprite(shape, pal, f);
+    const sz = Math.ceil(Math.hypot(S.w, S.h)) * PX;
+    rc = document.createElement('canvas');
+    rc.width = sz; rc.height = sz;
+    const c = rc.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    c.translate(sz / 2, sz / 2);
+    c.rotate(q16 * (Math.PI / 8));
+    c.drawImage(cv, -S.w * PX / 2, -S.h * PX / 2, S.w * PX, S.h * PX);
+    if (rotCache.size >= MAX_ROT_CACHE) rotCache.delete(rotCache.keys().next().value);
+    rotCache.set(k, rc);
+    return rc;
+  }
 
   function rgba(hex, a) {
     const n = parseInt(hex.slice(1), 16);
@@ -287,21 +312,30 @@ G.VFX = (() => {
   }
 
   /** Dibuja centrado en (x, y). opts: angle, scale (1 = píxel de juego), frame, alpha. */
-  function draw(ctx, shape, pal, x, y, o = {}) {
+  function draw(ctx, shape, pal, x, y, o) {
+    if (!o) o = EMPTY_OPTS;
     const S = SHAPES[shape] || SHAPES.ball;
-    const cv = sprite(shape, pal, o.frame || 0);
-    const k = PX * (o.scale || 1);
-    ctx.save();
-    if (o.alpha != null && o.alpha < 1) ctx.globalAlpha *= o.alpha;
-    ctx.imageSmoothingEnabled = false;
-    ctx.translate(Math.round(x), Math.round(y));
-    let a = o.angle || 0;
-    if (a) {
-      a = Math.round(a / (Math.PI / 8)) * (Math.PI / 8);          // 16 direcciones: menos parpadeo
-      ctx.rotate(a);
+    const f = o.frame || 0;
+    const s = o.scale || 1;
+    const a = o.angle || 0;
+    const q16 = a ? (Math.round(a * (8 / Math.PI)) & 15) : 0;
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    if (prevSmooth) ctx.imageSmoothingEnabled = false;
+    const hasAlpha = o.alpha != null && o.alpha < 1;
+    const prevAlpha = hasAlpha ? ctx.globalAlpha : 1;
+    if (hasAlpha) ctx.globalAlpha = prevAlpha * o.alpha;
+    const rx = Math.round(x), ry = Math.round(y);
+    if (q16) {
+      const rc = rotSprite(shape, pal, f, q16);
+      const sz = rc.width * s;
+      ctx.drawImage(rc, rx - sz / 2, ry - sz / 2, sz, sz);
+    } else {
+      const cv = sprite(shape, pal, f);
+      const w = S.w * PX * s, h = S.h * PX * s;
+      ctx.drawImage(cv, rx - w / 2, ry - h / 2, w, h);
     }
-    ctx.drawImage(cv, -S.w * k / 2, -S.h * k / 2, S.w * k, S.h * k);
-    ctx.restore();
+    if (hasAlpha) ctx.globalAlpha = prevAlpha;
+    if (prevSmooth) ctx.imageSmoothingEnabled = prevSmooth;
   }
 
   function isDir(shape) { return !!(SHAPES[shape] && SHAPES[shape].dir); }
@@ -428,10 +462,22 @@ G.VFX = (() => {
   };
 
   function forMove(m) {
+    const k = m.id + '|' + m.type;
+    let res = moveCache.get(k);
+    if (res) return res;
     const v = MOVE[m.id] || {};
-    return Object.assign({ pal: m.type, proj: TYPE_SHAPE[m.type] || 'ball' }, v, { pal: v.pal || m.type });
+    res = Object.assign({ pal: m.type, proj: TYPE_SHAPE[m.type] || 'ball' }, v, { pal: v.pal || m.type });
+    moveCache.set(k, res);
+    return res;
   }
-  function forType(type) { return { proj: TYPE_SHAPE[type] || 'ball', pal: PAL[type] ? type : 'normal' }; }
+  function forType(type) {
+    const k = PAL[type] ? type : 'normal';
+    let res = typeCache.get(k);
+    if (res) return res;
+    res = { proj: TYPE_SHAPE[type] || 'ball', pal: k };
+    if (PAL[type]) typeCache.set(k, res);
+    return res;
+  }
 
   return { PAL, SHAPES, draw, sprite, forMove, forType, isDir, spins, frames };
 })();

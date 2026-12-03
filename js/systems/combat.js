@@ -92,9 +92,25 @@ G.Combat = (() => {
     return 520;
   }
 
-  function payload(m) {
-    return { burn: m.burn || 0, poison: m.poison || 0, slow: m.slow || 0, knock: m.knock || 0, mtype: m.type, mcat: m.cat, src: m,
-             bounce: m.bounce | 0, drain: m.drain || 0 };
+  const _resEn = [];
+  const _resPr = [];
+
+  function dropAt(arr, i) {
+    const last = arr.pop();
+    if (i < arr.length) arr[i] = last;
+  }
+
+  function capFields(kind, owner, max) {
+    let n = 0;
+    for (let i = 0; i < fields.length; i++) {
+      const f = fields[i];
+      if (!f.gone && f.kind === kind && f.owner === owner) n++;
+    }
+    let extra = n - max;
+    for (let i = 0; i < fields.length && extra > 0; i++) {
+      const f = fields[i];
+      if (!f.gone && f.kind === kind && f.owner === owner) { f.gone = true; extra--; }
+    }
   }
 
   /** Tabla de tipos × clima para un ataque de tipo `type` contra `e`. */
@@ -105,16 +121,21 @@ G.Combat = (() => {
     const vis = G.VFX.forMove(m);
     const n = Math.max(1, m.count | 0);
     const spread = m.spread || 0;
+    const dmg = m.dmg * pl.atkFor(m);
+    const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
+    const bounce = m.bounce | 0, drain = m.drain || 0, pierce = m.pierce | 0, homing = m.homing || 0;
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * spread * n;
       const a = pl.aim + off + G.U.rand(-0.03, 0.03);
-      G.Projectiles.spawn(Object.assign({
-        x: pl.x + Math.cos(a) * 3, y: pl.y + Math.sin(a) * 3,
-        vx: Math.cos(a) * m.speed, vy: Math.sin(a) * m.speed,
-        dmg: m.dmg * pl.atkFor(m), r: m.size, life: m.life,
-        pierce: m.pierce | 0, color: col, homing: m.homing || 0,
-        hits: new Set(), vis, ghost, owner: pl
-      }, payload(m)));
+      const ca = Math.cos(a), sa = Math.sin(a);
+      G.Projectiles.spawn({
+        x: pl.x + ca * 3, y: pl.y + sa * 3,
+        vx: ca * m.speed, vy: sa * m.speed,
+        dmg, r: m.size, life: m.life,
+        pierce, color: col, homing,
+        hits: new Set(), vis, ghost, owner: pl,
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+      });
     }
     G.FX.spark(pl.x + Math.cos(pl.aim) * pl.r, pl.y - G.LIFT + Math.sin(pl.aim) * pl.r,
                col, Math.cos(pl.aim), Math.sin(pl.aim), 3);
@@ -124,15 +145,20 @@ G.Combat = (() => {
     const col = G.U.TYPE_COLOR[m.type];
     const vis = G.VFX.forMove(m);
     const n = Math.max(3, m.count | 0);
+    const dmg = m.dmg * pl.atkFor(m);
+    const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
+    const bounce = m.bounce | 0, drain = m.drain || 0, pierce = m.pierce | 0, homing = m.homing || 0;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.2832 + G.U.rand(-0.06, 0.06);
-      G.Projectiles.spawn(Object.assign({
-        x: pl.x + Math.cos(a) * 3, y: pl.y + Math.sin(a) * 3,
-        vx: Math.cos(a) * m.speed, vy: Math.sin(a) * m.speed,
-        dmg: m.dmg * pl.atkFor(m), r: m.size, life: m.life,
-        pierce: m.pierce | 0, color: col, homing: m.homing || 0,
-        hits: new Set(), vis, ghost, owner: pl
-      }, payload(m)));
+      const ca = Math.cos(a), sa = Math.sin(a);
+      G.Projectiles.spawn({
+        x: pl.x + ca * 3, y: pl.y + sa * 3,
+        vx: ca * m.speed, vy: sa * m.speed,
+        dmg, r: m.size, life: m.life,
+        pierce, color: col, homing,
+        hits: new Set(), vis, ghost, owner: pl,
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+      });
     }
     G.FX.ring(pl.x, pl.y, pl.r, pl.r * 4, col, 0.3, 3);
   }
@@ -148,13 +174,13 @@ G.Combat = (() => {
     G.FX.slash(pl.x, pl.y - G.LIFT * 0.5, pl.aim, m.radius, m.arc, col, G.VFX.forMove(m));
     if (ghost) return;
 
-    for (const e of G.EnemyMgr.queryCircle(pl.x, pl.y, m.radius)) {
-      if (!inArc(pl.x, pl.y, e.x, e.y, pl.aim, half)) continue;
-      hit(pl, e, m.dmg * pl.atkFor(m), col, e.x - pl.x, e.y - pl.y, m.knock || 0, m);
-    }
-    for (const p of G.World.propsInCircle(pl.x, pl.y, m.radius)) {
-      if (inArc(pl.x, pl.y, p.x, p.y, pl.aim, half)) G.World.damageProp(p, m.dmg * pl.atkFor(m), col);
-    }
+    const dmg = m.dmg * pl.atkFor(m), knock = m.knock || 0;
+    G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => {
+      if (inArc(pl.x, pl.y, e.x, e.y, pl.aim, half)) hit(pl, e, dmg, col, e.x - pl.x, e.y - pl.y, knock, m);
+    });
+    G.World.propsForCircle(pl.x, pl.y, m.radius, p => {
+      if (inArc(pl.x, pl.y, p.x, p.y, pl.aim, half)) G.World.damageProp(p, dmg, col);
+    });
   }
 
   function beam(pl, m) {
@@ -172,18 +198,20 @@ G.Combat = (() => {
     G.Camera.kick(0.08);
 
     const mx = pl.x + ca * len / 2, my = pl.y + sa * len / 2;
+    const halfW = w / 2;
     const onBeam = (x, y, r) => {
       const px = x - pl.x, py = y - pl.y;
       const along = px * ca + py * sa;
       if (along < -r || along > len + r) return false;
-      return Math.abs(-px * sa + py * ca) <= w / 2 + r;
+      return Math.abs(-px * sa + py * ca) <= halfW + r;
     };
-    for (const e of G.EnemyMgr.queryCircle(mx, my, len / 2 + w)) {
-      if (onBeam(e.x, e.y, e.r)) hit(pl, e, m.dmg * pl.atkFor(m), col, ca, sa, 0, m);
-    }
-    for (const p of G.World.propsInCircle(mx, my, len / 2 + w)) {
-      if (onBeam(p.x, p.y, p.r)) G.World.damageProp(p, m.dmg * pl.atkFor(m), col);
-    }
+    const dmg = m.dmg * pl.atkFor(m);
+    G.EnemyMgr.forCircle(mx, my, len / 2 + w, e => {
+      if (onBeam(e.x, e.y, e.r)) hit(pl, e, dmg, col, ca, sa, 0, m);
+    });
+    G.World.propsForCircle(mx, my, len / 2 + w, p => {
+      if (onBeam(p.x, p.y, p.r)) G.World.damageProp(p, dmg, col);
+    });
   }
 
   function aura(pl, m) {
@@ -193,22 +221,23 @@ G.Combat = (() => {
     if (vis.aura) {
       for (let i = 0; i < 5; i++) {
         const a = Math.random() * 6.2832, r = m.radius * G.U.rand(0.45, 1);
-        const x = pl.x + Math.cos(a) * r, y = pl.y + Math.sin(a) * r * 0.8 - G.LIFT * 0.5;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const x = pl.x + ca * r, y = pl.y + sa * r * 0.8 - G.LIFT * 0.5;
         // Hierba Lazo tira hacia ti; veneno y sombras suben; el resto gira.
-        const v = vis.inward ? [-Math.cos(a) * r * 2.2, -Math.sin(a) * r * 1.8]
-                : vis.rise ? [G.U.rand(-10, 10), -55]
-                : [-Math.sin(a) * 70, Math.cos(a) * 55];
-        G.FX.sp(vis.aura, vis.pal, x, y, { vx: v[0], vy: v[1], life: 0.42,
+        const vx = vis.inward ? -ca * r * 2.2 : vis.rise ? G.U.rand(-10, 10) : -sa * 70;
+        const vy = vis.inward ? -sa * r * 1.8 : vis.rise ? -55 : ca * 55;
+        G.FX.sp(vis.aura, vis.pal, x, y, { vx, vy, life: 0.42,
           spin: G.VFX.spins(vis.aura) ? G.U.rand(-6, 6) : 0 });
       }
     }
     if (ghost) return;
     let healed = 0;
-    for (const e of G.EnemyMgr.queryCircle(pl.x, pl.y, m.radius)) {
-      hit(pl, e, m.dmg * pl.atkFor(m), col, e.x - pl.x, e.y - pl.y, 0, m);
-      if (m.drain) healed += m.drain;
-    }
-    for (const p of G.World.propsInCircle(pl.x, pl.y, m.radius)) G.World.damageProp(p, m.dmg * pl.atkFor(m), col);
+    const dmg = m.dmg * pl.atkFor(m), drain = m.drain || 0;
+    G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => {
+      hit(pl, e, dmg, col, e.x - pl.x, e.y - pl.y, 0, m);
+      if (drain) healed += drain;
+    });
+    G.World.propsForCircle(pl.x, pl.y, m.radius, p => G.World.damageProp(p, dmg, col));
     if (healed > 0) pl.heal(Math.min(healed, 6));
   }
 
@@ -230,24 +259,29 @@ G.Combat = (() => {
     const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
     const n = Math.max(1, m.count | 0), spread = m.spread || 0.5;
     const out = m.radius / m.speed;                       // segundos de ida
+    const dmg = m.dmg * pl.atkFor(m);
+    const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
+    const bounce = m.bounce | 0, drain = m.drain || 0;
     for (let i = 0; i < n; i++) {
       const a = pl.aim + (n === 1 ? 0 : (i / (n - 1) - 0.5) * spread * Math.min(n, 3));
-      G.Projectiles.spawn(Object.assign({
+      G.Projectiles.spawn({
         x: pl.x, y: pl.y, vx: Math.cos(a) * m.speed, vy: Math.sin(a) * m.speed,
-        dmg: m.dmg * pl.atkFor(m), r: m.size, life: out * 4 + 1.5, pierce: 999, color: col,
-        hits: new Set(), vis, ghost, owner: pl, boom: out, bsp: m.speed * 1.1
-      }, payload(m)));
+        dmg, r: m.size, life: out * 4 + 1.5, pierce: 999, color: col,
+        hits: new Set(), vis, ghost, owner: pl, boom: out, bsp: m.speed * 1.1,
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+      });
     }
   }
 
   /** Cadena: golpea a un enemigo y salta a los siguientes más cercanos (cada salto, algo menos). */
   function chain(pl, m) {
     const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
-    let cur = pl.target && !pl.target.dead && pl.target.hurt ? pl.target : G.Projectiles.nearest(G.EnemyMgr.all(), pl.x, pl.y, reach(m));
+    let cur = pl.target && !pl.target.dead && pl.target.hurt ? pl.target : G.EnemyMgr.nearestIn(pl.x, pl.y, reach(m));
     if (!cur) return;
     let fx = pl.x, fy = pl.y - G.LIFT, k = 1;
     const done = new Set();
     const n = Math.max(1, m.count | 0);
+    const baseDmg = m.dmg * pl.atkFor(m);
     for (let i = 0; i < n && cur; i++) {
       done.add(cur.id);
       const tx = cur.x, ty = cur.y - cur.bodyH * 0.5;
@@ -256,16 +290,17 @@ G.Combat = (() => {
         // Infortunio: más daño a quien ya sufre un estado.
         // (Una copia del anfitrión no lleva los estados: vienen en net.st.)
         const hex = m.hex && (cur.burn > 0 || cur.poison > 0 || cur.slow > 0 || (cur.net && cur.net.st & 11)) ? m.hex : 1;
-        hit(pl, cur, m.dmg * pl.atkFor(m) * k * hex, col, tx - fx, ty - fy, 0, m);
+        hit(pl, cur, baseDmg * k * hex, col, tx - fx, ty - fy, 0, m);
       }
       k *= 0.85;
       fx = tx; fy = ty;
       let best = null, bd = m.radius * m.radius;
-      for (const e of G.EnemyMgr.queryCircle(cur.x, cur.y, m.radius)) {
-        if (done.has(e.id)) continue;
-        const d = G.U.dist2(cur.x, cur.y, e.x, e.y);
+      const cx = cur.x, cy = cur.y;
+      G.EnemyMgr.forCircle(cx, cy, m.radius, e => {
+        if (done.has(e.id)) return;
+        const d = G.U.dist2(cx, cy, e.x, e.y);
         if (d < bd) { bd = d; best = e; }
-      }
+      });
       cur = best;
     }
     if (!ghost) G.Camera.kick(0.05);
@@ -274,15 +309,14 @@ G.Combat = (() => {
   /** Minas: se quedan en el suelo y estallan cuando un enemigo las pisa. */
   function mines(pl, m) {
     const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
-    const n = Math.max(1, m.count | 0);
+    const n = Math.max(1, m.count | 0), dmg = m.dmg * pl.atkFor(m);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.2832, d = n === 1 ? 0 : G.U.rand(18, 46);
       fields.push({ kind: 'mine', owner: pl, ghost, m, col, vis, x: pl.x + Math.cos(a) * d, y: pl.y + Math.sin(a) * d * 0.8,
-                    t: 0, arm: 0.35, life: m.dur || 7, r: m.radius, dmg: m.dmg * pl.atkFor(m) });
+                    t: 0, arm: 0.35, life: m.dur || 7, r: m.radius, dmg });
     }
     // Como mucho unas pocas por jugador: las más viejas se van.
-    const mine = fields.filter(f => f.kind === 'mine' && f.owner === pl);
-    for (const f of mine.slice(0, Math.max(0, mine.length - (4 + n * 2)))) f.gone = true;
+    capFields('mine', pl, 4 + n * 2);
   }
 
   /** Meteoros: caen del cielo sobre enemigos cercanos (la sombra avisa dónde). */
@@ -329,12 +363,13 @@ G.Combat = (() => {
     pl.invuln = Math.max(pl.invuln || 0, 0.3);
     const w = m.width || 34;
     const mx = sx + ca * len / 2, my = sy + sa * len / 2;
-    for (const e of G.EnemyMgr.queryCircle(mx, my, len / 2 + w)) {
-      if (segDist2(sx, sy, pl.x, pl.y, e.x, e.y) <= (w / 2 + e.r) ** 2) hit(pl, e, m.dmg * pl.atkFor(m), col, ca, sa, m.knock || 0, m);
-    }
-    for (const p of G.World.propsInCircle(mx, my, len / 2 + w)) {
-      if (segDist2(sx, sy, pl.x, pl.y, p.x, p.y) <= (w / 2 + p.r) ** 2) G.World.damageProp(p, m.dmg * pl.atkFor(m), col);
-    }
+    const dmg = m.dmg * pl.atkFor(m), knock = m.knock || 0, px = pl.x, py = pl.y;
+    G.EnemyMgr.forCircle(mx, my, len / 2 + w, e => {
+      if (segDist2(sx, sy, px, py, e.x, e.y) <= (w / 2 + e.r) ** 2) hit(pl, e, dmg, col, ca, sa, knock, m);
+    });
+    G.World.propsForCircle(mx, my, len / 2 + w, p => {
+      if (segDist2(sx, sy, px, py, p.x, p.y) <= (w / 2 + p.r) ** 2) G.World.damageProp(p, dmg, col);
+    });
     G.Camera.kick(0.12);
   }
 
@@ -348,22 +383,25 @@ G.Combat = (() => {
                 tick: 0, dmg: m.dmg * pl.atkFor(m) };
     fields.push(f);
     pl.lastPatch = f;
-    const mine = fields.filter(o => o.kind === 'patch' && o.owner === pl && !o.gone);
-    for (const o of mine.slice(0, Math.max(0, mine.length - 18))) o.gone = true;
+    capFields('patch', pl, 18);
   }
 
   /** Abanico corto: muchos disparos rápidos que no llegan lejos (aliento, chorro...). */
   function cone(pl, m) {
     const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
     const n = Math.max(2, m.count | 0), arc = m.arc || 0.9;
+    const dmg = m.dmg * pl.atkFor(m);
+    const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
+    const bounce = m.bounce | 0, drain = m.drain || 0, pierce = m.pierce | 0;
     for (let i = 0; i < n; i++) {
       const a = pl.aim + (i / (n - 1) - 0.5) * arc + G.U.rand(-0.05, 0.05);
-      const sp = m.speed * G.U.rand(0.85, 1.1);
-      G.Projectiles.spawn(Object.assign({
-        x: pl.x + Math.cos(a) * 4, y: pl.y + Math.sin(a) * 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        dmg: m.dmg * pl.atkFor(m), r: m.size, life: m.life * G.U.rand(0.85, 1.05), pierce: m.pierce | 0, color: col,
-        hits: new Set(), vis, ghost, owner: pl
-      }, payload(m)));
+      const ca = Math.cos(a), sa = Math.sin(a), sp = m.speed * G.U.rand(0.85, 1.1);
+      G.Projectiles.spawn({
+        x: pl.x + ca * 4, y: pl.y + sa * 4, vx: ca * sp, vy: sa * sp,
+        dmg, r: m.size, life: m.life * G.U.rand(0.85, 1.05), pierce, color: col,
+        hits: new Set(), vis, ghost, owner: pl,
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+      });
     }
     G.FX.spark(pl.x + Math.cos(pl.aim) * pl.r, pl.y - G.LIFT + Math.sin(pl.aim) * pl.r, col, Math.cos(pl.aim), Math.sin(pl.aim), 5);
   }
@@ -376,7 +414,7 @@ G.Combat = (() => {
   function spotFor(pl, m) {
     const t = pl.target;
     if (t && !t.dead && t.hurt && G.U.dist(pl.x, pl.y, t.x, t.y) <= reach(m)) return t;
-    return G.Projectiles.nearest(G.EnemyMgr.all(), pl.x, pl.y, reach(m));
+    return G.EnemyMgr.nearestIn(pl.x, pl.y, reach(m));
   }
 
   /** Carga: brilla un momento y sale un rayo enorme (el de beam, con su grosor). */
@@ -408,8 +446,7 @@ G.Combat = (() => {
                   tick: 0.15, dmg: m.dmg * pl.atkFor(m), pull: m.pull || 140 });
     G.FX.ring(x, y, m.radius, 6, col, 0.4, 3);
     // Como mucho dos a la vez por jugador.
-    const mine = fields.filter(f => f.kind === 'vortex' && f.owner === pl && !f.gone);
-    for (const f of mine.slice(0, Math.max(0, mine.length - 2))) f.gone = true;
+    capFields('vortex', pl, 2);
   }
 
   /** Empujón: onda alrededor que daña y aparta a los enemigos (no a los jefes). */
@@ -423,8 +460,9 @@ G.Combat = (() => {
     }
     if (ghost) return;
     G.Camera.kick(0.1);
-    for (const e of G.EnemyMgr.queryCircle(pl.x, pl.y, m.radius)) hit(pl, e, m.dmg * pl.atkFor(m), col, e.x - pl.x, e.y - pl.y, m.knock || 300, m);
-    for (const p of G.World.propsInCircle(pl.x, pl.y, m.radius)) G.World.damageProp(p, m.dmg * pl.atkFor(m), col);
+    const dmg = m.dmg * pl.atkFor(m), knock = m.knock || 300;
+    G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => hit(pl, e, dmg, col, e.x - pl.x, e.y - pl.y, knock, m));
+    G.World.propsForCircle(pl.x, pl.y, m.radius, p => G.World.damageProp(p, dmg, col));
   }
 
   /** Aturdir: una zona avisa en el suelo y al momento daña y deja quietos a los que pilla. */
@@ -438,17 +476,20 @@ G.Combat = (() => {
   function rebound(p, from) {
     if (!(p.bounce > 0)) return false;
     let best = null, bd = 220 * 220;
-    for (const e of G.EnemyMgr.queryCircle(from.x, from.y, 220)) {
-      if (e.dead || p.hits.has(e.id)) continue;
-      const d = G.U.dist2(from.x, from.y, e.x, e.y);
+    const fx = from.x, fy = from.y, hits = p.hits;
+    G.EnemyMgr.forCircle(fx, fy, 220, e => {
+      if (e.dead || hits.has(e.id)) return;
+      const d = G.U.dist2(fx, fy, e.x, e.y);
       if (d < bd) { bd = d; best = e; }
-    }
+    });
     if (!best) return false;
     p.bounce--;
-    const sp = Math.hypot(p.vx, p.vy) || 300, [nx, ny] = G.U.norm(best.x - from.x, best.y - from.y);
-    p.vx = nx * sp; p.vy = ny * sp; p.x = from.x; p.y = from.y;
+    const sp = Math.hypot(p.vx, p.vy) || 300;
+    const lx = best.x - fx, ly = best.y - fy, l = Math.hypot(lx, ly) || 1;
+    const nx = lx / l, ny = ly / l;
+    p.vx = nx * sp; p.vy = ny * sp; p.x = fx; p.y = fy;
     p.t = Math.max(0, p.t - 0.5);                   // un poco más de vida para llegar
-    if (Math.random() < 0.6) G.FX.spark(from.x, from.y - G.LIFT, p.color, nx, ny, 3);
+    if (Math.random() < 0.6) G.FX.spark(fx, fy - G.LIFT, p.color, nx, ny, 3);
     return true;
   }
 
@@ -478,8 +519,8 @@ G.Combat = (() => {
       f.a += 2.2;
       if (!f.ghost && !pl.dead) {
         const d = m.dmg * pl.atkFor(m);
-        for (const e of G.EnemyMgr.queryCircle(pl.x, pl.y, m.radius)) hit(pl, e, d, f.col, e.x - pl.x, e.y - pl.y, 40, m);
-        for (const p of G.World.propsInCircle(pl.x, pl.y, m.radius)) G.World.damageProp(p, d, f.col);
+        G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => hit(pl, e, d, f.col, e.x - pl.x, e.y - pl.y, 40, m));
+        G.World.propsForCircle(pl.x, pl.y, m.radius, p => G.World.damageProp(p, d, f.col));
       }
       return --f.n <= 0;
     }
@@ -502,13 +543,13 @@ G.Combat = (() => {
       // Atrae quien tiene los enemigos de verdad: el anfitrión, también con el
       // remolino (fantasma) de un invitado. En el invitado son copias y no se tocan.
       // Antes el fantasma no atraía y en grupo el remolino de un invitado no hacía nada.
-      for (const e of G.EnemyMgr.queryCircle(f.x, f.y, f.r * 1.4)) {
-        if (e.dead || e.remote) continue;
+      G.EnemyMgr.forCircle(f.x, f.y, f.r * 1.4, e => {
+        if (e.dead || e.remote) return;
         const dx = f.x - e.x, dy = f.y - e.y, d = Math.hypot(dx, dy);
-        if (d < 4) continue;
+        if (d < 4) return;
         const k = Math.min(d, f.pull * dt * (e.boss || e.judge ? 0.25 : 1));
         e.x += dx / d * k; e.y += dy / d * k;
-      }
+      });
       f.tick -= dt;
       if (f.tick <= 0) { f.tick = 0.4; blast(f, f.r); }
       if (Math.random() < dt * 16 && G.Camera.sees(f.x, f.y, 40)) {
@@ -525,11 +566,12 @@ G.Combat = (() => {
       G.FX.burst(f.x, f.y - 6, f.col, 12, 160);
       if (G.Camera.sees(f.x, f.y, 40)) G.Audio.sfx('break');
       if (!f.ghost) {
-        for (const e of G.EnemyMgr.queryCircle(f.x, f.y, f.r)) {
+        const stunDur = m.stun || 1;
+        G.EnemyMgr.forCircle(f.x, f.y, f.r, e => {
           hit(pl, e, f.dmg, f.col, e.x - f.x, e.y - f.y, 0, m);
-          if (!e.dead) e.applyStun((m.stun || 1) * (e.boss || e.judge ? 0.35 : 1));
-        }
-        for (const p of G.World.propsInCircle(f.x, f.y, f.r)) G.World.damageProp(p, f.dmg, f.col);
+          if (!e.dead) e.applyStun(stunDur * (e.boss || e.judge ? 0.35 : 1));
+        });
+        G.World.propsForCircle(f.x, f.y, f.r, p => G.World.damageProp(p, f.dmg, f.col));
       }
       return true;
     }
@@ -539,9 +581,9 @@ G.Combat = (() => {
   /** Daño de un campo (mina, meteoro, charco) a todo lo que hay en su círculo. */
   function blast(f, r, k = 1) {
     if (f.ghost) return;
-    const pl = f.owner, m = f.m;
-    for (const e of G.EnemyMgr.queryCircle(f.x, f.y, r)) hit(pl, e, f.dmg * k, f.col, e.x - f.x, e.y - f.y, m.knock || 0, m);
-    for (const p of G.World.propsInCircle(f.x, f.y, r)) G.World.damageProp(p, f.dmg * k, f.col);
+    const pl = f.owner, m = f.m, dmg = f.dmg * k, knock = m.knock || 0;
+    G.EnemyMgr.forCircle(f.x, f.y, r, e => hit(pl, e, dmg, f.col, e.x - f.x, e.y - f.y, knock, m));
+    G.World.propsForCircle(f.x, f.y, r, p => G.World.damageProp(p, dmg, f.col));
   }
 
   const NEW_FIELDS = new Set(['charge', 'spin', 'quake', 'vortex', 'stunzone']);
@@ -549,21 +591,21 @@ G.Combat = (() => {
     for (let i = fields.length - 1; i >= 0; i--) {
       const f = fields[i];
       f.t += dt;
-      if (f.gone || !f.owner || (f.life && f.t >= f.life && f.kind !== 'mine')) { fields.splice(i, 1); continue; }
-      if (NEW_FIELDS.has(f.kind)) { if (tickNewField(f, dt)) fields.splice(i, 1); continue; }
+      if (f.gone || !f.owner || (f.life && f.t >= f.life && f.kind !== 'mine')) { dropAt(fields, i); continue; }
+      if (NEW_FIELDS.has(f.kind)) { if (tickNewField(f, dt)) dropAt(fields, i); continue; }
       if (f.kind === 'mine') {
         const armed = f.t >= f.arm;
         // FORK, duel : une mine fantôme de l'adversaire ignore son « double » invisible et
         // saute quand TON Pokémon marche dessus.
         const me = G.Game.player;
-        const trig = armed && (G.EnemyMgr.queryCircle(f.x, f.y, 14).some(e => !(f.ghost && e.pvp)) ||
+        const trig = armed && (G.EnemyMgr.someInCircle(f.x, f.y, 14, f.ghost ? (e => !e.pvp) : null) ||
           (f.ghost && G.Duel.active && me && !me.dead && G.U.dist2(me.x, me.y, f.x, f.y) < (14 + me.r) ** 2));
         if (trig || f.t >= f.life) {
           G.FX.ring(f.x, f.y, 4, f.r, f.col, 0.3, 4);
           G.FX.burst(f.x, f.y - 6, f.col, 10, 150);
           if (G.Camera.sees(f.x, f.y, 40)) G.Audio.sfx('break');
           blast(f, f.r, trig ? 1 : 0.5);
-          fields.splice(i, 1);
+          dropAt(fields, i);
         }
       } else if (f.kind === 'meteor') {
         if (f.t >= f.fall) {
@@ -571,21 +613,24 @@ G.Combat = (() => {
           G.FX.burst(f.x, f.y - 6, f.col, 12, 170);
           if (G.Camera.sees(f.x, f.y, 40)) { G.Audio.sfx('break'); G.Camera.kick(0.12); }
           blast(f, f.r);
-          fields.splice(i, 1);
+          dropAt(fields, i);
         }
       } else if (f.kind === 'turret') {
         f.shotT -= dt;
         if (f.shotT <= 0) {
           const m = f.m;
-          const tg = G.Projectiles.nearest(G.EnemyMgr.all(), f.x, f.y, m.range || 300);
+          const tg = G.EnemyMgr.nearestIn(f.x, f.y, m.range || 300);
           f.shotT = tg ? m.rate || 0.6 : 0.15;
           if (tg) {
             const a = Math.atan2(tg.y - f.y, tg.x - f.x);
-            G.Projectiles.spawn(Object.assign({
-              x: f.x, y: f.y, vx: Math.cos(a) * (m.speed || 300), vy: Math.sin(a) * (m.speed || 300),
+            const sp = m.speed || 300;
+            G.Projectiles.spawn({
+              x: f.x, y: f.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
               dmg: f.dmg, r: m.size || 6, life: 1.4, pierce: m.pierce | 0, color: f.col,
-              hits: new Set(), vis: f.vis, ghost: f.ghost, owner: f.owner
-            }, payload(m)));
+              hits: new Set(), vis: f.vis, ghost: f.ghost, owner: f.owner,
+              burn: m.burn || 0, poison: m.poison || 0, slow: m.slow || 0, knock: m.knock || 0,
+              mtype: m.type, mcat: m.cat, src: m, bounce: m.bounce | 0, drain: m.drain || 0
+            });
             f.kick = 0.12;
           }
         }
@@ -789,13 +834,13 @@ G.Combat = (() => {
       if (!p.friendly) {
         if (G.World.projectileBlock(p.x, p.y, p.r)) {
           G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 70);
-          projectiles.splice(i, 1);
+          dropAt(projectiles, i);
           continue;
         }
         if (G.U.dist2(p.x, p.y, pl.x, pl.y) < (p.r + pl.r) * (p.r + pl.r)) {
           pl.hurt(p.dmg, p.mtype, false, p.cat);
           G.FX.burst(p.x, p.y - G.LIFT, p.color, 7, 110);
-          projectiles.splice(i, 1);
+          dropAt(projectiles, i);
         }
         continue;
       }
@@ -807,14 +852,16 @@ G.Combat = (() => {
         const block = G.World.projectileBlock(p.x, p.y, p.r);
         if (block === 'wall' || (block && !block.destructible)) {
           G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
-          projectiles.splice(i, 1);
+          dropAt(projectiles, i);
           continue;
         }
       }
 
       // Objetos del escenario (rocas, cofres, hierba).
       let consumed = false;
-      for (const prop of G.World.propsInCircle(p.x, p.y, p.r)) {
+      const props = G.World.propsInCircle(p.x, p.y, p.r, _resPr);
+      for (let pi = 0; pi < props.length; pi++) {
+        const prop = props[pi];
         if (p.orb) {
           const k = 'p' + prop.id, last = p.hitLog.get(k) || -99;
           if (now - last < p.rehit) continue;
@@ -833,7 +880,7 @@ G.Combat = (() => {
       }
       if (consumed) {
         G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
-        projectiles.splice(i, 1);
+        dropAt(projectiles, i);
         continue;
       }
 
@@ -849,10 +896,12 @@ G.Combat = (() => {
           segDist2(sx, sy, p.x, p.y, pl.x, pl.y) <= (p.r + pl.r) * (p.r + pl.r)) {
         G.FX.sp('impact', p.vis ? p.vis.pal : 'normal', pl.x, pl.y - pl.bodyH * 0.5, { life: 0.12, scale: 1 });
         G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
-        projectiles.splice(i, 1);
+        dropAt(projectiles, i);
         continue;
       }
-      for (const e of G.EnemyMgr.queryCircle((sx + p.x) / 2, (sy + p.y) / 2, half + p.r)) {
+      const hits = G.EnemyMgr.queryCircle((sx + p.x) / 2, (sy + p.y) / 2, half + p.r, _resEn);
+      for (let ei = 0; ei < hits.length; ei++) {
+        const e = hits[ei];
         // FORK, duel : le « double » invisible de l'adversaire ne bloque pas ses propres tirs fantômes.
         if (e.pvp && p.ghost) continue;
         if (segDist2(sx, sy, p.x, p.y, e.x, e.y) > (p.r + e.r) * (p.r + e.r)) continue;
@@ -873,7 +922,7 @@ G.Combat = (() => {
           if (rebound(p, e)) break;
           if (p.pierce > 0) { p.pierce--; continue; }
           G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
-          projectiles.splice(i, 1);
+          dropAt(projectiles, i);
           break;
         }
 
@@ -896,7 +945,7 @@ G.Combat = (() => {
           if (p.pierce > 0) { p.pierce--; }
           else {
             G.FX.burst(p.x, p.y - G.LIFT, p.color, 5, 80);
-            projectiles.splice(i, 1);
+            dropAt(projectiles, i);
             break;
           }
         }
@@ -905,7 +954,9 @@ G.Combat = (() => {
 
     // --- contacto enemigo <-> jugador ---
     if (pl.dead) return;
-    for (const e of G.EnemyMgr.queryCircle(pl.x, pl.y, pl.r + 40)) {
+    const near = G.EnemyMgr.queryCircle(pl.x, pl.y, pl.r + 40, _resEn);
+    for (let i = 0; i < near.length; i++) {
+      const e = near[i];
       if (G.U.dist2(e.x, e.y, pl.x, pl.y) > (e.r + pl.r) * (e.r + pl.r)) continue;
       if (e.arceus || e.egg || e.touchCd > 0 || e.behavior === 'thief' || e.stunT > 0 || e.sleepT > 0 || (e.net && e.net.st & 16)) continue;
       e.touchCd = 0.55;
@@ -913,8 +964,8 @@ G.Combat = (() => {
       pl.hurt(e.dmg, e.atkType, false, e.cat);
       if (pl.hasItem('rockyhelmet')) e.hurt(15 + pl.level * 4, '#9aa6b5', e.x - pl.x, e.y - pl.y, 80);
       if (pl.abil && pl.abil.contact && !pl.dead && !e.dead) pl.abil.contact(pl, e);     // Elec. Estática, Cuerpo Llama...
-      const [nx, ny] = G.U.norm(e.x - pl.x, e.y - pl.y);
-      e.kx += nx * 150; e.ky += ny * 150;
+      const lx = e.x - pl.x, ly = e.y - pl.y, l = Math.hypot(lx, ly) || 1;
+      e.kx += (lx / l) * 150; e.ky += (ly / l) * 150;
     }
   }
 

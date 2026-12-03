@@ -1580,16 +1580,17 @@
       }
     }
 
-    /** Enemigos vivos cuyo círculo toca este círculo. */
-    function queryCircle(x, y, r) {
-      const out = [];
+    /** Enemigos vivos cuyo círculo toca este círculo (reutiliza `out` si se pasa). */
+    function queryCircle(x, y, r, out) {
+      if (out) out.length = 0; else out = [];
       const c0x = Math.floor((x - r) / CELL) - 1, c1x = Math.floor((x + r) / CELL) + 1;
       const c0y = Math.floor((y - r) / CELL) - 1, c1y = Math.floor((y + r) / CELL) + 1;
       for (let cy = c0y; cy <= c1y; cy++) {
         for (let cx = c0x; cx <= c1x; cx++) {
           const b = grid.get(key(cx, cy));
           if (!b) continue;
-          for (const e of b) {
+          for (let i = 0; i < b.length; i++) {
+            const e = b[i];
             if (e.dead) continue;
             const rr = r + e.r;
             if (G.U.dist2(x, y, e.x, e.y) <= rr * rr) out.push(e);
@@ -1597,6 +1598,80 @@
         }
       }
       return out;
+    }
+
+    function forCircle(x, y, r, fn) {
+      const c0x = Math.floor((x - r) / CELL) - 1, c1x = Math.floor((x + r) / CELL) + 1;
+      const c0y = Math.floor((y - r) / CELL) - 1, c1y = Math.floor((y + r) / CELL) + 1;
+      for (let cy = c0y; cy <= c1y; cy++) {
+        for (let cx = c0x; cx <= c1x; cx++) {
+          const b = grid.get(key(cx, cy));
+          if (!b) continue;
+          for (let i = 0; i < b.length; i++) {
+            const e = b[i];
+            if (e.dead) continue;
+            const rr = r + e.r;
+            if (G.U.dist2(x, y, e.x, e.y) <= rr * rr) fn(e);
+          }
+        }
+      }
+    }
+
+    function someInCircle(x, y, r, pred) {
+      const c0x = Math.floor((x - r) / CELL) - 1, c1x = Math.floor((x + r) / CELL) + 1;
+      const c0y = Math.floor((y - r) / CELL) - 1, c1y = Math.floor((y + r) / CELL) + 1;
+      for (let cy = c0y; cy <= c1y; cy++) {
+        for (let cx = c0x; cx <= c1x; cx++) {
+          const b = grid.get(key(cx, cy));
+          if (!b) continue;
+          for (let i = 0; i < b.length; i++) {
+            const e = b[i];
+            if (e.dead) continue;
+            const rr = r + e.r;
+            if (G.U.dist2(x, y, e.x, e.y) <= rr * rr && (!pred || pred(e))) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    /** Enemigo más cercano a (x, y) dentro de maxDist, usando la rejilla espacial. */
+    function nearestIn(x, y, maxDist, ghost = false, pred = null) {
+      let best = null, bd = maxDist * maxDist;
+      const shield = G.Judgment && G.Judgment.shielded;
+      if (list.length <= 48) {
+        for (let i = 0; i < list.length; i++) {
+          const e = list[i];
+          if (e.dead || (e.arceus && shield) || (ghost && e.pvp) || (pred && !pred(e))) continue;
+          const d = G.U.dist2(x, y, e.x, e.cy());
+          if (d < bd) { bd = d; best = e; }
+        }
+        return best;
+      }
+      const cx0 = Math.floor(x / CELL), cy0 = Math.floor(y / CELL);
+      const maxRad = Math.ceil(maxDist / CELL) + 1;
+      const check = b => {
+        if (!b) return;
+        for (let i = 0; i < b.length; i++) {
+          const e = b[i];
+          if (e.dead || (e.arceus && shield) || (ghost && e.pvp) || (pred && !pred(e))) continue;
+          const d = G.U.dist2(x, y, e.x, e.cy());
+          if (d < bd) { bd = d; best = e; }
+        }
+      };
+      check(grid.get(key(cx0, cy0)));
+      for (let rad = 1; rad <= maxRad; rad++) {
+        if (best && (rad - 1) * CELL - 60 > Math.sqrt(bd)) break;
+        for (let cx = cx0 - rad; cx <= cx0 + rad; cx++) {
+          check(grid.get(key(cx, cy0 - rad)));
+          check(grid.get(key(cx, cy0 + rad)));
+        }
+        for (let cy = cy0 - rad + 1; cy <= cy0 + rad - 1; cy++) {
+          check(grid.get(key(cx0 - rad, cy)));
+          check(grid.get(key(cx0 + rad, cy)));
+        }
+      }
+      return best;
     }
 
     function separate(dt) {
@@ -1740,7 +1815,7 @@
     function bossAlive() { return list.some(e => e.boss && !e.dead); }
     function shinies() { return list.filter(e => e.shiny && !e.dead); }
 
-    return { clear, all, add, get, addRemote, removeRemote, stash, restore, clearRemote, update, drawables, queryCircle, rebuildGrid, bossAlive, shinies, nearestPlayer,
+    return { clear, all, add, get, addRemote, removeRemote, stash, restore, clearRemote, update, drawables, queryCircle, forCircle, someInCircle, nearestIn, rebuildGrid, bossAlive, shinies, nearestPlayer,
              get count() { return list.length; } };
   })();
 })();

@@ -304,7 +304,7 @@ G.World = (() => {
     if (c) return c;
 
     c = { cx, cy, terr: new Uint8Array(N * N),
-          props: [], propAt: new Map(), liquids: [] };
+          props: [], solidGrid: new Array(N * N), destrGrid: new Array(N * N), liquids: [] };
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const tx = cx * N + i, ty = cy * N + j;
       const t = terrainRaw(tx, ty);
@@ -330,6 +330,13 @@ G.World = (() => {
   // (FORK : le salon global est entouré de roche à perte de vue : on ne voit pas le monde derrière.)
   const arena_outer = () => (arena ? arena.r + (arena.decor && arena.decor.layout ? 40 : 7) : 0);
 
+  function addProp(c, p, i, j) {
+    c.props.push(p);
+    const idx = j * N + i;
+    if (p.solid) c.solidGrid[idx] = p;
+    if (p.destructible) c.destrGrid[idx] = p;
+  }
+
   function placeProps(c) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       if (c.terr[j * N + i] !== FLOOR) continue;
@@ -340,7 +347,7 @@ G.World = (() => {
       const cave = arena && arena.caves ? caveAt(tx, ty) : null;
       if (cave) {
         const f = cave.props.get(tx + ',' + ty);
-        if (f) { const p = makeProp(f[0], tx, ty, f[1]); p.biForce = cave.bi; c.props.push(p); if (p.solid) c.propAt.set(tx + ',' + ty, p); }
+        if (f) { const p = makeProp(f[0], tx, ty, f[1]); p.biForce = cave.bi; addProp(c, p, i, j); }
         continue;
       }
       if (mazeTile(tx, ty) >= 0) continue;          // FORK : rien dans le labyrinthe (ses objets sont à part)
@@ -364,18 +371,18 @@ G.World = (() => {
         if (Lo.fount.has(k)) {
           if (!Lo.fountain) Lo.fountain = makeProp('fountain', arena.tx, arena.ty);
           if (k === Lo.center) c.props.push(Lo.fountain);
-          c.propAt.set(k, Lo.fountain);
+          c.solidGrid[j * N + i] = Lo.fountain;
           continue;
         }
         const p = plazaDecor(tx, ty, open);
-        if (p) { c.props.push(p); if (p.solid) c.propAt.set(k, p); }
+        if (p) addProp(c, p, i, j);
         continue;
       }
       if (ad < arena_outer() + 2) {
         if (!arena || ad >= arena.r - 1.2 || arenaSafe(tx, ty)) continue;
         if (arena.decor) {                       // FORK : couverts, herbes et pièges (data/biomes.js : G.ARENA_CFG)
           const p = arenaDecor(tx, ty, open, ad);
-          if (p) { c.props.push(p); if (p.solid) c.propAt.set(tx + ',' + ty, p); }
+          if (p) addProp(c, p, i, j);
           continue;
         }
         const pr = arena.th.props, hh = H(tx, ty, seed + 777);
@@ -383,7 +390,7 @@ G.World = (() => {
         if (open && hh < (pr.tree || 0)) at = 'tree';
         else if (open && hh < (pr.tree || 0) + (pr.rock || 0)) at = 'rock';
         else if (hh > 1 - (pr.grass || 0)) at = 'grass';
-        if (at) { const p = makeProp(at, tx, ty); c.props.push(p); if (p.solid) c.propAt.set(tx + ',' + ty, p); }
+        if (at) addProp(c, makeProp(at, tx, ty), i, j);
         continue;
       }
 
@@ -407,9 +414,7 @@ G.World = (() => {
       else if (fbm(tx / 5, ty / 5, seed + 707) > 0.66 - 0.05 * (mg - 1) && H(tx, ty, seed + 808) < Math.min(1, 0.75 * mg)) type = 'grass';
       if (!type) continue;
 
-      const p = makeProp(type, tx, ty, kind);
-      c.props.push(p);
-      if (p.solid) c.propAt.set(tx + ',' + ty, p);
+      addProp(c, makeProp(type, tx, ty, kind), i, j);
     }
   }
 
@@ -790,8 +795,8 @@ G.World = (() => {
 
   function propAtTile(tx, ty) {
     const cx = Math.floor(tx / N), cy = Math.floor(ty / N);
-    const c = data.get(cx + ',' + cy) || chunkData(cx, cy);
-    return c.propAt.get(tx + ',' + ty) || null;
+    if (cx !== tCx || cy !== tCy || !tC) { tC = data.get(cx + ',' + cy) || chunkData(cx, cy); tCx = cx; tCy = cy; }
+    return tC.solidGrid[(ty - cy * N) * N + (tx - cx * N)] || null;
   }
 
   /** ¿Se puede pasar por esta casilla andando? (pathing.js) */
@@ -815,18 +820,48 @@ G.World = (() => {
     return true;
   }
 
-  /** Objetos destructibles (incluida la hierba) que tocan un círculo. */
-  function propsInCircle(x, y, r) {
-    const out = [];
+  /** Recorre objetos destructibles (incluida la hierba) que tocan un círculo sin crear arrays. */
+  function propsForCircle(x, y, r, fn) {
+    if (r <= 160) {
+      const pad = r + 18;
+      const t0x = Math.floor((x - pad) / TS), t1x = Math.floor((x + pad) / TS);
+      const t0y = Math.floor((y - pad) / TS), t1y = Math.floor((y + pad) / TS);
+      const c0x = Math.floor(t0x / N), c1x = Math.floor(t1x / N);
+      const c0y = Math.floor(t0y / N), c1y = Math.floor(t1y / N);
+      for (let cy = c0y; cy <= c1y; cy++) {
+        const iy0 = Math.max(0, t0y - cy * N), iy1 = Math.min(N - 1, t1y - cy * N);
+        for (let cx = c0x; cx <= c1x; cx++) {
+          const dg = chunkData(cx, cy).destrGrid;
+          const ix0 = Math.max(0, t0x - cx * N), ix1 = Math.min(N - 1, t1x - cx * N);
+          for (let j = iy0; j <= iy1; j++) {
+            const row = j * N;
+            for (let i = ix0; i <= ix1; i++) {
+              const p = dg[row + i];
+              if (p && p.hp > 0) {
+                const rr = r + p.r;
+                if (G.U.dist2(x, y, p.x, p.y) <= rr * rr) fn(p);
+              }
+            }
+          }
+        }
+      }
+      return;
+    }
     const c0x = Math.floor((x - r) / CW), c1x = Math.floor((x + r) / CW);
     const c0y = Math.floor((y - r) / CW), c1y = Math.floor((y + r) / CW);
     for (let cy = c0y; cy <= c1y; cy++) for (let cx = c0x; cx <= c1x; cx++) {
-      const c = chunkData(cx, cy);
-      for (const p of c.props) {
+      for (const p of chunkData(cx, cy).props) {
         if (!p.destructible || p.hp <= 0) continue;
-        if (G.U.dist2(x, y, p.x, p.y) <= (r + p.r) ** 2) out.push(p);
+        const rr = r + p.r;
+        if (G.U.dist2(x, y, p.x, p.y) <= rr * rr) fn(p);
       }
     }
+  }
+
+  /** Objetos destructibles (incluida la hierba) que tocan un círculo. */
+  function propsInCircle(x, y, r) {
+    const out = [];
+    propsForCircle(x, y, r, p => out.push(p));
     return out;
   }
 
@@ -853,11 +888,11 @@ G.World = (() => {
   /** Roca o cofre más cercano (para apuntar cuando no hay enemigos). */
   function nearestBreakable(x, y, r) {
     let best = null, bd = r * r;
-    for (const p of propsInCircle(x, y, r)) {
-      if (!p.solid) continue;
+    propsForCircle(x, y, r, p => {
+      if (!p.solid) return;
       const d = G.U.dist2(x, y, p.x, p.y);
       if (d < bd) { bd = d; best = p; }
-    }
+    });
     return best;
   }
 
@@ -942,8 +977,11 @@ G.World = (() => {
     const cx = Math.floor(p.tx / N), cy = Math.floor(p.ty / N);
     const c = data.get(cx + ',' + cy);
     if (c) {
-      c.props.splice(c.props.indexOf(p), 1);
-      c.propAt.delete(p.tx + ',' + p.ty);
+      const k = c.props.indexOf(p);
+      if (k >= 0) c.props.splice(k, 1);
+      const idx = (p.ty - cy * N) * N + (p.tx - cx * N);
+      if (c.solidGrid[idx] === p) c.solidGrid[idx] = null;
+      if (c.destrGrid[idx] === p) c.destrGrid[idx] = null;
     }
     const B = G.Tiles.BIOMES[override != null ? override : p.bi || 0];
     G.Audio.sfx(p.type === 'grass' || p.type === 'bush' ? 'grass' : p.type === 'chest' ? 'chest' : 'break');
@@ -1315,7 +1353,7 @@ G.World = (() => {
 
   return {
     TS, CW, reset, setBiome, rotationBiome, biomeName, liquidKind, liquidEffect, walkable, spatial,
-    kindAt, isWall, isLiquid, isFree, collide, projectileBlock, propsInCircle, nearestBreakable,
+    kindAt, isWall, isLiquid, isFree, collide, projectileBlock, propsInCircle, propsForCircle, nearestBreakable,
     damageProp, breakAt, specialsNear, update,
     terrainAt, tileBiome, propsInTiles,      // FORK : minimap (ui/minimap.js)
     breakProp(p) { if (!broken.has(p.tx + ',' + p.ty)) destroyProp(p); },

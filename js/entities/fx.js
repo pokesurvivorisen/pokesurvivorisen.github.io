@@ -9,9 +9,24 @@
 G.FX = (() => {
   const PX = G.Sprites.PX;
   // Topes según la calidad (Ajustes → Gráficos): bajo, medio, alto.
-  const CAP_PARTS = [350, 800, 1400], CAP_SPRITES = [110, 210, 320], CAP_TEXTS = [25, 45, 70], DENS = [0.35, 0.65, 1];
+  const CAP_PARTS = [240, 540, 960], CAP_SPRITES = [80, 160, 240], CAP_TEXTS = [24, 42, 64], DENS = [0.35, 0.65, 1];
+  const CAP_RINGS = [18, 28, 40], CAP_SLASHES = [14, 22, 32], CAP_BEAMS = [12, 20, 28];
+  const EMPTY = {};
+  const _beamHW = new Int16Array(256);
+  const _beamLo = new Int16Array(256);
+  const _beamHi = new Int16Array(256);
+  const _slCos = new Float32Array(48);
+  const _slSin = new Float32Array(48);
+  const _slThick = new Int8Array(48);
+  const _spOpts = { angle: 0, scale: 1, alpha: 1, frame: 0 };
+  const _beamOpts = { angle: 0.0001, scale: 1.5, frame: 0 };
   const q = () => G.Settings.fx;
   let parts = [], sprites = [], texts = [], rings = [], slashes = [], beams = [];
+
+  function dropAt(arr, i) {
+    const last = arr.pop();
+    if (i < arr.length) arr[i] = last;
+  }
 
   function clear() { parts = []; sprites = []; texts = []; rings = []; slashes = []; beams = []; }
 
@@ -20,8 +35,9 @@ G.FX = (() => {
   // ---------------- partículas ----------------
 
   /** Partícula cuadrada. o: { vx, vy, life, size (en píxeles de arte), grav, drag } */
-  function px(x, y, color, o = {}) {
+  function px(x, y, color, o) {
     if (parts.length >= CAP_PARTS[q()]) return;
+    if (!o) o = EMPTY;
     parts.push({ x, y, vx: o.vx || 0, vy: o.vy || 0, t: 0, life: o.life || 0.4, color,
                  s: (o.size || 1) * PX, grav: o.grav || 0, drag: o.drag == null ? 0.9 : o.drag });
   }
@@ -84,12 +100,14 @@ G.FX = (() => {
 
   /** Anillo de onda (puntos de píxel). */
   function ring(x, y, r0, r1, color, life = 0.3, width = 3) {
+    if (rings.length >= CAP_RINGS[q()]) return;
     rings.push({ x, y, r0, r1, color, life, t: 0, width });
   }
 
   /** Golpe cuerpo a cuerpo. fx: { pal, melee } (ver G.VFX.forMove). */
-  function slash(x, y, angle, radius, arc, color, fx = {}) {
+  function slash(x, y, angle, radius, arc, color, fx = EMPTY) {
     const pal = fx.pal || 'normal';
+    if (slashes.length >= CAP_SLASHES[q()]) return;
     slashes.push({ x, y, angle, radius, arc, pal, t: 0, life: 0.22 });
     const mx = x + Math.cos(angle) * radius * 0.7, my = y + Math.sin(angle) * radius * 0.7;
     switch (fx.melee) {
@@ -108,8 +126,10 @@ G.FX = (() => {
   }
 
   /** Rayo recto. fx: { pal, beam } — beam = forma que viaja por él o 'lightning'. */
-  function beam(x, y, angle, len, width, color, fx = {}) {
-    beams.push({ x, y, angle, len, width, pal: fx.pal || 'normal', shape: fx.beam || null, t: 0, life: 0.2, seed: Math.random() * 100 });
+  function beam(x, y, angle, len, width, color, fx = EMPTY) {
+    if (beams.length < CAP_BEAMS[q()]) {
+      beams.push({ x, y, angle, len, width, pal: fx.pal || 'normal', shape: fx.beam || null, t: 0, life: 0.2, seed: Math.random() * 100 });
+    }
     sp('impact', fx.pal || 'normal', x + Math.cos(angle) * 10, y + Math.sin(angle) * 10, { life: 0.12, scale: 1 });
     sp('impact', fx.pal || 'normal', x + Math.cos(angle) * len, y + Math.sin(angle) * len, { life: 0.18, scale: 1.5 });
   }
@@ -120,7 +140,7 @@ G.FX = (() => {
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
       p.t += dt;
-      if (p.t >= p.life) { parts.splice(i, 1); continue; }
+      if (p.t >= p.life) { dropAt(parts, i); continue; }
       p.vy += p.grav * dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
       const k = Math.pow(p.drag, dt * 60);
@@ -129,7 +149,7 @@ G.FX = (() => {
     for (let i = sprites.length - 1; i >= 0; i--) {
       const s = sprites[i];
       s.t += dt;
-      if (s.t >= s.life) { sprites.splice(i, 1); continue; }
+      if (s.t >= s.life) { dropAt(sprites, i); continue; }
       s.vy += (s.grav || 0) * dt;
       s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.spin) s.angle += s.spin * dt;
@@ -137,14 +157,20 @@ G.FX = (() => {
     for (let i = texts.length - 1; i >= 0; i--) {
       const t = texts[i];
       t.t += dt;
-      if (t.t >= t.life) { texts.splice(i, 1); continue; }
+      if (t.t >= t.life) { dropAt(texts, i); continue; }
       t.y += t.vy * dt; t.vy *= 0.94;
     }
-    for (const arr of [rings, slashes, beams]) {
-      for (let i = arr.length - 1; i >= 0; i--) {
-        arr[i].t += dt;
-        if (arr[i].t >= arr[i].life) arr.splice(i, 1);
-      }
+    for (let i = rings.length - 1; i >= 0; i--) {
+      rings[i].t += dt;
+      if (rings[i].t >= rings[i].life) dropAt(rings, i);
+    }
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      slashes[i].t += dt;
+      if (slashes[i].t >= slashes[i].life) dropAt(slashes, i);
+    }
+    for (let i = beams.length - 1; i >= 0; i--) {
+      beams[i].t += dt;
+      if (beams[i].t >= beams[i].life) dropAt(beams, i);
     }
   }
 
@@ -154,6 +180,10 @@ G.FX = (() => {
   const step = k => k > 0.66 ? 1 : k > 0.33 ? 0.66 : 0.33;
 
   function drawBeam(ctx, b) {
+    const midX = b.x + Math.cos(b.angle) * (b.len * 0.5);
+    const midY = b.y + Math.sin(b.angle) * (b.len * 0.5);
+    if (!G.Camera.sees(midX, midY, b.len * 0.5 + b.width + 24)) return;
+
     const k = 1 - b.t / b.life;
     const P = G.VFX.PAL[b.pal] || G.VFX.PAL.normal;
     const a = Math.round(b.angle / (Math.PI / 16)) * (Math.PI / 16);
@@ -161,34 +191,50 @@ G.FX = (() => {
     ctx.translate(snap(b.x), snap(b.y));
     ctx.rotate(a);
     ctx.globalAlpha = step(k);
-    const seg = PX * 2, now = performance.now() / 1000;
+    const now = performance.now() / 1000;
 
     if (b.shape === 'lightning') {
-      // Zigzag que se redibuja cada fotograma.
-      let py = 0;
-      for (let d = 0; d < b.len; d += seg) {
-        const ny = d + seg >= b.len ? 0 : snap((G.U.hash(d | 0, (now * 30) | 0, b.seed | 0) - 0.5) * b.width);
-        const lo = Math.min(py, ny), hi = Math.max(py, ny);
-        ctx.fillStyle = P[3]; ctx.fillRect(d - PX, lo - PX * 2, seg + PX * 2, hi - lo + PX * 4);
-        ctx.fillStyle = P[4]; ctx.fillRect(d, lo - PX, seg, hi - lo + PX * 2);
+      const seg = Math.max(PX * 4, Math.ceil(b.len / 64));
+      const t30 = (now * 30) | 0, seedI = b.seed | 0;
+      let py = 0, idx = 0;
+      ctx.fillStyle = P[3];
+      for (let d = 0; d < b.len && idx < 256; d += seg, idx++) {
+        const ny = d + seg >= b.len ? 0 : snap((G.U.hash(d | 0, t30, seedI) - 0.5) * b.width);
+        const lo = py < ny ? py : ny, hi = py > ny ? py : ny;
+        _beamLo[idx] = lo; _beamHi[idx] = hi;
+        ctx.fillRect(d - PX, lo - PX * 2, seg + PX * 2, hi - lo + PX * 4);
         py = ny;
       }
-    } else {
-      // Cuerpo del rayo a bloques, con el borde vibrando.
-      for (let d = 0; d < b.len; d += seg) {
-        const wob = 0.7 + 0.3 * Math.sin(d * 0.18 + now * 30 + b.seed);
-        const hw = Math.max(PX, snap(b.width / 2 * wob * (0.6 + 0.4 * k)));
-        ctx.fillStyle = P[1]; ctx.fillRect(d, -hw - PX, seg, hw * 2 + PX * 2);
-        ctx.fillStyle = P[2]; ctx.fillRect(d, -hw, seg, hw * 2);
-        ctx.fillStyle = P[3]; ctx.fillRect(d, -snap(hw * 0.55), seg, snap(hw * 0.55) * 2);
-        ctx.fillStyle = P[4]; ctx.fillRect(d, -PX, seg, PX * 2);
+      ctx.fillStyle = P[4];
+      for (let j = 0, d = 0; j < idx; j++, d += seg) {
+        const lo = _beamLo[j], hi = _beamHi[j];
+        ctx.fillRect(d, lo - PX, seg, hi - lo + PX * 2);
       }
+    } else {
+      const seg = Math.max(PX * 5, Math.ceil(b.len / 64));
+      const baseW = b.width / 2 * (0.6 + 0.4 * k), phase = now * 30 + b.seed;
+      let idx = 0;
+      for (let d = 0; d < b.len && idx < 256; d += seg, idx++) {
+        const wob = 0.7 + 0.3 * Math.sin(d * 0.18 + phase);
+        const hw = Math.max(PX, snap(baseW * wob));
+        _beamHW[idx] = hw;
+      }
+      ctx.fillStyle = P[1];
+      for (let j = 0, d = 0; j < idx; j++, d += seg) { const hw = _beamHW[j]; ctx.fillRect(d, -hw - PX, seg, hw * 2 + PX * 2); }
+      ctx.fillStyle = P[2];
+      for (let j = 0, d = 0; j < idx; j++, d += seg) { const hw = _beamHW[j]; ctx.fillRect(d, -hw, seg, hw * 2); }
+      ctx.fillStyle = P[3];
+      for (let j = 0, d = 0; j < idx; j++, d += seg) { const shw = snap(_beamHW[j] * 0.55); ctx.fillRect(d, -shw, seg, shw * 2); }
+      ctx.fillStyle = P[4];
+      ctx.fillRect(0, -PX, b.len, PX * 2);
+
       // Sprites que viajan por el rayo (llamas, gotas, cristales, ondas).
       if (b.shape) {
-        const gap = 26, off = (now * 420) % gap;
+        const gap = 38, off = (now * 420) % gap;
         for (let d = off; d < b.len - 6; d += gap) {
           const yo = Math.sin(d * 0.3 + b.seed) * b.width * 0.18;
-          G.VFX.draw(ctx, b.shape, b.pal, d, yo, { angle: 0.0001, scale: 1.5, frame: (d / gap + now * 12) | 0 });
+          _beamOpts.frame = (d / gap + now * 12) | 0;
+          G.VFX.draw(ctx, b.shape, b.pal, d, yo, _beamOpts);
         }
       }
     }
@@ -196,30 +242,47 @@ G.FX = (() => {
   }
 
   function drawSlash(ctx, s) {
+    if (!G.Camera.sees(s.x, s.y, s.radius + 20)) return;
     const k = 1 - s.t / s.life;
     const P = G.VFX.PAL[s.pal] || G.VFX.PAL.normal;
     const half = Math.min(s.arc, 6.2832) / 2;
     const r = s.radius * (0.72 + 0.28 * (1 - k));
-    const n = Math.max(8, Math.ceil(r * half * 2 / PX));
-    ctx.globalAlpha = step(k);
+    const stepPx = r > 48 ? PX * 2 : PX;
+    const n = Math.min(44, Math.max(8, Math.ceil(r * half * 2 / stepPx)));
+    const a0 = s.angle - half, da = (half * 2) / n;
     for (let i = 0; i <= n; i++) {
-      const u = i / n, a = s.angle - half + u * half * 2;
-      const thick = Math.round(Math.sin(Math.PI * u) * 3 * k);      // grosor en píxeles de arte
-      for (let j = -1; j <= thick; j++) {
-        const rr = r - j * PX;
-        ctx.fillStyle = j < 0 ? P[1] : j === thick ? P[4] : j > thick / 2 ? P[3] : P[2];
-        ctx.fillRect(snap(s.x + Math.cos(a) * rr), snap(s.y + Math.sin(a) * rr), PX, PX);
-      }
+      const a = a0 + i * da;
+      _slCos[i] = Math.cos(a);
+      _slSin[i] = Math.sin(a);
+      _slThick[i] = Math.round(Math.sin(Math.PI * (i / n)) * 3 * k);
+    }
+    ctx.globalAlpha = step(k);
+    ctx.fillStyle = P[1];
+    for (let i = 0; i <= n; i++) ctx.fillRect(snap(s.x + _slCos[i] * (r + PX)), snap(s.y + _slSin[i] * (r + PX)), stepPx, stepPx);
+    ctx.fillStyle = P[2];
+    for (let i = 0; i <= n; i++) {
+      const t = _slThick[i], hi = Math.min(t - 1, Math.floor(t / 2));
+      for (let j = 0; j <= hi; j++) { const rr = r - j * PX; ctx.fillRect(snap(s.x + _slCos[i] * rr), snap(s.y + _slSin[i] * rr), stepPx, stepPx); }
+    }
+    ctx.fillStyle = P[3];
+    for (let i = 0; i <= n; i++) {
+      const t = _slThick[i], lo = Math.floor(t / 2) + 1;
+      for (let j = lo; j < t; j++) { const rr = r - j * PX; ctx.fillRect(snap(s.x + _slCos[i] * rr), snap(s.y + _slSin[i] * rr), stepPx, stepPx); }
+    }
+    ctx.fillStyle = P[4];
+    for (let i = 0; i <= n; i++) {
+      const t = _slThick[i];
+      if (t >= 0) { const rr = r - t * PX; ctx.fillRect(snap(s.x + _slCos[i] * rr), snap(s.y + _slSin[i] * rr), stepPx, stepPx); }
     }
     ctx.globalAlpha = 1;
   }
 
   function drawRing(ctx, r) {
     const k = r.t / r.life;
-    // Con tope: un radio enorme (o que no es número) colgaba la pestaña dibujando millones de puntos.
     const rad = Math.min(4000, G.U.lerp(r.r0, r.r1, k)) || 0;
-    const n = Math.max(10, Math.ceil(rad * 6.2832 / (PX * 2)));
-    const size = r.width >= 4 ? PX * 2 : PX;
+    if (!G.Camera.sees(r.x, r.y, rad + 16)) return;
+    const n = Math.min(56, Math.max(10, Math.ceil(rad * 6.2832 / (PX * 3))));
+    const size = r.width >= 4 || rad > 110 ? PX * 2 : PX;
     ctx.globalAlpha = step(1 - k);
     ctx.fillStyle = r.color;
     for (let i = 0; i < n; i++) {
@@ -230,39 +293,63 @@ G.FX = (() => {
   }
 
   function draw(ctx) {
-    for (const b of beams) drawBeam(ctx, b);
-    for (const s of slashes) drawSlash(ctx, s);
-    for (const r of rings) drawRing(ctx, r);
+    for (let i = 0; i < beams.length; i++) drawBeam(ctx, beams[i]);
+    for (let i = 0; i < slashes.length; i++) drawSlash(ctx, slashes[i]);
+    for (let i = 0; i < rings.length; i++) drawRing(ctx, rings[i]);
 
-    for (const p of parts) {
-      ctx.globalAlpha = step(1 - p.t / p.life);
-      ctx.fillStyle = p.color;
+    let curAlpha = -1, curColor = '';
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (!G.Camera.sees(p.x, p.y, 12)) continue;
+      const a = step(1 - p.t / p.life);
+      if (a !== curAlpha) { curAlpha = a; ctx.globalAlpha = a; }
+      if (p.color !== curColor) { curColor = p.color; ctx.fillStyle = curColor; }
       ctx.fillRect(snap(p.x), snap(p.y), p.s, p.s);
     }
-    ctx.globalAlpha = 1;
+    if (curAlpha !== -1 && curAlpha !== 1) ctx.globalAlpha = 1;
 
-    for (const s of sprites) {
+    for (let i = 0; i < sprites.length; i++) {
+      const s = sprites[i];
+      if (!G.Camera.sees(s.x, s.y, 40)) continue;
       const k = 1 - s.t / s.life;
       if (s.twinkle) { G.Icons.twinkle(ctx, s.x, s.y, s.t / s.life, PX); continue; }
-      G.VFX.draw(ctx, s.shape, s.pal, s.x, s.y, {
-        angle: s.angle, scale: s.scale, alpha: s.fade ? step(k) : 1,
-        frame: Math.floor(s.t * s.fr)
-      });
+      _spOpts.angle = s.angle;
+      _spOpts.scale = s.scale;
+      _spOpts.alpha = s.fade ? step(k) : 1;
+      _spOpts.frame = Math.floor(s.t * s.fr);
+      G.VFX.draw(ctx, s.shape, s.pal, s.x, s.y, _spOpts);
     }
 
     // Números de daño.
-    for (const t of texts) {
-      const k = 1 - t.t / t.life;
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, k * 2.2);
-      ctx.font = (t.big ? '700 20px' : '700 13px') + ' Pixelify,"Segoe UI",sans-serif';
+    if (texts.length) {
+      const fastText = q() === 0 || texts.length > 26;
+      const prevAlign = ctx.textAlign, prevFont = ctx.font;
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = 'rgba(0,0,0,.75)';
-      ctx.strokeText(t.s, t.x, t.y);
-      ctx.fillStyle = t.color;
-      ctx.fillText(t.s, t.x, t.y);
-      ctx.restore();
+      let curBig = null;
+      for (let i = 0; i < texts.length; i++) {
+        const t = texts[i];
+        if (!G.Camera.sees(t.x, t.y, 44)) continue;
+        const k = 1 - t.t / t.life;
+        ctx.globalAlpha = Math.min(1, k * 2.2);
+        const big = !!t.big;
+        if (big !== curBig) {
+          curBig = big;
+          ctx.font = (big ? '700 20px' : '700 13px') + ' Pixelify,"Segoe UI",sans-serif';
+        }
+        if (fastText && !big) {
+          ctx.fillStyle = 'rgba(0,0,0,.72)';
+          ctx.fillText(t.s, t.x + 1, t.y + 1);
+        } else {
+          ctx.strokeText(t.s, t.x, t.y);
+        }
+        ctx.fillStyle = t.color;
+        ctx.fillText(t.s, t.x, t.y);
+      }
+      ctx.globalAlpha = 1;
+      ctx.textAlign = prevAlign;
+      ctx.font = prevFont;
     }
   }
 

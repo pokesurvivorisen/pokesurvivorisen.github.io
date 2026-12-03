@@ -1437,6 +1437,7 @@ G.I18n.add({
   "La cámara se aleja: ves un 20 % más lejos por nivel": "The camera pulls back: you see 20% farther per level",
   "La cámara se aleja: ves un 30 % más lejos por nivel": "The camera pulls back: you see 30% farther per level",
   "Ves un 25 % más lejos con cada compra": "You see 25% farther with each purchase",
+  "Ves un 12,5 % más lejos con cada compra": "You see 12.5% farther with each purchase",
   // FORK : Éthernatos Infinimax et ses méga-attaques (data/biomes.js, data/boss-patterns.js)
   "Eternatus Dinamax Infinito": "Eternamax Eternatus",
   "¡Cañón Dinamax!": "Dynamax Cannon!",
@@ -1582,4 +1583,7 @@ G.I18n.add({
   "Toca una carta para guardarla": "Tap a card to hold it",
   "Casino Rocket: dos juegos nuevos, Blackjack Rocket (Miaouss reparte; puedes doblar y dividir, y el blackjack paga 3 a 2) y Póker Rocket (vídeo póker en tres tiros: dos veces guardas las cartas buenas y cambias el resto; desde una doble pareja, cobras), con cartas en pixel art y Miaouss, Arbok y Persian como J, Q y K.": "Rocket Casino: two new games, Rocket Blackjack (Meowth deals; you can double and split, and blackjack pays 3 to 2) and Rocket Poker (video poker in three rounds: twice you keep the good cards and swap the rest; two pair or better pays), with pixel-art cards and Meowth, Arbok and Persian as J, Q and K.",
   "Pokémonedas al acabar la partida ×2, en todas las dificultades.": "PokéCoins at the end of a run ×2, on every difficulty.",
+  "Ajustes de la Plaza y vista": "Plaza and view tweaks",
+  "Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).": "Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).",
+  "Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).": "Far sight: +12.5% view with each purchase (×1.5 at most with all four; was ×2).",
 });

@@ -1108,6 +1108,7 @@
     ["Seis ataques nuevos para los jefes, las grietas y las mazmorras: Cometa (una gran zona que te sigue, se para y cae con una onda de choque), Ráfaga (muchas zonas pequeñas y muy rápidas que apuntan a donde vas), Metralla (bolas que estallan en muchos fragmentos), Damero (una casilla de cada dos explota, luego las otras), Santuario (casi todo explota alrededor del jefe salvo unos círculos azules) y Tijeras (dos láseres que se cierran sobre ti). Cada jefe tiene ahora un ataque más (y los legendarios también).", "Six nouvelles attaques pour les boss, les failles et les donjons : Comète (une grosse zone qui te suit, s'arrête et tombe avec une onde de choc), Rafale (plein de petites zones très rapides qui visent là où tu vas), Mitraille (des boules qui éclatent en plein d'éclats), Damier (une case sur deux explose, puis les autres), Sanctuaire (presque tout explose autour du boss sauf quelques cercles bleus) et Ciseaux (deux lasers qui se referment sur toi). Chaque boss a maintenant une attaque de plus (les légendaires aussi)."],
     ["También se cambia durante la partida: pulsa Esc (o el botón de pausa).", "Se règle aussi pendant la partie : appuie sur Échap (ou le bouton pause)."],
     ["Ves un 25 % más lejos con cada compra", "Tu vois 25 % plus loin à chaque achat"],
+    ["Ves un 12,5 % más lejos con cada compra", "Tu vois 12,5 % plus loin à chaque achat"],
     ["La cámara se aleja: ves un 30 % más lejos por nivel", "La caméra recule : tu vois 30 % plus loin par niveau"],
     ["La cámara se aleja: ves un 20 % más lejos por nivel", "La caméra recule : tu vois 20 % plus loin par niveau"],
     ["La cámara se aleja un poco: ves más lejos", "La caméra recule un peu : tu vois plus loin"],
@@ -1275,6 +1276,9 @@
     ["Colección: con un filtro que deja pocos Pokémon, las casillas ya no se estiran a lo alto de la lista.", "Collection : avec un filtre qui ne laisse que quelques Pokémon, les cases ne s’étirent plus sur toute la hauteur de la liste."],
     // FORK : retrait des autres langues (js/core/locales.js)
     ["Idiomas: el juego queda sólo en francés y en inglés (se quitan el español, el italiano, el portugués y el chino). Si tenías elegido otro, el juego sigue el idioma de tu navegador.", "Langues : le jeu n’existe plus qu’en français et en anglais (l’espagnol, l’italien, le portugais et le chinois sont retirés). Si tu en avais choisi une autre, le jeu suit la langue de ton navigateur."],
+    ["Ajustes de la Plaza y vista", "Ajustements de la Place et vue"],
+    ["Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).", "Dix bornes de vitesse de plus réparties partout dans la Place (dans le parc central, près des grottes et vers les bords)."],
+    ["Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).", "Vue lointaine : +12,5 % de vue à chaque achat (×1,5 au maximum avec les quatre ; avant ×2)."],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

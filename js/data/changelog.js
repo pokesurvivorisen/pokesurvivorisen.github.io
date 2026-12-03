@@ -6,6 +6,13 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-12-03', title: ['Ajustes de la Plaza y vista', 'Plaza and view tweaks'], new: [
+    ['Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).',
+     'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).']
+  ], chg: [
+    ['Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).',
+     'Far sight: +12.5% view with each purchase (×1.5 at most with all four; was ×2).']
+  ] },
   { d: '2026-12-02', title: ['Jefes más temibles', 'Fiercer bosses'], new: [
     ['Seis ataques nuevos para los jefes, las grietas y las mazmorras: Cometa (una gran zona que te sigue, se para y cae con una onda de choque), Ráfaga (muchas zonas pequeñas y muy rápidas que apuntan a donde vas), Metralla (bolas que estallan en muchos fragmentos), Damero (una casilla de cada dos explota, luego las otras), Santuario (casi todo explota alrededor del jefe salvo unos círculos azules) y Tijeras (dos láseres que se cierran sobre ti). Cada jefe tiene ahora un ataque más (y los legendarios también).',
      'Six new attacks for bosses, rifts and dungeons: Comet (a big zone that follows you, stops and falls with a shockwave), Flurry (lots of small, very fast zones aimed where you are going), Shrapnel (orbs that burst into many fragments), Checkerboard (every other tile explodes, then the rest), Sanctuary (almost everything around the boss explodes except a few blue circles) and Scissors (two lasers closing in on you). Every boss now has one more attack (legendaries too).'],

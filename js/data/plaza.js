@@ -92,10 +92,11 @@ G.PLAZA = {
         [49, -50, 'plancha'],                 // au fond de la forêt profonde
         [80, -35, 'travers']                  // derrière la grande rangée d'arbres, contre le mur (est)
       ],
-      // Bornes de vitesse (02/12/2026) : [x, y] ; en passant à côté, ton Pokémon court plus vite (`boost`).
-      // Le long des quatre allées, et entre les quartiers.
-      boosts: [[3, -32], [-3, -45], [3, -72], [-3, 32], [3, 45], [-3, 80], [32, 3], [45, -3], [72, 3], [82, -3],
-               [-32, -3], [-45, 3], [-72, -3], [30, 30], [-30, 30], [30, -30], [-24, -24], [65, -25], [-65, 25], [25, 65], [-20, -62]],
+      // Bornes de vitesse (02/12/2026, +10 le 03/12/2026) : [x, y] ; en passant à côté, ton Pokémon court plus vite (`boost`).
+      // Dans le parc central, le long des quatre allées, entre les quartiers et vers les bords.
+      boosts: [[14, 3], [-14, -3], [3, -32], [-3, -45], [3, -72], [-3, 32], [3, 45], [-3, 80], [32, 3], [45, -3], [72, 3], [82, -3],
+               [-32, -3], [-45, 3], [-72, -3], [30, 30], [-30, 30], [30, -30], [-24, -24], [65, -25], [-65, 25], [25, 65], [-20, -62],
+               [20, -64], [62, -56], [-64, -52], [-74, -18], [58, 22], [54, 62], [-26, 66], [-58, 56]],
       scatter: { tree: 0.03, bush: 0.035, rock: 0.012, stump: 0.008, log: 0.003, boulder: 0.003, bigmushroom: 0.0015 },
       ground: { flower: 0.14, pebbles: 0.02, mushroom: 0.01, leaves: 0.03, lilypad: 0.12 }
     }

@@ -1586,4 +1586,10 @@ G.I18n.add({
   "Ajustes de la Plaza y vista": "Plaza and view tweaks",
   "Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).": "Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).",
   "Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).": "Far sight: +12.5% view with each purchase (×1.5 at most with all four; was ×2).",
+  "PokéSurvivor ISEN se juega mejor en horizontal.": "PokéSurvivor ISEN plays best in landscape.",
+  "Pantalla completa horizontal": "Landscape fullscreen",
+  "Jugar en vertical": "Play in portrait",
+  "Salir de pantalla completa": "Exit fullscreen",
+  "Consejo: en horizontal ves más campo.": "Tip: landscape lets you see more of the map.",
+  "Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.": "Mobile and fullscreen: menus adapted to portrait and landscape (topbar, menu, collection, upgrades and casino without overflow), fullscreen button available from login, pause and the Plaza, option to play in portrait with an adapted camera, collapsible Plaza chat with unread count and move bar fitted to narrow screens.",
 });

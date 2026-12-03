@@ -28,7 +28,9 @@ G.Camera = {
   },
 
   fit() {
-    this.scale = Math.min(this._cw / this.VIEW_W, this._ch / this.MIN_VIEW_H) / this.zoom;
+    const portrait = this._ch > this._cw;
+    const vw = portrait ? 440 : this.VIEW_W, vh = portrait ? 720 : this.MIN_VIEW_H;
+    this.scale = Math.min(this._cw / vw, this._ch / vh) / this.zoom;
     this.w = this._cw / this.scale;
     this.h = this._ch / this.scale;
   },

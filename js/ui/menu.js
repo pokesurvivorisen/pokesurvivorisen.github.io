@@ -294,6 +294,7 @@ G.MenuUI = (() => {
       $('dex-grid').querySelectorAll('.cell').forEach(c => c.classList.remove('on'));
       cell.classList.add('on');
       showDetail(p.dex);
+      if (innerWidth <= 760 && innerHeight > 520) $('dex-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
     return cell;
   }

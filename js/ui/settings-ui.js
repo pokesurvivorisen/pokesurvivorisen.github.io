@@ -22,10 +22,35 @@ G.SettingsUI = (() => {
     $('btn-pause-settings').onclick = () => open('sound');
     // Pantalla completa (si el navegador la permite; en iPhone, cómo conseguirla).
     if (canFull() || iosTip()) {
-      $('btn-full').classList.remove('hidden');
-      $('btn-full').innerHTML = G.Icons.html('full', 20);
-      $('btn-full').onclick = toggleFull;
+      for (const id of ['btn-full', 'login-full', 'pz-full']) {
+        const b = $(id);
+        if (!b) continue;
+        b.classList.remove('hidden');
+        b.innerHTML = G.Icons.html('full', 20);
+        b.onclick = toggleFull;
+      }
+      const pf = $('btn-pause-full');
+      if (pf) { pf.classList.remove('hidden'); pf.onclick = toggleFull; }
+      for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, syncFull);
+      syncFull();
     }
+  }
+
+  function syncFull() {
+    const full = isFull();
+    for (const id of ['btn-full', 'login-full', 'pz-full']) {
+      const b = $(id);
+      if (!b) continue;
+      b.classList.toggle('gold', full);
+      b.title = G.T(full ? 'Salir de pantalla completa' : 'Pantalla completa');
+    }
+    const pf = $('btn-pause-full');
+    if (pf) {
+      pf.classList.toggle('gold', full);
+      pf.textContent = G.T(full ? 'Salir de pantalla completa' : 'Pantalla completa');
+    }
+    const sf = $('set-full');
+    if (sf) sf.textContent = G.T(full ? 'Salir' : 'Activar');
   }
 
   function open(t) {
@@ -54,7 +79,7 @@ G.SettingsUI = (() => {
       // En móvil, además se intenta fijar la pantalla en horizontal.
       if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) { /* nada */ } }).catch(() => {});
     }
-    setTimeout(() => { if (isOpen()) render(); }, 300);
+    setTimeout(() => { syncFull(); if (isOpen()) render(); }, 250);
   }
 
   // ---------------- piezas ----------------
@@ -201,5 +226,5 @@ G.SettingsUI = (() => {
     G.DB.logout().then(() => G.Flow.toLogin());
   }
 
-  return { init, open, close, get isOpen() { return isOpen(); } };
+  return { init, open, close, toggleFull, canFull, isFull, iosTip, get isOpen() { return isOpen(); } };
 })();

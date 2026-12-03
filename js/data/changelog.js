@@ -7,6 +7,8 @@
  */
 G.CHANGELOG = [
   { d: '2026-12-03', title: ['Ajustes de la Plaza y vista', 'Plaza and view tweaks'], new: [
+    ['Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.',
+     'Mobile and fullscreen: menus adapted to portrait and landscape (topbar, menu, collection, upgrades and casino without overflow), fullscreen button available from login, pause and the Plaza, option to play in portrait with an adapted camera, collapsible Plaza chat with unread count and move bar fitted to narrow screens.'],
     ['Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).',
      'Ten more speed towers spread all around the Plaza (inside the central park, near the caves and toward the edges).']
   ], chg: [

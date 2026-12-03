@@ -39,6 +39,13 @@ G.Game = (() => {
     if (window.visualViewport) visualViewport.addEventListener('resize', resizeSoon);
     if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(cv);
     G.Touch.init(cv);
+    const ra = document.getElementById('rotate-anyway');
+    if (ra) ra.onclick = () => {
+      allowPortrait = true; portraitWarned = false;
+      document.getElementById('rotate').classList.add('hidden');
+    };
+    const rf = document.getElementById('rotate-full');
+    if (rf) rf.onclick = () => { if (G.SettingsUI) G.SettingsUI.toggleFull(); };
     // En móvil: al cambiar de app o girarlo en vertical, la partida se pausa.
     document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); });
     G.RunUI.wirePause(() => { state = 'playing'; G.UI.hideAll(); }, quitRun);
@@ -68,14 +75,23 @@ G.Game = (() => {
     resizeTs = [100, 350, 800].map(ms => setTimeout(resize, ms));
   }
 
-  /** Móvil en vertical: aviso de girarlo (y pausa). */
+  let allowPortrait = false, portraitWarned = false;
+  /** Móvil en vertical: aviso de girarlo durante la partida o la Place (nunca en los menús). */
   function checkOrientation() {
-    const portrait = G.Touch.active && innerHeight > innerWidth;
     const el = document.getElementById('rotate');
     if (!el) return;
-    if (portrait && !document.getElementById('rotate-ico').innerHTML) document.getElementById('rotate-ico').innerHTML = G.Icons.html('phone', 48);
+    const inWorld = state === 'playing' || state === 'plaza' || portraitWarned;
+    const portrait = G.Touch.active && innerHeight > innerWidth && inWorld && !allowPortrait;
+    if (portrait) {
+      portraitWarned = true;
+      if (!document.getElementById('rotate-ico').innerHTML) document.getElementById('rotate-ico').innerHTML = G.Icons.html('phone', 48);
+      const rf = document.getElementById('rotate-full');
+      if (rf && G.SettingsUI) rf.classList.toggle('hidden', !(G.SettingsUI.canFull() || G.SettingsUI.iosTip()));
+      autoPause();
+    } else {
+      portraitWarned = false;
+    }
     el.classList.toggle('hidden', !portrait);
-    if (portrait) autoPause();
   }
 
   /** Pausa sola (sólo en solitario: en grupo los demás siguen). */
@@ -1129,9 +1145,9 @@ G.Game = (() => {
     debugRun(seed) { if (G.Coop.active) return; tampered = true; G.UI.hideAll(); startRun(null, seed); },
     /** FORK : bouton « Volver » de l'écran de fin du duel. */
     duelExit() { if (G.Duel.active) duelExit(); },
-    toUI() { state = 'ui'; if (cv) cv.style.cursor = ''; Backdrop.restore(); },
+    toUI() { state = 'ui'; portraitWarned = false; checkOrientation(); if (cv) cv.style.cursor = ''; Backdrop.restore(); },
     /** FORK : entrer dans la Place (systems/plaza.js prépare son monde ; toUI() pour en sortir). */
-    plaza() { state = 'plaza'; G.UI.hideAll(); G.UI.chrome(false); if (cv) cv.style.cursor = ''; },
+    plaza() { state = 'plaza'; G.UI.hideAll(); G.UI.chrome(false); if (cv) cv.style.cursor = ''; checkOrientation(); },
     get state() { return state; }, get player() { return pl; }, st
   };
 })();

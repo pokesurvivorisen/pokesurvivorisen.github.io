@@ -24,8 +24,9 @@ G.Touch = (() => {
   const fixed = () => G.Settings.get('stickMode') === 'fixed';
   /** Centro del joystick fijo, en px de pantalla. */
   function stickBase(w = cv.clientWidth, h = cv.clientHeight) {
-    const p = spot('stick') || STICK_DEF, r = R();
-    return { x: clamp(p[0] * w, r + 4, w - r - 4), y: clamp(p[1] * h, r + 4, h - r - 4) };
+    const p = spot('stick') || STICK_DEF, r = R(), sa = safeArea();
+    return { x: clamp(p[0] * w, r + 4 + sa.left, w - r - 4 - sa.right),
+             y: clamp(p[1] * h, r + 4 + sa.top, h - r - 4 - sa.bottom) };
   }
 
   function init(canvas) {
@@ -66,7 +67,7 @@ G.Touch = (() => {
   let lastKey = '', lastAt = 0;
   function press(b) {
     const k = Math.round(b.x) + ',' + Math.round(b.y), now = performance.now();
-    if (k === lastKey && now - lastAt < 350) return;
+    if (k === lastKey && now - lastAt < 120) return;
     lastKey = k; lastAt = now;
     b.fn();
   }

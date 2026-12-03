@@ -72,8 +72,8 @@ G.HUD = (() => {
     ctx.fillRect(0, 0, w * G.U.clamp(xpF, 0, 1), 7);
 
     // ---------- vida + nivel ----------
-    const sa = G.Touch.safeArea();
-    const px = 16 + sa.left, py = 20 + sa.top;     // lejos de la muesca del iPhone
+    const sa = G.Touch.safeArea(), narrow = w < 520;
+    const px = (narrow ? 12 : 16) + sa.left, py = (narrow ? 14 : 20) + sa.top;     // lejos de la muesca del iPhone
     ctx.font = F(800, 13);
     ctx.fillStyle = '#eaf2ff';
     ctx.textAlign = 'left';
@@ -83,11 +83,35 @@ G.HUD = (() => {
     ctx.fillStyle = '#ffcb3d';
     ctx.fillText('Nv. ' + pl.level, px, py + 26);
 
-    bar(ctx, px + 48, py + 17, 168, 11, pl.hp / pl.maxHp, '#ff5f6d');
+    const hpW = narrow ? Math.min(168, Math.max(92, w - px - (touch ? 68 : 16) - sa.right - 52)) : 168;
+    bar(ctx, px + 48, py + 17, hpW, 11, pl.hp / pl.maxHp, '#ff5f6d');
     ctx.font = F(700, 10);
     ctx.fillStyle = 'rgba(255,255,255,.95)';
     ctx.textAlign = 'center';
-    ctx.fillText(Math.ceil(pl.hp) + ' / ' + Math.round(pl.maxHp), px + 48 + 84, py + 26);
+    ctx.fillText(Math.ceil(pl.hp) + ' / ' + Math.round(pl.maxHp), px + 48 + hpW / 2, py + 26);
+
+    // ---------- reloj / bioma / kills ----------
+    let buffY = py + 34;
+    if (narrow) {
+      ctx.textAlign = 'left';
+      ctx.font = F(800, 18);
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      const clk = G.U.mmss(st.time);
+      ctx.fillText(clk, px, py + 50);
+      const cw = ctx.measureText(clk).width + 8;
+      ctx.font = F(600, 9);
+      ctx.fillStyle = '#8fa3c4';
+      ctx.fillText(pl.kills + ' K.O. · ' + pl.coins + ' $', px + cw, py + 49);
+      buffY = py + 58;
+    } else {
+      ctx.textAlign = 'center';
+      ctx.font = F(800, 26);
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.fillText(G.U.mmss(st.time), w / 2, 42);
+      ctx.font = F(600, 10);
+      ctx.fillStyle = '#8fa3c4';
+      ctx.fillText(G.World.biomeName().toUpperCase() + '  ·  ' + pl.kills + ' DERROTADOS  ·  ' + pl.coins + ' MONEDAS', w / 2, 58);
+    }
 
     // buffs activos
     const COL = { atk: '#ff6b4d', patk: '#ff6b4d', satk: '#c47bff', spd: '#7fe0ff', def: '#b0b8c8', regen: '#5fe08a' };
@@ -100,21 +124,12 @@ G.HUD = (() => {
       ctx.font = F(800, 9);
       const txt = LBL[k] + ' ×' + b.n;
       const tw = ctx.measureText(txt).width + 12;
-      roundRect(ctx, bx, py + 34, tw, 15, 7);
+      roundRect(ctx, bx, buffY, tw, 15, 7);
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fill();
       ctx.fillStyle = COL[k];
-      ctx.fillText(txt, bx + 6, py + 45);
+      ctx.fillText(txt, bx + 6, buffY + 11);
       bx += tw + 5;
     }
-
-    // ---------- reloj / bioma / kills ----------
-    ctx.textAlign = 'center';
-    ctx.font = F(800, 26);
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.fillText(G.U.mmss(st.time), w / 2, 42);
-    ctx.font = F(600, 10);
-    ctx.fillStyle = '#8fa3c4';
-    ctx.fillText(G.World.biomeName().toUpperCase() + '  ·  ' + pl.kills + ' DERROTADOS  ·  ' + pl.coins + ' MONEDAS', w / 2, 58);
 
     // ---------- clima (arriba a la derecha) ----------
     const wx = G.Weather.current;
@@ -123,7 +138,8 @@ G.HUD = (() => {
       ctx.textAlign = 'left';
       const txt = wx.name.toUpperCase() + ' · ' + Math.ceil(wx.left) + 's';
       const tw = ctx.measureText(txt).width + 40;
-      const x0 = w - tw - 16 - sa.right - (touch ? 56 : 0), y0 = 14 + sa.top;
+      const x0 = narrow ? w - tw - 14 - sa.right : w - tw - 16 - sa.right - (touch ? 56 : 0);
+      const y0 = narrow ? (touch ? 58 + sa.top : 14 + sa.top) : 14 + sa.top;
       roundRect(ctx, x0, y0, tw, 26, 9);
       ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fill();
       G.Icons.draw(ctx, wx.icon, x0 + 6, y0 + 3, 20);
@@ -136,12 +152,14 @@ G.HUD = (() => {
 
     // ---------- barra del jefe ----------
     const boss = G.EnemyMgr.all().find(e => e.boss && !e.dead);
+    const bossY = narrow ? buffY + (bx > px ? 20 : 2) : 70;
     if (boss) {
-      const bw = Math.min(420, w - 80);
-      bar(ctx, (w - bw) / 2, 70, bw, 12, boss.hp / boss.maxHp, '#ffcb3d');
+      const bw = Math.min(420, w - 32 - sa.left - sa.right);
+      bar(ctx, (w - bw) / 2, bossY, bw, 12, boss.hp / boss.maxHp, '#ffcb3d');
       ctx.font = F(800, 10);
+      ctx.textAlign = 'center';
       ctx.fillStyle = '#20160a';
-      ctx.fillText(boss.name.toUpperCase(), w / 2, 80);
+      ctx.fillText(boss.name.toUpperCase(), w / 2, bossY + 10);
     }
 
     // ---------- aviso ----------
@@ -173,14 +191,14 @@ G.HUD = (() => {
       ctx.font = F(800, 9);
       ctx.textAlign = 'left';
       const tw = ctx.measureText(txt).width + 12;
-      roundRect(ctx, bx, py + 34, tw, 15, 7);
+      roundRect(ctx, bx, buffY, tw, 15, 7);
       ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fill();
       ctx.fillStyle = pw.def.color;
-      ctx.fillText(txt, bx + 6, py + 45);
+      ctx.fillText(txt, bx + 6, buffY + 11);
       bx += tw + 5;
     }
 
-    if (G.Coop.active) drawCoop(ctx, w, h, pl, px, py + (bx > px ? 56 : 40));
+    if (G.Coop.active) drawCoop(ctx, w, h, pl, px, Math.max(buffY + (bx > px ? 22 : 6), boss ? bossY + 18 : 0));
 
     // Grieta: flecha grande que late en el borde si no se ve, y si se ve, una
     // flecha que bota encima; en la arena, cuenta atrás.
@@ -236,7 +254,7 @@ G.HUD = (() => {
       ctx.fillStyle = '#d9c2ff';
       // (FORK : donjon secret et labyrinthe souterrain ont leur nom : systems/landmarks.js.)
       const sp = G.Rift.arena && G.Rift.arena.spec, nm = sp && sp.id === 'maze' ? 'LABERINTO' : sp && sp.id === 'dungeon' ? 'MAZMORRA' : 'GRIETA';
-      ctx.fillText(nm + ' · ' + G.U.mmss(G.Rift.timeLeft), w / 2, boss ? 98 : 76);
+      ctx.fillText(nm + ' · ' + G.U.mmss(G.Rift.timeLeft), w / 2, boss ? bossY + 26 : (narrow ? buffY + (bx > px ? 26 : 12) : 76));
     }
 
     // Eventos: cuenta atrás, flecha al Pokémon perdido / a la marca y a los duendes.
@@ -279,20 +297,31 @@ G.HUD = (() => {
     }
 
     // ---------- ranura de movimientos ----------
-    const S = 54, GAP = 9;
-    const n = Math.max(1, pl.slots.length);
+    const n = Math.max(1, pl.slots.length), itemsN = pl.itemCap || 1;
+    const availW = Math.max(200, w - 12 - sa.left - sa.right);
+    const itemCols = availW < 380 && itemsN > 1 ? 1 : itemsN;
+    let S = 54, GAP = 9, IGAP = 18;
+    const rawW = (n + itemCols) * S + (n - 1) * GAP + Math.max(0, itemCols - 1) * 10 + IGAP;
+    if (rawW > availW) {
+      const k = Math.max(0.7, availW / rawW);
+      S = Math.floor(S * k);
+      GAP = Math.max(4, Math.floor(GAP * k));
+      IGAP = Math.max(8, Math.floor(IGAP * k));
+    }
     const totalW = n * S + (n - 1) * GAP;
-    let sx = (w - totalW) / 2;
+    const itemsW = itemCols * S + Math.max(0, itemCols - 1) * 10 + IGAP;
+    let sx = Math.max(6 + sa.left + itemsW, (w - totalW) / 2);
+    if (sx + totalW > w - 6 - sa.right) sx = Math.max(6 + sa.left, w - 6 - sa.right - totalW);
     // Por encima de la barra de inicio del iPhone (allí los toques a veces no llegan).
-    let sy = h - S - 18 - (touch ? Math.min(28, G.Touch.safeArea().bottom) : 0);
+    let sy = h - S - 18 - (touch ? Math.min(28, sa.bottom) : 0);
     // En móvil, donde la haya puesto el jugador: el bloque objeto + todos los
     // huecos (aunque aún no estén llenos), por su centro, como en el editor
     // (layout-ui.js); los ataques nuevos van saliendo hacia la derecha.
     const pb = touch && G.Touch.spot('bar');
     if (pb) {
-      const nAll = Math.max(n, pl.maxMoves), bw = S + 18 + nAll * S + (nAll - 1) * GAP;
-      sx = G.U.clamp(pb[0] * w - bw / 2, 6, Math.max(6, w - bw - 6)) + S + 18;
-      sy = G.U.clamp(pb[1] * h - S / 2, 24, h - S - 6);
+      const nAll = Math.max(n, pl.maxMoves), bw = Math.min(availW, S + IGAP + nAll * S + (nAll - 1) * GAP);
+      sx = G.U.clamp(pb[0] * w - bw / 2, 6 + sa.left, Math.max(6 + sa.left, w - bw - 6 - sa.right)) + S + IGAP;
+      sy = G.U.clamp(pb[1] * h - S / 2, 24 + sa.top, h - S - 6 - sa.bottom);
     }
     const BOND = '#ff8ad8';
     const cdOf = m => m.kind === 'orbit' ? 0 : G.U.clamp(m.t / (m.cd * pl.cdMul), 0, 1);
@@ -322,7 +351,7 @@ G.HUD = (() => {
       if (fused) {
         // Vínculo: los movimientos en una cuadrícula de 2×2, cada uno con su recarga.
         // FORK : 3×2 au-delà de 4 attaques (G.FORK.features.bondMax).
-        const cols = g.length > 4 ? 3 : 2, C = cols === 2 ? 22 : 15;
+        const cols = g.length > 4 ? 3 : 2, C = Math.round(S * (cols === 2 ? 22 : 15) / 54);
         const P = (S - C * cols) / (cols + 1), PY = (S - C * 2) / 3;
         g.forEach((gm, k) => {
           const cx = x + P + (k % cols) * (C + P), cy = y + PY + Math.floor(k / cols) * (C + PY);
@@ -346,7 +375,8 @@ G.HUD = (() => {
         }
 
         // emblema del tipo + insignia de la familia
-        G.Icons.draw(ctx, 'move:' + m.id, x + (S - 32) / 2, y + (S - 32) / 2 - 2, 32);
+        const icoS = Math.round(S * 32 / 54);
+        G.Icons.draw(ctx, 'move:' + m.id, x + (S - icoS) / 2, y + (S - icoS) / 2 - 2, icoS);
 
         // nivel del movimiento (puntitos)
         const dots = m.def.maxLvl;
@@ -386,10 +416,10 @@ G.HUD = (() => {
     }
 
     // ---------- objetos equipados (a la izquierda de los movimientos ; FORK : uno por hueco) ----------
-    for (let k = 0; k < (pl.itemCap || 1); k++) {
+    for (let k = 0; k < itemsN; k++) {
       const id = pl.items ? pl.items[k] : null;
-      let ix = sx - (S + 18) * (k + 1) + (k ? 8 * k : 0), iy = sy;
-      if (ix < 4) { ix = sx - S - 18; iy = sy - (S + 26) * k; }     // écran étroit : empilés vers le haut
+      let ix = sx - (S + IGAP) - k * (S + 10), iy = sy;
+      if (ix < 4 + sa.left) { ix = Math.max(4 + sa.left, sx - S - IGAP); iy = sy - (S + 22) * k; }     // écran étroit : empilés vers le haut
       roundRect(ctx, ix, iy, S, S, 12);
       ctx.fillStyle = id ? 'rgba(40,30,10,.9)' : 'rgba(10,16,28,.55)';
       ctx.fill();
@@ -398,7 +428,8 @@ G.HUD = (() => {
       ctx.strokeStyle = id ? (pl.permItems && pl.permItems.has(id) ? '#5fe08a' : '#ffd23f') : 'rgba(140,170,210,.18)';
       ctx.stroke();
       if (id) {
-        G.Icons.draw(ctx, G.Items.icon(id), ix + (S - 36) / 2, iy + (S - 36) / 2, 36);
+        const itemIco = Math.round(S * 36 / 54);
+        G.Icons.draw(ctx, G.Items.icon(id), ix + (S - itemIco) / 2, iy + (S - itemIco) / 2, itemIco);
         ctx.font = F(700, 9);
         ctx.textAlign = 'center';
         ctx.fillStyle = pl.permItems && pl.permItems.has(id) ? '#5fe08a' : '#ffd23f';
@@ -411,7 +442,7 @@ G.HUD = (() => {
     const buffs = Object.keys(ob).filter(id => ob[id] > 0);
     if (orbs.some(Boolean) || buffs.length) {
       const OS = 40, OG = 6, ow = G.Orbs.SLOTS * OS + (G.Orbs.SLOTS - 1) * OG;
-      const ox = sx + totalW / 2 - ow / 2, oy = sy - 30 - OS;
+      const ox = G.U.clamp(sx + totalW / 2 - ow / 2, 6 + sa.left, Math.max(6 + sa.left, w - 6 - sa.right - ow)), oy = sy - 30 - OS;
       const cdF = G.U.clamp(G.Orbs.cd, 0, 1);
       for (let i = 0; i < G.Orbs.SLOTS; i++) {
         const o = orbs[i], x = ox + i * (OS + OG);

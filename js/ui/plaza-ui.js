@@ -9,7 +9,12 @@
 G.PlazaUI = (() => {
   const $ = G.UI.$;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  let wired = false;
+  let wired = false, unread = 0, downPos = null;
+
+  function updateChatHead() {
+    const min = $('pz-chat').classList.contains('min');
+    $('pz-hide').textContent = min ? (unread ? `+ (${unread})` : '+') : '–';
+  }
 
   function wire() {
     if (wired) return;
@@ -19,16 +24,23 @@ G.PlazaUI = (() => {
     $('pz-pick-x').onclick = () => closePick();
     $('pz-q').oninput = () => renderPick();
     $('pz-shiny').onchange = () => renderPick();
-    $('pz-hide').onclick = () => $('pz-chat').classList.toggle('min');
+    $('pz-hide').onclick = () => {
+      const min = $('pz-chat').classList.toggle('min');
+      if (!min) unread = 0;
+      updateChatHead();
+    };
     // Modérateur seulement (systems/plaza.js : admins/{uid} dans la Realtime Database).
     $('pz-clear').onclick = () => { if (confirm('¿Vaciar el chat para todos?')) G.Plaza.clearChat(); };
     $('pz-form').onsubmit = e => {
       e.preventDefault();
       if (G.Plaza.say($('pz-in').value)) $('pz-in').value = '';
     };
-    // Clic (ou toucher) sur un Pokémon : sa fiche.
+    // Clic (ou toucher) sur un Pokémon : sa fiche (on ignore un glisser du joystick).
+    $('game').addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; });
     $('game').addEventListener('pointerup', e => {
       if (!G.Plaza.active || modal()) return;
+      if (downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) > 12) { downPos = null; return; }
+      downPos = null;
       const x = G.Camera.left() + e.clientX / G.Camera.scale, y = G.Camera.top() + e.clientY / G.Camera.scale;
       const a = G.Plaza.pick(x, y);
       if (a) card(a); else $('pz-card').classList.add('hidden');
@@ -37,10 +49,12 @@ G.PlazaUI = (() => {
 
   function open() {
     wire();
+    unread = 0;
     $('pz-msgs').innerHTML = '';
     $('pz-card').classList.add('hidden');
     $('pz-pick').classList.add('hidden');
-    $('pz-chat').classList.remove('min');
+    $('pz-chat').classList.toggle('min', G.Touch.active && innerHeight > innerWidth);
+    updateChatHead();
     $('pz-clear').classList.add('hidden');
     $('plaza-ui').classList.remove('hidden');
     count(1);
@@ -68,6 +82,7 @@ G.PlazaUI = (() => {
   /** Un message du chat. */
   function add(m) {
     push(`<div class="pz-msg${m.mine ? ' mine' : ''}" data-id="${esc(m.id || '')}"><span class="pz-time">${hhmm(m.t)}</span> <b translate="no">${esc(m.name)}</b> <span translate="no">${esc(m.text)}</span></div>`);
+    if ($('pz-chat').classList.contains('min') && !m.mine) { unread++; updateChatHead(); }
   }
   /** Un message effacé (chat vidé, ou trop vieux) : il disparaît aussi de l'écran. */
   function drop(id) {

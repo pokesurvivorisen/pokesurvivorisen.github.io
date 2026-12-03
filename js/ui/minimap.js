@@ -184,7 +184,8 @@ G.Minimap = (() => {
   function draw(ctx, w, h, pl, touch, sa) {
     const C = cfg();
     if (!C || !pl || G.Duel.active) return;
-    const W = G.World, TS = W.TS, K = C.scale || 2, R = touch ? (C.rangeTouch || 26) : C.range;
+    const W = G.World, TS = W.TS, K = C.scale || 2, narrow = w < 520;
+    const R = narrow ? Math.min(20, touch ? (C.rangeTouch || 26) : C.range) : (touch ? (C.rangeTouch || 26) : C.range);
     const ptx = pl.x / TS, pty = pl.y / TS, tx = Math.floor(ptx), ty = Math.floor(pty), RB = R + C.step;
     const key = String(W.biome) + '|' + (W.arena ? W.arena.tx + ',' + W.arena.ty : '') + '|' + RB;
     const now = performance.now();
@@ -220,7 +221,8 @@ G.Minimap = (() => {
     }
 
     const S = (2 * R + 1) * K;
-    const x0 = Math.round((w - S - 20 - sa.right - (touch ? 56 : 0)) / PX) * PX, y0 = Math.round((18 + sa.top + (G.Weather.current ? 34 : 0)) / PX) * PX;
+    const x0 = Math.round((w - S - (narrow ? 14 : 20) - sa.right - (touch && !narrow ? 56 : 0)) / PX) * PX;
+    const y0 = Math.round(((narrow && touch ? 60 : 18) + sa.top + (G.Weather.current ? 34 : 0)) / PX) * PX;
     const mx = x0 + S / 2, my = y0 + S / 2;
     const at = (x, y) => [mx + (x / TS - ptx) * K, my + (y / TS - pty) * K];
     const inside = q => q[0] >= x0 && q[0] <= x0 + S && q[1] >= y0 && q[1] <= y0 + S;
@@ -297,12 +299,13 @@ G.Minimap = (() => {
     const P = G.PLAZA, W = G.World, TS = W.TS, a = W.arena;
     if (!P || !a) return;
     // (FORK, 02/12/2026 : le salon est bien plus grand : px par case réduits pour que la carte tienne)
-    const R = a.r + 1, small = w < 700, fit = Math.floor((small ? 200 : 380) / (2 * R + 1));
+    const sa = G.Touch.safeArea();
+    const R = a.r + 1, small = w < 700, fit = Math.floor((w < 480 ? 128 : small ? 180 : 380) / (2 * R + 1));
     const K = Math.max(1, Math.min(small ? 2 : P.mapScale || 3, fit));
     const key = a.tx + ',' + a.ty + ',' + K;
     if (plz.key !== key) { paintBg(plz, a.tx - R, a.ty - R, 2 * R + 1, K, () => 1); plz.key = key; }
     const S = (2 * R + 1) * K;
-    const x0 = Math.round((w - S - 20) / PX) * PX, y0 = Math.round((small ? 62 : 18) / PX) * PX;
+    const x0 = Math.round((w - S - 14 - sa.right) / PX) * PX, y0 = Math.round(((small ? 68 : 18) + sa.top) / PX) * PX;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     frame(ctx, x0, y0, S, S);

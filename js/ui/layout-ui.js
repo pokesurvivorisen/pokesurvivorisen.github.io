@@ -28,10 +28,15 @@ G.LayoutUI = (() => {
 
   /** Lo mismo que hace el HUD para que no se salga de la pantalla. */
   function fit(k, x, y, w, h) {
-    if (k === 'bar') return [G.U.clamp(x, 6 + BAR_W / 2, Math.max(6 + BAR_W / 2, w - BAR_W / 2 - 6)), G.U.clamp(y, 24 + S / 2, h - S / 2 - 6)];
-    if (k === 'pause') return [G.U.clamp(x, 24, w - 24), G.U.clamp(y, 30, h - 24)];
+    const sa = G.Touch.safeArea();
+    if (k === 'bar') {
+      const bw = Math.min(BAR_W, Math.max(120, w - 12 - sa.left - sa.right));
+      return [G.U.clamp(x, 6 + sa.left + bw / 2, Math.max(6 + sa.left + bw / 2, w - bw / 2 - 6 - sa.right)),
+              G.U.clamp(y, 24 + sa.top + S / 2, h - S / 2 - 6 - sa.bottom)];
+    }
+    if (k === 'pause') return [G.U.clamp(x, 24 + sa.left, w - 24 - sa.right), G.U.clamp(y, 30 + sa.top, h - 24 - sa.bottom)];
     const r = G.Touch.R();
-    return [G.U.clamp(x, r + 4, w - r - 4), G.U.clamp(y, r + 4, h - r - 4)];
+    return [G.U.clamp(x, r + 4 + sa.left, w - r - 4 - sa.right), G.U.clamp(y, r + 4 + sa.top, h - r - 4 - sa.bottom)];
   }
 
   function build() {
@@ -40,20 +45,20 @@ G.LayoutUI = (() => {
     el.className = 'scr hidden';
     const slots = Array.from({ length: N }, (_, i) => `<div class="lay-slot${i === 0 ? ' on' : ''}"><i>${i + 1}</i></div>`).join('');
     el.innerHTML = `
-      <div class="lay-thing lay-bar" data-k="bar"><div class="lay-slot item"></div>${slots}<span class="lay-tag">Ataques</span></div>
+      <div class="lay-thing lay-bar" data-k="bar"><div class="lay-slot item"></div>${slots}<span class="lay-tag">${G.T('Ataques')}</span></div>
       <div class="lay-thing lay-pause" data-k="pause"><b></b><b></b></div>
-      <div class="lay-thing lay-stick" data-k="stick"><div class="knob"></div><span class="lay-tag">Joystick</span></div>
+      <div class="lay-thing lay-stick" data-k="stick"><div class="knob"></div><span class="lay-tag">${G.T('Joystick')}</span></div>
       <div class="box lay-panel">
-        <h3>Arrastra los botones a donde quieras</h3>
-        <p class="lay-turn">Gira el móvil: se juega en horizontal.</p>
-        <div class="chips set-chips" id="lay-mode"><b>Joystick</b>
-          <button class="chip" data-m="float">Flotante</button><button class="chip" data-m="fixed">Fijo</button>
+        <h3>${G.T('Arrastra los botones a donde quieras')}</h3>
+        <p class="lay-turn">${G.T('Consejo: en horizontal ves más campo.')}</p>
+        <div class="chips set-chips" id="lay-mode"><b>${G.T('Joystick')}</b>
+          <button class="chip" data-m="float">${G.T('Flotante')}</button><button class="chip" data-m="fixed">${G.T('Fijo')}</button>
         </div>
-        <small class="lay-help">Flotante: aparece donde pones el dedo. Fijo: siempre en el mismo sitio.</small>
+        <small class="lay-help">${G.T('Flotante: aparece donde pones el dedo. Fijo: siempre en el mismo sitio.')}</small>
         <div class="row wrap lay-btns">
-          <button class="btn small ghost" id="lay-cancel">Cancelar</button>
-          <button class="btn small" id="lay-reset">Restablecer</button>
-          <button class="btn small gold" id="lay-save">Guardar</button>
+          <button class="btn small ghost" id="lay-cancel">${G.T('Cancelar')}</button>
+          <button class="btn small" id="lay-reset">${G.T('Restablecer')}</button>
+          <button class="btn small gold" id="lay-save">${G.T('Guardar')}</button>
         </div>
       </div>`;
     document.body.appendChild(el);

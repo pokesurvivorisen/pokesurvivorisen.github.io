@@ -1279,6 +1279,12 @@
     ["Ajustes de la Plaza y vista", "Ajustements de la Place et vue"],
     ["Diez bornes de velocidad más repartidas por toda la Plaza (dentro del parque central, cerca de las cuevas y hacia los bordes).", "Dix bornes de vitesse de plus réparties partout dans la Place (dans le parc central, près des grottes et vers les bords)."],
     ["Vista lejana: +12,5 % de vista con cada compra (×1,5 como máximo con las cuatro; antes ×2).", "Vue lointaine : +12,5 % de vue à chaque achat (×1,5 au maximum avec les quatre ; avant ×2)."],
+    ["PokéSurvivor ISEN se juega mejor en horizontal.", "PokéSurvivor ISEN se joue mieux à l’horizontale."],
+    ["Pantalla completa horizontal", "Plein écran paysage"],
+    ["Jugar en vertical", "Jouer en portrait"],
+    ["Salir de pantalla completa", "Quitter le plein écran"],
+    ["Consejo: en horizontal ves más campo.", "Conseil : à l’horizontale, tu vois plus de terrain."],
+    ["Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.", "Mobile et plein écran : menus adaptés au portrait et au paysage (barre du haut, menu, collection, améliorations et casino sans débordement), bouton plein écran accessible dès la connexion, en pause et sur la Place, possibilité de jouer en portrait avec caméra adaptée, chat de la Place repliable avec compteur de non-lus et barre d’attaques ajustée aux écrans étroits."],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

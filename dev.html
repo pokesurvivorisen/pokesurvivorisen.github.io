@@ -96,6 +96,7 @@
     <b class="pz-title">Plaza</b>
     <span id="pz-count" class="pz-count"></span>
     <button id="pz-mon" class="btn small" type="button">Cambiar de Pokémon</button>
+    <button id="pz-full" class="btn small ghost hidden" type="button" title="Pantalla completa"></button>
     <button id="pz-leave" class="btn small ghost" type="button">Irse</button>
   </div>
   <div id="pz-chat" class="pz-chat">
@@ -117,12 +118,13 @@
     <div id="pz-grid" class="pz-grid"></div>
   </div>
 </div>
-<!-- En móvil se juega en horizontal -->
-<div id="rotate" class="hidden"><div class="box center"><div id="rotate-ico"></div><h2>Gira el móvil</h2><p class="sub">PokéSurvivor ISEN se juega en horizontal.</p></div></div>
+<!-- En móvil se juega mejor en horizontal, pero también puedes seguir en vertical -->
+<div id="rotate" class="hidden"><div class="box center"><div id="rotate-ico"></div><h2>Gira el móvil</h2><p class="sub">PokéSurvivor ISEN se juega mejor en horizontal.</p><div class="row wrap" style="justify-content:center;gap:8px"><button id="rotate-full" class="btn gold small hidden" type="button">Pantalla completa horizontal</button><button id="rotate-anyway" class="btn small ghost" type="button">Jugar en vertical</button></div></div></div>
 
 <!-- ====== Inicio: login / registro / invitado ====== -->
 <section id="scr-login" class="scr hidden">
   <img class="isen-badge" src="assets/icons/isen-logo.png" alt="ISEN" draggable="false">
+  <button id="login-full" class="btn small ghost login-full hidden" type="button" title="Pantalla completa"></button>
   <div class="box" style="width:min(420px,100%)">
     <div class="logo">
       <div class="t1">PokéSurvivor ISEN</div>
@@ -599,7 +601,7 @@
         <p class="sub" style="margin:0">Cada Pokémon tiene sus propias mejoras: sólo cuentan cuando juegas con él.</p>
         <div class="row" style="margin-top:8px">
           <label for="upg-mon" style="margin:0">Pokémon</label>
-          <select id="upg-mon" class="field" style="width:auto;min-width:220px"></select>
+          <select id="upg-mon" class="field"></select>
         </div>
       </div>
     </div>
@@ -687,6 +689,7 @@
     <div class="row" style="justify-content:center">
       <button id="btn-resume" class="btn gold">Continuar</button>
       <button id="btn-pause-settings" class="btn">Ajustes</button>
+      <button id="btn-pause-full" class="btn hidden" type="button">Pantalla completa</button>
       <button id="btn-quit" class="btn">Abandonar run</button>
     </div>
     <div id="pause-sum" class="pause-sum"></div>

@@ -17,10 +17,10 @@
  *   ['hi']                  (invité) je suis à la table
  *   ['v', vue, secondes]    (hôte) la table vue par cet invité, et le temps qu'il reste pour jouer
  *   ['a', main, action]     (invité) mon action
- *   ['rebuy'] · ['leave']   (invité) je me recave · je quitte la table
+ *   ['rebuy'] · ['leave']   (invité) je rachète des jetons · je quitte la table
  *   ['close']               (hôte) la table ferme
  *
- * Les jetons : la cave est payée en s'asseyant (save.coins) et gardée dans save.holdem, qui
+ * Les jetons : l'entrée est payée en s'asseyant (save.coins) et gardée dans save.holdem, qui
  * suit le tapis ; en se levant, il revient dans save.coins (recover() s'en charge au menu si le
  * jeu s'est fermé en pleine partie).
  */

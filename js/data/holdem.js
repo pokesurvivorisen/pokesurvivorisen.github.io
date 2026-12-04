@@ -5,13 +5,13 @@
  * Moteur : js/systems/holdem.js · écran et réseau : js/ui/holdem-ui.js ·
  * interrupteur : G.FORK.features.holdem. On s'y assoit depuis la salle (« Jouer ») ou le Casino Rocket.
  *
- * Les jetons sont des Pokémonedas : on paie la cave en s'asseyant et on récupère son tapis
+ * Les jetons sont des Pokémonedas : on paie l'entrée en s'asseyant et on récupère son tapis
  * en se levant (en attendant, il est gardé dans save.holdem : rendu au prochain menu si
  * le jeu se ferme pendant la partie).
  */
 G.HOLDEM = {
-  // Tables : cave (Pokémonedas payées en s'asseyant = tapis de départ), petite et grosse blinde.
-  // Une cave = 100 grosses blindes, comme dans les vraies parties.
+  // Tables : entrée (Pokémonedas payées en s'asseyant = tapis de départ), petite et grosse blinde.
+  // Une entrée = 100 grosses blindes, comme dans les vraies parties.
   stakes: [
     { buyIn: 2000, sb: 10, bb: 20 },
     { buyIn: 10000, sb: 50, bb: 100 },
@@ -33,7 +33,7 @@ G.HOLDEM = {
   think: [0.7, 1.7],
   // Tirages au hasard pour estimer les chances d'un bot (Monte-Carlo) : plus = bots plus justes, plus lents.
   botSims: 260,
-  // Un bot ruiné est remplacé par un autre, avec une cave neuve, à la main suivante.
+  // Un bot ruiné est remplacé par un autre, avec une entrée neuve, à la main suivante.
   botRebuy: true,
   // Les bots de la Team Rocket : Pokémon et caractère.
   //   loose  joue plus de mains (0 = très serré, 1 = joue presque tout)

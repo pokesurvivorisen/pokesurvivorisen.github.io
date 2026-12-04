@@ -203,7 +203,7 @@ G.Holdem = (() => {
     st.seq++;
   }
 
-  /** Recave d'un joueur ruiné (entre deux mains). */
+  /** Un joueur ruiné rachète des jetons (entre deux mains). */
   function rebuy(st, i) {
     const s = st.seats[i];
     if (!s || s.out || s.stack > 0 || (s.sit && !s.fold && st.phase !== 'idle')) return false;

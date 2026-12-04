@@ -168,7 +168,8 @@ G.Plaza = (() => {
     G.FX.clear(); G.Projectiles.clear(); G.Combat.clearFields(); G.EnemyMgr.clear(); G.Pickups.clear(); G.Hazards.clear();
     G.Weather.reset();
     G.World.reset(P.seed);
-    G.World.setArena({ tx: P.tx, ty: P.ty, r: P.r, type: P.theme, decor: Object.assign({}, P.decor), spawnY: 0, bossY: 0 });
+    // (FORK : avec le village au centre, systems/village.js : rues, maisons et boutiques)
+    G.World.setArena({ tx: P.tx, ty: P.ty, r: P.r, type: P.theme, decor: G.Village.decor(Object.assign({}, P.decor)), spawnY: 0, bossY: 0 });
     G.World.setBiome(G.Tiles.arenaBiome(P.theme), true);
     const ts = G.Tiles.T * G.Sprites.PX, cx = P.tx * ts + ts / 2, cy = P.ty * ts + ts / 2;
     // Les panneaux secrets (data/plaza.js : decor.layout.signs) : leur place, comme les décors (world.js).
@@ -186,6 +187,7 @@ G.Plaza = (() => {
       portals.push(A1, B1, A2, B2);
     }
     boosts = ((P.decor.layout || {}).boosts || []).map(([lx, ly]) => ({ x: (P.tx + lx) * ts + ts / 2, y: (P.ty + ly) * ts + ts - 4 }));
+    G.Village.enter(A, ts);                                            // FORK : intérieurs, portes et habitants du village
     populateWanderers(cx, cy, ts, A.caves);
     let x = cx, y = cy;
     for (let i = 0; i < 30; i++) {
@@ -240,6 +242,7 @@ G.Plaza = (() => {
     } catch (e) { console.warn('[Plaza]', e); }
     myRef = pRef = cQuery = null;
     others.clear(); me = null; wanderers = [];
+    G.Village.leave();
     G.PlazaUI.close();
     G.Audio.music(null);
     G.Game.toUI();
@@ -364,7 +367,7 @@ G.Plaza = (() => {
         me.boost = Bo.time;
       }
     }
-    const speed = P.speed * (Bo && me.boost > 0 ? Bo.mul : 1);
+    const speed = P.speed * (Bo && me.boost > 0 ? Bo.mul : 1) * G.Village.speedMul();   // (FORK : boisson du café du village)
     // Grottes : en touchant une entrée (ou une échelle), on passe de l'autre côté. Celle où l'on
     // arrive ne renvoie pas tout de suite : il faut d'abord s'en éloigner (`lock`).
     if (lock && G.U.dist2(me.x, me.y, lock.x, lock.y) > (lock.r + 30) ** 2) lock = null;
@@ -388,6 +391,7 @@ G.Plaza = (() => {
       G.World.collide(me);
       me.dir = G.Sprites.dirFromAngle(Math.atan2(ay, ax));
     }
+    G.Village.update(me, dt, ay);                                     // FORK : portes, habitants, boisson du café
     animate(me, me.moving, dt);
     updateWanderers(dt);
     for (const [, a] of others) {
@@ -458,6 +462,7 @@ G.Plaza = (() => {
       if (!G.Camera.sees(w.x, w.y, 64)) continue;
       out.push({ y: w.y, draw(ctx) { G.Sprites.drawShadow(ctx, w.dex, w.x, w.y, w.sc); w.anim.draw(ctx, w.x, w.y, {}); } });
     }
+    out.push(...G.Village.drawables());                               // FORK : marchands et habitants du village
     return out;
   }
 
@@ -505,6 +510,7 @@ G.Plaza = (() => {
       ctx.globalAlpha = 1;
     }
     ctx.restore();
+    G.Village.drawLabels(ctx, me);                                    // FORK : noms des bâtiments, « Parler »
   }
 
   /** Le joueur sous ce point du monde (clic sur un Pokémon : sa fiche), ou null. */

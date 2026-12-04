@@ -38,6 +38,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
 | Repère de la carte (donjon, ruines, nid, marchand, tunnel), gardien de région, piège de biome, météo locale, brouillard | `js/data/landmarks.js` (`G.MAP_PLUS`) ; code : `systems/landmarks.js` ; interrupteurs : `G.FORK.features.mapPlus` |
 | La Place (salon libre avec chat) | `js/data/plaza.js` (`G.PLAZA`) ; code : `systems/plaza.js`, écran : `ui/plaza-ui.js` ; règles : `plaza` dans `database.rules.json` (à republier dans la console Firebase) |
+| Village au centre de la Place (bâtiments, rues, intérieurs, marchands, stocks, boissons, cadeau du Centre Pokémon) | `js/data/village.js` (`G.VILLAGE`) ; code : `systems/village.js` (portes, pièces via `G.World.setRooms`, achats) ; dessins : `world/village-art.js` (ajoutés à `PAINT` par `G.Tiles.extend`) ; comptoirs : `ui/village-ui.js` ; emprise et collisions : `PROP` (`foot`) dans `world/world.js` ; interrupteur : `G.FORK.features.village` |
 | Arène programmée (Éthernatos...) | `js/data/biomes.js` (`G.ARENA_EVENTS`) ; code : `systems/rift.js` |
 | Événement | `js/data/events.js` (moteur : `systems/event-engine.js`, une `mech` existante ou une entrée de plus dans `MECH`) |
 | Attaque de boss | `js/data/boss-patterns.js` (code : `patStart`/`patTick` dans `entities/enemy.js` ; alerte au sol : `systems/hazards.js`, à envoyer dans `'hz'`) |

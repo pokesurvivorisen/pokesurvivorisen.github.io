@@ -1299,6 +1299,33 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 }
 /* (Sur écran tactile, le joystick est en bas à gauche : le chat passe à droite.) */
 body.touch .pz-chat { left: auto; right: calc(12px + env(safe-area-inset-right)); }
+/* FORK : comptoir d'une boutique du village de la Place (js/ui/village-ui.js) */
+.vl-shop {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(640px, calc(100% - 24px));
+  max-height: calc(100% - 110px); display: flex; flex-direction: column; overflow: hidden;
+  background: rgba(10,20,48,.96); border: 2px solid var(--gold); border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.5); z-index: 6;
+}
+.vl-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid rgba(91,131,214,.5); }
+.vl-face { width: 96px; height: 84px; flex: none; display: flex; align-items: flex-end; justify-content: center; }
+.vl-title { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vl-title b { font-size: 19px; color: var(--gold); }
+.vl-coins { font-size: 15px; }
+.vl-say {
+  flex: none; margin: 10px 12px 6px; padding: 10px 14px; min-height: 46px; cursor: pointer; font-size: 15px; line-height: 1.35;
+  background: #f8f8f0; color: #283048; border: 3px solid #3a4a7a; border-radius: 8px; box-shadow: inset 0 0 0 2px #c8d4f0;
+}
+.vl-body { flex: 1; overflow-y: auto; padding: 4px 12px 12px; }
+.vl-body .ic.bump { animation: shopBump .4s ease-out; }
+.vl-center { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 10px 0 4px; }
+.vl-deal { display: inline-block; padding: 1px 6px; border-radius: 6px; background: #e8333f; color: #fff; font-size: 11px; vertical-align: middle; }
+.vl-hot { border-color: var(--gold); }
+.vl-old { opacity: .6; font-size: 12px; }
+@media (max-width: 600px) {
+  .vl-shop { max-height: calc(100% - 70px); }
+  .vl-face { width: 64px; height: 56px; }
+  .vl-face canvas { width: 64px; height: auto; }
+  .vl-say { font-size: 13px; }
+}
 /* FORK : règles du duel dans la salle (js/ui/social-ui.js, data/duel.js : rules) */
 .upg-view { padding: 6px 12px; margin: -4px 0 8px; font-size: 13px; }
 .upg-view-row { display: flex; align-items: center; gap: 10px; }

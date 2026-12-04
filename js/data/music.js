@@ -150,3 +150,22 @@ G.MUSIC.judgment = {
 
 /** Tema de cada bioma durante la run. */
 G.BIOME_MUSIC = ['forest', 'cave', 'volcano'];
+
+/* ---------------- FORK : dans les boutiques et les maisons du village (data/village.js) ----------------
+ * Composé pour le fork : Sol majeur, tranquille et sautillant, cloches et flûte, un petit shaker. */
+G.MUSIC.shop = {
+  bpm: 112, swing: 0.2,
+  chords: ['G', 'Em', 'C', 'D', 'G', 'Em', 'Am', 'D',
+           'C', 'D', 'Bm', 'Em', 'Am', 'D', 'G', 'G'],
+  melody: [{ inst: 'flute', vel: 0.9, bars: [
+    'B4:2 D5:2 G5:4 F#5:2 E5:2 D5:4', 'E5:4 G5:2 E5:2 B4:8', 'C5:2 E5:2 G5:4 A5:2 G5:2 E5:4', 'F#5:6 E5:2 D5:8',
+    'B4:2 D5:2 G5:4 B5:4 A5:2 G5:2', 'G5:4 E5:2 G5:2 B5:8', 'A5:4 C6:2 A5:2 E5:4 C5:4', 'D5:12 -:4',
+    'E5:2 E5:2 G5:4 E5:4 C5:4', 'F#5:2 F#5:2 A5:4 F#5:4 D5:4', 'B5:6 A5:2 F#5:4 D5:4', 'E5:8 G5:4 B5:4',
+    'C6:4 B5:2 A5:2 E5:4 A5:4', 'F#5:4 A5:2 F#5:2 D5:4 C5:4', 'B4:4 D5:2 G5:2 B5:4 A5:4', 'G5:12 -:4'] }],
+  parts: [
+    { inst: 'bass', octave: 2, useBass: true, vel: 0.8, pattern: 'R...F...O...F...' },
+    { inst: 'bell', octave: 4, vel: 0.42, pattern: '0.2.1.2.3.2.1.2.' },
+    { inst: 'pad', octave: 3, vel: 0.6, pattern: 'C---------------' }
+  ],
+  drums: { kick: 'x.......x.......', snare: '....o.......o...', shaker: 'o.o.o.o.o.o.o.o.' }
+};

@@ -119,6 +119,7 @@ G.DB = (() => {
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
       holdem: 0,              // FORK : jetons posés sur une table de Texas Hold'em (rendus en se levant, ou au menu si le jeu s'est fermé) (ui/holdem-ui.js)
+      vgift: '',              // FORK : jour (AAAAMMJJ) du dernier cadeau du Centre Pokémon du village (systems/village.js)
       bteam: [],              // FORK : équipe du combat au tour par tour : [{ d: n° Pokédex, m: [attaques] }] (ui/battle-ui.js)
       tickets: { t1: 0, t10: 0, tL: 0 },   // tickets del gacha (x1, x10 y, FORK, Legendario)
       pity: {},               // generación del banner -> tiradas sin ★5
@@ -172,6 +173,7 @@ G.DB = (() => {
     s.casinoFreeB = n(s.casinoFreeB);
     s.casinoFreeP = n(s.casinoFreeP);
     s.holdem = n(s.holdem);              // FORK : jetons du Texas Hold'em
+    if (typeof s.vgift !== 'string' || !/^\d{8}$/.test(s.vgift)) s.vgift = '';   // FORK : cadeau du village (AAAAMMJJ)
     if (isObj(s.led)) {
       for (const dev of Object.keys(s.led)) {
         const e = s.led[dev];
@@ -404,6 +406,7 @@ G.DB = (() => {
     // FORK : códigos promocionales usados en cualquier aparato (unión: no se canjean dos veces).
     r.codes = Object.assign({}, older.codes || {}, r.codes || {});
     r.diffs = Object.assign({}, older.diffs || {}, r.diffs || {});   // FORK : dificultades desbloqueadas (unión)
+    if (String(older.vgift || '') > String(r.vgift || '')) r.vgift = older.vgift;   // FORK : cadeau du village : le plus récent des deux
     r.ptm = r.ptm || {};
     for (const d in older.ptm || {}) r.ptm[d] = [...new Set((r.ptm[d] || []).concat(older.ptm[d] || []))];
     for (const k of ['pnat', 'pabil', 'pitem', 'pitems']) {   // (FORK : pitem / pitems, le plus récent gagne)

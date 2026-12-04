@@ -155,6 +155,6 @@ G.Shop = (() => {
     return { ok: true };
   }
 
-  return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today,
+  return { ITEMS, ORDER, count, take, tmCount, takeTm, dailyTms, tmPrice, buy, today, rng,   // (FORK : rng pour le village, systems/village.js)
            TICKETS, TICKET_ORDER, PERM_PRICE, permOf, startItemsOf, setStart, clearStart, permOwned };
 })();

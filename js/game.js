@@ -1022,6 +1022,7 @@ G.Game = (() => {
     const cam = G.Camera, t = performance.now() / 1000;
     G.World.drawGround(ctx, cam);
     G.World.drawLiquid(ctx, cam, t);
+    G.Village.drawUnder(ctx, cam);                        // FORK : sol et murs des intérieurs du village, dans le noir
     const items = [];
     for (const p of G.World.visibleProps(cam)) items.push({ y: p.flat ? p.y - 4000 : p.y, prop: p });
     for (const d of G.Plaza.drawables()) items.push({ y: d.y, ent: d });
@@ -1031,7 +1032,9 @@ G.Game = (() => {
     G.Plaza.drawLabels(ctx);
     ctx.restore();
     G.World.drawVignette(ctx, w, h);
-    G.Minimap.drawPlaza(ctx, w, h, G.Plaza.mapList());   // FORK : la grande carte du salon
+    // FORK : la grande carte du salon (pas dans une maison ni une boutique du village)
+    if (!G.Village.inside) G.Minimap.drawPlaza(ctx, w, h, G.Plaza.mapList());
+    G.Village.drawScreen(ctx, w, h);                      // FORK : fondu au noir en passant une porte
     G.Touch.draw(ctx);
   }
 

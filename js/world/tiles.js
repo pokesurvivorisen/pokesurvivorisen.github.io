@@ -1557,7 +1557,11 @@ G.Tiles = (() => {
   const eggTypes = () => EGG_TYPES || (EGG_TYPES = Object.keys(G.U.TYPE_COLOR));
   const eggKind = (type, stage) => Math.max(0, eggTypes().indexOf(type)) * 4 + stage;
 
+  /** FORK : d'autres fichiers ajoutent leurs dessins (world/village-art.js : bâtiments et meubles du village). */
+  function extend(o) { Object.assign(PAINT, o); }
+
   return { T, BIOMES, NORMAL, ARENA, ROTATION, ARENA_THEMES, ARENA_TYPES, paintChunk, paintSteps, propSprite, clearProps, warmTasks, eggKind,
+           extend, art: { Pix, pack, disc, outline, shade, H },   // FORK : outils de dessin, pour world/village-art.js
            DECOR_KINDS: Object.keys(DECOR),   // FORK : petits décors cuits dans le sol
            /** Índice de bioma de la arena de un tipo. */
            arenaBiome: type => ARENA + Math.max(0, ARENA_TYPES.indexOf(type)) };

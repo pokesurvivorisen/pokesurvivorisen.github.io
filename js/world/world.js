@@ -232,6 +232,8 @@ G.World = (() => {
   }
   /** Tuile dans la zone du labyrinthe (avec une marge de mur) : sa valeur, sinon -1. */
   function mazeTile(tx, ty) {
+    const rt = roomTile(tx, ty);                     // FORK : pièces du village de la Place
+    if (rt >= 0) return rt;
     const m = arena && arena.maze;
     if (!m) {
       // FORK : grottes du salon (buildCaves) : la même chose, pour chacune.
@@ -339,6 +341,12 @@ G.World = (() => {
 
   function placeProps(c) {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      // FORK : pièces du village : seulement leurs meubles (sur des cases bloquées : avant le test du sol).
+      if (arena && arena.rooms && roomTile(c.cx * N + i, c.cy * N + j) >= 0) {
+        const tx = c.cx * N + i, ty = c.cy * N + j, m = roomAt(tx, ty), f = m && m.props.get(tx + ',' + ty);
+        if (f) { const p = makeProp(f[0], tx, ty, f[1]); p.x += f[2] || 0; addProp(c, p, i, j); }
+        continue;
+      }
       if (c.terr[j * N + i] !== FLOOR) continue;
       const tx = c.cx * N + i, ty = c.cy * N + j;
       if (Math.hypot(tx, ty) < 7) continue;
@@ -450,16 +458,27 @@ G.World = (() => {
    */
   // Décors qu'on peut poser sur la terre battue (places, allées, couloirs du labyrinthe).
   const ON_PAVED = new Set(['bench', 'lamppost', 'stall', 'barrel', 'crate', 'campfire', 'tent', 'well', 'ballstatue', 'log', 'haystack',
-                            'sign', 'bbq', 'picnic', 'temple', 'obelisk', 'arch', 'speedtower']);
+                            'sign', 'bbq', 'picnic', 'temple', 'obelisk', 'arch', 'speedtower',
+                            'mailbox', 'bin', 'planter', 'vsign', 'cafetable', 'fence']);   // (FORK : village, data/village.js)
   // Grands décors : rien n'est semé à moins de ce rayon (cases), pour qu'ils ne se mélangent pas aux arbres.
-  const BIG = { cavemouth: 3, temple: 3, stall: 1, tent: 1, well: 1 };
+  const BIG = { cavemouth: 3, temple: 3, stall: 1, tent: 1, well: 1, house: 4, pkcenter: 5, pkmart: 4, ctshop: 4, bazaar: 4, cafe: 4 };
   function plazaLayout(a) {
     const L = a.decor.layout, at = new Map(), half = (L.paths || 0) / 2, zones = L.zones || [];
     const mazes = [];                          // labyrinthes de haies : { x0, y0, W, H, tiles } (cases locales)
     const inMaze = (lx, ly) => mazes.some(m => lx >= m.x0 && ly >= m.y0 && lx < m.x0 + m.W && ly < m.y0 + m.H && m.tiles[(ly - m.y0) * m.W + lx - m.x0] === FLOOR);
+    // FORK : rues en plus (data/village.js : roads) : rectangles [x0, y0, x1, y1], bornes comprises.
+    const roads = L.roads || [];
     const paved = (lx, ly) => Math.hypot(lx, ly) <= (L.plaza || 0) || (half > 0 && (Math.abs(lx) <= half || Math.abs(ly) <= half)) ||
+      roads.some(([x0, y0, x1, y1]) => lx >= x0 && lx <= x1 && ly >= y0 && ly <= y1) ||
       zones.some(z => z.square && Math.hypot(lx - z.at[0], ly - z.at[1]) <= z.square) || (mazes.length > 0 && inMaze(lx, ly));
-    const put = (lx, ly, type, kind = 0) => { if (PROP[type] && (!paved(lx, ly) || ON_PAVED.has(type))) at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]); };
+    const put = (lx, ly, type, kind = 0) => {
+      if (!PROP[type] || (paved(lx, ly) && !ON_PAVED.has(type))) return;
+      at.set((a.tx + lx) + ',' + (a.ty + ly), [type, kind]);
+      // FORK : bâtiment (PROP : foot = [largeur, profondeur]) : ses autres cases au sol bloquées par un
+      // décor invisible, qui garde la couleur du toit pour la carte (ui/minimap.js).
+      const f = PROP[type].foot, roof = PROP[type].roof != null ? PROP[type].roof : kind;
+      if (f) for (let j = 0; j < f[1]; j++) for (let i = -(f[0] >> 1); i <= f[0] >> 1; i++) if (i || j) at.set((a.tx + lx + i) + ',' + (a.ty + ly - j), ['block', roof]);
+    };
     const ring = (o, type, off, kind = () => 0, cx = 0, cy = 0) => {
       if (!o) return;
       for (let i = 0; i < o.n; i++) { const an = off + i / o.n * 6.2832; put(cx + Math.round(Math.cos(an) * o.r), cy + Math.round(Math.sin(an) * o.r), type, kind(i)); }
@@ -621,6 +640,24 @@ G.World = (() => {
       return out;
     });
   }
+  /*
+   * FORK : pièces (intérieurs du village de la Place, systems/village.js : setRooms) :
+   *   { list: [{ x0, y0, W, H, tiles, props }], box: [tx0, ty0, tx1, ty1] }
+   * tiles = FLOOR / WALL (W × H cases depuis x0, y0) ; props : 'tx,ty' -> [sorte, variante, décalage px].
+   * Toute la zone `box` est du mur (dans le noir) : rien d'autre n'y pousse.
+   */
+  function roomTile(tx, ty) {
+    const R = arena && arena.rooms;
+    if (!R || tx < R.box[0] || ty < R.box[1] || tx > R.box[2] || ty > R.box[3]) return -1;
+    const m = roomAt(tx, ty);
+    return m ? m.tiles[(ty - m.y0) * m.W + tx - m.x0] : WALL;
+  }
+  function roomAt(tx, ty) {
+    const R = arena && arena.rooms;
+    if (R) for (const m of R.list) if (tx >= m.x0 && ty >= m.y0 && tx < m.x0 + m.W && ty < m.y0 + m.H) return m;
+    return null;
+  }
+
   /** FORK : la grotte qui contient cette tuile (avec sa marge de roche), ou null. */
   function caveAt(tx, ty) {
     const cs = arena && arena.caves;
@@ -746,7 +783,39 @@ G.World = (() => {
     bigmushroom: { solid: true, hp: Infinity, r: 12 },
     boulder:    { solid: true,  hp: Infinity, r: 16 },
     bbq:        { solid: true,  hp: Infinity, r: 11 },
-    picnic:     { solid: true,  hp: Infinity, r: 18 }
+    picnic:     { solid: true,  hp: Infinity, r: 18 },
+    // FORK : village de la Place (data/village.js ; dessins : world/village-art.js). Un bâtiment est posé
+    // par sa porte ; foot = [largeur, profondeur] de cases bloquées par des 'block' invisibles (plazaLayout),
+    // roof = couleur sur la carte, tall = hauteur du dessin (px : il reste affiché quand sa base sort de l'écran).
+    block:      { solid: true,  hp: Infinity, r: 18, hidden: true },
+    house:      { solid: true,  hp: Infinity, r: 18, foot: [5, 3], tall: 160, noShadow: true },
+    pkcenter:   { solid: true,  hp: Infinity, r: 18, foot: [7, 3], tall: 190, noShadow: true, roof: 0 },
+    pkmart:     { solid: true,  hp: Infinity, r: 18, foot: [5, 3], tall: 170, noShadow: true, roof: 1 },
+    ctshop:     { solid: true,  hp: Infinity, r: 18, foot: [5, 3], tall: 170, noShadow: true, roof: 4 },
+    bazaar:     { solid: true,  hp: Infinity, r: 18, foot: [5, 3], tall: 170, noShadow: true, roof: 6 },
+    cafe:       { solid: true,  hp: Infinity, r: 18, foot: [5, 3], tall: 170, noShadow: true, roof: 7 },
+    fence:      { solid: true,  hp: Infinity, r: 14, noShadow: true },
+    mailbox:    { solid: true,  hp: Infinity, r: 7 },
+    planter:    { solid: true,  hp: Infinity, r: 13 },
+    bin:        { solid: true,  hp: Infinity, r: 8 },
+    vsign:      { solid: true,  hp: Infinity, r: 15 },
+    cafetable:  { solid: true,  hp: Infinity, r: 17 },
+    // Meubles des intérieurs : leurs cases sont déjà des murs (systems/village.js), eux ne bloquent pas.
+    counter:    { solid: false, hp: Infinity, r: 10, noShadow: true },
+    healer:     { solid: false, hp: Infinity, r: 10, noShadow: true },
+    pc:         { solid: false, hp: Infinity, r: 10, noShadow: true },
+    shelf:      { solid: false, hp: Infinity, r: 10, noShadow: true },
+    bookcase:   { solid: false, hp: Infinity, r: 10, noShadow: true },
+    vitrine:    { solid: false, hp: Infinity, r: 10, noShadow: true },
+    fridge:     { solid: false, hp: Infinity, r: 10, noShadow: true },
+    plant:      { solid: false, hp: Infinity, r: 9 },
+    bed:        { solid: false, hp: Infinity, r: 10, noShadow: true },
+    table:      { solid: false, hp: Infinity, r: 14 },
+    stool:      { solid: false, hp: Infinity, r: 7 },
+    tv:         { solid: false, hp: Infinity, r: 10, noShadow: true },
+    sofa:       { solid: false, hp: Infinity, r: 15 },
+    vase:       { solid: false, hp: Infinity, r: 7 },
+    treasure:   { solid: false, hp: Infinity, r: 12 }
   };
   const SPECIAL = new Set(['altar', 'spring', 'bigchest', 'trap']);
 
@@ -1144,14 +1213,20 @@ G.World = (() => {
   /** Props visibles, para mezclarlos en el orden por Y con las entidades. */
   function visibleProps(cam) {
     const out = [];
-    for (const [cx, cy] of visibleChunks(cam, 60)) {
-      for (const p of chunkData(cx, cy).props) if (cam.sees(p.x, p.y, 70)) out.push(p);
+    // (FORK : les grands bâtiments du village dépassent loin au-dessus de leur base : on cherche plus loin.)
+    const pad = arena && arena.layout ? 220 : 60;
+    for (const [cx, cy] of visibleChunks(cam, pad)) {
+      for (const p of chunkData(cx, cy).props) {
+        const tl = PROP[p.type].tall;
+        if (tl ? cam.sees(p.x, p.y - tl / 2, tl / 2 + 70) : cam.sees(p.x, p.y, 70)) out.push(p);
+      }
     }
     return out;
   }
 
   function drawProp(ctx, p, t) {
-    const P = G.Sprites.PX;
+    const P = G.Sprites.PX, D = PROP[p.type];
+    if (D.hidden) return;                    // (FORK : cases bloquées d'un bâtiment)
     const variant = p.type === 'grass' ? (Math.sin(t * 2.4 + p.wiggle) > 0.55 ? 1 : 0)
                   : p.type === 'rock' ? (p.hp < p.maxHp * 0.5 ? 1 : 0)
                   : p.type === 'altar' ? p.kind * 2 + (p.used ? 1 : 0)
@@ -1187,7 +1262,7 @@ G.World = (() => {
       ctx.stroke();
       ctx.restore();
     }
-    if (p.type !== 'grass') {
+    if (p.type !== 'grass' && !D.noShadow) {
       ctx.fillStyle = 'rgba(0,0,0,.3)';
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.1, p.r * 0.38, 0, 0, 6.2832); ctx.fill();
     }
@@ -1376,6 +1451,17 @@ G.World = (() => {
       if (a.decor) a.trapAt = arenaTraps(a);
       if (a.decor && a.decor.layout) a.layout = plazaLayout(a);   // FORK : salon global
       if (a.decor && a.decor.layout && a.decor.layout.caves) a.caves = buildCaves(a);   // FORK : ses grottes
+    },
+    /** FORK : pièces du village de la Place (roomTile ; systems/village.js), ou null pour les retirer. */
+    setRooms(R) {
+      if (!arena) return;
+      arena.rooms = R;
+      if (!R) return;
+      for (const k of [...data.keys(), ...images.keys()]) {
+        const [cx, cy] = k.split(',').map(Number);
+        if ((cx + 1) * N > R.box[0] && cx * N <= R.box[2] && (cy + 1) * N > R.box[1] && cy * N <= R.box[3]) { data.delete(k); images.delete(k); }
+      }
+      forget(); bakeKey = '';
     },
     get arena() { return arena; }, drawGround, drawLiquid, visibleProps, drawProp, drawVignette,
     /** Biome imposé (null = régions) : ce que la faille garde pour le remettre en sortant. */

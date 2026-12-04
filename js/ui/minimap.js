@@ -83,6 +83,13 @@ G.Minimap = (() => {
     }
     // Les décors, en petits sprites (ils débordent un peu de leur case, comme sur la carte).
     Wo.propsInTiles(tx0, ty0, tx0 + n - 1, ty0 + n - 1, p => {
+      // FORK : bâtiments du village (data/village.js) : chaque case au sol, de la couleur du toit.
+      const rf = p.type === 'block' || p.type === 'house' ? p.kind : BUILD[p.type];
+      if (rf != null) {
+        const c = ROOF[rf % ROOF.length], f = fog(p.tx, p.ty);
+        for (let b = 0; b < K; b++) for (let a = 0; a < K; a++) put((p.tx - tx0) * K + a, (p.ty - ty0) * K + b, b === 0 && K > 1 ? shade(c, 1.25) : c, f);
+        return;
+      }
       const S = DECO[p.type];
       if (!S || p.hp <= 0) return;
       // (Couleurs du biome affiché à cet endroit : celui de la faille ou du salon s'il y en a un.)
@@ -118,8 +125,13 @@ G.Minimap = (() => {
     hedge: ['DD', 'DD'], barrel: ['B'], stall: ['YYY', 'BBB'], tent: ['.Y.', 'YYY'], campfire: ['Y'], log: ['BB'],
     berrytree: ['gG', 'DT'], haystack: ['YY'], well: ['ss'], ballstatue: ['s', 'S'], speedtower: ['C', 'S'],
     cavemouth: ['.RR.', 'RRRR', 'R..R'], temple: ['sss', 'SSS'], obelisk: ['s', 'S'], arch: ['S.S'], bigmushroom: ['P'], boulder: ['RR'],
-    bbq: ['Y'], picnic: ['PP']
+    bbq: ['Y'], picnic: ['PP'],
+    // FORK : village de la Place
+    fence: ['s'], mailbox: ['Y'], planter: ['P'], bin: ['D'], vsign: ['BB'], cafetable: ['s']
   };
+  // FORK : couleur des toits sur la carte (world.js : PROP.roof ; une maison : sa variante).
+  const ROOF = [[200, 60, 62], [62, 110, 210], [60, 150, 82], [214, 132, 58], [140, 76, 196], [52, 150, 160], [222, 170, 40], [124, 82, 48]];
+  const BUILD = { pkcenter: 0, pkmart: 1, ctshop: 4, bazaar: 6, cafe: 7 };
 
   // ---------------- icônes pixel ----------------
 

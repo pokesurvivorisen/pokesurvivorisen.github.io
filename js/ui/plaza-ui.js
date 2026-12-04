@@ -42,6 +42,9 @@ G.PlazaUI = (() => {
       if (downPos && Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) > 12) { downPos = null; return; }
       downPos = null;
       const x = G.Camera.left() + e.clientX / G.Camera.scale, y = G.Camera.top() + e.clientY / G.Camera.scale;
+      // FORK : un marchand ou un habitant du village : lui parler.
+      const n = G.Village.pick(x, y, G.Plaza.me);
+      if (n) { G.Village.interact(n); return; }
       const a = G.Plaza.pick(x, y);
       if (a) card(a); else $('pz-card').classList.add('hidden');
     });
@@ -65,8 +68,8 @@ G.PlazaUI = (() => {
     if (document.activeElement) document.activeElement.blur();
   }
 
-  /** Une fenêtre (choix du Pokémon) est ouverte : on ne bouge pas. */
-  function modal() { return !$('pz-pick').classList.contains('hidden'); }
+  /** Une fenêtre (choix du Pokémon, FORK : comptoir du village) est ouverte : on ne bouge pas. */
+  function modal() { return !$('pz-pick').classList.contains('hidden') || G.VillageUI.isOpen; }
 
   function count(n) { $('pz-count').textContent = G.I18n.f(n === 1 ? '{x} jugador' : '{x} jugadores', n); }
 
@@ -100,10 +103,13 @@ G.PlazaUI = (() => {
     const el = document.activeElement, typing = el && el.id === 'pz-in';
     if (G.Input.tap('escape')) {
       if (typing) el.blur();
+      else if (G.VillageUI.escape()) { /* (FORK : le comptoir du village se ferme) */ }
       else if (modal()) closePick();
       else $('pz-card').classList.add('hidden');
       return;
     }
+    // FORK : E ou Espace : parler au marchand ou à l'habitant du village à côté de toi.
+    if (!typing && !modal() && (G.Input.tap('keye') || G.Input.tap('space'))) { G.Village.interact(); return; }
     if (!typing && !modal() && (G.Input.tap('enter') || G.Input.tap('numpadenter'))) {
       $('pz-chat').classList.remove('min');
       setTimeout(() => $('pz-in').focus(), 0);

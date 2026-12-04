@@ -143,6 +143,9 @@ G.FORK = {
     // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
     // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
     plaza: true,
+    // Le village au centre de la Place : maisons, boutiques où l'on entre (Centre Pokémon, Boutique, Salle
+    // des CT, Bazar, Café), habitants (valeurs : js/data/village.js). false = le parc d'avant.
+    village: true,
     // Pastilles « en ligne » des amis (vert en ligne, doré en partie, gris hors ligne) :
     // chacun écrit sa présence toutes les `beat` secondes tant que sa page est visible ; un
     // ami est en ligne si son dernier signe a moins de `online` secondes (js/net/social.js).

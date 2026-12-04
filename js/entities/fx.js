@@ -86,6 +86,9 @@ G.FX = (() => {
       case 'bubbles': px(x + j(), y + j(), P[3], { vy: -35, life: 0.45, size: Math.random() < 0.3 ? 2 : 1 }); break;
       case 'dirt':    px(x + j(), y + j(), P[Math.random() < 0.5 ? 2 : 1], { vx: Math.cos(back) * 25, vy: -20, grav: 300, life: 0.35 }); break;
       case 'wisp':    px(x + j() * 2, y + j() * 2, P[Math.random() < 0.5 ? 1 : 2], { vy: -30, life: 0.5, size: 2 }); break;
+      case 'petal':   px(x + j() * 2, y + j() * 2, P[Math.random() < 0.5 ? 3 : 2], { vx: Math.cos(back) * 18 + j() * 6, vy: 12, grav: 40, life: 0.55, size: 2 }); break;
+      case 'frost':   px(x + j() * 2, y + j() * 2, P[Math.random() < 0.5 ? 4 : 3], { vx: Math.cos(back) * 24, vy: G.U.rand(-15, 15), life: 0.38, size: 2 }); break;
+      case 'void':    px(x + j() * 2, y + j() * 2, P[Math.random() < 0.5 ? 0 : 2], { vx: -Math.cos(back) * 20, vy: -Math.sin(back) * 20, life: 0.35, size: 2 }); break;
     }
   }
 
@@ -118,8 +121,13 @@ G.FX = (() => {
       case 'feather':
         for (let i = 0; i < 4; i++) {
           const a = angle + G.U.rand(-arc / 2, arc / 2), r = radius * G.U.rand(0.5, 1);
-          sp('leaf', fx.melee === 'feather' ? 'flying' : pal, x + Math.cos(a) * r, y + Math.sin(a) * r,
+          sp('feather', pal, x + Math.cos(a) * r, y + Math.sin(a) * r,
              { vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 + 20, life: 0.45, spin: G.U.rand(-8, 8), grav: 60 });
+        }
+        break;
+      default:
+        if (fx.melee && G.VFX.SHAPES[fx.melee]) {
+          sp(fx.melee, pal, mx, my, { life: 0.22, scale: 1.5, angle: G.VFX.isDir(fx.melee) ? angle : 0, spin: G.VFX.spins(fx.melee) ? 10 : 0 });
         }
         break;
     }

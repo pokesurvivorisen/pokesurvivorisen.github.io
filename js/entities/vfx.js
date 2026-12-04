@@ -33,7 +33,28 @@ G.VFX = (() => {
     normal:   ['#3e3834', '#7a7068', '#c4bcb0', '#ece6dc', '#ffffff'],
     aura:     ['#0c2460', '#1c4cb0', '#3a7cff', '#90d2ff', '#ffffff'],
     psyeye:   ['#2c074a', '#6d1bb0', '#b44cff', '#e6a6ff', '#fff0ff'],
-    gold:     ['#5a3a00', '#a67400', '#ffd23f', '#fff08a', '#ffffff']
+    gold:     ['#5a3a00', '#a67400', '#ffd23f', '#fff08a', '#ffffff'],
+    crimson:  ['#4a040e', '#990d22', '#e8253f', '#ff7a8a', '#ffdbe0'],
+    bluefire: ['#082458', '#1454b8', '#2c9bff', '#94dcff', '#ffffff'],
+    lava:     ['#3d0c00', '#8a2204', '#d9480f', '#ffa94d', '#fff3bf'],
+    solar:    ['#4d3800', '#a67c00', '#ffe033', '#fff799', '#ffffff'],
+    teal:     ['#063b42', '#0e7480', '#20b2aa', '#7ce8df', '#e6fffa'],
+    abyss:    ['#061438', '#0e2d78', '#1c58c4', '#63a4ff', '#d6ecff'],
+    steam:    ['#2a3a4a', '#5c7a99', '#9ab8d9', '#dceeff', '#ffffff'],
+    emerald:  ['#073b18', '#127834', '#28c760', '#8cf2ad', '#e6fff0'],
+    blossom:  ['#5e1432', '#b03060', '#ff6996', '#ffb6cf', '#fff0f5'],
+    plasma:   ['#0b2c3d', '#156280', '#29d8db', '#a6ffff', '#ffffff'],
+    violet:   ['#20063b', '#4d148c', '#8833e6', '#c694ff', '#f3e6ff'],
+    psyshock: ['#480854', '#9a18a8', '#f042e8', '#ffa6ff', '#ffffff'],
+    psybeam:  ['#1e1252', '#4c2db8', '#ff42b3', '#5cf2ff', '#ffffff'],
+    indigo:   ['#120c3c', '#2a2280', '#544ce0', '#9ea6ff', '#ebedff'],
+    frost:    ['#0c3a54', '#1d749e', '#5ce1e6', '#c2f7ff', '#ffffff'],
+    venom:    ['#183606', '#3d7a10', '#7ed321', '#c4f576', '#f2ffd9'],
+    amber:    ['#4a2800', '#965400', '#e88b00', '#ffc44d', '#fff0c2'],
+    silver:   ['#2a3342', '#64748b', '#a8b8cf', '#e2ebf5', '#ffffff'],
+    obsidian: ['#0a0612', '#241838', '#4a326e', '#9274c4', '#e0d4f7'],
+    rose:     ['#5a0a2e', '#a81e5c', '#ff4d94', '#ffa3c7', '#ffe6f0'],
+    pearl:    ['#3d2842', '#805a8a', '#d4a6e0', '#f5d9ff', '#ffffff']
   };
   const IDX = { o: 0, d: 1, m: 2, l: 3, w: 4 };
   const H = (a, b, c) => G.U.hash(a, b, c);
@@ -343,6 +364,277 @@ G.VFX = (() => {
       const d = f ? 3 : 2;
       for (let i = -d; i <= d; i++) { P.set(5 + i, 5 + i, 'l'); P.set(5 + i, 5 - i, 'l'); }
       P.set(5, 5, 'w');
+    } },
+    psi: { w: 13, h: 13, frames: 2, gen(P, f) {
+      P.arc(6, 6, 5.1, f ? 0.3 : 0, Math.PI * 1.6 + (f ? 0.3 : 0), 'm');
+      P.arc(6, 6, 3.2, f ? 1.8 : 1.2, Math.PI * 1.4 + (f ? 1.8 : 1.2), 'l');
+      P.set(6, 6, 'w'); P.set(5, 6, 'l'); P.set(7, 6, 'l');
+      P.outline();
+    } },
+    shockwave: { w: 15, h: 11, frames: 2, dir: true, gen(P, f) {
+      for (let x = 2; x <= 12; x++) {
+        const ySpan = (x - 2) < 6 ? (x - 2) * 0.75 : (12 - x) * 0.6;
+        for (let y = 0; y < P.h; y++) {
+          const dy = Math.abs(y - 5);
+          if (dy <= ySpan + (f ? 0.4 : 0)) P.set(x, y, dy < 1.2 ? 'w' : x > 7 ? 'l' : 'm');
+        }
+      }
+      P.outline();
+    } },
+    spiral: { w: 13, h: 13, frames: 2, spin: true, gen(P, f) {
+      for (let a = 0; a < 18; a++) {
+        const th = a * 0.36 + (f ? 0.5 : 0), r = a * 0.28;
+        P.set(6 + Math.cos(th) * r, 6 + Math.sin(th) * r, a < 5 ? 'w' : a < 12 ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    prism: { w: 13, h: 9, dir: true, gen(P) {
+      P.fill((x, y) => {
+        const dx = Math.abs(x - 6) / 5.5, dy = Math.abs(y - 4) / 3.4;
+        if (dx + dy > 1) return null;
+        return y < 4 ? (x > 6 ? 'w' : 'l') : (x > 6 ? 'l' : 'm');
+      });
+      P.outline();
+    } },
+    portal: { w: 13, h: 13, frames: 2, spin: true, gen(P, f) {
+      P.fill((x, y) => {
+        const d = Math.hypot(x - 6, y - 6);
+        if (d < 1.8) return 'o';
+        if (d < 3.4) return 'd';
+        if (d < 4.9 + (f ? 0.3 : 0)) return (Math.atan2(y - 6, x - 6) + f) > 0 ? 'l' : 'm';
+        return null;
+      });
+      P.set(3, 4, 'w'); P.set(9, 8, 'w');
+      P.outline();
+    } },
+    moon: { w: 11, h: 11, frames: 2, gen(P, f) {
+      P.fill((x, y) => {
+        const a = Math.hypot(x - 5, y - 5), b = Math.hypot(x - 7.3, y - 4.5);
+        if (a > 4.3 || b < 3.0) return null;
+        return a > 3.2 ? (f ? 'w' : 'l') : 'm';
+      });
+      P.set(3, 3, 'w'); P.set(3, 7, 'l');
+      P.outline();
+    } },
+    crown: { w: 15, h: 15, frames: 2, spin: true, gen(P, f) {
+      for (let k = 0; k < 8; k++) {
+        const a = k * 0.7854 + (f ? 0.2 : 0), L = k % 2 ? 4.5 : 6.2;
+        P.line(7, 7, 7 + Math.cos(a) * L, 7 + Math.sin(a) * L, k % 2 ? 'l' : 'm');
+      }
+      P.fill((x, y) => Math.hypot(x - 7, y - 7) < 2.2 ? 'w' : null);
+      P.outline();
+    } },
+    plume: { w: 13, h: 11, frames: 2, gen(P, f) {
+      P.fill((x, y) => {
+        const d = Math.hypot((x - 6) / 5.2, (y - 5.5) / 3.8);
+        return d <= 1 ? (y < 4 ? 'w' : d < 0.65 ? 'l' : 'm') : null;
+      });
+      if (f) { P.set(3, 2, 'l'); P.set(9, 2, 'l'); } else { P.set(6, 1, 'w'); }
+      P.outline();
+    } },
+    soccer: { w: 11, h: 11, frames: 2, spin: true, gen(P, f) {
+      P.fill((x, y) => Math.hypot(x - 5, y - 5) <= 4.3 ? (y < 4 ? 'w' : 'l') : null);
+      P.set(5, 5, 'd'); P.set(4, 5, 'd'); P.set(6, 5, 'd'); P.set(5, 4, 'd');
+      P.set(f ? 3 : 7, 3, 'm'); P.set(f ? 7 : 3, 7, 'm');
+      P.outline();
+    } },
+    phoenix: { w: 15, h: 11, frames: 2, dir: true, gen(P, f) {
+      for (let y = 1; y <= 9; y++) {
+        const sweep = Math.abs(y - 5);
+        for (let x = 2; x <= 12 - sweep; x++) P.set(x, y, x > 8 ? 'w' : sweep < 2 ? 'l' : 'm');
+      }
+      if (f) P.set(13, 5, 'w');
+      P.outline();
+    } },
+    wisp: { w: 11, h: 13, frames: 2, gen(P, f) {
+      for (let y = 1; y <= 11; y++) {
+        const w = y < 5 ? (5 - y) * 0.55 + 1.5 : 3.4 - (y - 5) * 0.35;
+        const ox = y < 4 ? (f ? 1 : -1) : 0;
+        for (let x = 0; x < P.w; x++) if (Math.abs(x - 5 - ox) <= w) P.set(x, y, y > 6 && Math.abs(x - 5) < 1.5 ? 'w' : y < 5 ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    crossflare: { w: 13, h: 13, frames: 2, gen(P, f) {
+      const r = f ? 5 : 4;
+      for (let i = -r; i <= r; i++) {
+        P.set(6 + i, 6, Math.abs(i) < 2 ? 'w' : 'l');
+        P.set(6, 6 + i, Math.abs(i) < 2 ? 'w' : 'l');
+        P.set(6 + i, 5, 'm'); P.set(5, 6 + i, 'm');
+      }
+      P.outline();
+    } },
+    spout: { w: 15, h: 9, frames: 2, dir: true, gen(P, f) {
+      for (let x = 1; x <= 13; x++) {
+        const w = 1.4 + (x / 13) * 2.1 + (f && x % 3 === 0 ? 0.5 : 0);
+        for (let y = 0; y < P.h; y++) if (Math.abs(y - 4) <= w) P.set(x, y, Math.abs(y - 4) < 1 ? 'w' : x > 9 ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    snipe: { w: 15, h: 5, dir: true, gen(P) {
+      for (let x = 1; x <= 13; x++) P.set(x, 2, x > 9 ? 'w' : 'l');
+      P.set(10, 1, 'm'); P.set(10, 3, 'm'); P.set(11, 1, 'l'); P.set(11, 3, 'l');
+      P.outline();
+    } },
+    sparkorb: { w: 11, h: 11, frames: 2, gen(P, f) {
+      P.fill((x, y) => { const d = Math.hypot(x - 5, y - 5); return d < 1.6 ? 'w' : d < 3.4 ? 'l' : null; });
+      const o = f ? 1 : 0;
+      P.set(1 + o, 5, 'w'); P.set(9 - o, 5, 'w'); P.set(5, 1 + o, 'w'); P.set(5, 9 - o, 'w');
+      P.outline();
+    } },
+    plasmabolt: { w: 15, h: 11, frames: 2, dir: true, gen(P, f) {
+      const sh = f ? 1 : -1;
+      P.line(1, 5, 8, 5, 'w', 1, 'l');
+      P.line(8, 5, 13, 3 + sh, 'w');
+      P.line(8, 5, 13, 7 - sh, 'l');
+      P.outline();
+    } },
+    feather: { w: 13, h: 9, dir: true, gen(P) {
+      P.fill((x, y) => { const dx = (x - 6) / 5.4, dy = (y - 4) / 2.6; return dx * dx + dy * dy <= 1 ? (y < 4 ? 'w' : 'l') : null; });
+      for (let x = 1; x <= 11; x++) P.set(x, 4, x > 8 ? 'w' : 'm');
+      P.outline();
+    } },
+    cyclone: { w: 13, h: 13, frames: 2, gen(P, f) {
+      for (let y = 1; y <= 11; y++) {
+        const w = (12 - y) * 0.42 + 0.8, ox = Math.sin(y * 0.8 + f * 3) * 1.1;
+        for (let x = 0; x < P.w; x++) if (Math.abs(x - 6 - ox) <= w) P.set(x, y, y < 4 ? 'w' : y < 8 ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    petal: { w: 11, h: 9, spin: true, gen(P) {
+      P.fill((x, y) => {
+        const dx = (x - 5.5) / 4.4, dy = (y - 4) / 3.1;
+        return dx * dx + dy * dy <= 1 && (x > 2 || Math.abs(y - 4) < 2) ? (y < 3 ? 'w' : 'l') : null;
+      });
+      P.set(2, 4, 'm');
+      P.outline();
+    } },
+    seed: { w: 11, h: 9, dir: true, gen(P) {
+      P.fill((x, y) => {
+        const dx = (x - 5) / 4.2, dy = (y - 4) / 2.8;
+        return dx * dx + dy * dy <= 1 ? (x % 2 === 0 ? 'm' : 'l') : null;
+      });
+      P.set(7, 3, 'w');
+      P.outline();
+    } },
+    sword: { w: 15, h: 9, dir: true, gen(P) {
+      for (let x = 4; x <= 13; x++) { P.set(x, 4, x > 10 ? 'w' : 'l'); P.set(x, 3, 'w'); P.set(x, 5, 'm'); }
+      for (let y = 1; y <= 7; y++) P.set(4, y, 'd');
+      for (let x = 1; x <= 3; x++) P.set(x, 4, 'm');
+      P.outline();
+    } },
+    hammer: { w: 13, h: 11, spin: true, gen(P) {
+      P.fill((x, y) => {
+        if (x >= 2 && x <= 10 && y >= 1 && y <= 5) return y < 3 ? 'w' : x < 6 ? 'l' : 'm';
+        if (x >= 5 && x <= 7 && y >= 6 && y <= 9) return 'd';
+        return null;
+      });
+      P.outline();
+    } },
+    gear: { w: 11, h: 11, frames: 2, spin: true, gen(P, f) {
+      for (let k = 0; k < 6; k++) { const a = k * 1.047 + (f ? 0.52 : 0); P.line(5, 5, 5 + Math.cos(a) * 4.6, 5 + Math.sin(a) * 4.6, 'l'); }
+      P.fill((x, y) => { const d = Math.hypot(x - 5, y - 5); return d < 1.3 ? 'o' : d < 3.1 ? 'w' : null; });
+      P.outline();
+    } },
+    leek: { w: 15, h: 7, dir: true, gen(P) {
+      for (let x = 1; x <= 6; x++) { P.set(x, 3, 'w'); P.set(x, 2, 'l'); P.set(x, 4, 'l'); }
+      for (let x = 7; x <= 13; x++) { P.set(x, 3, 'm'); P.set(x, 2, 'l'); }
+      P.outline();
+    } },
+    horn: { w: 15, h: 9, dir: true, gen(P) {
+      for (let x = 1; x <= 13; x++) {
+        const t = (x - 1) / 12, th = (1 - t) * 2.8 + 0.3, cy = 4 - t * 1.4;
+        for (let y = 0; y < P.h; y++) if (Math.abs(y - cy) <= th) P.set(x, y, x > 10 ? 'w' : y < cy ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    spike: { w: 11, h: 11, gen(P) {
+      P.line(5, 1, 5, 9, 'l'); P.line(1, 5, 9, 5, 'l');
+      P.set(5, 5, 'w'); P.set(5, 1, 'w'); P.set(9, 5, 'w');
+      P.outline();
+    } },
+    phantom: { w: 13, h: 13, frames: 2, gen(P, f) {
+      P.fill((x, y) => {
+        const d = Math.hypot(x - 6, y - 5);
+        return d < 4.2 ? 'm' : y > 7 && y < 11 && x >= 3 && x <= 9 && ((x + (f ? 1 : 0)) % 2 === 0) ? 'd' : null;
+      });
+      P.set(4, 5, 'w'); P.set(8, 5, 'w');
+      P.outline();
+    } },
+    blackhole: { w: 13, h: 13, frames: 2, gen(P, f) {
+      P.fill((x, y) => {
+        const d = Math.hypot(x - 6, y - 6);
+        if (d < 2.8) return 'o';
+        if (d < 4.0) return 'd';
+        if (d < 5.0 + (f ? 0.3 : 0)) return 'l';
+        return null;
+      });
+      P.set(2, 6, 'w'); P.set(10, 6, 'w');
+    } },
+    chain: { w: 13, h: 7, dir: true, gen(P) {
+      P.line(1, 3, 5, 3, 'l', 1, 'm');
+      P.line(7, 3, 11, 3, 'w', 1, 'l');
+      P.set(6, 3, 'd');
+      P.outline();
+    } },
+    diamond: { w: 11, h: 11, frames: 2, spin: true, gen(P, f) {
+      P.fill((x, y) => {
+        const d = Math.abs(x - 5) / 4.3 + Math.abs(y - 5) / 4.6;
+        return d <= 1 ? ((x < 5 && y < 5) || f ? 'w' : x < 5 ? 'l' : 'm') : null;
+      });
+      P.outline();
+    } },
+    quake: { w: 13, h: 13, frames: 2, gen(P, f) {
+      for (let y = f ? 2 : 1; y <= 11; y++) {
+        const w = (y - 1) * 0.42;
+        for (let x = 0; x < P.w; x++) if (Math.abs(x - 6) <= w) P.set(x, y, x < 6 ? 'l' : 'm');
+      }
+      P.set(6, 2, 'w');
+      P.outline();
+    } },
+    icicle: { w: 15, h: 7, dir: true, gen(P) {
+      for (let x = 1; x <= 13; x++) {
+        const th = (1 - (x - 1) / 13) * 2.5 + 0.3;
+        for (let y = 0; y < P.h; y++) if (Math.abs(y - 3) <= th) P.set(x, y, x > 9 ? 'w' : y < 3 ? 'l' : 'm');
+      }
+      P.outline();
+    } },
+    music: { w: 11, h: 11, frames: 2, gen(P, f) {
+      const sh = f ? 1 : 0;
+      P.fill((x, y) => Math.hypot(x - 3.5, y - 7.5 + sh) < 1.8 ? 'l' : null);
+      P.line(5, 2 + sh, 5, 7 + sh, 'w');
+      P.line(5, 2 + sh, 8, 3 + sh, 'l');
+      P.outline();
+    } },
+    kick: { w: 13, h: 11, dir: true, gen(P) {
+      P.fill((x, y) => {
+        if (x >= 2 && x <= 7 && y >= 2 && y <= 6) return 'm';
+        if (x >= 6 && x <= 11 && y >= 5 && y <= 8) return x > 9 ? 'w' : 'l';
+        return null;
+      });
+      P.outline();
+    } },
+    axe: { w: 13, h: 11, dir: true, gen(P) {
+      P.fill((x, y) => {
+        if (x >= 2 && x <= 6 && y >= 4 && y <= 6) return 'd';
+        if (x >= 6 && x <= 11 && Math.abs(y - 5) <= (x - 5) * 0.85) return x > 9 ? 'w' : 'l';
+        return null;
+      });
+      P.outline();
+    } },
+    sun: { w: 13, h: 13, frames: 2, spin: true, gen(P, f) {
+      for (let k = 0; k < 8; k++) { const a = k * 0.7854 + (f ? 0.39 : 0); P.line(6, 6, 6 + Math.cos(a) * 5.4, 6 + Math.sin(a) * 5.4, 'l'); }
+      P.fill((x, y) => Math.hypot(x - 6, y - 6) < 2.6 ? 'w' : null);
+      P.outline();
+    } },
+    doll: { w: 11, h: 11, frames: 2, gen(P, f) {
+      const y0 = f ? 1 : 0;
+      P.fill((x, y) => {
+        if (Math.hypot(x - 5, y - 3 - y0) < 2.4) return 'l';
+        if (Math.hypot((x - 5) / 3.2, (y - 7 - y0) / 2.2) <= 1) return 'm';
+        return null;
+      });
+      P.set(4, 3 + y0, 'o'); P.set(6, 3 + y0, 'o');
+      P.outline();
     } }
   };
 
@@ -441,223 +733,258 @@ G.VFX = (() => {
   //   pal: paleta si no es la del tipo · trail: partículas de estela
 
   const MOVE = {
-    'quick-attack':  { proj: 'streak' },
-    'ember':         { proj: 'fire', trail: 'ember' },
-    'heat-wave':     { proj: 'fire', trail: 'ember' },
-    'fire-spin':     { proj: 'fire', trail: 'ember' },
-    'flamethrower':  { proj: 'fire', trail: 'ember', beam: 'fire' },
-    'water-gun':     { proj: 'drop', trail: 'drip' },
-    'bubble':        { proj: 'bubble' },
-    'hydro-pump':    { beam: 'drop' },
-    'aqua-ring':     { buff: 'bubble' },
-    'vine-whip':     { melee: 'vine' },
-    'razor-leaf':    { proj: 'leaf' },
-    'leaf-storm':    { proj: 'leaf' },
-    'giga-drain':    { aura: 'heart', inward: true },
-    'thunder-shock': { proj: 'bolt', trail: 'spark' },
-    'discharge':     { aura: 'bolt' },
-    'thunderbolt':   { beam: 'lightning' },
-    'confusion':     { proj: 'ring', pal: 'psyeye' },
-    'psybeam':       { beam: 'ring', pal: 'psyeye' },
-    'psychic':       { proj: 'ring', pal: 'psyeye', trail: 'wisp' },
-    'sludge':        { proj: 'blob', trail: 'bubbles' },
-    'poison-sting':  { proj: 'needle' },
-    'toxic':         { aura: 'bubble', rise: true },
-    'mud-shot':      { proj: 'blob', trail: 'dirt' },
-    'bulldoze':      { aura: 'rock', rise: true },
-    'gust':          { proj: 'wind' },
-    'wing-attack':   { melee: 'feather' },
-    'tackle':        { melee: 'impact' },
-    'body-slam':     { melee: 'impact' },
-    'hyper-voice':   { proj: 'note' },
-    'bug-bite':      { melee: 'jaws' },
-    'string-shot':   { proj: 'web' },
-    'bug-buzz':      { aura: 'note' },
-    'rock-throw':    { proj: 'rock', trail: 'dirt' },
-    'rock-slide':    { proj: 'rock', trail: 'dirt' },
-    'ice-beam':      { beam: 'shard' },
-    'powder-snow':   { aura: 'snow' },
-    'karate-chop':   { melee: 'impact' },
-    'aura-sphere':   { proj: 'ball', pal: 'aura', trail: 'spark' },
-    'lick':          { melee: 'impact' },
-    'shadow-ball':   { proj: 'shadow', trail: 'wisp' },
-    'dragon-rage':   { beam: 'fire' },
-    'dragon-dance':  { buff: 'arrow' },
-    'fairy-wind':    { proj: 'star' },
-    'dazzling-gleam': { aura: 'flower' },
-    'metal-claw':    { melee: 'claw' },
-    'flash-cannon':  { beam: 'shard' },
-    'bite':          { melee: 'jaws' },
-    'dark-pulse':    { proj: 'crescent' },
-    'night-shade':   { aura: 'shadow', rise: true },
-    'swords-dance':  { buff: 'arrow', pal: 'fighting' },
-    'agility':       { buff: 'arrow', pal: 'flying' },
-    'harden':        { buff: 'arrow', pal: 'steel' },
-    'bonemerang':    { proj: 'bone' },
-    'psycho-cut':    { proj: 'blade', pal: 'psyeye' },
-    'spikes':        { proj: 'star' },
-    'toxic-spikes':  { proj: 'star' },
-    'hail':          { proj: 'shard' },
-    'meteor-mash':   { proj: 'rock', trail: 'spark' },
-    'will-o-wisp':   { proj: 'ball', trail: 'ember' },
-    'substitute':    { proj: 'star' },
-    'aerial-ace':    { proj: 'wind' },
-    'flame-wheel':   { proj: 'fire', aura: 'fire' },
-    'bubble-beam':   { proj: 'bubble' },
-    'hex':           { beam: 'shadow', proj: 'shadow' },
-    // nuevos del 19-10-2026 (mismas formas, cada uno con las suyas)
-    'hyper-beam':    { beam: 'star', proj: 'star' },
-    'rapid-spin':    { melee: 'impact' },
-    'flame-charge':  { proj: 'fire', trail: 'ember' },
-    'whirlpool':     { proj: 'drop', trail: 'drip' },
-    'seed-bomb':     { proj: 'leaf' },
-    'energy-ball':   { proj: 'ball', trail: 'spark' },
-    'solar-beam':    { beam: 'star', proj: 'leaf' },
-    'thunder-wave':  { proj: 'bolt', trail: 'spark' },
-    'electro-ball':  { proj: 'bolt', trail: 'spark' },
-    'extrasensory':  { proj: 'eye', pal: 'psyeye' },
-    'mist-ball':     { proj: 'ball', pal: 'psyeye', trail: 'wisp' },
-    'acid-spray':    { proj: 'blob', trail: 'bubbles' },
-    'sand-tomb':     { proj: 'rock', trail: 'dirt' },
-    'magnitude':     { proj: 'rock', trail: 'dirt' },
-    'whirlwind':     { proj: 'wind' },
-    'air-slash':     { proj: 'blade' },
-    'signal-beam':   { proj: 'star', trail: 'spark' },
-    'u-turn':        { proj: 'needle' },
-    'rock-tomb':     { proj: 'rock', trail: 'dirt' },
-    'ancient-power': { proj: 'rock' },
-    'power-gem':     { proj: 'shard', trail: 'spark' },
-    'ice-shard':     { proj: 'shard' },
-    'freeze-dry':    { proj: 'snow', trail: 'spark' },
-    'rolling-kick':  { melee: 'impact' },
-    'vacuum-wave':   { proj: 'ring', pal: 'aura' },
-    'dynamic-punch': { proj: 'fist' },
-    'shadow-sneak':  { proj: 'shadow', trail: 'wisp' },
-    'ominous-wind':  { proj: 'shadow', trail: 'wisp' },
-    'dragon-breath': { proj: 'fire', trail: 'ember' },
-    'dragon-claw':   { melee: 'claw' },
-    'outrage':       { melee: 'claw' },
-    'draining-kiss': { proj: 'heart' },
-    'play-rough':    { melee: 'impact' },
-    'disarming-voice': { proj: 'note' },
-    'mirror-shot':   { proj: 'shard', trail: 'spark' },
-    'gyro-ball':     { melee: 'impact' },
-    'sucker-punch':  { proj: 'fist' },
-    'night-slash':   { melee: 'claw' },
-    // oficiales nuevos (176 movimientos)
-    'psyshock':         { proj: 'ring', pal: 'psyeye', trail: 'wisp' },
-    'extreme-speed':    { proj: 'streak', pal: 'gold', trail: 'spark' },
-    'protect':          { buff: 'shield', pal: 'aura' },
-    'double-team':      { buff: 'star' },
-    'explosion':        { proj: 'fire', trail: 'ember' },
-    'fire-blast':       { proj: 'fire', trail: 'ember' },
-    'sunny-day':        { buff: 'fire', pal: 'gold' },
-    'fire-punch':       { proj: 'fist', melee: 'impact', trail: 'ember' },
-    'lava-plume':       { proj: 'fire', trail: 'ember' },
-    'pyro-ball':        { proj: 'ball', trail: 'ember' },
-    'surf':             { proj: 'wave', trail: 'bubbles' },
-    'rain-dance':       { buff: 'drop' },
-    'waterfall':        { proj: 'drop', trail: 'drip' },
-    'scald':            { proj: 'drop', trail: 'ember' },
-    'water-pulse':      { proj: 'ring', trail: 'bubbles' },
-    'snipe-shot':       { proj: 'streak', trail: 'drip' },
-    'sparkling-aria':   { proj: 'bubble', trail: 'spark' },
-    'flower-trick':     { proj: 'flower', trail: 'spark' },
-    'thunder':          { beam: 'lightning', proj: 'bolt' },
-    'thunder-punch':    { proj: 'fist', melee: 'impact', trail: 'spark' },
-    'blizzard':         { proj: 'snow', trail: 'spark' },
-    'ice-punch':        { proj: 'fist', melee: 'impact' },
-    'drain-punch':      { proj: 'fist', melee: 'impact' },
-    'meteor-assault':   { proj: 'blade' },
-    'sludge-bomb':      { proj: 'blob', trail: 'bubbles' },
-    'mortal-spin':      { melee: 'claw' },
-    'malignant-chain':  { beam: 'shadow', proj: 'blob' },
-    'earthquake':       { proj: 'rock', trail: 'dirt' },
-    'acrobatics':       { proj: 'wind' },
-    'hurricane':        { proj: 'wind', trail: 'spark' },
-    'rest':             { buff: 'heart' },
-    'reflect':          { buff: 'shield', pal: 'gold' },
-    'light-screen':     { buff: 'shield', pal: 'psyeye' },
-    'x-scissor':        { proj: 'blade', melee: 'claw' },
-    'megahorn':         { proj: 'streak' },
-    'silver-wind':      { proj: 'star', pal: 'steel', trail: 'spark' },
-    'attack-order':     { proj: 'swarm' },
-    'sandstorm':        { buff: 'rock' },
-    'stone-edge':       { proj: 'shard', trail: 'dirt' },
-    'stone-axe':        { proj: 'blade', melee: 'claw' },
-    'spirit-shackle':   { proj: 'needle', trail: 'wisp' },
-    'dragon-pulse':     { proj: 'ball', trail: 'wisp' },
-    'clanging-scales':  { proj: 'shard' },
-    'crunch':           { melee: 'jaws' },
-    'darkest-lariat':   { melee: 'impact' },
-    'moonblast':        { proj: 'ball', trail: 'spark' },
-    // exclusivos (y FORK)
+    // ---- Normal ----
+    'tackle':            { melee: 'impact', pal: 'normal' },
+    'body-slam':         { melee: 'hammer', pal: 'amber' },
+    'quick-attack':      { proj: 'streak', pal: 'normal', trail: 'spark' },
+    'extreme-speed':     { proj: 'streak', pal: 'gold', trail: 'spark' },
+    'hyper-voice':       { proj: 'note', pal: 'pearl', trail: 'spark' },
+    'hyper-beam':        { beam: 'crown', proj: 'crown', pal: 'crimson' },
+    'rapid-spin':        { melee: 'spiral', pal: 'silver' },
+    'protect':           { buff: 'shield', pal: 'aura' },
+    'double-team':       { buff: 'doll', pal: 'indigo' },
+    'explosion':         { proj: 'fire', pal: 'lava', trail: 'ember' },
+    'judgment':          { beam: 'crown', proj: 'crown', pal: 'gold', trail: 'spark' },
+    'techno-blast':      { beam: 'gear', pal: 'plasma' },
+    'crush-grip':        { proj: 'impact', pal: 'rock', trail: 'dirt' },
+    'relic-song':        { proj: 'music', pal: 'blossom', trail: 'spark' },
+    'tera-starstorm':    { proj: 'diamond', pal: 'psybeam', trail: 'spark' },
+    'swords-dance':      { buff: 'sword', pal: 'crimson' },
+    'nasty-plot':        { buff: 'spike', pal: 'dark' },
+    'agility':           { buff: 'streak', pal: 'teal' },
+    'harden':            { buff: 'rock', pal: 'steel' },
+    'substitute':        { proj: 'doll', pal: 'emerald' },
+
+    // ---- Fire ----
+    'ember':             { proj: 'fire', pal: 'fire', trail: 'ember' },
+    'flamethrower':      { proj: 'phoenix', pal: 'fire', beam: 'fire', trail: 'ember' },
+    'fire-spin':         { proj: 'spiral', pal: 'fire', trail: 'ember' },
+    'heat-wave':         { proj: 'wind', pal: 'fire', trail: 'ember' },
+    'will-o-wisp':       { proj: 'wisp', pal: 'bluefire', trail: 'ember' },
+    'flame-wheel':       { proj: 'fire', pal: 'amber', aura: 'fire' },
+    'flame-charge':      { proj: 'streak', pal: 'fire', trail: 'ember' },
+    'fire-blast':        { proj: 'crossflare', pal: 'fire', trail: 'ember' },
+    'sunny-day':         { buff: 'sun', pal: 'gold' },
+    'fire-punch':        { proj: 'fist', pal: 'fire', melee: 'impact', trail: 'ember' },
+    'lava-plume':        { proj: 'plume', pal: 'lava', trail: 'ember' },
+    'sacred-fire':       { proj: 'phoenix', pal: 'gold', trail: 'ember' },
+    'pyro-ball':         { proj: 'soccer', pal: 'fire', trail: 'ember' },
+    'v-create':          { proj: 'fire', pal: 'crimson', melee: 'phoenix', aura: 'fire' },
+    'blue-flare':        { beam: 'phoenix', pal: 'bluefire' },
+    'blast-burn':        { proj: 'crossflare', pal: 'lava', trail: 'ember' },
+    'magma-storm':       { proj: 'spiral', pal: 'lava', trail: 'ember' },
+    'armor-cannon':      { beam: 'plume', pal: 'crimson', proj: 'plume' },
+    'bitter-blade':      { melee: 'sword', pal: 'obsidian' },
+
+    // ---- Water ----
+    'water-gun':         { proj: 'drop', pal: 'water', trail: 'drip' },
+    'bubble':            { proj: 'bubble', pal: 'water' },
+    'hydro-pump':        { beam: 'spout', pal: 'water' },
+    'aqua-ring':         { buff: 'ring', pal: 'teal' },
+    'bubble-beam':       { proj: 'bubble', pal: 'teal', trail: 'bubbles' },
+    'whirlpool':         { proj: 'spiral', pal: 'water', trail: 'bubbles' },
+    'surf':              { proj: 'wave', pal: 'teal', trail: 'bubbles' },
+    'rain-dance':        { buff: 'drop', pal: 'aura' },
+    'waterfall':         { proj: 'wave', pal: 'frost', trail: 'drip' },
+    'scald':             { proj: 'drop', pal: 'steam', trail: 'ember' },
+    'water-pulse':       { proj: 'ring', pal: 'water', trail: 'bubbles' },
+    'origin-pulse':      { proj: 'wave', pal: 'abyss', trail: 'spark' },
+    'hydro-cannon':      { beam: 'spout', proj: 'spout', pal: 'abyss' },
+    'snipe-shot':        { proj: 'snipe', pal: 'teal', trail: 'drip' },
+    'sparkling-aria':    { proj: 'music', pal: 'teal', trail: 'bubbles' },
+    'water-shuriken':    { proj: 'shuriken', pal: 'water', trail: 'drip' },
+    'steam-eruption':    { beam: 'bubble', pal: 'steam', trail: 'drip' },
+
+    // ---- Grass ----
+    'vine-whip':         { melee: 'vine', pal: 'grass' },
+    'razor-leaf':        { proj: 'leaf', pal: 'grass' },
+    'leaf-storm':        { proj: 'leaf', pal: 'emerald' },
+    'giga-drain':        { aura: 'heart', pal: 'emerald', inward: true },
+    'seed-bomb':         { proj: 'seed', pal: 'grass', trail: 'petal' },
+    'energy-ball':       { proj: 'ball', pal: 'grass', trail: 'spark' },
+    'solar-beam':        { beam: 'sun', proj: 'sun', pal: 'solar' },
+    'flower-trick':      { proj: 'flower', pal: 'blossom', trail: 'petal' },
+    'frenzy-plant':      { proj: 'spike', pal: 'emerald', trail: 'dirt' },
+    'seed-flare':        { proj: 'crossflare', pal: 'emerald', trail: 'petal' },
+    'ivy-cudgel':        { melee: 'hammer', pal: 'emerald' },
+
+    // ---- Electric ----
+    'thunder-shock':     { proj: 'bolt', pal: 'electric', trail: 'spark' },
+    'discharge':         { aura: 'plasmabolt', pal: 'electric' },
+    'thunderbolt':       { beam: 'lightning', pal: 'electric' },
+    'thunder-wave':      { proj: 'ring', pal: 'electric', trail: 'spark' },
+    'electro-ball':      { proj: 'sparkorb', pal: 'electric', trail: 'spark' },
+    'thunder':           { beam: 'lightning', proj: 'bolt', pal: 'gold', trail: 'spark' },
+    'thunder-punch':     { proj: 'fist', pal: 'electric', melee: 'impact', trail: 'spark' },
+    'volt-tackle':       { proj: 'bolt', pal: 'amber', melee: 'impact', trail: 'spark' },
+    'bolt-strike':       { proj: 'plasmabolt', pal: 'gold', melee: 'impact', trail: 'spark' },
+    'wildbolt-storm':    { beam: 'lightning', pal: 'plasma' },
+    'thunder-cage':      { proj: 'chain', pal: 'electric', trail: 'spark' },
+    'plasma-fists':      { proj: 'fist', pal: 'plasma', melee: 'impact', trail: 'spark' },
+
+    // ---- Ice ----
+    'ice-beam':          { beam: 'icicle', pal: 'ice' },
+    'powder-snow':       { aura: 'snow', pal: 'ice' },
+    'hail':              { proj: 'rock', pal: 'ice', trail: 'frost' },
+    'ice-shard':         { proj: 'shard', pal: 'ice', trail: 'frost' },
+    'freeze-dry':        { proj: 'diamond', pal: 'frost', trail: 'frost' },
+    'blizzard':          { proj: 'snow', pal: 'frost', trail: 'frost' },
+    'ice-punch':         { proj: 'fist', pal: 'ice', melee: 'impact', trail: 'frost' },
+    'glaciate':          { proj: 'diamond', pal: 'ice', trail: 'frost' },
+    'glacial-lance':     { proj: 'icicle', pal: 'frost', trail: 'frost' },
+
+    // ---- Fighting ----
+    'karate-chop':       { melee: 'impact', pal: 'fighting' },
+    'aura-sphere':       { proj: 'ball', pal: 'aura', trail: 'spark' },
+    'rolling-kick':      { melee: 'kick', pal: 'fighting' },
+    'vacuum-wave':       { proj: 'shockwave', pal: 'aura', trail: 'spark' },
+    'dynamic-punch':     { proj: 'fist', pal: 'fighting', trail: 'ember' },
+    'drain-punch':       { proj: 'fist', pal: 'rose', melee: 'impact' },
+    'secret-sword':      { proj: 'sword', pal: 'teal', trail: 'spark' },
+    'meteor-assault':    { proj: 'leek', pal: 'emerald', trail: 'spark' },
+    'sacred-sword':      { melee: 'sword', pal: 'aura' },
+    'collision-course':  { proj: 'kick', pal: 'crimson', melee: 'impact', trail: 'ember' },
+
+    // ---- Poison ----
+    'sludge':            { proj: 'blob', pal: 'poison', trail: 'bubbles' },
+    'poison-sting':      { proj: 'needle', pal: 'poison' },
+    'toxic':             { proj: 'wisp', pal: 'venom', rise: true },
+    'acid-spray':        { proj: 'blob', pal: 'venom', trail: 'bubbles' },
+    'sludge-bomb':       { proj: 'plume', pal: 'poison', trail: 'bubbles' },
+    'mortal-spin':       { melee: 'spike', pal: 'venom' },
+    'malignant-chain':   { beam: 'chain', pal: 'venom', proj: 'chain' },
+
+    // ---- Ground ----
+    'mud-shot':          { proj: 'blob', pal: 'ground', trail: 'dirt' },
+    'bulldoze':          { aura: 'rock', pal: 'amber', rise: true },
+    'bonemerang':        { proj: 'bone', pal: 'ground' },
+    'spikes':            { proj: 'spike', pal: 'ground' },
+    'sand-tomb':         { proj: 'spiral', pal: 'amber', trail: 'dirt' },
+    'magnitude':         { proj: 'quake', pal: 'ground', trail: 'dirt' },
+    'earthquake':        { proj: 'quake', pal: 'amber', trail: 'dirt' },
+    'precipice-blades':  { proj: 'blade', pal: 'lava', trail: 'dirt' },
+    'thousand-arrows':   { proj: 'needle', pal: 'emerald', trail: 'dirt' },
+    'sandsear-storm':    { proj: 'plume', pal: 'amber', trail: 'ember' },
+
+    // ---- Flying ----
+    'gust':              { proj: 'wind', pal: 'flying' },
+    'wing-attack':       { melee: 'feather', pal: 'flying' },
+    'aerial-ace':        { proj: 'streak', pal: 'flying', trail: 'spark' },
+    'whirlwind':         { proj: 'spiral', pal: 'flying', trail: 'spark' },
+    'air-slash':         { proj: 'blade', pal: 'flying' },
+    'acrobatics':        { proj: 'feather', pal: 'teal', trail: 'spark' },
+    'hurricane':         { proj: 'cyclone', pal: 'flying', trail: 'spark' },
+    'aeroblast':         { beam: 'cyclone', pal: 'silver' },
+    'oblivion-wing':     { beam: 'feather', pal: 'crimson' },
+    'dragon-ascent':     { proj: 'phoenix', pal: 'emerald', melee: 'claw', trail: 'spark' },
+    'bleakwind-storm':   { proj: 'cyclone', pal: 'frost', trail: 'frost' },
+
+    // ---- Psychic ----
+    'confusion':         { proj: 'psi', pal: 'psychic', trail: 'spark' },
+    'psybeam':           { beam: 'prism', pal: 'psybeam' },
+    'psychic':           { proj: 'spiral', pal: 'violet', trail: 'wisp' },
+    'psycho-cut':        { proj: 'blade', pal: 'psyeye', trail: 'spark' },
+    'extrasensory':      { proj: 'eye', pal: 'indigo', trail: 'wisp' },
+    'mist-ball':         { proj: 'moon', pal: 'pearl', trail: 'wisp' },
+    'psyshock':          { proj: 'shockwave', pal: 'psyshock', trail: 'wisp' },
+    'rest':              { buff: 'moon', pal: 'psychic' },
+    'reflect':           { buff: 'prism', pal: 'gold' },
+    'light-screen':      { buff: 'prism', pal: 'psyshock' },
     'psystrike':         { proj: 'eye', pal: 'psyeye', trail: 'wisp' },
-    'psycho-boost':      { beam: 'eye', proj: 'eye', pal: 'psyeye' },
-    'photon-geyser':     { beam: 'star', proj: 'star', pal: 'gold' },
-    'luster-purge':      { beam: 'ring', pal: 'psyeye' },
-    'hyperspace-hole':   { proj: 'eye', pal: 'psyeye', trail: 'wisp' },
-    'aeroblast':         { beam: 'wind' },
-    'oblivion-wing':     { beam: 'shadow', pal: 'dark' },
-    'dragon-ascent':     { melee: 'claw' },
-    'sacred-fire':       { proj: 'fire', pal: 'gold', trail: 'ember' },
-    'v-create':          { melee: 'impact', aura: 'fire' },
-    'blue-flare':        { beam: 'fire', pal: 'aura' },
-    'blast-burn':        { proj: 'fire', trail: 'ember' },
-    'origin-pulse':      { proj: 'wave', trail: 'bubbles' },
-    'hydro-cannon':      { beam: 'drop', proj: 'drop' },
-    'frenzy-plant':      { proj: 'leaf' },
-    'precipice-blades':  { proj: 'blade', trail: 'dirt' },
-    'thousand-arrows':   { proj: 'needle', trail: 'dirt' },
-    'roar-of-time':      { beam: 'ring', proj: 'ring' },
-    'spacial-rend':      { beam: 'crescent' },
-    'dragon-darts':      { proj: 'needle', trail: 'spark' },
-    'shadow-force':      { proj: 'shadow', trail: 'wisp' },
-    'spectral-thief':    { melee: 'claw' },
-    'dark-void':         { proj: 'shadow', trail: 'wisp' },
-    'judgment':          { beam: 'star', proj: 'star', pal: 'gold' },
-    'techno-blast':      { beam: 'star' },
+    'psycho-boost':      { beam: 'crown', proj: 'crown', pal: 'psyeye' },
+    'photon-geyser':     { beam: 'diamond', proj: 'diamond', pal: 'solar' },
+    'luster-purge':      { beam: 'star', pal: 'pearl' },
+    'hyperspace-hole':   { proj: 'portal', pal: 'obsidian', trail: 'void' },
+    'genesis-supernova': { proj: 'crown', pal: 'psybeam', trail: 'spark' },
+    'lunar-blessing':    { aura: 'moon', pal: 'indigo', inward: true },
+
+    // ---- Bug ----
+    'bug-bite':          { melee: 'jaws', pal: 'bug' },
+    'string-shot':       { proj: 'web', pal: 'bug' },
+    'bug-buzz':          { aura: 'music', pal: 'bug' },
+    'signal-beam':       { proj: 'star', pal: 'bug', trail: 'spark' },
+    'u-turn':            { proj: 'needle', pal: 'bug', trail: 'spark' },
+    'x-scissor':         { proj: 'blade', pal: 'bug', melee: 'claw' },
+    'megahorn':          { proj: 'horn', pal: 'bug', trail: 'spark' },
+    'silver-wind':       { proj: 'petal', pal: 'silver', trail: 'spark' },
+    'attack-order':      { proj: 'swarm', pal: 'bug' },
+
+    // ---- Rock ----
+    'rock-throw':        { proj: 'rock', pal: 'rock', trail: 'dirt' },
+    'rock-slide':        { proj: 'quake', pal: 'rock', trail: 'dirt' },
+    'rock-tomb':         { proj: 'hammer', pal: 'rock', trail: 'dirt' },
+    'ancient-power':     { proj: 'prism', pal: 'rock' },
+    'power-gem':         { proj: 'diamond', pal: 'amber', trail: 'spark' },
+    'sandstorm':         { buff: 'spiral', pal: 'rock' },
+    'stone-edge':        { proj: 'shard', pal: 'rock', trail: 'dirt' },
+    'stone-axe':         { proj: 'axe', pal: 'rock', melee: 'claw' },
+    'diamond-storm':     { proj: 'diamond', pal: 'blossom', trail: 'spark' },
+
+    // ---- Ghost ----
+    'lick':              { melee: 'blob', pal: 'ghost' },
+    'shadow-ball':       { proj: 'shadow', pal: 'ghost', trail: 'wisp' },
+    'hex':               { beam: 'wisp', pal: 'ghost', proj: 'wisp' },
+    'shadow-sneak':      { proj: 'shadow', pal: 'obsidian', trail: 'void' },
+    'ominous-wind':      { proj: 'phantom', pal: 'ghost', trail: 'wisp' },
+    'shadow-force':      { proj: 'portal', pal: 'ghost', trail: 'void' },
+    'spirit-shackle':    { proj: 'needle', pal: 'ghost', trail: 'wisp' },
+    'spectral-thief':    { proj: 'phantom', pal: 'indigo', melee: 'claw', trail: 'void' },
+    'moongeist-beam':    { beam: 'moon', pal: 'psyeye' },
+    'astral-barrage':    { proj: 'crown', pal: 'indigo', trail: 'wisp' },
+
+    // ---- Dragon ----
+    'dragon-rage':       { beam: 'fire', pal: 'dragon' },
+    'dragon-dance':      { buff: 'arrow', pal: 'dragon' },
+    'dragon-breath':     { proj: 'fire', pal: 'indigo', trail: 'ember' },
+    'dragon-pulse':      { proj: 'shockwave', pal: 'dragon', trail: 'wisp' },
+    'dragon-claw':       { melee: 'claw', pal: 'dragon' },
+    'outrage':           { melee: 'phoenix', pal: 'dragon' },
+    'roar-of-time':      { beam: 'ring', proj: 'ring', pal: 'indigo' },
+    'spacial-rend':      { beam: 'portal', pal: 'psyshock' },
+    'dragon-darts':      { proj: 'snipe', pal: 'dragon', trail: 'spark' },
+    'clanging-scales':   { proj: 'shard', pal: 'gold', trail: 'spark' },
+    'dynamax-cannon':    { beam: 'star', pal: 'crimson', proj: 'star' },
+    'dragon-energy':     { proj: 'ball', pal: 'dragon', trail: 'ember' },
+
+    // ---- Dark ----
+    'bite':              { melee: 'jaws', pal: 'dark' },
+    'dark-pulse':        { proj: 'ring', pal: 'dark', trail: 'void' },
+    'night-shade':       { aura: 'phantom', pal: 'dark', rise: true },
+    'sucker-punch':      { proj: 'fist', pal: 'dark', trail: 'void' },
+    'night-slash':       { melee: 'claw', pal: 'dark' },
+    'crunch':            { melee: 'jaws', pal: 'crimson' },
+    'darkest-lariat':    { melee: 'crescent', pal: 'crimson' },
+    'dark-void':         { proj: 'blackhole', pal: 'obsidian', trail: 'void' },
+    'wicked-blow':       { melee: 'fist', pal: 'crimson' },
+
+    // ---- Steel ----
+    'metal-claw':        { melee: 'claw', pal: 'steel' },
+    'flash-cannon':      { beam: 'shard', pal: 'steel' },
+    'meteor-mash':       { proj: 'hammer', pal: 'steel', trail: 'spark' },
+    'mirror-shot':       { proj: 'prism', pal: 'silver', trail: 'spark' },
+    'gyro-ball':         { melee: 'gear', pal: 'steel' },
     'doom-desire':       { proj: 'star', pal: 'gold', trail: 'spark' },
-    'sunsteel-strike':   { melee: 'impact', pal: 'gold' },
-    'volt-tackle':       { proj: 'bolt', melee: 'impact', trail: 'spark' },
-    'bolt-strike':       { melee: 'impact' },
-    'glaciate':          { proj: 'snow', trail: 'spark' },
-    'secret-sword':      { proj: 'blade', pal: 'aura' },
-    'genesis-supernova': { proj: 'eye', pal: 'psyeye', trail: 'spark' },
-    'magma-storm':       { proj: 'fire', trail: 'ember' },
-    'crush-grip':        { proj: 'impact' },
-    'lunar-blessing':    { aura: 'star', inward: true },
-    'seed-flare':        { proj: 'flower', trail: 'spark' },
-    'sacred-sword':      { melee: 'claw', pal: 'aura' },
-    'bleakwind-storm':   { proj: 'wind' },
-    'wildbolt-storm':    { beam: 'lightning', proj: 'bolt' },
-    'sandsear-storm':    { proj: 'rock', trail: 'dirt' },
-    'relic-song':        { proj: 'note', trail: 'spark' },
-    'water-shuriken':    { proj: 'shuriken', trail: 'drip' },
-    'geomancy':          { buff: 'flower', pal: 'fairy' },
-    'diamond-storm':     { proj: 'shuriken', trail: 'spark' },
-    'steam-eruption':    { beam: 'bubble', trail: 'drip' },
-    'natures-madness':   { proj: 'flower' },
-    'moongeist-beam':    { beam: 'shadow', pal: 'psyeye' },
-    'fleur-cannon':      { beam: 'flower', proj: 'flower' },
-    'plasma-fists':      { proj: 'fist', melee: 'impact', trail: 'spark' },
-    'double-iron-bash':  { melee: 'impact' },
-    'behemoth-blade':    { melee: 'claw', pal: 'gold' },
-    'behemoth-bash':     { melee: 'impact' },
-    'dynamax-cannon':    { beam: 'fire', pal: 'fire', proj: 'star' },
-    'wicked-blow':       { melee: 'impact' },
-    'thunder-cage':      { proj: 'bolt', trail: 'spark' },
-    'dragon-energy':     { proj: 'fire', trail: 'ember' },
-    'glacial-lance':     { proj: 'blade', trail: 'spark' },
-    'astral-barrage':    { proj: 'shadow', trail: 'wisp' },
-    'springtide-storm':  { proj: 'flower', trail: 'spark' },
-    'armor-cannon':      { beam: 'fire', proj: 'fire' },
-    'bitter-blade':      { melee: 'claw' },
-    'gigaton-hammer':    { proj: 'rock' },
+    'sunsteel-strike':   { proj: 'sun', pal: 'amber', melee: 'impact', trail: 'ember' },
+    'double-iron-bash':  { melee: 'gear', pal: 'silver' },
+    'behemoth-blade':    { melee: 'sword', pal: 'gold' },
+    'behemoth-bash':     { proj: 'shield', pal: 'steel', melee: 'impact', trail: 'spark' },
+    'gigaton-hammer':    { proj: 'hammer', pal: 'blossom', trail: 'spark' },
     'make-it-rain':      { proj: 'coin', pal: 'gold', trail: 'spark' },
-    'collision-course':  { melee: 'impact' },
-    'ivy-cudgel':        { melee: 'vine' },
-    'tera-starstorm':    { proj: 'star', pal: 'gold', trail: 'spark' }
+
+    // ---- Fairy ----
+    'fairy-wind':        { proj: 'star', pal: 'fairy', trail: 'petal' },
+    'dazzling-gleam':    { aura: 'flower', pal: 'fairy' },
+    'draining-kiss':     { proj: 'heart', pal: 'rose', trail: 'petal' },
+    'play-rough':        { melee: 'impact', pal: 'fairy' },
+    'disarming-voice':   { proj: 'note', pal: 'fairy', trail: 'spark' },
+    'moonblast':         { proj: 'moon', pal: 'fairy', trail: 'spark' },
+    'geomancy':          { buff: 'flower', pal: 'pearl' },
+    'natures-madness':   { proj: 'petal', pal: 'emerald', trail: 'petal' },
+    'fleur-cannon':      { beam: 'flower', proj: 'flower', pal: 'gold' },
+    'springtide-storm':  { proj: 'petal', pal: 'blossom', trail: 'petal' },
+
+    // ---- Extra / Legacy ----
+    'toxic-spikes':      { proj: 'spike', pal: 'violet' }
   };
 
   const TYPE_SHAPE = {

@@ -718,6 +718,7 @@ G.Combat = (() => {
     const nx = lx / l, ny = ly / l;
     p.vx = nx * sp; p.vy = ny * sp; p.x = fx; p.y = fy;
     p.t = Math.max(0, p.t - 0.5);                   // un poco más de vida para llegar
+    G.FX.ring(fx, fy, 4, 22, p.color, 0.18, 2);
     if (Math.random() < 0.6) G.FX.spark(fx, fy - G.LIFT, p.color, nx, ny, 3);
     return true;
   }

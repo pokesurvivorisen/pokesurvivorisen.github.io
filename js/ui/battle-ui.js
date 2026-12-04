@@ -122,141 +122,312 @@ G.BattleUI = (() => {
   }
 
   // ---------------- fenêtre de l'équipe ----------------
-  let edit = 0, pick = false, query = '';
+  /*
+   * À gauche, le « pré » : 6 Poké Balls (2 par ligne) dans les hautes herbes, en pixel art
+   * (un pixel d'art = 2 px du canvas, agrandi ×1,5 : tout tombe sur des pixels entiers).
+   * Toucher une balle : elle saute, s'ouvre et son Pokémon sort ; celle d'avant le rappelle
+   * et se referme. À droite, comme le compagnon (js/ui/buddy-ui.js) : sa fiche, puis les
+   * onglets Attaques (comme les améliorations), Objet et Pokémon.
+   */
+  let edit = 0, tab = 'moves', query = '';
+  const YW = 192, YH = 270, CW = 96, CH = 90, PX2 = 2;
+  const yard = { list: [], open: [0, 0, 0, 0, 0, 0], an: [], raf: 0, last: 0, t: 0, bg: null, sway: 0 };
+  // Poké Ball 12 × 12 (# contour, r rouge, R reflet, w blanc, s ombre). Les 6 premières lignes : le couvercle.
+  const BALL12 = ['....####....', '..##rrrr##..', '.#rRRrrrrr#.', '.#rRrrrrrr#.', '#rrrrrrrrrr#', '#rrrr##rrrr#',
+                  '#####ww#####', '#wwww##wwww#', '#wwwwwwwwws#', '.#wwwwwwws#.', '..##wwss##..', '....####....'];
+  const BALL_PAL = { '#': '#1c1c28', r: '#e03a3a', R: '#ff9a9a', w: '#f4f4f4', s: '#b8bcc8' };
+  const BALL_OFF = { '#': '#3a3e4c', r: '#6a7080', R: '#9aa0b0', w: '#c8ccd6', s: '#9aa0b0' };
 
   /** Ouvre la fenêtre de l'équipe (depuis la salle, ou le bouton du menu principal). */
   function openTeam() {
-    edit = 0; pick = !team().length; query = '';
+    const n = team().length;
+    edit = 0; tab = n ? 'moves' : 'pick'; query = '';
+    yard.open = [0, 0, 0, 0, 0, 0];
     $('scr-bteam').classList.remove('hidden');
     renderTeam();
+    yardStart();
+    G.Audio.sfx('ball');
   }
   function closeTeam() {
     $('scr-bteam').classList.add('hidden');
+    cancelAnimationFrame(yard.raf); yard.raf = 0;
     if (G.UI.isOpen('scr-lobby')) G.LobbyUI.render();
     const box = $('lobby-battle');
     if (box && !box.classList.contains('hidden')) renderInto(box);
   }
 
-  function renderTeam() {
+  /** Choisir une place de l'équipe (une Poké Ball). */
+  function choose(i) {
     const list = team();
-    if (edit >= list.length) edit = list.length;
-    if (edit >= B.teamMax) edit = B.teamMax - 1;
-    const slots = $('bteam-slots');
-    slots.innerHTML = '';
-    for (let i = 0; i < B.teamMax; i++) {
-      const e = list[i];
-      const c = document.createElement('button');
-      c.type = 'button';
-      c.className = 'bteam-slot' + (i === edit ? ' on' : '') + (e ? '' : ' empty');
-      if (e) {
-        c.appendChild(still(e.d, 56, G.DB.ownsShiny(e.d)));
-        c.insertAdjacentHTML('beforeend', `<b translate="no">${esc(monName(e.d))}${e.i ? ' ' + G.Icons.html(heldIcon(Bt().HELD[e.i]), 14) : ''}</b>
-          <small>${e.m.map(moveName).map(esc).join(' · ')}</small>`);
-        c.onclick = () => { edit = i; pick = false; renderTeam(); };
-      } else if (i === list.length) {
-        c.innerHTML = `<span class="plus">+</span><span>${G.T('Añadir')}</span>`;
-        c.onclick = () => { edit = i; pick = true; renderTeam(); };
-      } else { c.disabled = true; c.innerHTML = '<span class="plus">·</span>'; }
-      slots.appendChild(c);
-    }
-    const ed = $('bteam-edit');
-    ed.innerHTML = '';
-    if (pick || !list[edit]) renderPicker(ed, list);
-    else renderEditor(ed, list);
+    i = Math.min(i, list.length);                  // (pas de trou : la première place libre)
+    if (i === edit) return;
+    edit = i;
+    tab = list[i] ? (tab === 'pick' ? 'moves' : tab) : 'pick';
+    G.Audio.sfx('ball');
+    renderTeam();
   }
 
-  /** Choisir un Pokémon (pour une place vide, ou pour en remplacer un). */
-  function renderPicker(ed, list) {
-    ed.innerHTML = `<div class="row between"><h3>${G.T('Elige un Pokémon')}</h3>
-      <input class="field bteam-q" maxlength="20" spellcheck="false" placeholder="${esc(G.T('Buscar'))}"></div><div class="bteam-grid"></div>`;
-    const q = ed.querySelector('input'), grid = ed.querySelector('.bteam-grid');
+  function renderTeam() {
+    const list = team();
+    if (edit > list.length) edit = list.length;
+    if (edit >= B.teamMax) edit = B.teamMax - 1;
+    yard.list = list;
+    // Les noms sous les balles.
+    $('bt-yard-lbl').innerHTML = Array.from({ length: B.teamMax }, (_, i) => {
+      const e = list[i];
+      return `<span class="${i === edit ? 'on' : ''}${e ? '' : ' free'}" style="left:${(i % 2) * 50}%;top:${Math.floor(i / 2) * 33.33}%" translate="no">${
+        e ? esc(monName(e.d)) : i === list.length ? '+ ' + esc(G.T('Añadir')) : esc(G.T('Libre'))}</span>`;
+    }).join('');
+    renderSide(list);
+  }
+
+  // ---------------- le pré (canvas) ----------------
+  function yardStart() {
+    const cv = $('bt-yard-cv');
+    if (!cv) return;
+    cv.onclick = ev => {
+      const r = cv.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width * YW, y = (ev.clientY - r.top) / r.height * YH;
+      const i = Math.floor(y / CH) * 2 + (x >= CW ? 1 : 0);
+      if (i >= 0 && i < B.teamMax) choose(i);
+    };
+    if (!yard.bg) yard.bg = [paintYard(0), paintYard(1)];
+    cancelAnimationFrame(yard.raf);
+    yard.last = performance.now();
+    const loop = now => {
+      if ($('scr-bteam').classList.contains('hidden')) { yard.raf = 0; return; }
+      yard.raf = requestAnimationFrame(loop);
+      const dt = Math.max(0, Math.min(0.05, (now - yard.last) / 1000));
+      yard.last = now; yard.t += dt;
+      drawYard(cv.getContext('2d'), dt);
+    };
+    yard.raf = requestAnimationFrame(loop);
+  }
+
+  /** Le pré, peint une fois (deux versions : l'herbe se balance de l'une à l'autre). */
+  function paintYard(phase) {
+    const c = document.createElement('canvas');
+    c.width = YW; c.height = YH;
+    const x = c.getContext('2d');
+    const P = (px, py, col) => { x.fillStyle = col; x.fillRect(px * PX2, py * PX2, PX2, PX2); };
+    let seed = 13;
+    const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    // sol : vert, tramé
+    x.fillStyle = '#5aa850'; x.fillRect(0, 0, YW, YH);
+    for (let py = 0; py < YH / PX2; py++) for (let px = 0; px < YW / PX2; px++) {
+      const v = r();
+      if (v < 0.12) P(px, py, '#4e9a46'); else if (v < 0.17) P(px, py, '#68b85c');
+    }
+    // fleurs
+    for (let i = 0; i < 14; i++) { const fx = Math.floor(r() * YW / PX2), fy = Math.floor(r() * YH / PX2); P(fx, fy, r() < 0.5 ? '#ffe070' : '#ff9ad0'); }
+    // une place par balle : un rond d'herbe rase plus clair, bordé
+    for (let i = 0; i < 6; i++) {
+      const cx = ((i % 2) * CW + CW / 2) / PX2, cy = (Math.floor(i / 2) * CH + 60) / PX2;
+      for (let dy = -6; dy <= 6; dy++) {
+        const w = Math.round(20 * Math.sqrt(1 - (dy * dy) / 36));
+        for (let dx = -w; dx < w; dx++) P(cx + dx, cy + dy, Math.abs(dy) >= 5 || Math.abs(dx) >= w - 1 ? '#4a8f40' : '#8fcf6a');
+      }
+    }
+    // touffes d'herbe (penchées d'un côté ou de l'autre selon la phase)
+    seed = 99;
+    for (let i = 0; i < 60; i++) tuft(P, Math.floor(r() * YW / PX2), Math.floor(r() * YH / PX2) + 2, phase, '#3f8a3a', '#6cc05a');
+    return c;
+  }
+  /** Une touffe de 3 brins (2 couleurs) ; phase : penchée à gauche ou à droite. */
+  function tuft(P, tx, ty, phase, dark, light) {
+    const s = phase ? 1 : 0;
+    P(tx, ty, dark); P(tx - 1, ty - 1, dark); P(tx + 1, ty - 1, dark);
+    P(tx - 2 + s, ty - 2, light); P(tx + s, ty - 2, light); P(tx + 2 + s, ty - 2, light);
+  }
+
+  const easeOut = k => 1 - Math.pow(1 - k, 3);
+  function drawYard(ctx, dt) {
+    ctx.imageSmoothingEnabled = false;
+    yard.sway += dt;
+    const ph = Math.floor(yard.sway / 0.7) % 2;
+    ctx.drawImage(yard.bg[ph], 0, 0);
+    const P = (px, py, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(px) * PX2, Math.round(py) * PX2, PX2, PX2); };
+    for (let i = 0; i < B.teamMax; i++) {
+      const e = yard.list[i], want = i === edit ? 1 : 0;
+      // ouvrir en 0,7 s, refermer en 0,45 s
+      yard.open[i] = want ? Math.min(1, yard.open[i] + dt / 0.7) : Math.max(0, yard.open[i] - dt / 0.45);
+      const p = yard.open[i];
+      const gx = ((i % 2) * CW + CW / 2) / PX2, gy = (Math.floor(i / 2) * CH + 60) / PX2;   // au sol, en pixels d'art
+      // 1) le saut (0 → 0,3), 2) le couvercle s'ouvre et la balle glisse à droite (0,3 → 0,6), 3) le Pokémon sort (0,45 → 1)
+      const hop = p > 0 && p < 0.3 ? Math.sin(p / 0.3 * Math.PI) * 5 : 0;
+      const k2 = easeOut(Math.max(0, Math.min(1, (p - 0.3) / 0.3)));
+      const lid = Math.round(k2 * 5), slide = Math.round(k2 * 14);
+      const bob = !want && e && p === 0 ? (Math.floor(yard.t * 2 + i) % 4 === 0 ? 1 : 0) : 0;   // petit sautillement d'attente
+      const bx = gx - 6 + slide, by = gy - 11 - hop - bob;
+      const pal = e || i === yard.list.length ? BALL_PAL : BALL_OFF;
+      // le Pokémon (derrière les touffes de devant, devant la balle)
+      const kp = Math.max(0, Math.min(1, (p - 0.45) / 0.4));
+      for (let j = 0; j < 12; j++) for (let k = 0; k < 12; k++) {
+        const ch = BALL12[j][k];
+        if (ch === '.') continue;
+        const top = j < 6;
+        P(bx + k - (top ? Math.round(lid * 0.6) : 0), by + j - (top ? lid : 0), pal[ch]);
+      }
+      if (kp > 0) {
+        // lumière blanche qui jaillit
+        if (kp < 0.6) for (let n = 0; n < 8; n++) {
+          const a = n / 8 * 6.283, rr = 2 + kp * 14;
+          P(gx + Math.cos(a) * rr, gy - 10 + Math.sin(a) * rr * 0.7, '#ffffff');
+        }
+        if (e) {
+          let an = yard.an[i];
+          if (!an || an.dex !== e.d) {
+            an = yard.an[i] = { dex: e.d, a: new G.Sprites.Animator(e.d, 1, G.DB.ownsShiny(e.d)) };
+            const m = G.Sprites.animMeta(e.d, 'Idle');
+            an.k = m && m.ay > 34 ? 1 : 2;
+          }
+          an.a.update(dt);
+          an.a.dir = 0;
+          an.a.scale = an.k / G.Sprites.PX * (0.15 + 0.85 * easeOut(kp));
+          an.a.draw(ctx, gx * PX2, gy * PX2, { flash: kp < 0.7 });
+        } else if (kp > 0.5) {
+          // place libre : un « + » qui flotte
+          const fy = gy - 18 + Math.round(Math.sin(yard.t * 3));
+          for (const [dx, dy] of [[0, -2], [0, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [0, 1], [0, 2]]) P(gx + dx, fy + dy, '#ffe070');
+        }
+      }
+      // les hautes herbes devant la balle
+      for (const dx of [-9, -3, 4, 10]) tuft(P, gx + dx, gy + 2, (ph + i + (dx > 0 ? 1 : 0)) % 2, '#3f8a3a', '#7ad064');
+    }
+  }
+
+  // ---------------- à droite : fiche et onglets (comme le compagnon) ----------------
+  function renderSide(list) {
+    const ed = $('bteam-edit'), e = list[edit];
+    if (!e) {
+      ed.innerHTML = `<div class="bd-hero bt-hero bt-hero-free"><div class="bt-free-ball">${G.Icons.html('ball', 64)}</div>
+        <b class="bd-name">${G.T('Libre')}</b><p class="sub bd-state">${G.T('Elige un Pokémon para esta Poké Ball.')}</p></div>
+        <div class="bd-main"><div data-body></div></div>`;
+      pickTab(ed.querySelector('[data-body]'), list);
+      return;
+    }
+    const p = G.DEX_BY[e.d];
+    const abil = G.Mons ? G.Mons.abilityOf(e.d).id : '';
+    const nat = G.Mons ? G.Mons.natureOf(e.d) : null;
+    const mon = Bt().makeMon({ d: e.d, m: e.m, n: nat && nat.id, a: abil });
+    const shiny = G.DB.ownsShiny(e.d);
+    const natTxt = nat ? L3(nat.n) + (nat.up ? ` <small>(+${esc(G.T(STAT_OF[nat.up]))} −${esc(G.T(STAT_OF[nat.down]))})</small>` : '') : '—';
+    const h = e.i && Bt().HELD[e.i];
+    ed.innerHTML = `<div class="bd-hero bt-hero">
+        <div class="bd-stage" data-stage></div>
+        <b class="bd-name" translate="no">${shiny ? G.Icons.html('shiny', 16) + ' ' : ''}${esc(monName(e.d))}</b>
+        <div>${p.types.map(typeTag).join(' ')} <span class="bt-lv">${G.I18n.f('Nv. {x}', B.level)}</span></div>
+        <div class="bt-hero-row"><span>${G.T('Habilidad')}</span><b translate="no">${esc(abilName(abil))}</b><small>${esc(abilDesc(abil))}</small></div>
+        <div class="bt-hero-row"><span>${G.T('Naturaleza')}</span><b translate="no">${natTxt}</b></div>
+        <div class="bd-stats bt-hero-stats">${SHORT.map(([k, l]) => `<div><span>${esc(G.T(l))}</span><b>${mon ? mon.st[k] : '?'}</b></div>`).join('')}</div>
+        <div class="bt-hero-row"><span>${G.T('Objeto equipado')}</span><b translate="no">${h ? G.Icons.html(heldIcon(h), 16) + ' ' + esc(heldName(e.i)) : G.T('Ninguno')}</b></div>
+        <div class="bd-btns"><button class="btn small ghost" type="button" data-del>${G.T('Quitar')}</button></div>
+      </div>
+      <div class="bd-main">
+        <div class="gen-tabs">
+          <button class="gen-tab ${tab === 'moves' ? 'on' : ''}" data-tab="moves"><b>${G.T('Ataques')}</b><small>${e.m.length}/${B.movesMax}</small></button>
+          <button class="gen-tab ${tab === 'item' ? 'on' : ''}" data-tab="item"><b>${G.T('Objeto')}</b><small translate="no">${h ? esc(heldName(e.i)) : G.T('Ninguno')}</small></button>
+          <button class="gen-tab ${tab === 'pick' ? 'on' : ''}" data-tab="pick"><b>${G.T('Pokémon')}</b><small>${G.T('Cambiar')}</small></button></div>
+        <div data-body></div>
+      </div>`;
+    ed.querySelector('[data-stage]').appendChild(G.UI.spriteCanvas(e.d, 160, 120, { lively: true, scale: 3, hero: true, shiny }));
+    ed.querySelector('[data-del]').onclick = () => {
+      const l = team(); l.splice(edit, 1); saveTeam(l); yard.an.splice(edit, 1); yard.an.push(null);
+      edit = Math.max(0, Math.min(edit, l.length)); tab = l[edit] ? 'moves' : 'pick'; G.Audio.sfx('back'); renderTeam();
+    };
+    ed.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { tab = b.dataset.tab; G.Audio.sfx('select'); renderSide(team()); }; });
+    const body = ed.querySelector('[data-body]');
+    if (tab === 'item') itemTab(body, e);
+    else if (tab === 'pick') pickTab(body, list);
+    else movesTab(body, e);
+  }
+
+  /** Attaques : comme les améliorations du compagnon, une ligne par attaque (les siennes d'abord). */
+  function movesTab(body, e) {
+    body.innerHTML = `<div class="bt-moves-head"><span>${G.I18n.f('Ataques elegidos: {x}/{x}', e.m.length, B.movesMax)}</span>
+      <div class="pips">${Array.from({ length: B.movesMax }, (_, i) => `<i class="${i < e.m.length ? 'on' : ''}"></i>`).join('')}</div></div>
+      <div class="upg bt-moves-list"></div>`;
+    const box = body.querySelector('.bt-moves-list');
+    const pool = Bt().poolOf(e.d).sort((a, b) => (e.m.includes(b) - e.m.includes(a)) || (e.m.indexOf(a) - e.m.indexOf(b)) ||
+      Bt().move(a).type.localeCompare(Bt().move(b).type) || moveName(a).localeCompare(moveName(b)));
+    const full = e.m.length >= B.movesMax;
+    for (const id of pool) {
+      const m = Bt().move(id), sel = e.m.includes(id);
+      const el = document.createElement('div');
+      el.className = 'panel upg-item bt-mrow' + (sel ? ' on' : '');
+      el.style.setProperty('--tc', G.U.TYPE_COLOR[m.type] || '#888');
+      el.innerHTML = `<div class="ic">${G.Icons.html(mvIcon(id), 32)}</div>
+        <div><b>${esc(moveName(id))}</b> <span class="bt-mrow-t">${typeTag(m.type)} ${G.T(CAT[m.c])}</span>
+          <div class="bt-mrow-n">${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${G.T('Precisión')} ${m.a ? m.a + ' %' : '∞'} · PP ${m.pp}</div>
+          <small class="bt-mrow-d">${esc(moveDesc(id))}</small></div>
+        <div class="upg-btns">${sel ? `<button class="btn small ghost" type="button">${G.T('Quitar')}</button>`
+          : `<button class="btn small gold" type="button" ${full ? 'disabled' : ''}>${G.T('Elegir')}</button>`}</div>`;
+      el.querySelector('button').onclick = () => {
+        const l = team(), cur = l[edit];
+        if (cur.m.includes(id)) { if (cur.m.length <= 1) { G.UI.toast(G.T('Necesita al menos un ataque.'), 2000); return; } cur.m = cur.m.filter(x => x !== id); G.Audio.sfx('back'); }
+        else if (cur.m.length < B.movesMax) { cur.m.push(id); G.Audio.sfx('confirm'); }
+        else return;
+        saveTeam(l);
+        const sc = body.querySelector('.bt-moves-list').scrollTop;
+        renderSide(team());
+        const nl = $('bteam-edit').querySelector('.bt-moves-list');
+        if (nl) nl.scrollTop = sc;
+      };
+      box.appendChild(el);
+    }
+  }
+
+  /** Objet tenu : une grille comme celle du compagnon (« Aucun » pour l'enlever). */
+  function itemTab(body, e) {
+    body.innerHTML = `<div class="grid bt-items"></div>`;
+    const grid = body.firstChild;
+    for (const h of [{ id: '' }].concat(B.held)) {
+      const cell = document.createElement('div');
+      cell.className = 'cell bt-icell' + ((e.i || '') === h.id ? ' on' : '');
+      cell.title = h.id ? heldDesc(h.id) : '';
+      cell.innerHTML = h.id ? `<div class="bt-icell-ic">${G.Icons.html(heldIcon(h), 32)}</div><b translate="no">${esc(heldName(h.id))}</b><small>${esc(heldDesc(h.id))}</small>`
+        : `<div class="bt-icell-ic"><span class="plus">∅</span></div><b>${G.T('Ninguno')}</b><small>${G.T('Sin objeto.')}</small>`;
+      cell.onclick = () => { const l = team(); l[edit].i = h.id; saveTeam(l); G.Audio.sfx('select'); renderSide(team()); };
+      grid.appendChild(cell);
+    }
+  }
+
+  /** Pokémon : choisir celui de cette Poké Ball, comme le choix du compagnon (recherche, grille). */
+  function pickTab(body, list) {
+    body.innerHTML = `<input class="field" data-q placeholder="${esc(G.T('Buscar un Pokémon'))}" spellcheck="false" style="margin:10px 0">
+      <div class="grid" data-grid></div><p class="note" data-more></p>`;
+    const q = body.querySelector('[data-q]');
     q.value = query;
-    const draw = () => {
-      grid.innerHTML = '';
+    const fill = () => {
+      const v = query.trim().toLowerCase();
+      const cur = list[edit] && list[edit].d;
       const taken = new Set(list.map(e => e.d));
-      const w = query.trim().toLowerCase();
-      for (const d of ownedList()) {
-        const nm = monName(d);
-        if (w && !nm.toLowerCase().includes(w) && String(d) !== w) continue;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'bteam-pick' + (taken.has(d) ? ' taken' : '');
-        b.disabled = taken.has(d) && (!list[edit] || list[edit].d !== d);
-        b.appendChild(still(d, 44, G.DB.ownsShiny(d)));
-        b.insertAdjacentHTML('beforeend', `<small translate="no">${esc(nm)}</small>`);
-        b.onclick = () => {
+      const all = ownedList().filter(d => !v || monName(d).toLowerCase().includes(v) || G.DEX_BY[d].name.toLowerCase().includes(v) || String(d) === v)
+        .sort((x, y) => (y === cur) - (x === cur) || taken.has(x) - taken.has(y) || x - y);
+      const grid = body.querySelector('[data-grid]');
+      grid.innerHTML = '';
+      for (const d of all.slice(0, 60)) {
+        const cell = document.createElement('div');
+        const used = taken.has(d) && d !== cur;
+        cell.className = 'cell' + (d === cur ? ' on' : '') + (used ? ' locked' : '');
+        cell.appendChild(G.UI.spriteCanvas(d, 96, 76, { scale: 2, shiny: G.DB.ownsShiny(d) }));
+        cell.insertAdjacentHTML('beforeend', `<span class="no">#${d}</span><b translate="no">${esc(monName(d))}</b>${used ? `<small class="bt-used">${G.T('En el equipo')}</small>` : ''}`);
+        if (!used) cell.onclick = () => {
           const l = team();
           const entry = { d, m: Bt().autoMoves(d), i: (l[edit] && l[edit].i) || '' };
           if (l[edit]) l[edit] = entry; else l.push(entry);
           saveTeam(l);
-          pick = false;
-          G.Audio.sfx('select');
+          yard.open[edit] = 0;                       // la balle se rouvre avec le nouveau
+          tab = 'moves';
+          G.Audio.sfx('ball');
           renderTeam();
         };
-        grid.appendChild(b);
+        grid.appendChild(cell);
       }
+      body.querySelector('[data-more]').textContent = all.length > 60 ? G.I18n.f('{x} más: busca por nombre.', all.length - 60) : '';
     };
-    q.oninput = () => { query = q.value; draw(); };
-    draw();
-  }
-
-  /** Un Pokémon de l'équipe : talent, nature, stats au niveau 50, objet tenu et ses 4 attaques. */
-  function renderEditor(ed, list) {
-    const e = list[edit], p = G.DEX_BY[e.d];
-    const abil = G.Mons ? G.Mons.abilityOf(e.d).id : '';
-    const nat = G.Mons ? G.Mons.natureOf(e.d) : null;
-    const mon = Bt().makeMon({ d: e.d, m: e.m, n: nat && nat.id, a: abil });
-    const natTxt = nat ? L3(nat.n) + (nat.up ? ` <small>(+${esc(G.T(STAT_OF[nat.up]))} −${esc(G.T(STAT_OF[nat.down]))})</small>` : '') : '—';
-    ed.innerHTML = `<div class="row between"><h3 translate="no">${esc(monName(e.d))} <small>${p.types.map(typeTag).join(' ')}</small></h3>
-      <div class="row"><button class="btn small" type="button" data-a="swap">${G.T('Cambiar de Pokémon')}</button>
-      <button class="btn small ghost" type="button" data-a="del">${G.T('Quitar')}</button></div></div>
-      <div class="bt-info">
-        <div><b>${G.T('Habilidad')}</b> <span translate="no">${esc(abilName(abil))}</span><small>${esc(abilDesc(abil))}</small></div>
-        <div><b>${G.T('Naturaleza')}</b> <span translate="no">${natTxt}</span>
-          <small class="bt-stats">${SHORT.map(([k, l]) => `<span>${esc(G.T(l))} <b>${mon ? mon.st[k] : '?'}</b></span>`).join('')}</small></div>
-      </div>
-      <h4 class="bt-sec">${G.T('Objeto equipado')} <small translate="no">${e.i ? esc(heldName(e.i)) : G.T('Ninguno')}</small></h4>
-      <div class="bt-held"></div>
-      <h4 class="bt-sec">${G.I18n.f('Ataques ({x}/{x})', e.m.length, B.movesMax)}</h4>
-      <div class="dm-list bteam-moves"></div>`;
-    ed.querySelector('[data-a="swap"]').onclick = () => { pick = true; renderTeam(); };
-    ed.querySelector('[data-a="del"]').onclick = () => {
-      const l = team(); l.splice(edit, 1); saveTeam(l); edit = Math.max(0, edit - 1); pick = !l.length; renderTeam();
-    };
-    // Objet tenu (un par Pokémon ; « Aucun » pour l'enlever).
-    const hb = ed.querySelector('.bt-held');
-    for (const h of [{ id: '' }].concat(B.held)) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'bt-hi' + ((e.i || '') === h.id ? ' on' : '');
-      b.title = h.id ? heldName(h.id) + ' — ' + heldDesc(h.id) : G.T('Ninguno');
-      b.innerHTML = h.id ? `${G.Icons.html(heldIcon(h), 22)}<small translate="no">${esc(heldName(h.id))}</small>` : `<span class="plus">∅</span><small>${G.T('Ninguno')}</small>`;
-      b.onclick = () => { const l = team(); l[edit].i = h.id; saveTeam(l); G.Audio.sfx('click'); renderTeam(); };
-      hb.appendChild(b);
-    }
-    // Attaques : celles qu'il a, d'abord ; puis par type.
-    const box = ed.querySelector('.bteam-moves');
-    const pool = Bt().poolOf(e.d).sort((a, b) => (e.m.includes(b) - e.m.includes(a)) || Bt().move(a).type.localeCompare(Bt().move(b).type) || moveName(a).localeCompare(moveName(b)));
-    for (const id of pool) {
-      const m = Bt().move(id), sel = e.m.includes(id);
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'dm-move bt-mv' + (sel ? ' on' : '');
-      b.style.setProperty('--tc', G.U.TYPE_COLOR[m.type] || '#888');
-      b.title = moveDesc(id);
-      b.innerHTML = `${G.Icons.html(mvIcon(id), 24)}<span><b>${esc(moveName(id))}</b>
-        <small>${G.T(G.U.TYPE_NAME[m.type] || '')} · ${G.T(CAT[m.c])} · ${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${m.a ? m.a + ' %' : '∞'} · PP ${m.pp}</small></span>`;
-      b.onclick = () => {
-        const l = team(), cur = l[edit];
-        if (cur.m.includes(id)) { if (cur.m.length > 1) cur.m = cur.m.filter(x => x !== id); }
-        else if (cur.m.length < B.movesMax) cur.m.push(id);
-        else { G.UI.toast(G.I18n.f('Como mucho {x} ataques: quita uno antes.', B.movesMax), 2200); return; }
-        saveTeam(l);
-        G.Audio.sfx('click');
-        renderTeam();
-      };
-      box.appendChild(b);
-    }
+    q.oninput = () => { query = q.value; fill(); };
+    fill();
   }
   const STAT_OF = { pa: 'Atq.', sa: 'At. Esp.', df: 'Def.', sd: 'Def. Esp.', spd: 'Vel.' };
 
@@ -553,7 +724,7 @@ G.BattleUI = (() => {
 
   function loop(now) {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
     last = now;
     if (waitTeam && now - waitTeam.at > 25000) { waitTeam = null; interrupted(); return; }
     // À deux : l'autre est parti ?

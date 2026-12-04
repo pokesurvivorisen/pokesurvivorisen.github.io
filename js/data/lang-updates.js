@@ -1534,6 +1534,12 @@
     ["¡{x} potencia sus ataques de tipo Fuego!", "La puissance des attaques Feu de {x} augmente !"],
     ["¡{x} ha despejado el terreno!", "{x} dégage le terrain !"],
     ["Combate por turnos: cada Pokémon tiene su habilidad (unas 100 funcionan, como Intimidación, Levitación o Absorbe Elec), lleva un objeto (Restos, objetos Elección, Vidasfera, Banda Focus, bayas, objetos de tipo...), hay lluvia, sol, tormenta de arena y granizo, y casi 100 ataques nuevos que cada Pokémon aprende como en los juegos (Protección, Descanso, Recuperación, Terremoto, Trampa Rocas...). Botón «Equipo de combate» en el menú para elegir tus 6 Pokémon, sus 4 ataques y su objeto, con su habilidad, naturaleza y estadísticas.", "Combat au tour par tour : chaque Pokémon a son talent (une centaine fonctionnent, comme Intimidation, Lévitation ou Absorb Volt), tient un objet (Restes, objets Choix, Orbe Vie, Ceinture Force, baies, objets de type…), il y a la pluie, le soleil, la tempête de sable et la grêle, et près de 100 nouvelles attaques que chaque Pokémon apprend comme dans les jeux (Abri, Repos, Soin, Séisme, Piège de Roc…). Bouton « Équipe de combat » dans le menu pour choisir tes 6 Pokémon, leurs 4 attaques et leur objet, avec leur talent, leur nature et leurs statistiques."],
+    ["Hasta 6 Pokémon de tu colección, todos al nivel 50. Toca una Poké Ball para elegir su Pokémon, sus 4 ataques y su objeto.", "Jusqu’à 6 Pokémon de ta collection, tous au niveau 50. Touche une Poké Ball pour choisir son Pokémon, ses 4 attaques et son objet."],
+    ["Elige un Pokémon para esta Poké Ball.", "Choisis un Pokémon pour cette Poké Ball."],
+    ["Ataques elegidos: {x}/{x}", "Attaques choisies : {x}/{x}"],
+    ["Necesita al menos un ataque.", "Il lui faut au moins une attaque."],
+    ["Sin objeto.", "Sans objet."],
+    ["En el equipo", "Dans l’équipe"],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

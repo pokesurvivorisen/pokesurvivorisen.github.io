@@ -1567,3 +1567,63 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .bt-hi:hover { border-color: var(--gold); }
 .bt-hi.on { border-color: var(--gold); background: rgba(255,210,63,.18); }
 .bt-hi.on small { color: #fff; }
+
+/* Équipe de combat : le pré aux 6 Poké Balls à gauche, fiche et onglets comme le compagnon à droite (FORK) */
+#scr-bteam .box.bteam { width: min(1280px, 100%); }
+.bt-team-layout { display: grid; grid-template-columns: 288px minmax(0, 1fr); gap: 14px; min-height: 0; flex: 1; }
+.bt-yard { position: relative; width: 288px; height: 405px; align-self: start; border: 3px solid var(--edge); border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--edge-out), 0 10px 30px rgba(0,0,0,.4); overflow: hidden; }
+#bt-yard-cv { display: block; width: 100%; height: 100%; cursor: pointer; }
+.bt-yard-lbl { position: absolute; inset: 0; pointer-events: none; }
+.bt-yard-lbl span { position: absolute; width: 50%; height: 33.33%; display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 4px 5px; font-size: 13px; text-align: center; color: #fff;
+  text-shadow: 2px 0 0 #10301a, -2px 0 0 #10301a, 0 2px 0 #10301a, 0 -2px 0 #10301a; }
+.bt-yard-lbl span.on { color: var(--gold); }
+.bt-yard-lbl span.free { color: rgba(255,255,255,.65); }
+.bt-team-side { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 12px; min-width: 0; min-height: 0; }
+.bt-hero { gap: 5px; }
+.bt-hero .bd-stage canvas { width: 200px; height: 150px; }
+.bt-hero .bt-lv { color: var(--gold); font-size: 13px; }
+.bt-hero-row { width: 100%; display: flex; flex-direction: column; gap: 1px; padding: 5px 8px; border-radius: 6px; background: rgba(10,20,48,.6); text-align: left; }
+.bt-hero-row span { color: var(--muted); font-size: 11px; }
+.bt-hero-row b { font-size: 14px; display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.bt-hero-row b small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.bt-hero-row > small { color: var(--muted); font-size: 11px; line-height: 1.25; }
+.bt-hero-stats { grid-template-columns: 1fr 1fr 1fr; margin-top: 0; font-size: 12px; }
+.bt-hero-stats div { padding: 3px 6px; }
+.bt-hero-free { justify-content: center; min-height: 260px; }
+.bt-free-ball { opacity: .8; animation: btFree 1.4s ease-in-out infinite; }
+@keyframes btFree { 50% { transform: translateY(-6px) rotate(-8deg); } }
+.bt-team-side .bd-main .grid { max-height: 52vh; }
+.bt-moves-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 4px 2px 8px; font-size: 14px; }
+.bt-moves-head .pips i { width: 22px; height: 8px; }
+.upg.bt-moves-list { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; padding-right: 4px; }
+.bt-mrow { padding: 8px 10px; border-color: rgba(244,248,255,.18); }
+.bt-mrow.on { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, rgba(0,0,0,.2)); }
+.bt-mrow b { font-size: 15px; }
+.bt-mrow-t { font-size: 11px; color: var(--muted); }
+.bt-mrow-n { font-size: 12px; color: #dfe8ff; margin-top: 2px; }
+.bt-mrow-d { display: block; font-size: 11px; color: var(--muted); line-height: 1.25; margin-top: 2px; }
+.grid.bt-items { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: 6px; }
+.bt-icell { padding: 6px 6px 8px; }
+.bt-icell-ic { height: 40px; display: flex; align-items: center; justify-content: center; }
+.bt-icell-ic .plus { font-size: 26px; opacity: .7; }
+.bt-icell small { display: block; font-size: 10px; color: var(--muted); line-height: 1.2; max-height: 3.6em; overflow: hidden; margin-top: 2px; }
+.bt-used { display: block; font-size: 10px; color: var(--green); }
+@media (max-width: 1100px) { .bt-team-side { grid-template-columns: 1fr; } .bt-hero { flex-direction: column; } }
+@media (max-width: 760px) {
+  .bt-team-layout { grid-template-columns: 1fr; }
+  .bt-yard { margin: 0 auto; width: 192px; height: 270px; }
+  .bt-yard-lbl span { font-size: 11px; }
+}
+@media (min-width: 1101px) {
+  .bt-team-layout { height: min(560px, calc(100dvh - 230px)); min-height: 405px; }
+  .bt-team-side { height: 100%; }
+  .bt-hero { align-self: stretch; overflow-y: auto; max-height: 100%; justify-content: flex-start; }
+  .bt-team-side .bd-main { display: flex; flex-direction: column; min-height: 0; }
+  .bt-team-side .bd-main > [data-body] { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .bt-team-side .bd-main .grid, .upg.bt-moves-list { flex: 1; min-height: 0; max-height: none; }
+}
+.bt-hero-stats { grid-template-columns: 1fr 1fr; }
+.bt-hero .bd-stage canvas { width: 160px; height: 120px; }
+@media (max-height: 520px) { .bt-yard { width: 192px; height: 270px; } .bt-yard-lbl span { font-size: 11px; } .bt-team-layout { grid-template-columns: 192px minmax(0, 1fr); } }

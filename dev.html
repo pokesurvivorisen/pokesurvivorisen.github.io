@@ -482,9 +482,11 @@
 <section id="scr-bteam" class="scr dim hidden">
   <div class="box wide bteam">
     <div class="row between"><h2>Mi equipo de combate</h2><button class="btn small gold" id="bteam-close" type="button">Listo</button></div>
-    <p class="sub">Hasta 6 Pokémon de tu colección, todos al nivel 50. Toca uno para elegir sus 4 ataques.</p>
-    <div id="bteam-slots" class="bteam-slots"></div>
-    <div id="bteam-edit" class="bteam-edit"></div>
+    <p class="sub">Hasta 6 Pokémon de tu colección, todos al nivel 50. Toca una Poké Ball para elegir su Pokémon, sus 4 ataques y su objeto.</p>
+    <div class="bt-team-layout">
+      <div class="bt-yard" id="bt-yard"><canvas id="bt-yard-cv" width="192" height="270"></canvas><div class="bt-yard-lbl" id="bt-yard-lbl"></div></div>
+      <div class="bt-team-side" id="bteam-edit"></div>
+    </div>
   </div>
 </section>
 <section id="scr-battle" class="scr hidden">

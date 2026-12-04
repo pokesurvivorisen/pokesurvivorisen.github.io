@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=d42c2fa977">
-<script src="js/core/locales.js?v=a5ea70a720"></script>
+<link rel="stylesheet" href="css/style.css?v=34a5ad3c1f">
+<script src="js/core/locales.js?v=e0514c63c0"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -214,6 +214,7 @@
       <div class="menu-list">
         <button class="menu-item play" data-go="play">Jugar<small>Entra en la mazmorra</small></button>
 
+        <button class="menu-item" data-go="bteam">Equipo de combate<small>Tus 6 Pokémon, sus 4 ataques y sus objetos</small></button>
         <button class="menu-item" data-go="plaza">Plaza<small>Pasea, enseña tus Pokémon y charla con todos</small></button>
         <button class="menu-item" data-go="dex">Pokémon<small id="menu-dex-count">Tu colección</small></button>
         <button class="menu-item" data-go="upgrades">Mejoras<small>Haz más fuerte cada run</small></button>        <button class="menu-item" data-go="shop">Tienda Kecleon<small>Mentas, Cápsulas y MT</small></button>
@@ -489,6 +490,9 @@
       <div class="bt-card me hidden" id="bt-card-0" translate="no"><div class="bt-top"><b class="bt-nm"></b><span class="bt-st hidden"></span><span class="bt-lv"></span></div><div class="bt-hp"><span>PS</span><div class="bt-bar"><i></i></div></div><div class="bt-hpn"></div></div>
       <div class="bt-balls foe" id="bt-balls-1"></div>
       <div class="bt-balls me" id="bt-balls-0"></div>
+      <div class="bt-abil foe hidden" id="bt-abil-1"></div>
+      <div class="bt-abil me hidden" id="bt-abil-0"></div>
+      <div class="bt-weather hidden" id="bt-weather"></div>
       </div>
       <div class="bt-party hidden" id="bt-party"></div>
       <div class="bt-over hidden" id="bt-over"><div class="box center">
@@ -734,6 +738,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=d9713f12fa"></script>
+<script defer src="js/app.min.js?v=2e8c4b65ce"></script>
 </body>
 </html>

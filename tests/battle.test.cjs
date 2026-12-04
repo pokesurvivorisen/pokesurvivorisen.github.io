@@ -15,7 +15,7 @@ function boot() {
   sb.window = sb;
   vm.createContext(sb);
   for (const f of ['js/core/util.js', 'js/data/fork-config.js', 'js/data/pokedex.js', 'js/data/sprites-meta.js', 'js/data/moves.js',
-                   'js/data/natures.js', 'js/data/types.js', 'js/data/battle-dex.js', 'js/data/battle.js', 'js/systems/battle.js']) {
+                   'js/data/natures.js', 'js/data/abilities.js', 'js/data/types.js', 'js/data/battle-dex.js', 'js/data/battle.js', 'js/systems/battle.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sb, { filename: f });
   }
   if (!sb.G.DEX_BY) { sb.G.DEX_BY = {}; for (const p of sb.G.DEX) sb.G.DEX_BY[p.dex] = p; }
@@ -127,4 +127,57 @@ test('abandon : l\'autre camp gagne', () => {
   Bt.begin(st);
   Bt.forfeit(st, 0);
   assert.equal(st.phase, 'over'); assert.equal(st.winner, 1);
+});
+
+// ---------------- talents, objets tenus, météo, attaques en plus ----------------
+const mk = (a, b, seed = 11) => { const st = Bt.create({ name: 'A', mons: a }, { name: 'B', mons: b }, seed); const ev = Bt.begin(st); return { st, ev }; };
+
+test('Intimidation baisse l\'Attaque adverse en arrivant', () => {
+  const { st, ev } = mk([{ d: 130, m: ['bite'], a: 'intimidate' }], [{ d: 25, m: ['tackle'] }]);
+  assert.ok(ev.some(e => e[0] === 'abil' && e[2] === 'intimidate'));
+  assert.equal(st.sides[1].team[0].v.b.atk, -1);
+});
+
+test('Absorb Volt et Lévitation : immunisés', () => {
+  const { st } = mk([{ d: 25, m: ['thunderbolt'] }], [{ d: 135, m: ['tackle'], a: 'volt-absorb' }]);
+  const j = st.sides[1].team[0]; j.hp = j.st.hp - 10;
+  Bt.step(st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.ok(j.hp > j.st.hp - 10 || j.hp === j.st.hp, 'Absorb Volt soigne');
+  const g = mk([{ d: 445, m: ['earthquake'] }], [{ d: 92, m: ['lick'], a: 'levitate' }]);
+  Bt.step(g.st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(g.st.sides[1].team[0].hp, g.st.sides[1].team[0].st.hp);
+});
+
+test('Restes, Ceinture Force et objets Choix', () => {
+  const { st } = mk([{ d: 445, m: ['earthquake', 'dragon-claw'], i: 'choice-band' }], [{ d: 143, m: ['harden'], i: 'leftovers' }]);
+  const s = st.sides[1].team[0];
+  Bt.step(st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.deepEqual([...Bt.legal(st, 0).moves], [true, false]);
+  assert.ok(s.hp > 0);
+  const f = mk([{ d: 445, m: ['earthquake'], i: 'choice-band', n: 'adamant' }], [{ d: 25, m: ['tackle'], i: 'focus-sash' }]);
+  Bt.step(f.st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(f.st.sides[1].team[0].hp, 1);
+  assert.equal(f.st.sides[1].team[0].item, '');
+});
+
+test('Sable Volant lance la tempête de sable', () => {
+  const { st } = mk([{ d: 248, m: ['crunch'], a: 'sand-stream' }], [{ d: 25, m: ['tackle'] }]);
+  assert.equal(st.weather.id, 'sand');
+  const p = st.sides[1].team[0], before = p.hp;
+  Bt.step(st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.ok(p.hp < before);
+});
+
+test('Abri bloque l\'attaque', () => {
+  const { st } = mk([{ d: 445, m: ['protect'] }], [{ d: 25, m: ['thunderbolt'] }]);
+  const g = st.sides[0].team[0];
+  const ev = Bt.step(st, [{ t: 'move', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(g.hp, g.st.hp);
+  assert.ok(ev.some(e => e[0] === 'protect'));
+});
+
+test('attaques en plus selon les vrais learnsets', () => {
+  assert.ok(Bt.poolOf(445, true).includes('earthquake'));
+  assert.ok(Bt.poolOf(6, true).includes('fire-blast'));
+  assert.ok(!Bt.poolOf(25, true).includes('earthquake') || G.BATTLE_LEARN.dex[25]);
 });

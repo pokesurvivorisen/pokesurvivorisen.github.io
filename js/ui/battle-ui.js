@@ -38,7 +38,7 @@ G.BattleUI = (() => {
     return Object.keys((s && s.owned) || {}).map(Number).filter(d => G.DEX_BY[d] && G.BATTLE_BASE[d] && G.SPRITE_META[d]).sort((a, b) => a - b);
   }
 
-  /** L'équipe gardée, remise en ordre (Pokémon que tu as, attaques qu'il connaît). */
+  /** L'équipe gardée, remise en ordre (Pokémon que tu as, attaques qu'il connaît, objet qui existe). */
   function team() {
     const s = G.DB.save;
     if (!s) return [];
@@ -48,25 +48,26 @@ G.BattleUI = (() => {
       if (!e || !own.has(+e.d) || out.some(x => x.d === +e.d) || out.length >= B.teamMax) continue;
       const pool = Bt().poolOf(+e.d);
       const m = (Array.isArray(e.m) ? e.m : []).filter(id => pool.includes(id)).slice(0, B.movesMax);
-      out.push({ d: +e.d, m: m.length ? m : Bt().autoMoves(+e.d, null, pool) });
+      out.push({ d: +e.d, m: m.length ? m : Bt().autoMoves(+e.d, null, pool), i: Bt().HELD[e.i] ? e.i : '' });
     }
-    if (!out.length && s.partner && own.has(s.partner)) out.push({ d: s.partner, m: Bt().autoMoves(s.partner) });
+    if (!out.length && s.partner && own.has(s.partner)) out.push({ d: s.partner, m: Bt().autoMoves(s.partner), i: '' });
     return out;
   }
   function saveTeam(list) {
     const s = G.DB.save;
     if (!s) return;
-    s.bteam = list.map(e => ({ d: e.d, m: e.m.slice(0, B.movesMax) }));
+    s.bteam = list.map(e => ({ d: e.d, m: e.m.slice(0, B.movesMax), i: e.i || '' }));
     G.DB.commit();
   }
 
-  /** L'équipe pour le moteur : avec la nature de ton compte et le shiny si tu l'as. */
+  /** L'équipe pour le moteur : avec la nature et le talent de ton compte, et le shiny si tu l'as. */
   function spec(name) {
-    return { name, mons: team().map(e => ({ d: e.d, m: e.m, n: G.Mons ? G.Mons.natureOf(e.d).id : '', s: G.DB.ownsShiny(e.d) })) };
+    return { name, mons: team().map(e => ({ d: e.d, m: e.m, i: e.i, n: G.Mons ? G.Mons.natureOf(e.d).id : '',
+                                            a: G.Mons ? G.Mons.abilityOf(e.d).id : '', s: G.DB.ownsShiny(e.d) })) };
   }
   const myName = () => (G.Social && G.Social.me && G.Social.me.name) || G.DB.user || G.T('Tú');
 
-  // ---------------- petites images ----------------
+  // ---------------- petites images et noms ----------------
 
   /** Le premier dessin de l'animation Idle, fixe (pour les listes : beaucoup moins cher qu'animé). */
   function still(dex, size, shiny) {
@@ -85,25 +86,36 @@ G.BattleUI = (() => {
     return cv;
   }
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Noms venus de PokeAPI : [es, en, fr] (comme les talents et les natures, voir G.Mons.name).
+  const L3 = n => (G.Mons ? G.Mons.name(n) : (n && n[1]) || '');
+  const TX = () => G.BATTLE_TEXT || { moves: {}, items: {}, abil: {} };
   const monName = d => G.T((G.DEX_BY[d] || {}).name || '?');
-  const moveName = id => G.T((G.Moves.BY_ID[id] || { name: id }).name, 'move');
+  const moveName = id => G.Moves.BY_ID[id] ? G.T(G.Moves.BY_ID[id].name, 'move') : TX().moves[id] && TX().moves[id].n ? L3(TX().moves[id].n) : id;
+  const moveDesc = id => (TX().moves[id] ? L3(TX().moves[id].d) : '');
+  const mvIcon = id => (G.Moves.BY_ID[id] ? 'move:' + id : 'type:' + Bt().move(id).type);
+  const heldName = id => (TX().items[id] ? L3(TX().items[id].n) : id);
+  const heldDesc = id => (TX().items[id] ? L3(TX().items[id].d) : '');
+  const heldIcon = h => (h.icon ? h.icon : 'type:' + h.type);
+  const abilName = id => (G.Mons ? G.Mons.abilityName(id) : id) || '—';
+  const abilDesc = id => (TX().abil[id] ? L3(TX().abil[id]) : G.T('Sin efecto en el combate por turnos.'));
   const typeTag = t => `<span class="bt-type" style="--tc:${G.U.TYPE_COLOR[t] || '#888'}">${G.T(G.U.TYPE_NAME[t] || t)}</span>`;
   const CAT = { p: 'Físico', s: 'Especial', t: 'Estado' };
+  const SHORT = [['hp', 'PS'], ['atk', 'Atq.'], ['def', 'Def.'], ['spa', 'At. Esp.'], ['spd', 'Def. Esp.'], ['spe', 'Vel.']];
 
   // ---------------- salle : résumé de l'équipe ----------------
 
-  /** Dans la salle (mode « Combat ») : ton équipe et le bouton pour la changer. */
+  /** Dans la salle (mode « Combat ») : ton équipe et le gros bouton pour la préparer. */
   function renderInto(box) {
     const list = team();
     box.innerHTML = `<h3 class="dm-title">${G.T('Mi equipo de combate')} <small>${list.length}/${B.teamMax} · ${G.I18n.f('Nivel {x}', B.level)}</small></h3>
       <div class="bt-mini"></div>
-      <div class="row" style="margin-top:8px"><button class="btn small gold" type="button">${G.T('Cambiar el equipo')}</button></div>`;
+      <button class="btn gold bt-team-btn" type="button">${G.Icons.html('ball', 22)} ${G.T('Elegir mis 6 Pokémon y sus 4 ataques')}</button>`;
     const row = box.querySelector('.bt-mini');
     for (const e of list) {
       const c = document.createElement('div');
       c.className = 'bt-mini-mon';
       c.appendChild(still(e.d, 48, G.DB.ownsShiny(e.d)));
-      c.insertAdjacentHTML('beforeend', `<small translate="no">${esc(monName(e.d))}</small>`);
+      c.insertAdjacentHTML('beforeend', `<small translate="no">${esc(monName(e.d))}</small>${e.i ? `<span class="bt-mini-it" title="${esc(heldName(e.i))}">${G.Icons.html(heldIcon(Bt().HELD[e.i]), 14)}</span>` : ''}`);
       row.appendChild(c);
     }
     box.querySelector('button').onclick = () => openTeam();
@@ -112,6 +124,7 @@ G.BattleUI = (() => {
   // ---------------- fenêtre de l'équipe ----------------
   let edit = 0, pick = false, query = '';
 
+  /** Ouvre la fenêtre de l'équipe (depuis la salle, ou le bouton du menu principal). */
   function openTeam() {
     edit = 0; pick = !team().length; query = '';
     $('scr-bteam').classList.remove('hidden');
@@ -127,6 +140,7 @@ G.BattleUI = (() => {
   function renderTeam() {
     const list = team();
     if (edit >= list.length) edit = list.length;
+    if (edit >= B.teamMax) edit = B.teamMax - 1;
     const slots = $('bteam-slots');
     slots.innerHTML = '';
     for (let i = 0; i < B.teamMax; i++) {
@@ -136,7 +150,8 @@ G.BattleUI = (() => {
       c.className = 'bteam-slot' + (i === edit ? ' on' : '') + (e ? '' : ' empty');
       if (e) {
         c.appendChild(still(e.d, 56, G.DB.ownsShiny(e.d)));
-        c.insertAdjacentHTML('beforeend', `<b translate="no">${esc(monName(e.d))}</b><small>${e.m.map(moveName).map(esc).join(' · ')}</small>`);
+        c.insertAdjacentHTML('beforeend', `<b translate="no">${esc(monName(e.d))}${e.i ? ' ' + G.Icons.html(heldIcon(Bt().HELD[e.i]), 14) : ''}</b>
+          <small>${e.m.map(moveName).map(esc).join(' · ')}</small>`);
         c.onclick = () => { edit = i; pick = false; renderTeam(); };
       } else if (i === list.length) {
         c.innerHTML = `<span class="plus">+</span><span>${G.T('Añadir')}</span>`;
@@ -147,7 +162,7 @@ G.BattleUI = (() => {
     const ed = $('bteam-edit');
     ed.innerHTML = '';
     if (pick || !list[edit]) renderPicker(ed, list);
-    else renderMoves(ed, list);
+    else renderEditor(ed, list);
   }
 
   /** Choisir un Pokémon (pour une place vide, ou pour en remplacer un). */
@@ -171,7 +186,7 @@ G.BattleUI = (() => {
         b.insertAdjacentHTML('beforeend', `<small translate="no">${esc(nm)}</small>`);
         b.onclick = () => {
           const l = team();
-          const entry = { d, m: Bt().autoMoves(d) };
+          const entry = { d, m: Bt().autoMoves(d), i: (l[edit] && l[edit].i) || '' };
           if (l[edit]) l[edit] = entry; else l.push(entry);
           saveTeam(l);
           pick = false;
@@ -185,26 +200,52 @@ G.BattleUI = (() => {
     draw();
   }
 
-  /** Les 4 attaques d'un Pokémon de l'équipe (parmi celles qu'il a dans le jeu). */
-  function renderMoves(ed, list) {
+  /** Un Pokémon de l'équipe : talent, nature, stats au niveau 50, objet tenu et ses 4 attaques. */
+  function renderEditor(ed, list) {
     const e = list[edit], p = G.DEX_BY[e.d];
+    const abil = G.Mons ? G.Mons.abilityOf(e.d).id : '';
+    const nat = G.Mons ? G.Mons.natureOf(e.d) : null;
+    const mon = Bt().makeMon({ d: e.d, m: e.m, n: nat && nat.id, a: abil });
+    const natTxt = nat ? L3(nat.n) + (nat.up ? ` <small>(+${esc(G.T(STAT_OF[nat.up]))} −${esc(G.T(STAT_OF[nat.down]))})</small>` : '') : '—';
     ed.innerHTML = `<div class="row between"><h3 translate="no">${esc(monName(e.d))} <small>${p.types.map(typeTag).join(' ')}</small></h3>
       <div class="row"><button class="btn small" type="button" data-a="swap">${G.T('Cambiar de Pokémon')}</button>
       <button class="btn small ghost" type="button" data-a="del">${G.T('Quitar')}</button></div></div>
-      <p class="sub">${G.I18n.f('Elige {x} ataques.', B.movesMax)}</p><div class="dm-list bteam-moves"></div>`;
+      <div class="bt-info">
+        <div><b>${G.T('Habilidad')}</b> <span translate="no">${esc(abilName(abil))}</span><small>${esc(abilDesc(abil))}</small></div>
+        <div><b>${G.T('Naturaleza')}</b> <span translate="no">${natTxt}</span>
+          <small class="bt-stats">${SHORT.map(([k, l]) => `<span>${esc(G.T(l))} <b>${mon ? mon.st[k] : '?'}</b></span>`).join('')}</small></div>
+      </div>
+      <h4 class="bt-sec">${G.T('Objeto equipado')} <small translate="no">${e.i ? esc(heldName(e.i)) : G.T('Ninguno')}</small></h4>
+      <div class="bt-held"></div>
+      <h4 class="bt-sec">${G.I18n.f('Ataques ({x}/{x})', e.m.length, B.movesMax)}</h4>
+      <div class="dm-list bteam-moves"></div>`;
     ed.querySelector('[data-a="swap"]').onclick = () => { pick = true; renderTeam(); };
     ed.querySelector('[data-a="del"]').onclick = () => {
       const l = team(); l.splice(edit, 1); saveTeam(l); edit = Math.max(0, edit - 1); pick = !l.length; renderTeam();
     };
+    // Objet tenu (un par Pokémon ; « Aucun » pour l'enlever).
+    const hb = ed.querySelector('.bt-held');
+    for (const h of [{ id: '' }].concat(B.held)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bt-hi' + ((e.i || '') === h.id ? ' on' : '');
+      b.title = h.id ? heldName(h.id) + ' — ' + heldDesc(h.id) : G.T('Ninguno');
+      b.innerHTML = h.id ? `${G.Icons.html(heldIcon(h), 22)}<small translate="no">${esc(heldName(h.id))}</small>` : `<span class="plus">∅</span><small>${G.T('Ninguno')}</small>`;
+      b.onclick = () => { const l = team(); l[edit].i = h.id; saveTeam(l); G.Audio.sfx('click'); renderTeam(); };
+      hb.appendChild(b);
+    }
+    // Attaques : celles qu'il a, d'abord ; puis par type.
     const box = ed.querySelector('.bteam-moves');
-    for (const id of Bt().poolOf(e.d)) {
+    const pool = Bt().poolOf(e.d).sort((a, b) => (e.m.includes(b) - e.m.includes(a)) || Bt().move(a).type.localeCompare(Bt().move(b).type) || moveName(a).localeCompare(moveName(b)));
+    for (const id of pool) {
       const m = Bt().move(id), sel = e.m.includes(id);
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'dm-move bt-mv' + (sel ? ' on' : '');
       b.style.setProperty('--tc', G.U.TYPE_COLOR[m.type] || '#888');
-      b.innerHTML = `${G.Icons.html('move:' + id, 24)}<span><b>${esc(moveName(id))}</b>
-        <small>${G.T(CAT[m.c])} · ${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${m.a ? m.a + ' %' : '∞'} · PP ${m.pp}</small></span>`;
+      b.title = moveDesc(id);
+      b.innerHTML = `${G.Icons.html(mvIcon(id), 24)}<span><b>${esc(moveName(id))}</b>
+        <small>${G.T(G.U.TYPE_NAME[m.type] || '')} · ${G.T(CAT[m.c])} · ${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${m.a ? m.a + ' %' : '∞'} · PP ${m.pp}</small></span>`;
       b.onclick = () => {
         const l = team(), cur = l[edit];
         if (cur.m.includes(id)) { if (cur.m.length > 1) cur.m = cur.m.filter(x => x !== id); }
@@ -217,6 +258,7 @@ G.BattleUI = (() => {
       box.appendChild(b);
     }
   }
+  const STAT_OF = { pa: 'Atq.', sa: 'At. Esp.', df: 'Def.', sd: 'Def. Esp.', spd: 'Vel.' };
 
   // =====================================================================
   //                               COMBAT
@@ -350,6 +392,8 @@ G.BattleUI = (() => {
     $('bt-party').classList.add('hidden');
     menu(null);
     V = null; parts = []; weather = null; hail = []; actors[0] = actors[1] = null;
+    weatherIcon();
+    $('bt-abil-0').classList.add('hidden'); $('bt-abil-1').classList.add('hidden');
     $('bt-card-0').classList.add('hidden'); $('bt-card-1').classList.add('hidden');
     $('bt-balls-0').innerHTML = $('bt-balls-1').innerHTML = '';
     cv = $('bt-cv'); ctx = cv.getContext('2d');
@@ -429,6 +473,7 @@ G.BattleUI = (() => {
     }
     if (a.mv) return moveName(a.mv);
     if (a.it) return G.T(B.itemNames[a.it] || a.it);
+    if (a.hi) return heldName(a.hi);
     if (a.tr != null) return (st || V) ? (V ? V.names[a.tr] : st.sides[a.tr].name) : '?';
     return '';
   }
@@ -555,11 +600,21 @@ G.BattleUI = (() => {
       x.a.draw(ctx, Math.round(p.x + x.ox), Math.round(p.y + x.oy + x.sink), { alpha: x.alpha * (x.sub ? 0.45 : 1), flash: x.flash > 0, softFlash: x.flash > 0 && x.flash < 0.12 });
       ctx.restore();
     }
-    // météo : grêle
-    if (weather === 'hail') {
-      ctx.fillStyle = '#ffffff';
-      if (hail.length < 60) hail.push({ x: Math.random() * W, y: -4, v: 70 + Math.random() * 60 });
-      for (const h of hail) { h.y += h.v / 60; h.x -= h.v / 240; if (h.y > H) { h.y = -4; h.x = Math.random() * W + 30; } ctx.fillRect(Math.round(h.x), Math.round(h.y), 2, 2); }
+    // météo (des pixels qui tombent ou volent ; le soleil : un voile chaud tramé)
+    if (weather) {
+      const WX = { hail: ['#ffffff', 2, 2, 70, 0.25, 60], rain: ['#9cc8ff', 1, 4, 220, 0.15, 90], sand: ['#d8b070', 2, 1, 40, -2.6, 80] }[weather];
+      if (WX) {
+        ctx.fillStyle = WX[0];
+        if (hail.length < WX[5]) hail.push({ x: Math.random() * W, y: Math.random() * -H, v: WX[3] * (0.8 + Math.random() * 0.5) });
+        for (const h of hail) {
+          h.y += h.v / 60; h.x -= h.v * WX[4] / 60;
+          if (h.y > H || h.x < -10 || h.x > W + 40) { h.y = -4; h.x = Math.random() * (W + 40); }
+          ctx.fillRect(Math.round(h.x), Math.round(h.y), WX[1], WX[2]);
+        }
+      } else if (weather === 'sun') {
+        ctx.fillStyle = 'rgba(255,200,80,.10)';
+        for (let y = 0; y < H; y += 2) ctx.fillRect((y / 2) % 2, y, W, 1);
+      }
     }
     for (const p of parts) drawPart(p);
     if (flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.8, flashT * 4).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
@@ -895,7 +950,16 @@ G.BattleUI = (() => {
         case 'faint': V.sides[e[1]].team[V.sides[e[1]].act].hp = 0; await animFaint(e[1]); break;
         case 'sub': if (actors[e[1]]) actors[e[1]].sub = !!e[2]; break;
         case 'charge': if (actors[e[1]]) { actors[e[1]].a.play('Charge'); actors[e[1]].flash = 0.3; } break;
-        case 'weather': weather = e[1]; if (!weather) hail = []; break;
+        case 'weather': weather = e[1]; hail = []; weatherIcon(); break;
+        case 'abil': await abilBanner(e[1], e[2]); break;
+        case 'item': { const m = V.sides[e[1]].team[e[2]]; if (m) m.item = e[3]; break; }
+        case 'protect': {
+          const t = center(e[1]);
+          G.Audio.sfx('select');
+          for (let k = 0; k < 3; k++) part({ x: t.x, y: t.y, life: 0.45, col: k % 2 ? '#a8f0ff' : '#ffffff', shape: 'ring', r0: 14 + k * 3, r1: 16 + k * 3, fade: true });
+          await wait(380);
+          break;
+        }
         case 'end': break;
       }
     }
@@ -920,6 +984,25 @@ G.BattleUI = (() => {
     }
     busy = false;
     prompt();
+  }
+
+  /** Bannière « talent » du Pokémon (comme sur les consoles de la 5ᵉ génération). */
+  async function abilBanner(c, id) {
+    const el = $('bt-abil-' + (c === me ? 0 : 1));
+    const m = V.sides[c].team[V.sides[c].act];
+    if (!el || !id) return;
+    el.innerHTML = `<small translate="no">${esc(G.T(m ? m.name : ''))}</small><b translate="no">${esc(abilName(id))}</b>`;
+    el.classList.remove('hidden');
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    G.Audio.sfx('select');
+    await wait(900);
+    el.classList.add('hidden');
+  }
+  function weatherIcon() {
+    const el = $('bt-weather');
+    const w = weather && B.weather[weather];
+    el.innerHTML = w ? G.Icons.html(w.icon, 22) : '';
+    el.classList.toggle('hidden', !w);
   }
 
   // ---------------- choisir ----------------
@@ -1004,10 +1087,11 @@ G.BattleUI = (() => {
       b.className = 'bt-mvb';
       b.disabled = !L.moves[i];
       b.style.setProperty('--tc', G.U.TYPE_COLOR[m.type] || '#888');
-      const eff = st.sides[1 - me] ? Bt().typeMul(m.type, Bt().active(st, 1 - me).types) : 1;
-      const hint = m.c === 't' ? '' : eff === 0 ? ' · ' + G.T('Sin efecto') : eff > 1 ? ' · ' + G.T('Muy eficaz') : eff < 1 ? ' · ' + G.T('Poco eficaz') : '';
+      const eff = st.sides[1 - me] ? Bt().effOf(m.type, Bt().active(st, 1 - me), u) : 1;
+      const why = { lock: 'Bloqueado por el objeto', taunt: 'Provocado', vest: 'Bloqueado por el objeto' }[L.why[i]];
+      const hint = why ? ' · ' + G.T(why) : m.c === 't' ? '' : eff === 0 ? ' · ' + G.T('Sin efecto') : eff > 1 ? ' · ' + G.T('Muy eficaz') : eff < 1 ? ' · ' + G.T('Poco eficaz') : '';
       b.innerHTML = `<b>${esc(moveName(s.id))}</b><small>PP ${s.pp}/${s.max} · ${G.T(G.U.TYPE_NAME[m.type] || '')}${hint}</small>`;
-      b.title = `${G.T(CAT[m.c])} · ${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${m.a ? m.a + ' %' : '∞'}`;
+      b.title = `${G.T(CAT[m.c])} · ${m.p && !m.fixed ? G.I18n.f('Potencia {x}', m.p) : '—'} · ${m.a ? m.a + ' %' : '∞'}\n${moveDesc(s.id)}`;
       b.onclick = () => { G.Audio.sfx('confirm'); submit({ t: 'move', i }); };
       box.appendChild(b);
     });
@@ -1035,7 +1119,8 @@ G.BattleUI = (() => {
       const p = Math.max(0, m.hp / m.st.hp), tag = STATUS_TAG[m.status];
       b.insertAdjacentHTML('beforeend', `<span class="bt-pm-i"><b translate="no">${esc(G.T(m.name))}</b>
         <span class="bt-bar"><i style="width:${(p * 100).toFixed(1)}%;background:${p > 0.5 ? '#48d860' : p > 0.2 ? '#f8c830' : '#f05038'}"></i></span>
-        <small>${m.hp} / ${m.st.hp}${tag ? ` <em style="background:${tag[1]}">${G.T(tag[0])}</em>` : ''}</small></span>`);
+        <small>${m.hp} / ${m.st.hp}${tag ? ` <em style="background:${tag[1]}">${G.T(tag[0])}</em>` : ''}</small>
+        <small class="bt-pm-x" translate="no">${esc(abilName(m.abil))}${m.item ? ' · ' + G.Icons.html(heldIcon(Bt().HELD[m.item]), 12) + ' ' + esc(heldName(m.item)) : ''}</small></span>`);
       b.onclick = () => {
         G.Audio.sfx('confirm');
         box.classList.add('hidden');

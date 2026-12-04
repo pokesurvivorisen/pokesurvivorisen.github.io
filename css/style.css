@@ -1533,3 +1533,37 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
   .bt-mvb small { font-size: 11px; }
 }
 @media (min-height: 521px) { #scr-bteam { padding-top: 66px; } #scr-bteam .bteam { max-height: calc(100dvh - 82px); } }
+
+/* Combat au tour par tour : talents, objets, météo, fiche d'équipe (FORK) */
+.bt-abil { position: absolute; z-index: 2; display: flex; flex-direction: column; padding: .6cqh 1.6cqw; font-size: 2.8cqw; line-height: 1.1;
+  background: linear-gradient(180deg, #ffd864, #d8961a); color: #3a2300; border: 2px solid #fff7d6; border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--edge-out); text-shadow: 1px 1px 0 rgba(255,255,255,.4); }
+.bt-abil small { font-size: .7em; }
+.bt-abil.foe { right: 3%; top: 8%; }
+.bt-abil.me { left: 3%; top: 60%; }
+.bt-abil.show { animation: btAbil .25s ease-out; }
+@keyframes btAbil { from { transform: translateX(-20%); opacity: 0; } to { transform: none; opacity: 1; } }
+.bt-weather { position: absolute; right: 1.5%; bottom: 3%; padding: .4cqw; border-radius: 6px; background: rgba(10,20,48,.7); border: 2px solid var(--edge); line-height: 0; }
+.bt-weather img { width: 4cqw; height: 4cqw; }
+.bt-pm-x { font-size: 11px !important; color: var(--gold) !important; }
+.bt-pm-x img { vertical-align: middle; }
+.bt-team-btn { margin-top: 10px; width: 100%; font-size: 19px; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.bt-mini-mon { position: relative; }
+.bt-mini-it { position: absolute; top: 2px; right: 2px; line-height: 0; }
+.bt-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin: 8px 0; }
+.bt-info > div { padding: 8px 10px; border-radius: 10px; background: rgba(10,20,48,.5); display: flex; flex-direction: column; gap: 3px; }
+.bt-info b { color: var(--gold); font-size: 13px; }
+.bt-info span { font-size: 16px; }
+.bt-info small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.bt-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.bt-stats b { color: #fff !important; }
+.bt-sec { margin: 10px 0 6px; font-size: 16px; color: var(--gold); display: flex; gap: 8px; align-items: baseline; }
+.bt-sec small { color: #fff; font-size: 13px; }
+.bt-held { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; max-height: 26vh; overflow: auto; }
+.bt-hi { appearance: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 4px; border-radius: 8px;
+  border: 2px solid rgba(244,248,255,.18); background: rgba(10,20,48,.5); text-shadow: 1px 1px 0 var(--shadow); }
+.bt-hi small { font-size: 10px; line-height: 1.15; text-align: center; color: var(--muted); }
+.bt-hi .plus { font-size: 18px; line-height: 22px; opacity: .7; }
+.bt-hi:hover { border-color: var(--gold); }
+.bt-hi.on { border-color: var(--gold); background: rgba(255,210,63,.18); }
+.bt-hi.on small { color: #fff; }

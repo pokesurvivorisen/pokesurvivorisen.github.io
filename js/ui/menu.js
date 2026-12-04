@@ -11,13 +11,14 @@ G.MenuUI = (() => {
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
-    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', goals: 'medal3', friends: 'friends', plaza: 'user', rank: 'trophy', settings: 'gear' };
+    const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', bteam: 'fist', goals: 'medal3', friends: 'friends', plaza: 'user', rank: 'trophy', settings: 'gear' };
     document.querySelectorAll('#scr-menu [data-go]').forEach(b => {
       b.insertAdjacentHTML('afterbegin', `<span class="mi-ico">${G.Icons.html(ICON[b.dataset.go], 26)}</span>`);
       b.dataset.sfx = b.dataset.go === 'play' ? 'confirm' : 'click';
       b.onclick = () => {
         const go = b.dataset.go;
         if (go === 'play') G.LobbyUI.open();      // FORK : toujours le salon (seul ou à plusieurs)
+        else if (go === 'bteam') G.BattleUI.openTeam();   // FORK : équipe du combat au tour par tour
         else if (go === 'dex') openDex();
         else if (go === 'upgrades') openUpgrades();
         else if (go === 'shop') G.ShopUI.open();
@@ -83,6 +84,9 @@ G.MenuUI = (() => {
 
     socialLine();
     // FORK : sans Firebase (G.FORK.firebase), ni amis/coopératif ni classement ne peuvent marcher.
+    // FORK : bouton « Équipe de combat » seulement si le combat au tour par tour est activé.
+    const bt = document.querySelector('#scr-menu [data-go="bteam"]');
+    if (bt) bt.classList.toggle('hidden', !G.BattleUI.enabled());
     for (const go of ['friends', 'rank', 'plaza']) {
       const b = document.querySelector(`#scr-menu [data-go="${go}"]`);
       if (b) b.classList.toggle('hidden', !G.FIREBASE_CONFIG || (go === 'plaza' && !G.FORK.features.plaza));

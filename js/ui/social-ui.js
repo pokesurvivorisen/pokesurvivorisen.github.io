@@ -352,7 +352,11 @@
           const b = document.createElement('button');
           b.className = 'mode-card' + (mode === id ? ' on' : '');
           b.innerHTML = `${G.Icons.html(icon, 30)}<span><b>${G.T(label)}</b><small>${G.T(desc)}</small></span>`;
-          b.onclick = () => { mode = id; sendMode(); G.Audio.sfx('click'); render(); };
+          b.onclick = () => {
+            mode = id; sendMode(); G.Audio.sfx('click'); render();
+            // FORK : en combat au tour par tour, on montre tout de suite le bouton de l'équipe.
+            if (id === 'battle') { const t = $('lobby-battle'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          };
           box.appendChild(b);
         }
         // FORK : les règles du duel, un curseur chacune (data/duel.js : rules), seulement en duel.

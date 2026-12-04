@@ -1548,6 +1548,16 @@
     ["Reintentar", "Réessayer"],
     ["No se pudo conectar con la nube: la partida sólo se guarda en este navegador. Si tienes cuenta, reintenta antes de entrar (red de la escuela, bloqueador de anuncios...).", "Impossible de joindre le cloud : la partie n’est enregistrée que dans ce navigateur. Si tu as un compte, réessaie avant de te connecter (réseau de l’école, bloqueur de pubs…)."],
     ["Partida actualizada con lo de tu otro aparato.", "Partie mise à jour avec ton autre appareil."],
+    ["Directorio", "Annuaire"],
+    ["Buscar jugador…", "Rechercher un joueur…"],
+    ["Actualizar", "Actualiser"],
+    ["No se pudo cargar la lista de jugadores.", "Impossible de charger la liste des joueurs."],
+    ["{x} jugador", "{x} joueur"],
+    ["{x} jugadores", "{x} joueurs"],
+    ["Ningún jugador encontrado.", "Aucun joueur trouvé."],
+    ["No hay jugadores todavía.", "Aucun joueur pour le moment."],
+    ["Ver su perfil", "Voir son profil"],
+    ["Ya sois amigos", "Vous êtes déjà amis"],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

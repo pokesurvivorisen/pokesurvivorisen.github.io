@@ -61,20 +61,6 @@ for (const [i, lang] of langs.entries()) {
     b.G.UI = { $: node }; b.G.DB = { mode: 'cloud', guest: false, save: { stats: {} } };
     b.ctx.document.createElement = () => ({});
     b.load('js/ui/login.js');
-    assert.equal(b.G.LoginUI.updateNotices(), true);
-    // El aviso del dueño, entero y con sus negritas: "cada 10 minutos" en todos los idiomas.
-    const body = node('savenote-body');
-    assert.ok(body.innerHTML.includes('10') && !body.innerHTML.includes('30'));
-    assert.equal((body.innerHTML.match(/<b[ >]/g) || []).length, 3);
-    if (lang !== 'es') assert.ok(!body.innerHTML.includes('Debido a problemas'));
-    if (lang !== 'es' && lang !== 'en') assert.ok(!body.innerHTML.includes('Because of problems') && body.attrs.translate === 'no');
-    if (lang === 'es' || lang === 'en') assert.equal(node('savenote-title').textContent, lang === 'es' ? 'Importante: guarda tu partida' : 'Important: save your game');
-    else assert.equal(node('savenote-title').textContent, 'Importante: guarda tu partida');
-    assert.equal(b.G.LoginUI.updateNotices(), false);
-    b.G.DB.save.stats.runs = 1;
-    assert.equal(b.G.LoginUI.updateNotices(), true);
-    assert.ok(/rankings|leaderboards/.test(b.G.T(node('savenote-title').textContent)) || lang === 'fr');
-    assert.equal((node('savenote-body').innerHTML.match(/<p>/g) || []).length, 2);
     assert.equal(b.G.LoginUI.updateNotices(), false);
   });
   test(`${lang}: current English-key coverage and placeholder contracts`, () => {

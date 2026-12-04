@@ -1975,5 +1975,16 @@ G.I18n.add({
   "×1,8 daño y onda más grande": "×1.8 damage and a bigger shockwave",
   "×1,8 daño y un 30% más de radio": "×1.8 damage and 30% more radius",
   "×1,7 daño, +3 rayos y más radio": "×1.7 damage, +3 bolts and more radius",
-  "×1,8 daño, ola más ancha y arrastra más": "×1.8 damage, wider wave and sweeps harder"
+  "×1,8 daño, ola más ancha y arrastra más": "×1.8 damage, wider wave and sweeps harder",
+
+  "Directorio": "Directory",
+  "Buscar jugador…": "Search player…",
+  "Actualizar": "Refresh",
+  "No se pudo cargar la lista de jugadores.": "Could not load the player list.",
+  "{x} jugador": "{x} player",
+  "{x} jugadores": "{x} players",
+  "Ningún jugador encontrado.": "No player found.",
+  "No hay jugadores todavía.": "No players yet.",
+  "Ver su perfil": "View profile",
+  "Ya sois amigos": "Already friends"
 });

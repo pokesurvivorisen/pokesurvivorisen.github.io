@@ -74,6 +74,8 @@
   // ======================= AMIGOS =======================
 
   G.FriendsUI = (() => {
+    let tab = 'friends', dirPlayers = null, dirLoading = false, dirErr = false, dirQuery = '';
+
     function init() {
       $('fr-add').onsubmit = async e => {
         e.preventDefault();
@@ -84,6 +86,15 @@
         if (r.ok) $('fr-name').value = '';
       };
       $('fr-room').onclick = () => G.LobbyUI.open();
+      document.querySelectorAll('#fr-tabs .tab').forEach(t => {
+        t.onclick = () => {
+          tab = t.dataset.tab;
+          if (tab === 'dir') loadDir(false);
+          render();
+        };
+      });
+      $('fr-dir-q').oninput = () => { dirQuery = $('fr-dir-q').value; if (tab === 'dir') renderDir(); };
+      $('fr-dir-refresh').onclick = () => loadDir(true);
       G.Social.on(() => { if (G.UI.isOpen('scr-friends')) render(); });
     }
 
@@ -93,8 +104,24 @@
       if (t) G.Audio.sfx(bad ? 'error' : 'confirm');
     }
 
+    async function loadDir(force) {
+      if (dirLoading) return;
+      dirLoading = true; dirErr = false;
+      if (tab === 'dir' && G.UI.isOpen('scr-friends')) renderDir();
+      try {
+        dirPlayers = await G.Social.listPlayers(force);
+      } catch (e) {
+        console.warn('[Social] annuaire:', e.code || e.message);
+        dirErr = true;
+      } finally {
+        dirLoading = false;
+        if (tab === 'dir' && G.UI.isOpen('scr-friends')) renderDir();
+      }
+    }
+
     function open() {
       withNick(() => {
+        tab = 'friends'; dirQuery = ''; $('fr-dir-q').value = '';
         G.UI.show('scr-friends', true); msg(''); render();
         G.Social.ensureFriends().then(() => { if (G.UI.isOpen('scr-friends')) render(); });
       });
@@ -105,10 +132,74 @@
       return presText(f);
     }
 
+    function renderDir() {
+      const box = $('fr-dir-list'), info = $('fr-dir-msg');
+      $('fr-dir-refresh').disabled = dirLoading;
+      if (dirLoading && !dirPlayers) {
+        info.textContent = '';
+        box.innerHTML = `<p class="sub">${G.T('Cargando…')}</p>`;
+        return;
+      }
+      if (dirErr && !dirPlayers) {
+        info.textContent = '';
+        box.innerHTML = `<p class="sub">${G.T('No se pudo cargar la lista de jugadores.')}</p>`;
+        return;
+      }
+      const all = dirPlayers || [];
+      const q = dirQuery.trim().toLowerCase();
+      const filtered = q ? all.filter(p => p.name.toLowerCase().includes(q)) : all;
+      info.textContent = filtered.length === 1 ? G.I18n.f('{x} jugador', 1) : G.I18n.f('{x} jugadores', filtered.length);
+      box.innerHTML = '';
+      if (!filtered.length) {
+        box.innerHTML = `<p class="sub">${G.T(all.length ? 'Ningún jugador encontrado.' : 'No hay jugadores todavía.')}</p>`;
+        return;
+      }
+      for (const p of filtered) {
+        const isMe = p.uid === G.Social.uid;
+        const f = !isMe ? G.Social.friends.find(x => x.uid === p.uid) : null;
+        const dot = isMe ? 'on' : f ? presDot(f) : '';
+        const sub = isMe ? G.T('Tú')
+          : f ? esc(f.status === 'ok' ? (stateText(f) || G.T('Ya sois amigos')) : stateText(f))
+          : p.title ? esc(p.title) : '';
+        const el = document.createElement('div');
+        el.className = 'fr-row';
+        el.innerHTML = `<i class="dot ${dot}"></i><b translate="no"><a href="#" class="plink" title="${esc(G.T('Ver su perfil'))}">${esc(p.name)}</a></b>` +
+          (sub ? `<span class="st"${!isMe && !f && p.title ? ' translate="no"' : ''}>${sub}</span>` : '') +
+          `<span class="grow"></span>`;
+        el.querySelector('.plink').onclick = e => { e.preventDefault(); G.ProfileUI.show(p.uid); };
+        if (!isMe) {
+          if (f && f.status === 'ok') {
+            el.insertAdjacentHTML('beforeend', `<span class="st fr-tag">${G.T('Ya sois amigos')}</span>`);
+          } else if (f && f.status === 'out') {
+            el.insertAdjacentHTML('beforeend', `<span class="st fr-tag">${G.T('Solicitud enviada')}</span>`);
+          } else {
+            const b = document.createElement('button');
+            b.className = 'btn small gold';
+            b.textContent = G.T(f && f.status === 'in' ? 'Aceptar' : 'Añadir amigo');
+            b.onclick = async () => {
+              b.disabled = true;
+              const cur = G.Social.friends.find(x => x.uid === p.uid);
+              const r = cur && cur.status === 'in' ? await G.Social.accept(p.uid) : await G.Social.request(p.name);
+              G.UI.toast(r.ok ? r.msg : r.error, 2600);
+              G.Audio.sfx(r.ok ? 'confirm' : 'error');
+              if (!r.ok) b.disabled = false;
+              else b.textContent = G.T(cur && cur.status === 'in' ? 'Ya sois amigos' : 'Solicitud enviada');
+            };
+            el.appendChild(b);
+          }
+        }
+        box.appendChild(el);
+      }
+    }
+
     function render() {
       const room = G.Social.room;
       $('fr-me').innerHTML = 'Tu apodo: <b class="gold" translate="no">' + esc(G.Social.me ? G.Social.me.name : '') + '</b> · dáselo a tus amigos para que te añadan.';
       $('fr-room').classList.toggle('hidden', !room);
+      document.querySelectorAll('#fr-tabs .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+      $('fr-tab-friends').classList.toggle('hidden', tab !== 'friends');
+      $('fr-tab-dir').classList.toggle('hidden', tab !== 'dir');
+      if (tab === 'dir') { renderDir(); return; }
       const list = G.Social.friends.sort((a, b) => {
         const rank = f => f.status === 'in' ? 0 : f.status === 'ok' ? (f.online ? (f.play ? 2 : 1) : 3) : 4;   // (FORK : en ligne d'abord)
         return rank(a) - rank(b) || a.name.localeCompare(b.name);

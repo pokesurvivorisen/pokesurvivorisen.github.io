@@ -306,12 +306,30 @@ label { display: block; font-size: 14px; color: var(--muted); margin: 8px 0 4px;
 @media (prefers-reduced-motion: reduce) { .splash { animation: none; } }
 /* FORK : logo de l'école (sprite pixel 44x20, assets/icons/isen-logo.png), penché dans le coin haut gauche de l'accueil. */
 .isen-badge {
-  position: absolute; top: 14px; left: 18px; z-index: 4; width: 176px; height: auto;
-  image-rendering: pixelated; image-rendering: crisp-edges;
+  position: absolute; top: 14px; left: 18px; z-index: 4; width: 176px;
+  display: flex; flex-direction: column; align-items: center;
   transform: rotate(-9deg); transform-origin: top left; translate: 0 26px;
   pointer-events: none; user-select: none;
 }
-@media (max-height: 520px) { .isen-badge { width: 88px; top: 4px; left: 8px; translate: 0 14px; } }
+.isen-badge img {
+  display: block; width: 100%; height: auto;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+}
+.isen-sub {
+  margin-top: 2px; font-size: 13px; font-weight: 700; line-height: 1.05;
+  color: #e41020; white-space: nowrap; text-align: center;
+  text-shadow:
+    -1.5px -1.5px 0 #181028, 1.5px -1.5px 0 #181028,
+    -1.5px  1.5px 0 #181028, 1.5px  1.5px 0 #181028,
+    0 -1.5px 0 #181028, 0 1.5px 0 #181028,
+    -1.5px 0 0 #181028, 1.5px 0 0 #181028,
+    0 2px 0 #960818, 2px 2px 0 #960818,
+    3px 4px 0 rgba(0, 0, 0, .43);
+}
+@media (max-height: 520px) {
+  .isen-badge { width: 88px; top: 4px; left: 8px; translate: 0 14px; }
+  .isen-sub { font-size: 7.5px; margin-top: 1px; }
+}
 .partner-card { text-align: center; margin-top: 10px; }
 .partner-card .nm { font-size: 24px; font-weight: 700; text-shadow: 3px 3px 0 var(--shadow); }
 .partner-card .lv { color: var(--muted); font-size: 14px; text-shadow: 2px 2px 0 var(--shadow); }
@@ -664,6 +682,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .dot.pend { background: var(--r4); }
 #fr-add { margin: 10px 0 0; }
 #fr-add .field { min-width: 180px; }
+.fr-dir-tools { margin: 10px 0 0; align-items: center; }
+.fr-dir-tools .field { min-width: 180px; }
+.fr-tag { white-space: nowrap; }
 
 .lobby-members { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
 .lob-card {
@@ -1341,6 +1362,7 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
     padding-top: calc(82px + env(safe-area-inset-top));
   }
   .isen-badge { width: 96px; top: calc(6px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); translate: 0 12px; }
+  .isen-sub { font-size: 8px; margin-top: 1px; }
   #scr-login { padding-top: calc(54px + env(safe-area-inset-top)); }
   #scr-menu { flex-direction: column; justify-content: flex-start; overflow-y: auto; }
   .menu-left { padding: calc(74px + env(safe-area-inset-top)) 14px 6px; flex: 0 0 auto; }

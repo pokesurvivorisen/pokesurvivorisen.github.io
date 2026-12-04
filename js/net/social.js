@@ -117,6 +117,7 @@ G.Social = (() => {
       return { ok: false, error: 'No se pudo guardar el apodo (' + ((e && e.code) || 'error') + ').' };
     }
     me = { uid, name };
+    dirCache = null; dirAt = 0;
     try { localStorage.setItem('ps.nick.' + uid, name); } catch (e) { /* nada */ }
     G.DB.setName(name);
     if (started && !beatT) online();
@@ -192,6 +193,7 @@ G.Social = (() => {
       await deleteAll().catch(e => console.warn('[Social] borrar:', e));
     }
     friends.clear(); invites.clear(); sentInv.clear(); pres.clear(); presAt = 0;
+    dirCache = null; dirAt = 0;
     me = null; started = false; fb = null; uid = null; playing = false;
     emit('stop');
   }
@@ -691,11 +693,35 @@ G.Social = (() => {
     return v;
   }
 
+  // ---------------- annuaire des joueurs ----------------
+  let dirCache = null, dirAt = 0;
+  const DIR_TTL = 2 * 60 * 1000;
+
+  /** Liste de tous les joueurs ayant créé un compte (profils publics), triée par pseudo. */
+  async function listPlayers(force = false) {
+    if (!fb) return [];
+    if (!force && dirCache && Date.now() - dirAt < DIR_TTL) return dirCache;
+    const snap = await fb.fs.collection('profiles').get();
+    const out = [];
+    const nowMs = Date.now();
+    snap.forEach(d => {
+      const raw = d.data() || {};
+      const name = G.U.str(raw.name, 24);
+      if (!name) return;
+      const clean = cleanProfile(raw);
+      if (d.id !== uid) profCache.set(d.id, { at: nowMs, v: clean });
+      out.push({ uid: d.id, name, title: clean.title });
+    });
+    out.sort((a, b) => a.name.localeCompare(b.name, G.I18n.locale, { sensitivity: 'base' }));
+    dirCache = out; dirAt = nowMs;
+    return out;
+  }
+
   // Al cerrar sesión o borrar la cuenta.
   G.DB.onLeave(why => stop(why));
 
   return {
-    start, stop, claimNick, request, accept, remove, publishProfile, getProfile, profileData,
+    start, stop, claimNick, request, accept, remove, publishProfile, getProfile, profileData, listPlayers,
     createRoom, joinRoom, leaveRoom, setOpen, refreshMember, dropMember, setPlaying, refreshPresence, ensureFriends,
     invite, acceptInvite, declineInvite,
     on(fn) { listeners.add(fn); }, off(fn) { listeners.delete(fn); },

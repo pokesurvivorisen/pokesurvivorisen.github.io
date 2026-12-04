@@ -48,22 +48,23 @@ G.BattleUI = (() => {
       if (!e || !own.has(+e.d) || out.some(x => x.d === +e.d) || out.length >= B.teamMax) continue;
       const pool = Bt().poolOf(+e.d);
       const m = (Array.isArray(e.m) ? e.m : []).filter(id => pool.includes(id)).slice(0, B.movesMax);
-      out.push({ d: +e.d, m: m.length ? m : Bt().autoMoves(+e.d, null, pool), i: Bt().HELD[e.i] ? e.i : '' });
+      const canSh = G.DB.ownsShiny(+e.d) && G.Sprites.hasShiny(+e.d);
+      out.push({ d: +e.d, m: m.length ? m : Bt().autoMoves(+e.d, null, pool), i: Bt().HELD[e.i] ? e.i : '', s: canSh && (e.s === undefined ? true : !!e.s) });
     }
-    if (!out.length && s.partner && own.has(s.partner)) out.push({ d: s.partner, m: Bt().autoMoves(s.partner), i: '' });
+    if (!out.length && s.partner && own.has(s.partner)) out.push({ d: s.partner, m: Bt().autoMoves(s.partner), i: '', s: !!s.partnerShiny && G.DB.ownsShiny(s.partner) && G.Sprites.hasShiny(s.partner) });
     return out;
   }
   function saveTeam(list) {
     const s = G.DB.save;
     if (!s) return;
-    s.bteam = list.map(e => ({ d: e.d, m: e.m.slice(0, B.movesMax), i: e.i || '' }));
+    s.bteam = list.map(e => ({ d: e.d, m: e.m.slice(0, B.movesMax), i: e.i || '', s: !!e.s }));
     G.DB.commit();
   }
 
   /** L'équipe pour le moteur : avec la nature et le talent de ton compte, et le shiny si tu l'as. */
   function spec(name) {
     return { name, mons: team().map(e => ({ d: e.d, m: e.m, i: e.i, n: G.Mons ? G.Mons.natureOf(e.d).id : '',
-                                            a: G.Mons ? G.Mons.abilityOf(e.d).id : '', s: G.DB.ownsShiny(e.d) })) };
+                                            a: G.Mons ? G.Mons.abilityOf(e.d).id : '', s: !!e.s && G.DB.ownsShiny(e.d) && G.Sprites.hasShiny(e.d) })) };
   }
   const myName = () => (G.Social && G.Social.me && G.Social.me.name) || G.DB.user || G.T('Tú');
 
@@ -114,7 +115,7 @@ G.BattleUI = (() => {
     for (const e of list) {
       const c = document.createElement('div');
       c.className = 'bt-mini-mon';
-      c.appendChild(still(e.d, 48, G.DB.ownsShiny(e.d)));
+      c.appendChild(still(e.d, 48, !!e.s));
       c.insertAdjacentHTML('beforeend', `<small translate="no">${esc(monName(e.d))}</small>${e.i ? `<span class="bt-mini-it" title="${esc(heldName(e.i))}">${G.Icons.html(heldIcon(Bt().HELD[e.i]), 14)}</span>` : ''}`);
       row.appendChild(c);
     }
@@ -276,9 +277,10 @@ G.BattleUI = (() => {
         }
         if (e) {
           let an = yard.an[i];
-          if (!an || an.dex !== e.d) {
-            an = yard.an[i] = { dex: e.d, a: new G.Sprites.Animator(e.d, 1, G.DB.ownsShiny(e.d)) };
-            const m = G.Sprites.animMeta(e.d, 'Idle');
+          const sh = !!e.s;
+          if (!an || an.dex !== e.d || an.shiny !== sh) {
+            an = yard.an[i] = { dex: e.d, shiny: sh, a: new G.Sprites.Animator(e.d, 1, sh) };
+            const m = G.Sprites.animMeta(e.d, 'Idle', sh);
             an.k = m && m.ay > 34 ? 1 : 2;
           }
           an.a.update(dt);
@@ -310,7 +312,8 @@ G.BattleUI = (() => {
     const abil = G.Mons ? G.Mons.abilityOf(e.d).id : '';
     const nat = G.Mons ? G.Mons.natureOf(e.d) : null;
     const mon = Bt().makeMon({ d: e.d, m: e.m, n: nat && nat.id, a: abil });
-    const shiny = G.DB.ownsShiny(e.d);
+    const hasSh = G.DB.ownsShiny(e.d) && G.Sprites.hasShiny(e.d);
+    const shiny = hasSh && !!e.s;
     const natTxt = nat ? L3(nat.n) + (nat.up ? ` <small>(+${esc(G.T(STAT_OF[nat.up]))} −${esc(G.T(STAT_OF[nat.down]))})</small>` : '') : '—';
     const h = e.i && Bt().HELD[e.i];
     ed.innerHTML = `<div class="bd-hero bt-hero">
@@ -321,7 +324,10 @@ G.BattleUI = (() => {
         <div class="bt-hero-row"><span>${G.T('Naturaleza')}</span><b translate="no">${natTxt}</b></div>
         <div class="bd-stats bt-hero-stats">${SHORT.map(([k, l]) => `<div><span>${esc(G.T(l))}</span><b>${mon ? mon.st[k] : '?'}</b></div>`).join('')}</div>
         <div class="bt-hero-row"><span>${G.T('Objeto equipado')}</span><b translate="no">${h ? G.Icons.html(heldIcon(h), 16) + ' ' + esc(heldName(e.i)) : G.T('Ninguno')}</b></div>
-        <div class="bd-btns"><button class="btn small ghost" type="button" data-del>${G.T('Quitar')}</button></div>
+        <div class="bd-btns">
+          ${hasSh ? `<button class="btn small ${shiny ? 'gold' : ''}" type="button" data-shiny title="${G.T('Su versión shiny')}">${G.Icons.html('shiny', 14)} ${shiny ? G.T('Shiny: sí') : G.T('Shiny: no')}</button>` : ''}
+          <button class="btn small ghost" type="button" data-del>${G.T('Quitar')}</button>
+        </div>
       </div>
       <div class="bd-main">
         <div class="gen-tabs">
@@ -331,6 +337,15 @@ G.BattleUI = (() => {
         <div data-body></div>
       </div>`;
     ed.querySelector('[data-stage]').appendChild(G.UI.spriteCanvas(e.d, 160, 120, { lively: true, scale: 3, hero: true, shiny }));
+    const sb = ed.querySelector('[data-shiny]');
+    if (sb) sb.onclick = () => {
+      const l = team();
+      if (!l[edit]) return;
+      l[edit].s = !shiny;
+      saveTeam(l);
+      G.Audio.sfx(l[edit].s ? 'shinyGet' : 'select');
+      renderTeam();
+    };
     ed.querySelector('[data-del]').onclick = () => {
       const l = team(); l.splice(edit, 1); saveTeam(l); yard.an.splice(edit, 1); yard.an.push(null);
       edit = Math.max(0, Math.min(edit, l.length)); tab = l[edit] ? 'moves' : 'pick'; G.Audio.sfx('back'); renderTeam();
@@ -409,12 +424,14 @@ G.BattleUI = (() => {
       for (const d of all.slice(0, 60)) {
         const cell = document.createElement('div');
         const used = taken.has(d) && d !== cur;
+        const hasSh = G.DB.ownsShiny(d) && G.Sprites.hasShiny(d);
+        const showSh = d === cur ? !!(list[edit] && list[edit].s) : hasSh;
         cell.className = 'cell' + (d === cur ? ' on' : '') + (used ? ' locked' : '');
-        cell.appendChild(G.UI.spriteCanvas(d, 96, 76, { scale: 2, shiny: G.DB.ownsShiny(d) }));
-        cell.insertAdjacentHTML('beforeend', `<span class="no">#${d}</span><b translate="no">${esc(monName(d))}</b>${used ? `<small class="bt-used">${G.T('En el equipo')}</small>` : ''}`);
+        cell.appendChild(G.UI.spriteCanvas(d, 96, 76, { scale: 2, shiny: showSh }));
+        cell.insertAdjacentHTML('beforeend', `<span class="no">#${d}${hasSh ? ' ' + G.Icons.html('shiny', 10) : ''}</span><b translate="no">${esc(monName(d))}</b>${used ? `<small class="bt-used">${G.T('En el equipo')}</small>` : ''}`);
         if (!used) cell.onclick = () => {
           const l = team();
-          const entry = { d, m: Bt().autoMoves(d), i: (l[edit] && l[edit].i) || '' };
+          const entry = { d, m: Bt().autoMoves(d), i: (l[edit] && l[edit].i) || '', s: d === cur && l[edit] ? !!l[edit].s : hasSh };
           if (l[edit]) l[edit] = entry; else l.push(entry);
           saveTeam(l);
           yard.open[edit] = 0;                       // la balle se rouvre avec le nouveau

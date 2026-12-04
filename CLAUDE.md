@@ -33,6 +33,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Arène de faille (taille, décor) | `js/data/biomes.js` (`G.ARENA_CFG`) ; terrain et palette : `ARENA_THEMES` dans `world/tiles.js` |
 | Tickets, chances du gacha, casino | `js/data/economy.js` (Casino Rocket : valeurs de l'original, chaque jeu rend < 90 % en moyenne ; code repris d'un port MIT, voir `LICENSE-THIRD-PARTY.md`) |
 | Duel 1 contre 1 (valeurs) | `js/data/duel.js` (logique : `js/systems/duel.js`, choix des attaques : `js/ui/duel-ui.js`) |
+| Combat au tour par tour (valeurs, Sac, bot, récompenses) | `js/data/battle.js` ; stats de base et vraies valeurs des attaques : `js/data/battle-dex.js` (généré par `tools/fetch_battle.py`) ; moteur : `js/systems/battle.js` ; écran, équipe et réseau : `js/ui/battle-ui.js` |
 | Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
 | Repère de la carte (donjon, ruines, nid, marchand, tunnel), gardien de région, piège de biome, météo locale, brouillard | `js/data/landmarks.js` (`G.MAP_PLUS`) ; code : `systems/landmarks.js` ; interrupteurs : `G.FORK.features.mapPlus` |
 | La Place (salon libre avec chat) | `js/data/plaza.js` (`G.PLAZA`) ; code : `systems/plaza.js`, écran : `ui/plaza-ui.js` ; règles : `plaza` dans `database.rules.json` (à republier dans la console Firebase) |

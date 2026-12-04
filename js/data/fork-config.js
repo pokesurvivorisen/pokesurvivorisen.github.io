@@ -145,6 +145,10 @@ G.FORK = {
     // Casino Rocket : Blackjack et Póker (vidéo-poker) en plus des jeux d'origine
     // (valeurs : casino.blackjack / casino.poker dans js/data/economy.js ; code : js/ui/casino-cards.js).
     cardGames: true,
+    // Combat au tour par tour, comme sur les consoles portables (4 attaques, équipes de 1 à 6 au
+    // niveau 50, Sac) : un mode de plus dans la salle (« Jouer »), contre un bot seul ou contre
+    // un ami à deux. Valeurs : js/data/battle.js ; moteur : js/systems/battle.js ; écran : js/ui/battle-ui.js.
+    battle: true,
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

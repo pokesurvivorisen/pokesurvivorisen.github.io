@@ -118,6 +118,7 @@ G.DB = (() => {
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
+      bteam: [],              // FORK : équipe du combat au tour par tour : [{ d: n° Pokédex, m: [attaques] }] (ui/battle-ui.js)
       tickets: { t1: 0, t10: 0, tL: 0 },   // tickets del gacha (x1, x10 y, FORK, Legendario)
       pity: {},               // generación del banner -> tiradas sin ★5
       legends: {},            // dex -> fecha: legendarios vencidos en grietas
@@ -128,7 +129,8 @@ G.DB = (() => {
       missions: {},           // misiones del día / semana (systems/progress.js)
       profile: { favs: [], title: '' },   // perfil público: 3 favoritos y título
       stats: { runs: 0, bestTime: 0, bestLevel: 0, totalKills: 0, pulls: 0, coinsEarned: 0, shinies: 0,
-               bossesTotal: 0, riftWins: 0, evolutions: 0, missionsDone: 0, groupRuns: 0, bestGroupTime: 0 }
+               bossesTotal: 0, riftWins: 0, evolutions: 0, missionsDone: 0, groupRuns: 0, bestGroupTime: 0,
+               battles: 0, battleWins: 0 }   // FORK : combats au tour par tour (joués, gagnés)
     };
   }
 

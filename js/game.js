@@ -1156,7 +1156,7 @@ G.Game = (() => {
 G.Flow = {
   boot() {
     G.UI.initChrome();
-    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init();
+    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init(); G.BattleUI.init();
     G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();    // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');
     G.Audio.music('village');     // suena tras el primer clic (lo exige el navegador)
@@ -1215,6 +1215,8 @@ G.Flow = {
   startCoop(cfg) {
     if (G.Game.state !== 'ui' || !G.Social.room) return;
     G.LobbyUI.close();
+    // FORK : combat au tour par tour (js/ui/battle-ui.js) : pas de partie sur la carte.
+    if (cfg.mode === 'battle') { G.BattleUI.startPvp(cfg); return; }
     G.Game.startRun(cfg);
   }
 };

@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-12-04', title: ['Combates por turnos', 'Turn-based battles'], new: [
+    ['Nuevo modo en «Jugar»: el combate por turnos, como en las consolas portátiles. Tu equipo de hasta 6 Pokémon de tu colección, todos al nivel 50, con 4 ataques cada uno y sus estadísticas reales; la tabla de tipos de los juegos, golpes críticos, prioridad, estados (quemado, paralizado, envenenado, dormido, congelado, confuso), cambios de estadísticas y la Mochila (pociones, Cura Total y Revivir). Solo en la sala: contra un bot con un equipo parecido al tuyo; con un amigo: el uno contra el otro. Se gana en Pokémonedas.',
+     'New mode in "Play": turn-based battles, like on handheld consoles. Your team of up to 6 Pokémon from your collection, all at level 50, with 4 moves each and their real stats; the type chart from the games, critical hits, priority, status conditions (burn, paralysis, poison, sleep, freeze, confusion), stat changes and the Bag (potions, Full Heal and Revive). Alone in the room: against a bot with a team like yours; with a friend: against each other. You earn Pokémonedas.']
+  ] },
   { d: '2026-12-03', title: ['Ajustes de la Plaza y vista', 'Plaza and view tweaks'], new: [
     ['Móvil y pantalla completa: menús adaptados en vertical y horizontal (barra superior, menú, colección, mejoras y casino sin desbordar), botón de pantalla completa accesible desde el inicio, la pausa y la Plaza, opción para jugar en vertical con cámara adaptada, chat de la Plaza plegable con contador y barra de ataques ajustada a pantallas estrechas.',
      'Mobile and fullscreen: menus adapted to portrait and landscape (topbar, menu, collection, upgrades and casino without overflow), fullscreen button available from login, pause and the Plaza, option to play in portrait with an adapted camera, collapsible Plaza chat with unread count and move bar fitted to narrow screens.'],

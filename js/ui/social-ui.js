@@ -192,7 +192,7 @@
       G.Net.on((from, msg) => {
         const room = G.Social.room;
         if (!msg || msg.k !== 'lmode' || !room || from !== room.host) return;
-        mode = msg.mode === 'duel' ? 'duel' : 'coop';
+        mode = msg.mode === 'duel' || msg.mode === 'battle' ? msg.mode : 'coop';   // (FORK : + combat au tour par tour)
         duelRules = G.Duel.clampRules(msg.rules || Object.assign({}, duelRules, msg.lvl ? { lvl: msg.lvl } : {}));
         if (G.UI.isOpen('scr-lobby')) render();
       });
@@ -301,9 +301,9 @@
       }
       // FORK : la difficulté (avant sous « Jouer » dans le menu), pour l'hôte, sauf en duel.
       const dbox = $('lobby-diff');
-      dbox.classList.toggle('hidden', !room.isHost || mode === 'duel');
-      $('lobby-diff-title').classList.toggle('hidden', !room.isHost || mode === 'duel');
-      if (room.isHost && mode !== 'duel') G.Diff.renderMenu(dbox);
+      dbox.classList.toggle('hidden', !room.isHost || mode !== 'coop');
+      $('lobby-diff-title').classList.toggle('hidden', !room.isHost || mode !== 'coop');
+      if (room.isHost && mode === 'coop') G.Diff.renderMenu(dbox);
 
       // FORK : modo de juego (lo elige el anfitrión) y ataques para el duelo (cada uno los suyos).
       renderMode(room);
@@ -315,10 +315,14 @@
       const failed = ms.some(m => m.uid !== room.host && G.Net.mode(m.uid) === 'failed');
       // (FORK : seul, en coopératif, « Jouer » lance une partie solo.)
       const duelBad = duel && (ms.length < 2 || ms.length > G.DUEL.maxPlayers);
-      btn.disabled = !room.isHost || duelBad || (ms.length > 1 && (connecting || failed));
-      btn.textContent = duel ? G.T('Empezar duelo') : ms.length < 2 ? G.T('Jugar') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
+      // FORK : combat au tour par tour : seul (contre un bot) ou à deux.
+      const battle = mode === 'battle', battleBad = battle && ms.length > 2;
+      btn.disabled = !room.isHost || duelBad || battleBad || (ms.length > 1 && (connecting || failed));
+      btn.textContent = battle ? G.T('Empezar el combate') : duel ? G.T('Empezar duelo') : ms.length < 2 ? G.T('Jugar') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
       $('lobby-note').textContent = !room.isHost ? 'Cuando el anfitrión empiece, entraréis todos a la vez.'
         : duelBad ? G.T('El duelo es de 2 a 4 jugadores.')
+        : battleBad ? G.T('El combate por turnos es de 1 o 2 jugadores.')
+        : battle ? G.T(ms.length < 2 ? 'Contra un bot: tu equipo contra el suyo.' : 'Contra tu amigo: tu equipo contra el suyo.')
         : ms.length < 2 ? G.T('Partida en solitario.')
         : failed ? 'No se puede conectar con algún amigo: su red (o la tuya) no deja jugar en grupo. Probad con otra wifi o datos móviles; se reintenta solo.'
         : connecting ? 'Conectando con tus amigos…' : 'La partida empieza para todos a la vez.';
@@ -342,7 +346,9 @@
         // (FORK : deux cartes de même taille, avec une icône et ce que c'est.)
         for (const [id, label, icon, desc] of [
           ['coop', 'Aventura', 'friends', 'Sobrevivid juntos a las hordas, las grietas y los jefes.'],
-          ['duel', 'Duelo de 2 a 4', 'fist', 'Cada uno para sí: el último en pie gana la ronda.']]) {
+          ['duel', 'Duelo de 2 a 4', 'fist', 'Cada uno para sí: el último en pie gana la ronda.'],
+          ['battle', 'Combate por turnos', 'ball', 'Como en las consolas: 4 ataques, equipos de 6 y la Mochila. Solo contra un bot, o con un amigo.']]) {
+          if (id === 'battle' && !G.BattleUI.enabled()) continue;
           const b = document.createElement('button');
           b.className = 'mode-card' + (mode === id ? ' on' : '');
           b.innerHTML = `${G.Icons.html(icon, 30)}<span><b>${G.T(label)}</b><small>${G.T(desc)}</small></span>`;
@@ -373,7 +379,8 @@
         }
       } else {
         box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
-          ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : 'El anfitrión elige: aventura o duelo.')}</span>`);
+          ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : mode === 'battle'
+          ? 'El anfitrión ha elegido el combate por turnos: prepara tu equipo.' : 'El anfitrión elige: aventura o duelo.')}</span>`);
         // L'invité voit les règles choisies (sans pouvoir les changer).
         if (mode === 'duel') box.insertAdjacentHTML('beforeend', `<div class="duel-rules ro"><div class="dr-head"><b>${G.T('Reglas del duelo')}</b></div>
           ${G.DUEL.rules.map(r => `<div class="dr-row"><span>${G.T(r.label)}</span><b>${fmtRule(r, duelRules[r.id])}</b></div>`).join('')}</div>`);
@@ -381,12 +388,34 @@
       // Los ataques del duelo, en esta misma ventana y sólo si el modo es duelo.
       duelBox.classList.toggle('hidden', mode !== 'duel');
       if (mode === 'duel') G.DuelUI.renderInto(duelBox, duelRules);
+      // FORK : l'équipe du combat au tour par tour (js/ui/battle-ui.js).
+      const btBox = $('lobby-battle');
+      btBox.classList.toggle('hidden', mode !== 'battle');
+      if (mode === 'battle') G.BattleUI.renderInto(btBox);
     }
 
     async function start() {
       const cur = curRoom();
       if (!cur.isHost) return;
       if (mode === 'duel' && (cur.members.length < 2 || cur.members.length > G.DUEL.maxPlayers)) return;
+      // FORK : combat au tour par tour : seul contre un bot, ou à deux.
+      if (mode === 'battle') {
+        if (cur.members.length > 2) return;
+        if (cur.members.length < 2) {
+          if (G.Social.room) { await G.Social.leaveRoom(); G.Net.close(); }
+          G.LobbyUI.close();
+          G.BattleUI.startBot();
+          return;
+        }
+        const r = G.Social.room;
+        if (!r) return;
+        const bcfg = { k: 'start', mode: 'battle', seed: Math.floor(Math.random() * 4294967296), host: r.host,
+                       members: r.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex })) };
+        G.Social.setOpen(false);
+        G.Net.broadcast(bcfg);
+        G.Flow.startCoop(bcfg);
+        return;
+      }
       // FORK : seul : une partie solo (la salle vide, s'il y en avait une, est fermée).
       if (cur.members.length < 2) {
         if (G.Social.room) { await G.Social.leaveRoom(); G.Net.close(); }

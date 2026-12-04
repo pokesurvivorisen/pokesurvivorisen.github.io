@@ -464,6 +464,7 @@
       <div class="lobby-h lobby-h2 hidden" id="lobby-diff-title">Dificultad</div>
       <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
       <div class="lobby-duel hidden" id="lobby-duel"></div>
+      <div class="lobby-duel hidden" id="lobby-battle"></div>
     </div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-start" class="btn gold grow lobby-play">Jugar</button>
@@ -472,6 +473,38 @@
     <div class="lobby-lan hidden" id="lobby-lan">
       <button id="lobby-lan-btn" class="btn small">Red local: permitir el micrófono</button>
       <span>¿Estáis en la misma red (escuela, casa) y no conecta? Permite el micrófono en los dos ordenadores: así se encuentran. Se apaga al momento y no se graba nada.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Combate por turnos (FORK, js/ui/battle-ui.js ; valeurs dans js/data/battle.js) ====== -->
+<section id="scr-bteam" class="scr dim hidden">
+  <div class="box wide bteam">
+    <div class="row between"><h2>Mi equipo de combate</h2><button class="btn small gold" id="bteam-close" type="button">Listo</button></div>
+    <p class="sub">Hasta 6 Pokémon de tu colección, todos al nivel 50. Toca uno para elegir sus 4 ataques.</p>
+    <div id="bteam-slots" class="bteam-slots"></div>
+    <div id="bteam-edit" class="bteam-edit"></div>
+  </div>
+</section>
+<section id="scr-battle" class="scr hidden">
+  <div class="bt-wrap">
+    <div class="bt-stage" id="bt-stage">
+      <div class="bt-scene" id="bt-scene">
+      <canvas id="bt-cv" width="256" height="144"></canvas>
+      <div class="bt-card foe hidden" id="bt-card-1" translate="no"><div class="bt-top"><b class="bt-nm"></b><span class="bt-st hidden"></span><span class="bt-lv"></span></div><div class="bt-hp"><span>PS</span><div class="bt-bar"><i></i></div></div></div>
+      <div class="bt-card me hidden" id="bt-card-0" translate="no"><div class="bt-top"><b class="bt-nm"></b><span class="bt-st hidden"></span><span class="bt-lv"></span></div><div class="bt-hp"><span>PS</span><div class="bt-bar"><i></i></div></div><div class="bt-hpn"></div></div>
+      <div class="bt-balls foe" id="bt-balls-1"></div>
+      <div class="bt-balls me" id="bt-balls-0"></div>
+      </div>
+      <div class="bt-party hidden" id="bt-party"></div>
+      <div class="bt-over hidden" id="bt-over"><div class="box center">
+        <h2 id="bt-over-title"></h2><p id="bt-over-sub" class="sub"></p><p class="duel-reward" id="bt-over-reward"></p>
+        <div class="row"><button id="bt-over-back" class="btn gold grow" type="button">Volver</button></div>
+      </div></div>
+    </div>
+    <div class="bt-panel" id="bt-panel">
+      <div class="bt-textbox" id="bt-textbox"><p id="bt-text" translate="no"></p></div>
+      <div class="bt-menu" id="bt-menu"></div>
     </div>
   </div>
 </section>
@@ -749,6 +782,8 @@
 <script defer src="js/data/economy.js"></script>
 <script defer src="js/data/promo-codes.js"></script>
 <script defer src="js/data/duel.js"></script>
+<script defer src="js/data/battle-dex.js"></script>
+<script defer src="js/data/battle.js"></script>
 <script defer src="js/data/difficulty.js"></script>
 <script defer src="js/data/events.js"></script>
 <script defer src="js/data/boss-patterns.js"></script>
@@ -789,6 +824,7 @@
 <script defer src="js/net/net.js"></script>
 <script defer src="js/net/coop.js"></script>
 <script defer src="js/systems/duel.js"></script>
+<script defer src="js/systems/battle.js"></script>
 <script defer src="js/net/ranking.js"></script>
 <!-- interfaz -->
 <script defer src="js/ui/icons.js"></script>
@@ -804,6 +840,7 @@
 <script defer src="js/ui/rocket-casino.js"></script>
 <script defer src="js/ui/code-ui.js"></script>
 <script defer src="js/ui/duel-ui.js"></script>
+<script defer src="js/ui/battle-ui.js"></script>
 <script defer src="js/ui/shop-ui.js"></script>
 <script defer src="js/ui/buddy-ui.js"></script>
 <script defer src="js/ui/run-ui.js"></script>

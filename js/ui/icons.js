@@ -91,6 +91,13 @@ G.Icons = (() => {
     book: { pal: { c: '#4fb4ff', d: '#2a6fb0', p: '#f4f4ff', y: '#ffd23f' }, rows: [
       '............', '.kkkkkkkkkk.', '.kcccccccck.', '.kcyyyyyyck.', '.kcccccccck.', '.kccyyyyyck.',
       '.kcccccccck.', '.kcccccccck.', '.kddddddddk.', '.kppppppppk.', '.kkkkkkkkkk.', '............'] },
+    // FORK : boîte à idées (js/ui/ideas-ui.js) : une ampoule, et une boîte aux lettres pour les admins.
+    bulb: { pal: { y: '#ffe066', o: '#e0a020', w: '#fffbe0', g: '#8a93b0', d: '#5a6280' }, rows: [
+      '....kkkk....', '..kkyyyykk..', '.kywwyyyyok.', '.kywyyyyyok.', 'kyyyyyyyyyok', 'kyyyyyyyyook',
+      '.kyyyyyyook.', '..kyyyyook..', '...kggggk...', '...kddddk...', '...kggggk...', '....kkkk....'] },
+    inbox: { pal: { r: '#ff5f6d', s: '#c23a4b', w: '#f4f4ff', b: '#d8dcf0', f: '#ffd23f' }, rows: [
+      '............', '.kkkkkkkkkk.', '.kwwwwwwwwk.', '.kbwwwwwwbk.', '.kwbwwwwbwk.', '.kwwbkkbwwk.',
+      '.kwwwbbwwwk.', '.kkkkkkkkkk.', '.krrrrrrrrk.', '.krsffffsrk.', '.krrrrrrrrk.', '.kkkkkkkkkk.'] },
     coin: { pal: { y: '#ffd23f', o: '#c08a10', w: '#fff4b0' }, rows: [
       '....kkkk....', '..kkyyyykk..', '.kyywwyyyyk.', '.kywyyyyyok.', 'kyyyyooyyyok', 'kywyoyyoyyok',
       'kyyyoyyoyyok', 'kyyyyooyyyok', '.kyyyyyyyok.', '.kooyyyyook.', '..kkooookk..', '....kkkk....'] },

@@ -96,6 +96,8 @@ G.MenuUI = (() => {
       const b = document.querySelector(`#scr-menu [data-go="${go}"]`);
       if (b) b.classList.toggle('hidden', !G.FIREBASE_CONFIG || (go === 'plaza' && !G.FORK.features.plaza));
     }
+    // FORK : boîte à idées : le bouton des admins (js/ui/ideas-ui.js).
+    G.IdeasUI.onMenu();
     // Premios de misiones por recoger.
     G.Progress.checkAch();
     const pend = G.Progress.pending();

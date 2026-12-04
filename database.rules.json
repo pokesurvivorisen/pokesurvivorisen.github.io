@@ -28,6 +28,24 @@
         }
       }
     },
+    "ideas": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".indexOn": ["t"],
+      "$id": {
+        ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && newData.parent().parent().child('ideasRate').child(auth.uid).child('t').val() === now) || (data.exists() && !newData.exists() && root.child('admins').child(auth.uid).val() === true))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['u', 'n', 'm', 't']) && newData.child('u').isString() && newData.child('m').isString() && newData.child('m').val().length > 0 && newData.child('m').val().length <= 1000 && newData.child('n').isString() && newData.child('n').val().length <= 24 && newData.child('t').val() === now)",
+        "v": { ".validate": "newData.isString() && newData.val().length <= 24" },
+        "l": { ".validate": "newData.isString() && newData.val().length <= 5" },
+        "$other": { ".validate": "$other === 'u' || $other === 'n' || $other === 'm' || $other === 't'" }
+      }
+    },
+    "ideasRate": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['t', 'w', 'n']) && newData.child('t').val() === now && (!data.exists() || data.child('t').val() < now - 120000) && ((data.exists() && data.child('w').val() > now - 86400000 && newData.child('w').val() === data.child('w').val() && newData.child('n').val() === data.child('n').val() + 1 && newData.child('n').val() <= 10) || ((!data.exists() || data.child('w').val() <= now - 86400000) && newData.child('w').val() === now && newData.child('n').val() === 1))"
+      }
+    },
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"

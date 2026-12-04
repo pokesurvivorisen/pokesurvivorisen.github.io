@@ -50,6 +50,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Amélioration permanente | `js/data/upgrades.js` |
 | Texte affiché | le jeu n'existe qu'en **français et anglais** ; clé = phrase en espagnol (l'espagnol ne s'affiche plus) ; anglais dans `js/data/lang-en.js`, français dans `js/data/lang-updates.js` (`[espagnol, français]`) ; voir `docs/LOCALIZATION.md` |
 | Nouveauté pour les joueurs | `js/data/changelog.js` (date du jour, `new`/`chg`/`fix`, espagnol + anglais) |
+| Boîte à idées (bouton en bas à gauche de l'accueil ; lecture pour les admins) | limites : `G.FORK.features.ideas` (`js/data/fork-config.js`) **et** `ideas` / `ideasRate` dans `database.rules.json` (à republier dans la console Firebase) ; code : `js/ui/ideas-ui.js` |
 | Garde anti-triche | `js/core/guard.js` (`G.FORK.features.guard`) : `G.DB.save` est une vue gardée, toute écriture doit venir d'un fichier sous `js/` ; un essai sous Node doit charger les scripts avec leur chemin absolu et lancer le jeu depuis un `setTimeout` |
 
 **Un nouveau fichier JS** doit être ajouté dans `dev.html`, entre `<!-- scripts:begin -->`

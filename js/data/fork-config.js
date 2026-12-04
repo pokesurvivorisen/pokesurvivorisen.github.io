@@ -165,6 +165,15 @@ G.FORK = {
     // libres prises par des bots. Miaouss distribue. Valeurs : js/data/holdem.js ;
     // moteur : js/systems/holdem.js ; écran : js/ui/holdem-ui.js.
     holdem: true,
+    // Boîte à idées : bouton en bas à gauche de l'accueil pour envoyer une idée (patch, chose à
+    // ajouter...) aux admins, qui la lisent avec leur propre bouton (admins/{uid} = true dans la
+    // Realtime Database). Sans filtre ; il faut un compte en ligne. Limites (les mêmes dans
+    // database.rules.json : ideas / ideasRate, c'est le serveur qui les fait respecter) :
+    //   cooldown  secondes entre deux idées d'un même compte
+    //   perDay    idées au plus par compte sur 24 h glissantes
+    //   maxLen    caractères au plus par idée
+    // Code : js/ui/ideas-ui.js. false = bouton caché.
+    ideas: { cooldown: 120, perDay: 10, maxLen: 1000 },
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

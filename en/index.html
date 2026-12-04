@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=0dd1a9fe7a">
-<script src="js/core/locales.js?v=40af313a6d"></script>
+<link rel="stylesheet" href="css/style.css?v=0490fae032">
+<script src="js/core/locales.js?v=ca6cad66c6"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -237,6 +237,11 @@
       <div id="menu-stats" style="font-size:14px;color:var(--muted)"></div>
     </div>
   </div>
+  <!-- FORK : boîte à idées (js/ui/ideas-ui.js) : envoyer une idée ; lire les idées (admins). -->
+  <div class="idea-corner">
+    <button id="idea-btn" class="btn small idea-btn hidden" type="button">¿Una idea?</button>
+    <button id="idea-admin" class="btn small ghost idea-btn hidden" type="button">Ideas recibidas</button>
+  </div>
 </section>
 
 <div id="topbar" class="topbar hidden">
@@ -274,6 +279,28 @@
     <p class="duel-score" id="duel-score"></p>
     <p class="duel-reward" id="duel-reward"></p>
     <div class="row"><button id="duel-back" class="btn gold grow">Volver</button></div>
+  </div>
+</section>
+
+<!-- ====== Boîte à idées (FORK, js/ui/ideas-ui.js ; réglages : G.FORK.features.ideas) ====== -->
+<section id="scr-idea" class="scr dim hidden">
+  <div class="box" style="width:min(520px,100%)">
+    <div class="row between"><h2>¿Una idea para el juego?</h2><button class="btn small ghost" id="idea-close" type="button">Cerrar</button></div>
+    <p class="sub">Un arreglo, algo que añadir, un modo, un Pokémon, un fallo que has visto… Cuéntalo como quieras.</p>
+    <form id="idea-form" autocomplete="off">
+      <textarea id="idea-text" class="field idea-text" rows="7" maxlength="1000" placeholder="Mi idea…"></textarea>
+      <div class="row between idea-foot"><small class="note" id="idea-rules"></small><small class="note" id="idea-count">0 / 1000</small></div>
+      <p id="idea-msg" class="note idea-msg"></p>
+      <div class="row"><button class="btn gold grow" id="idea-send" type="submit">Enviar</button></div>
+    </form>
+  </div>
+</section>
+<section id="scr-ideas" class="scr dim hidden">
+  <div class="box wide" style="width:min(760px,100%)">
+    <div class="row between"><h2>Ideas recibidas</h2>
+      <div class="row"><button class="btn small ghost" id="ideas-reload" type="button">Actualizar</button><button class="btn small ghost" id="ideas-close" type="button">Cerrar</button></div></div>
+    <p class="sub" id="ideas-sub"></p>
+    <div class="ideas-list" id="ideas-list"></div>
   </div>
 </section>
 
@@ -791,6 +818,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=e69804f70a"></script>
+<script defer src="js/app.min.js?v=1ccefcc3c3"></script>
 </body>
 </html>

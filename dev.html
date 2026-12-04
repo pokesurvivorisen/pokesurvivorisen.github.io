@@ -482,6 +482,7 @@
       <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
       <div class="lobby-duel hidden" id="lobby-duel"></div>
       <div class="lobby-duel hidden" id="lobby-battle"></div>
+      <div class="lobby-duel hidden" id="lobby-holdem"></div>
     </div>
     <div class="row" style="margin-top:14px">
       <button id="lobby-start" class="btn gold grow lobby-play">Jugar</button>
@@ -511,6 +512,31 @@
     <div class="bt-team-layout">
       <div class="bt-yard" id="bt-yard"><canvas id="bt-yard-cv" width="192" height="270"></canvas><div class="bt-yard-lbl" id="bt-yard-lbl"></div></div>
       <div class="bt-team-side" id="bteam-edit"></div>
+    </div>
+  </div>
+</section>
+<!-- ====== Texas Hold'em Rocket (FORK, js/ui/holdem-ui.js ; valeurs dans js/data/holdem.js) ====== -->
+<section id="scr-holdem" class="scr hidden rocket">
+  <div class="rc-wrap he-wrap">
+    <div class="rc-head he-head">
+      <span class="rc-logo"></span>
+      <div class="rc-tv"><h2>Texas Hold'em Rocket</h2><p class="rc-say"><span id="he-info"></span> · <span id="he-hand"></span></p></div>
+      <div class="rc-coins"><span class="coin"></span> <b id="he-coins">0</b></div>
+      <button class="btn small ghost" id="he-help" type="button">Combinaciones</button>
+      <button class="btn small ghost" id="he-exit" type="button">Levantarse</button>
+    </div>
+    <div class="he-main">
+      <div class="he-play">
+        <div class="rc-field he-field"><canvas id="he-cv" width="960" height="540"></canvas></div>
+        <div class="rc-ctrl he-ctrl" id="he-ctrl"></div>
+      </div>
+      <div class="he-log" id="he-log" translate="no"></div>
+    </div>
+  </div>
+  <div class="lobby-pop hidden" id="he-pop">
+    <div class="box lobby-pop-box he-help-box">
+      <div class="row between"><h3>Combinaciones</h3><button class="btn small ghost" id="he-pop-close" type="button">Cerrar</button></div>
+      <div id="he-pop-list"></div>
     </div>
   </div>
 </section>
@@ -815,6 +841,7 @@
 <script defer src="js/data/duel.js"></script>
 <script defer src="js/data/battle-dex.js"></script>
 <script defer src="js/data/battle.js"></script>
+<script defer src="js/data/holdem.js"></script>
 <script defer src="js/data/difficulty.js"></script>
 <script defer src="js/data/events.js"></script>
 <script defer src="js/data/boss-patterns.js"></script>
@@ -856,6 +883,7 @@
 <script defer src="js/net/coop.js"></script>
 <script defer src="js/systems/duel.js"></script>
 <script defer src="js/systems/battle.js"></script>
+<script defer src="js/systems/holdem.js"></script>
 <script defer src="js/net/ranking.js"></script>
 <!-- interfaz -->
 <script defer src="js/ui/icons.js"></script>
@@ -872,6 +900,7 @@
 <script defer src="js/ui/code-ui.js"></script>
 <script defer src="js/ui/duel-ui.js"></script>
 <script defer src="js/ui/battle-ui.js"></script>
+<script defer src="js/ui/holdem-ui.js"></script>
 <script defer src="js/ui/shop-ui.js"></script>
 <script defer src="js/ui/buddy-ui.js"></script>
 <script defer src="js/ui/run-ui.js"></script>

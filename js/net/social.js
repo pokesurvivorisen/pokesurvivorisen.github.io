@@ -259,7 +259,7 @@ G.Social = (() => {
   const PRES = () => (G.FORK && G.FORK.features && G.FORK.features.presence) || null;
   let presT = 0, presLast = '', presUn = [], presIds = '', presTick = 0, presHooked = false;
   /** En partie (pas au menu, ni sur la Place) ou dans un combat. */
-  const busyNow = () => playing || !!(G.BattleUI && G.BattleUI.active) || !!(G.Game && G.Game.state !== 'ui' && G.Game.state !== 'plaza');
+  const busyNow = () => playing || !!(G.BattleUI && G.BattleUI.active) || !!(G.HoldemUI && G.HoldemUI.active) || !!(G.Game && G.Game.state !== 'ui' && G.Game.state !== 'plaza');
   function presWrite(force, off) {
     const P = PRES();
     if (!P || !fb || !me) return Promise.resolve();

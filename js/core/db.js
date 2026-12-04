@@ -118,6 +118,7 @@ G.DB = (() => {
       codes: {},              // FORK : códigos promocionales ya usados (código -> fecha)
       diff: 'normal',         // FORK : dificultad elegida en el menú (data/difficulty.js)
       diffs: {},              // FORK : dificultades desbloqueadas (id -> fecha)
+      holdem: 0,              // FORK : jetons posés sur une table de Texas Hold'em (rendus en se levant, ou au menu si le jeu s'est fermé) (ui/holdem-ui.js)
       bteam: [],              // FORK : équipe du combat au tour par tour : [{ d: n° Pokédex, m: [attaques] }] (ui/battle-ui.js)
       tickets: { t1: 0, t10: 0, tL: 0 },   // tickets del gacha (x1, x10 y, FORK, Legendario)
       pity: {},               // generación del banner -> tiradas sin ★5
@@ -170,6 +171,7 @@ G.DB = (() => {
     s.casinoFreeR = n(s.casinoFreeR);
     s.casinoFreeB = n(s.casinoFreeB);
     s.casinoFreeP = n(s.casinoFreeP);
+    s.holdem = n(s.holdem);              // FORK : jetons du Texas Hold'em
     if (isObj(s.led)) {
       for (const dev of Object.keys(s.led)) {
         const e = s.led[dev];

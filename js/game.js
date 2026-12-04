@@ -1156,7 +1156,7 @@ G.Game = (() => {
 G.Flow = {
   boot() {
     G.UI.initChrome();
-    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init(); G.BattleUI.init();
+    G.LoginUI.init(); G.TestUI.init(); G.MenuUI.init(); G.GachaUI.init(); G.CasinoUI.init(); G.CodeUI.init(); G.DuelUI.init(); G.BattleUI.init(); G.HoldemUI.init();
     G.SocialUI.init(); G.RankingUI.init(); G.ModUI.init(); G.GoalsUI.init(); G.ProfileUI.init(); G.SettingsUI.init(); G.SupportUI.init(); G.NewsUI.init(); G.Updater.init();    // Tu nombre arriba a la derecha abre tu perfil.
     document.getElementById('user-pill').onclick = () => G.GoalsUI.open('profile');
     G.Audio.music('village');     // suena tras el primer clic (lo exige el navegador)
@@ -1199,6 +1199,7 @@ G.Flow = {
     if (G.Game.state !== 'ui') G.Game.toUI();
     G.Audio.music('village');
     G.MenuUI.open();
+    G.HoldemUI.recover();          // FORK : jetons d'une table de poker fermée sans se lever
     if (!G.LoginUI.updateNotices()) G.LoginUI.offerRecovery();
   },
   /** Al cerrar el resumen: a la sala si sigues en una, si no al menú. */
@@ -1217,6 +1218,8 @@ G.Flow = {
     G.LobbyUI.close();
     // FORK : combat au tour par tour (js/ui/battle-ui.js) : pas de partie sur la carte.
     if (cfg.mode === 'battle') { G.BattleUI.startPvp(cfg); return; }
+    // FORK : Texas Hold'em (js/ui/holdem-ui.js).
+    if (cfg.mode === 'holdem') { G.HoldemUI.startNet(cfg); return; }
     G.Game.startRun(cfg);
   }
 };

@@ -1118,6 +1118,7 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 /* FORK : jeux de cartes (js/ui/casino-cards.js) ; l'icône est un canvas pixel. */
 .rc-blackjack { background: #0e3d34; border-color: #ffd23f; }
 .rc-poker { background: #0b1660; border-color: #7fd0ff; }
+.rc-holdem { background: #1d5a36; border-color: #ff8a96; }   /* FORK : Texas Hold'em */
 .rc-cards-ico { image-rendering: pixelated; }
 .rc-ico { height: 80px; display: flex; align-items: center; }
 .rc-pika { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #2a1046; border: 4px solid var(--gold); border-radius: 18px; color: #f3ecff; }
@@ -1670,3 +1671,47 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .lobby-pop-n small { font-size: 12px; color: var(--muted); }
 .lobby-pop-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; color: var(--muted); text-align: center; }
 .lobby-pop-empty p { margin: 0; }
+
+/* ===== FORK : Texas Hold'em Rocket (js/ui/holdem-ui.js) ===== */
+.he-wrap { gap: 10px; }
+.he-head .rc-tv h2 { font-size: 28px; }
+.he-main { display: flex; gap: 12px; align-items: flex-start; justify-content: center; }
+.he-play { flex: 1 1 auto; min-width: 0; max-width: calc((100dvh - 250px) * 16 / 9); display: flex; flex-direction: column; gap: 10px; }
+.he-field { width: 100%; min-width: 0; margin: 0; }
+.he-field canvas { cursor: default; }
+.he-ctrl { min-height: 58px; }
+.he-ctrl kbd { font-size: 11px; padding: 0 4px; margin-left: 4px; opacity: .75; }
+.he-ctrl .he-call { position: relative; overflow: hidden; }
+.he-ctrl .he-call::after { content: ''; position: absolute; left: 0; bottom: 0; height: 4px; width: calc(var(--left, 0) * 100%); background: #7dffb0; }
+.he-raise-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; flex-basis: 100%; }
+.he-raise-row input[type=range] { width: min(320px, 70vw); accent-color: #ffd23f; }
+.he-wait { color: #cfc2ee; font-size: 18px; padding: 10px; text-align: center; }
+.he-log { flex: 0 0 250px; height: min(calc(100dvh - 190px), 560px); overflow-y: auto; background: #140a24; border: 3px solid #7b5fc0; border-radius: 12px; padding: 6px 8px; font-size: 13px; line-height: 1.35; color: #dcd2f4; }
+.he-l { padding: 1px 0; }
+.he-l-hand { margin-top: 6px; padding-top: 5px; border-top: 2px solid #3a2a60; color: #ffd23f; font-weight: 700; }
+.he-c { display: inline-block; min-width: 24px; padding: 0 3px; border-radius: 3px; background: #fbf6ec; color: #1b1528; font-weight: 700; text-align: center; }
+.he-c.red { color: #d02a3a; }
+.he-help-box { max-width: 520px; }
+.he-h-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.1); align-items: center; }
+.he-h-row small { grid-column: 1 / -1; color: var(--muted); }
+.he-h-ex { display: inline-flex; gap: 3px; }
+.he-lob { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; padding: 10px; background: #1a0e33; border: 2px solid #7b5fc0; border-radius: 14px; }
+.he-lob-meow canvas { display: block; image-rendering: pixelated; }
+.he-lob-txt { display: flex; flex-direction: column; gap: 2px; }
+.he-lob-txt small { color: var(--muted); }
+.he-stakes { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.he-stakes .btn { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 120px; }
+.he-stakes .btn small { font-size: 12px; opacity: .9; }
+.he-stakes .btn:disabled:not(.gold) { opacity: .45; }
+.he-stakes .btn.gold:disabled { opacity: 1; }
+.he-lob .note { grid-column: 1 / -1; margin: 0; }
+.rc-card.rc-holdem .rc-cards-ico { transform: rotate(-4deg); }
+@media (max-width: 1000px) {
+  .he-main { flex-direction: column; align-items: stretch; }
+  .he-play { max-width: 100%; }
+  .he-log { flex: none; height: 140px; }
+}
+@media (max-width: 700px) {
+  .he-head { flex-wrap: wrap; }
+  .he-ctrl > .btn { font-size: 15px; padding: 9px 12px; }
+}

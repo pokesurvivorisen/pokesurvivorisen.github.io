@@ -160,6 +160,11 @@ G.FORK = {
     // niveau 50, Sac) : un mode de plus dans la salle (« Jouer »), contre un bot seul ou contre
     // un ami à deux. Valeurs : js/data/battle.js ; moteur : js/systems/battle.js ; écran : js/ui/battle-ui.js.
     battle: true,
+    // Texas Hold'em Rocket (no limit, à une table) : un mode de plus dans la salle (« Jouer ») et une
+    // carte du Casino Rocket. Seul : contre 3 bots de la Team Rocket ; avec des amis : les places
+    // libres prises par des bots. Miaouss distribue. Valeurs : js/data/holdem.js ;
+    // moteur : js/systems/holdem.js ; écran : js/ui/holdem-ui.js.
+    holdem: true,
     // Vie de la carte (valeurs : js/data/landmarks.js, code : js/systems/landmarks.js), en mode
     // biomes 'spatial' seulement. Chaque idée s'active à part :
     //   dungeons   entrées de donjon secret (mini-boss dans une petite arène, butin)

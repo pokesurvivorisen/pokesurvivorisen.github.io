@@ -299,20 +299,23 @@
         if (state === 'failed') lanFailed();
         // FORK : un invité qui (re)se connecte reçoit le mode choisi par l'hôte.
         const room = G.Social.room;
-        if (room && room.isHost) G.Net.broadcast({ k: 'lmode', mode, lvl: duelRules.lvl, rules: duelRules });
+        if (room && room.isHost) sendMode();
         if (G.UI.isOpen('scr-lobby')) render();
       });
       // FORK : l'invité apprend le mode (coop / duel) choisi par l'hôte de la salle.
       G.Net.on((from, msg) => {
         const room = G.Social.room;
         if (!msg || msg.k !== 'lmode' || !room || from !== room.host) return;
-        mode = msg.mode === 'duel' || msg.mode === 'battle' ? msg.mode : 'coop';   // (FORK : + combat au tour par tour)
+        mode = msg.mode === 'duel' || msg.mode === 'battle' || msg.mode === 'holdem' ? msg.mode : 'coop';   // (FORK : + combat au tour par tour, + poker)
+        if (msg.he != null) heStake = msg.he | 0;
         duelRules = G.Duel.clampRules(msg.rules || Object.assign({}, duelRules, msg.lvl ? { lvl: msg.lvl } : {}));
         if (G.UI.isOpen('scr-lobby')) render();
       });
     }
 
-    function open() {
+    /** preset : un mode à choisir d'entrée (le Casino ouvre la salle en 'holdem'), seulement pour l'hôte. */
+    function open(preset) {
+      if (typeof preset === 'string' && curRoom().isHost && (preset !== 'holdem' || G.HoldemUI.enabled())) { mode = preset; sendMode(); }
       if (G.Social.room) G.Social.refreshMember();
       if (G.DB.online && G.FIREBASE_CONFIG) {
         const refresh = () => { if (G.UI.isOpen('scr-lobby')) { membersKey = ''; render(); } };
@@ -468,11 +471,15 @@
       const duelBad = duel && (ms.length < 2 || ms.length > G.DUEL.maxPlayers);
       // FORK : combat au tour par tour : seul (contre un bot) ou à deux.
       const battle = mode === 'battle', battleBad = battle && ms.length > 2;
-      btn.disabled = !room.isHost || duelBad || battleBad || (ms.length > 1 && (connecting || failed));
-      btn.textContent = battle ? G.T('Empezar el combate') : duel ? G.T('Empezar duelo') : ms.length < 2 ? G.T('Jugar') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
+      // FORK : Texas Hold'em : il faut de quoi payer l'entrée de la table.
+      const holdem = mode === 'holdem', holdemBad = holdem && room.isHost && !G.HoldemUI.canAfford(heStake);
+      btn.disabled = !room.isHost || duelBad || battleBad || holdemBad || (ms.length > 1 && (connecting || failed));
+      btn.textContent = holdem ? G.T('Sentarse a la mesa') : battle ? G.T('Empezar el combate') : duel ? G.T('Empezar duelo') : ms.length < 2 ? G.T('Jugar') : 'Empezar partida (' + ms.length + '/' + G.Social.MAX_PLAYERS + ')';
       $('lobby-note').textContent = !room.isHost ? 'Cuando el anfitrión empiece, entraréis todos a la vez.'
         : duelBad ? G.T('El duelo es de 2 a 4 jugadores.')
         : battleBad ? G.T('El combate por turnos es de 1 o 2 jugadores.')
+        : holdemBad ? G.T('No tienes monedas suficientes para esta mesa.')
+        : holdem ? G.T(ms.length < 2 ? 'Contra los bots de la Team Rocket.' : 'Con tus amigos; los bots ocupan las plazas que sobran.')
         : battle ? G.T(ms.length < 2 ? 'Contra un bot: tu equipo contra el suyo.' : 'Contra tu amigo: tu equipo contra el suyo.')
         : ms.length < 2 ? G.T('Partida en solitario.')
         : failed ? 'No se puede conectar con algún amigo: su red (o la tuya) no deja jugar en grupo. Probad con otra wifi o datos móviles; se reintenta solo.'
@@ -483,13 +490,19 @@
     let mode = 'coop';
     // FORK : règles du duel (data/duel.js : rules), choisies par l'hôte, les mêmes pour les deux.
     let duelRules = G.Duel.rulesDefault();
-    const sendMode = () => G.Net.broadcast({ k: 'lmode', mode, lvl: duelRules.lvl, rules: duelRules });
+    // FORK : table du Texas Hold'em choisie par l'hôte (data/holdem.js : stakes).
+    let heStake = 1;
+    const sendMode = () => G.Net.broadcast({ k: 'lmode', mode, lvl: duelRules.lvl, rules: duelRules, he: heStake });
     /** Une valeur de règle comme on l'affiche : ×1,5 · 90 s · 3. */
     const fmtRule = (r, v) => r.x ? '×' + String(+v.toFixed(2)).replace('.', ',') : r.s ? v + ' s' : String(v);
     function renderMode(room) {
       const box = $('lobby-mode'), duelBox = $('lobby-duel');
       // (+ le Pokémon choisi : s'il change entre-temps, les attaques proposées changent aussi.)
       const key = mode + (room.isHost ? 'H' : 'G' + JSON.stringify(duelRules)) + ':' + ((G.DB.save && G.DB.save.partner) || 0);
+      // FORK : la table de poker (le nombre de joueurs change le nombre de bots).
+      const heBox = $('lobby-holdem');
+      heBox.classList.toggle('hidden', mode !== 'holdem');
+      if (mode === 'holdem') G.HoldemUI.renderInto(heBox, { host: room.isHost, n: room.members.length, stake: heStake, onStake: i => { heStake = i; sendMode(); render(); } });
       if (box.dataset.k === key) return;
       box.dataset.k = key;
       box.innerHTML = '';
@@ -498,8 +511,10 @@
         for (const [id, label, icon, desc] of [
           ['coop', 'Aventura', 'friends', 'Sobrevivid juntos a las hordas, las grietas y los jefes.'],
           ['duel', 'Duelo de 2 a 4', 'fist', 'Cada uno para sí: el último en pie gana la ronda.'],
-          ['battle', 'Combate por turnos', 'ball', 'Como en las consolas: 4 ataques, equipos de 6 y la Mochila. Solo contra un bot, o con un amigo.']]) {
+          ['battle', 'Combate por turnos', 'ball', 'Como en las consolas: 4 ataques, equipos de 6 y la Mochila. Solo contra un bot, o con un amigo.'],
+          ['holdem', 'Póker Texas Hold\'em', 'coin', 'Dos cartas, cinco en la mesa, ciegas y all-in. Con tus amigos y bots de la Team Rocket; Miaouss reparte.']]) {
           if (id === 'battle' && !G.BattleUI.enabled()) continue;
+          if (id === 'holdem' && !G.HoldemUI.enabled()) continue;
           const b = document.createElement('button');
           b.className = 'mode-card' + (mode === id ? ' on' : '');
           b.innerHTML = `${G.Icons.html(icon, 30)}<span><b>${G.T(label)}</b><small>${G.T(desc)}</small></span>`;
@@ -535,7 +550,8 @@
       } else {
         box.insertAdjacentHTML('beforeend', `<span class="sub">${G.T(mode === 'duel'
           ? 'El anfitrión ha elegido el duelo: elige tus ataques.' : mode === 'battle'
-          ? 'El anfitrión ha elegido el combate por turnos: prepara tu equipo.' : 'El anfitrión elige: aventura o duelo.')}</span>`);
+          ? 'El anfitrión ha elegido el combate por turnos: prepara tu equipo.' : mode === 'holdem'
+          ? 'El anfitrión ha elegido el póker: prepara tus monedas para la entrada.' : 'El anfitrión elige: aventura o duelo.')}</span>`);
         // L'invité voit les règles choisies (sans pouvoir les changer).
         if (mode === 'duel') box.insertAdjacentHTML('beforeend', `<div class="duel-rules ro"><div class="dr-head"><b>${G.T('Reglas del duelo')}</b></div>
           ${G.DUEL.rules.map(r => `<div class="dr-row"><span>${G.T(r.label)}</span><b>${fmtRule(r, duelRules[r.id])}</b></div>`).join('')}</div>`);
@@ -569,6 +585,24 @@
         G.Social.setOpen(false);
         G.Net.broadcast(bcfg);
         G.Flow.startCoop(bcfg);
+        return;
+      }
+      // FORK : Texas Hold'em : seul contre les bots, ou toute la salle à la même table.
+      if (mode === 'holdem') {
+        if (!G.HoldemUI.canAfford(heStake)) return;
+        if (cur.members.length < 2) {
+          if (G.Social.room) { await G.Social.leaveRoom(); G.Net.close(); }
+          G.LobbyUI.close();
+          if (!G.HoldemUI.startSolo(heStake)) G.LobbyUI.open();
+          return;
+        }
+        const hr = G.Social.room;
+        if (!hr) return;
+        const hcfg = { k: 'start', mode: 'holdem', host: hr.host, stake: heStake,
+                       members: hr.members.map(m => ({ uid: m.uid, name: m.name, dex: m.dex, shiny: !!m.shiny })) };
+        G.Social.setOpen(false);
+        G.Net.broadcast(hcfg);
+        G.Flow.startCoop(hcfg);
         return;
       }
       // FORK : seul : une partie solo (la salle vide, s'il y en avait une, est fermée).

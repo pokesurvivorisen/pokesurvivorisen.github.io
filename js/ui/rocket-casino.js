@@ -159,6 +159,7 @@ G.CasinoUI = (() => {
         ${card('race', 'Carrera Rocket', 'Elige corredor: cuanto más lento, más paga.')}
         ${card('roulette', 'Ruleta Rocket', 'Rojo o negro, par o impar, una docena o un número: el número paga ×36.')}
         ${cards.has('blackjack') ? card('blackjack', 'Blackjack Rocket', 'Acércate a 21 sin pasarte y gana a Miaouss, el crupier. El blackjack paga 3 a 2.') : ''}
+        ${G.HoldemUI && G.HoldemUI.enabled() ? card('holdem', 'Texas Hold\'em Rocket', 'Póker de verdad: dos cartas, cinco en la mesa, ciegas y all-in. Contra los bots de la Team Rocket o con tus amigos.') : ''}
         ${cards.has('poker') ? card('poker', 'Póker Rocket', 'Cinco cartas y dos cambios: guarda las buenas y cambia el resto. Desde una doble pareja, cobras.') : ''}
       </div>
       <div class="rc-pika">
@@ -172,17 +173,18 @@ G.CasinoUI = (() => {
     b.querySelectorAll('[data-game]').forEach(el => { el.onclick = () => { G.Audio.sfx('click'); start(el.dataset.game); }; });
     $('rc-pika-mon').appendChild(G.UI.spriteCanvas(25, 96, 84, { lively: true, scale: 2 }));
     const icon = { slots: 'ball4', roulette: 'coin' };
-    for (const id of ['slots', 'voltorb', 'race', 'roulette', 'blackjack', 'poker']) {
+    for (const id of ['slots', 'voltorb', 'race', 'roulette', 'blackjack', 'holdem', 'poker']) {
       const slot = b.querySelector(`[data-ico="${id}"]`);
       if (!slot) continue;
-      if (cards.has(id)) slot.appendChild(cards.icon(id));
+      if (cards.has(id) || id === 'holdem') slot.appendChild(cards.icon(id));
       else if (icon[id]) slot.innerHTML = G.Icons.html(icon[id], 64);
       else slot.appendChild(G.UI.spriteCanvas(id === 'voltorb' ? 100 : 53, 96, 80, { scale: 3 }));
     }
   }
 
   function card(id, title, desc) {
-    const off = left(id) <= 0 || (coins() < bet() && !(freeOf(id) > 0));
+    // (FORK : le Texas Hold'em a ses propres tables : il faut l'entrée de la plus petite.)
+    const off = id === 'holdem' ? !G.HoldemUI.canAfford(0) : left(id) <= 0 || (coins() < bet() && !(freeOf(id) > 0));
     return `<button class="rc-card rc-${id}" data-game="${id}" ${off ? 'disabled' : ''}>
       <span class="rc-ico" data-ico="${id}"></span><b>${T(title)}</b><small>${T(desc)}</small>
       ${C.limits ? `<em>${F('{x} restantes', left(id))}</em>` : ''}</button>`;
@@ -191,6 +193,8 @@ G.CasinoUI = (() => {
   // ---------------- un juego ----------------
 
   function start(id) {
+    // FORK : le Texas Hold'em se joue à une table de la salle (« Jouer ») : seul ou avec des amis.
+    if (id === 'holdem') { cancelAnimationFrame(raf); raf = 0; screen = 'lobby'; G.LobbyUI.open('holdem'); return; }
     if (id === 'pika' ? left('pika') <= 0 || coins() < C.pikaCost : left(id) <= 0 || (coins() < bet() && !(freeOf(id) > 0))) { lobby(NO_COINS); return; }
     screen = id; g = {}; boomI = -1;
     const msgs = { slots: 'Apuestas {x} por tirada, miau.', voltorb: 'Apuestas {x} por partida, miau. Si sale un Voltorb, lo pierdes todo.',

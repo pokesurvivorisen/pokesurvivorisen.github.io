@@ -147,7 +147,7 @@ G.CasinoCards = (() => {
 
   /** Petite image pour la carte du vestibule (canvas DOM, pixels 1:1). */
   function icon(id) {
-    const list = id === 'poker' ? [[1, 's'], [1, 'h'], [1, 'd']] : [null, [1, 's']];
+    const list = id === 'poker' ? [[1, 's'], [1, 'h'], [1, 'd']] : id === 'holdem' ? [[1, 'h'], [13, 's']] : [null, [1, 's']];
     const cv = mk(CW + 16 * (list.length - 1), CH + 4), c = cv.getContext('2d');
     list.forEach((q, i) => c.drawImage(q ? faceCv(q[0], q[1]) : backCv(), i * 16, i % 2 ? 0 : 4));
     cv.className = 'pix rc-cards-ico';
@@ -840,6 +840,8 @@ G.CasinoCards = (() => {
   const GAMES = { blackjack: 1, poker: 1 };
   return {
     icon,
+    // FORK : les cartes et les jetons, prêtés au Texas Hold'em (js/ui/holdem-ui.js) ; rangs 2..14 (14 = As).
+    art: { face: (r, s) => faceCv(r === 14 ? 1 : r, s), back: backCv, chip: chipCv, CW, CH, faceMon: FACE_MON },
     attach(a) { api = a; },
     has: id => !!GAMES[id] && !!(G.FORK && G.FORK.features && G.FORK.features.cardGames),
     start(id) { if (id === 'blackjack') bjStart(); else pkStart(); },

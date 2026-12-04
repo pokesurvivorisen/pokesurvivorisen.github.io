@@ -30,7 +30,13 @@ G.FORK = {
   },
   // Sauvegarde cloud automatique : secondes après un changement (au plus une fois par minute),
   // et en quittant l'onglet. 0 = seulement avec le bouton « Sauvegarder » (comme l'original).
-  autoSave: 30,
+  autoSave: 10,
+  // Plusieurs appareils sur le même compte (js/core/db.js) : la partie de la nube est relue
+  // toutes les `pull` secondes au menu et en revenant sur l'onglet (ce qui a été fait sur un
+  // autre appareil apparaît sans recharger la page), et deux envois sont espacés d'au moins
+  // `gap` secondes (20 au minimum : règle de firestore.rules). null = comme le jeu d'origine
+  // (relue seulement en ouvrant le jeu, envois espacés de 65 s).
+  cloudSync: { pull: 45, gap: 25 },
   // Connexion avec Google : true seulement si le fournisseur « Google » est activé dans
   // Firebase (Authentication > Mode de connexion). Sinon : nom + mot de passe uniquement.
   googleLogin: false,

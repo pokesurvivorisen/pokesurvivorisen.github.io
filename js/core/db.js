@@ -681,6 +681,16 @@ G.DB = (() => {
     // (Al salir de la pestaña ya no se sube nada: sólo con Guardar, ver MODO NUBE.
     // Y al volver tampoco se lee la nube desde el 20-10-2026: lo del otro aparato
     // se trae al recargar la página; pullSoon queda sin usar.)
+    // FORK : avec G.FORK.cloudSync, si : en revenant sur l'onglet et régulièrement au menu.
+    if (SYNC()) {
+      let hiddenAt = 0;
+      addEventListener('visibilitychange', () => {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        if (hiddenAt && Date.now() - hiddenAt > 8000) lastPull = 0;     // (parti plus de 8 s : on relit tout de suite)
+        pullSoon();
+      });
+      setInterval(() => { if (!document.hidden) pullSoon(); }, 15000);
+    }
     return true;
   }
 
@@ -691,21 +701,39 @@ G.DB = (() => {
    * se espera a volver al menú.
    */
   const PULL_GAP = 30 * 60 * 1000;
+  /*
+   * FORK : synchronisation entre appareils (G.FORK.cloudSync). Le jeu d'origine ne relisait
+   * la nube qu'en ouvrant la page (économies pour 200 000 joueurs) : un onglet resté ouvert
+   * (ou un téléphone qui garde la page en mémoire) montrait des pièces, des tickets et des
+   * améliorations d'avant. Ici, peu de joueurs : on relit toutes les `pull` s au menu et en
+   * revenant sur l'onglet (merge() ne perd rien), et deux envois sont espacés de `gap` s
+   * (au moins 20 : règle « every » de firestore.rules) au lieu de 65.
+   */
+  const SYNC = () => (G.FORK && G.FORK.cloudSync) || null;
+  const pullGap = () => (SYNC() ? SYNC().pull * 1000 : PULL_GAP);
   let lastPull = 0, pullT = 0;
   function pullSoon() {
     clearTimeout(pullT);
-    if (mode !== 'cloud' || guest || !save || !uid || Date.now() - lastPull < PULL_GAP) return;
+    if (mode !== 'cloud' || guest || !save || !uid || Date.now() - lastPull < pullGap()) return;
     if (pushing || (G.Game && G.Game.state && G.Game.state !== 'ui')) { pullT = setTimeout(pullSoon, 20000); return; }
     lastPull = Date.now();
     const u = uid;
     docRef().get().then(snap => {
       if (!snap.exists || !save || uid !== u) return;
+      const before = sigOf(save);
       applyInPlace(merge(plain(fold(save)), migrate(snap.data().save)));
       setRev(snap.data().rev);
       write(K_CLOUD + uid, save);
       if (G.UI && G.UI.refreshCoins) G.UI.refreshCoins();
+      // FORK : quelque chose est arrivé d'un autre appareil : les écrans ouverts le montrent.
+      if (before !== sigOf(save)) pulled.forEach(fn => { try { fn(); } catch (e) { /* nada */ } });
     }).catch(e => console.warn('[DB] no se pudo bajar la partida:', e.code || e.message));
   }
+
+  const pulled = new Set();           // FORK : à prévenir après une relecture qui a changé quelque chose
+  /** FORK : ce qui se voit d'une partie (pour savoir si une relecture a apporté du nouveau). */
+  const sigOf = s => JSON.stringify([s.coins, s.tickets, Object.keys(s.owned || {}).length, Object.keys(s.shiny || {}).length,
+    s.pupg, s.bag, s.tms, s.pbuddy, s.bteam, s.partner, (s.stats || {}).runs]);
 
   /** Firebase pide email: el nombre se codifica en uno interno, único y válido. */
   function nameToEmail(name) {
@@ -752,6 +780,8 @@ G.DB = (() => {
     if (!online) { pending = true; setSync('offline'); }
     else if (same) setSync('ok');
     else { pending = true; setSync('pending'); }
+    // FORK : ce que cette copie a en plus (progrès pas encore envoyé) part tout de suite.
+    if (pending && SYNC()) schedulePush(4000);
   }
 
   /*
@@ -767,8 +797,10 @@ G.DB = (() => {
    * save, updatedAt y v (mergeFields) y el resto del documento (ban) se queda.
    * Nunca se sube dos veces en menos de 65 s; mientras, todo está en el navegador.
    */
-  const K_OK = 'ps.cloudok.', MIN_GAP = 65000;
+  const K_OK = 'ps.cloudok.', MIN_GAP_ORIG = 65000;
   const sinceOk = () => Date.now() - (+read(K_OK + uid) || 0);
+  // FORK : écart entre deux envois (G.FORK.cloudSync.gap ; 20 s au moins pour firestore.rules).
+  const minGap = () => (SYNC() ? Math.max(21, SYNC().gap) * 1000 : MIN_GAP_ORIG);
 
   /** Sube la partida tal cual (sin leer la nube antes: lo de la nube ya se juntó al entrar). */
   function pushNow() {
@@ -780,9 +812,9 @@ G.DB = (() => {
       pending = true; setSync('offline'); scheduleRetry();
       return Promise.resolve();
     }
-    if (sinceOk() < MIN_GAP) {
+    if (sinceOk() < minGap()) {
       pending = true; setSync('pending');
-      schedulePush(MIN_GAP - sinceOk() + 500);
+      schedulePush(minGap() - sinceOk() + 500);
       return Promise.resolve();
     }
     pending = false;
@@ -833,7 +865,7 @@ G.DB = (() => {
     if (mode !== 'cloud') return { ok: true, why: 'local' };
     if (!pending && !pushing && syncState === 'ok') return { ok: true, why: 'done' };
     if (navigator.onLine === false) { pushNow(); return { ok: false, why: 'offline' }; }
-    const wait = MIN_GAP - sinceOk();
+    const wait = minGap() - sinceOk();
     if (!pushing && wait > 0) { pending = true; setSync('pending'); schedulePush(wait + 500); return { ok: true, why: 'wait', secs: Math.ceil(wait / 1000) + 1 }; }
     await pushNow();
     if (pushing) await pushing;          // (si había otra subida en marcha, también la que va detrás)
@@ -1121,6 +1153,8 @@ G.DB = (() => {
     get hasGoogle() { return hasGoogle(); }, linkGoogle,
     get mode() { return mode; },
     get localReason() { return localReason; },
+    /** FORK : appelé quand une relecture de la nube a apporté quelque chose d'un autre appareil. */
+    onPulled(fn) { pulled.add(fn); },
     get syncState() { return syncState; },
     get user() { return user; },
     get guest() { return guest; },

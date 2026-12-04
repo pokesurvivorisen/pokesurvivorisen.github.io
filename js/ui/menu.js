@@ -11,6 +11,11 @@ G.MenuUI = (() => {
   const SORTS = [['num', 'Nº'], ['name', 'Nombre'], ['rar', 'Rareza'], ['new', 'Recién conseguidos'], ['used', 'Más usados']];
 
   function init() {
+    // FORK : progrès arrivé d'un autre appareil (relecture de la nube, js/core/db.js : cloudSync).
+    G.DB.onPulled(() => {
+      G.UI.toast(G.T('Partida actualizada con lo de tu otro aparato.'), 2600);
+      if (G.UI.isOpen('scr-menu')) open();
+    });
     const ICON = { play: 'ball', dex: 'book', upgrades: 'up', shop: 'shop', bag: 'bag', gacha: 'ball4', casino: 'coin', bteam: 'fist', goals: 'medal3', friends: 'friends', plaza: 'user', rank: 'trophy', settings: 'gear' };
     document.querySelectorAll('#scr-menu [data-go]').forEach(b => {
       b.insertAdjacentHTML('afterbegin', `<span class="mi-ico">${G.Icons.html(ICON[b.dataset.go], 26)}</span>`);

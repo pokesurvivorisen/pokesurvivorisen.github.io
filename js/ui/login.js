@@ -117,7 +117,7 @@ G.LoginUI = (() => {
         ? 'Versión de desarrollo: la partida sólo se guarda en este navegador. Para guardar en la nube, juega en la versión publicada.'
       : G.DB.localReason === 'config'
         ? 'Nube sin configurar: la partida sólo se guarda en este navegador.'
-        : 'No se pudo conectar con la nube: la partida sólo se guarda en este navegador.';
+        : 'No se pudo conectar con la nube: la partida sólo se guarda en este navegador. Si tienes cuenta, reintenta antes de entrar (red de la escuela, bloqueador de anuncios...).';
     return why;
   }
 
@@ -138,6 +138,17 @@ G.LoginUI = (() => {
     // « Mot de passe oublié » ne sert qu'avec Google (sans lui, un mot de passe perdu ne se récupère pas).
     $('f-forgot').parentElement.classList.toggle('hidden', !G.FORK.googleLogin);
     $('login-mode').textContent = modeNote();
+    // FORK : nube injoignable (réseau, bloqueur) : un compte créé maintenant ne serait que dans ce
+    // navigateur. On le dit en rouge, avec un bouton pour réessayer.
+    const bad = G.DB.mode !== 'cloud' && G.DB.localReason === 'error';
+    $('login-mode').classList.toggle('bad', bad);
+    if (bad) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn small'; b.style.marginLeft = '8px';
+      b.textContent = G.T('Reintentar');
+      b.onclick = () => location.reload();
+      $('login-mode').appendChild(b);
+    }
     setTimeout(() => $('f-user').focus(), 50);
   }
 

@@ -1851,5 +1851,8 @@ G.I18n.add({
   "Gestionar mis amigos": "Manage my friends",
   "Plazas libres en tu sala: {x}": "Free spots in your room: {x}",
   "Ya invitado": "Invited",
-  "Visto hace un momento": "Seen a moment ago"
+  "Visto hace un momento": "Seen a moment ago",
+  "Reintentar": "Retry",
+  "No se pudo conectar con la nube: la partida sólo se guarda en este navegador. Si tienes cuenta, reintenta antes de entrar (red de la escuela, bloqueador de anuncios...).": "Couldn't connect to the cloud: your game is only saved in this browser. If you have an account, retry before logging in (school network, ad blocker...).",
+  "Partida actualizada con lo de tu otro aparato.": "Game updated with your other device."
 });

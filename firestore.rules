@@ -253,9 +253,12 @@ service cloud.firestore {
     // Presencia aproximada: "en línea" si at es de hace menos de unos minutos.
     match /pres/{uid} {
       allow read: if signedIn();
-      // Quitado el 20-10-2026 (era 1/4 de las escrituras): nadie puede escribirlo,
-      // así tampoco gastan las versiones viejas del juego. Sólo se puede borrar.
-      allow create, update: if false;
+      // FORK : « en ligne » rétabli (peu de joueurs) : chacun écrit seulement le sien,
+      // { on, play, at } avec l'heure du serveur (js/net/social.js, presence).
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['on', 'play', 'at'])
+        && request.resource.data.on is bool && request.resource.data.play is bool
+        && request.resource.data.at == request.time;
       allow delete: if signedIn() && me() == uid;
     }
 

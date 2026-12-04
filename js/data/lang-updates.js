@@ -1544,6 +1544,7 @@
     ["Gestionar mis amigos", "Gérer mes amis"],
     ["Plazas libres en tu sala: {x}", "Places libres dans ta salle : {x}"],
     ["Ya invitado", "Invité"],
+    ["Visto hace un momento", "Vu à l’instant"],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

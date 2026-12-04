@@ -137,6 +137,11 @@ G.FORK = {
     // La Place : salon ouvert à tous les joueurs connectés, pour se promener avec ses Pokémon et
     // discuter (valeurs : js/data/plaza.js ; règles Firebase : plaza/ dans database.rules.json).
     plaza: true,
+    // Pastilles « en ligne » des amis (vert en ligne, doré en partie, gris hors ligne) :
+    // chacun écrit sa présence toutes les `beat` secondes tant que sa page est visible ; un
+    // ami est en ligne si son dernier signe a moins de `online` secondes (js/net/social.js).
+    // Règle Firestore : pres/{uid} (firestore.rules). false = comme le jeu d'origine (pas de suivi).
+    presence: { beat: 60, online: 150 },
     // Invitation d'un ami aussi en pleine partie (js/ui/social-ui.js : G.InvitePop), en haut de
     // l'écran : au plus une toutes les `every` secondes, rangée seule après `show` secondes
     // (elle revient au menu). « Rejoindre » termine la partie puis entre dans la salle.

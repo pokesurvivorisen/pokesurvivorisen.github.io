@@ -45,6 +45,26 @@
   })();
 
   /** Abre `fn` si tienes apodo; si no, pide el apodo primero. */
+  /*
+   * FORK : pastille et texte d'un ami selon sa présence (js/net/social.js, presence) :
+   * vert en ligne, doré en partie, gris hors ligne (« vu il y a… »), violet demande en attente.
+   */
+  function presDot(f) {
+    if (f.status !== 'ok') return 'pend';
+    if (!G.Social.presence) return 'on';
+    return f.online ? (f.play ? 'play' : 'on') : '';
+  }
+  function presText(f) {
+    if (f.status === 'in') return G.T('Quiere ser tu amigo');
+    if (f.status === 'out') return G.T('Solicitud enviada');
+    if (!G.Social.presence) return '';
+    if (f.online) return G.T(f.play ? 'Jugando' : 'En línea');
+    if (!f.seen) return G.T('Desconectado');
+    const m = Math.floor((G.Social.now() - f.seen) / 60000);
+    return m < 1 ? G.T('Visto hace un momento') : m < 60 ? G.I18n.f('Visto hace {x} min', m)
+      : m < 48 * 60 ? G.I18n.f('Visto hace {x} h', Math.floor(m / 60)) : G.I18n.f('Visto hace {x} días', Math.floor(m / 1440));
+  }
+
   function withNick(fn) {
     if (!needOnline()) return;
     if (G.Social.me) { fn(); return; }
@@ -82,9 +102,7 @@
 
     // (Sin "en línea" desde el 20-10-2026: costaba 1/4 de las escrituras de Firestore.)
     function stateText(f) {
-      if (f.status === 'in') return 'Quiere ser tu amigo';
-      if (f.status === 'out') return 'Solicitud enviada';
-      return '';
+      return presText(f);
     }
 
     function render() {
@@ -92,7 +110,7 @@
       $('fr-me').innerHTML = 'Tu apodo: <b class="gold" translate="no">' + esc(G.Social.me ? G.Social.me.name : '') + '</b> · dáselo a tus amigos para que te añadan.';
       $('fr-room').classList.toggle('hidden', !room);
       const list = G.Social.friends.sort((a, b) => {
-        const rank = f => f.status === 'in' ? 0 : f.status === 'ok' ? 1 : 2;
+        const rank = f => f.status === 'in' ? 0 : f.status === 'ok' ? (f.online ? (f.play ? 2 : 1) : 3) : 4;   // (FORK : en ligne d'abord)
         return rank(a) - rank(b) || a.name.localeCompare(b.name);
       });
       const box = $('fr-list');
@@ -104,7 +122,7 @@
       for (const f of list) {
         const el = document.createElement('div');
         el.className = 'fr-row';
-        const dot = f.status !== 'ok' ? 'pend' : 'on';
+        const dot = presDot(f);
         const inRoom = room && room.members.some(m => m.uid === f.uid);
         el.innerHTML = `<i class="dot ${dot}"></i><b translate="no"><a href="#" class="plink" title="Ver su perfil">${esc(f.name)}</a></b><span class="st">${inRoom ? 'En tu sala' : stateText(f)}</span><span class="grow"></span>`;
         if (f.status === 'ok') el.querySelector('.plink').onclick = e => { e.preventDefault(); G.ProfileUI.show(f.uid); };
@@ -242,8 +260,7 @@
       for (const f of list) {
         const el = document.createElement('div');
         el.className = 'fr-row lobby-pop-row';
-        const st = f.online && f.play ? ['play', 'Jugando'] : f.online ? ['on', 'En línea'] : ['', 'Desconectado'];
-        el.innerHTML = `<i class="dot ${st[0]}"></i><span class="lobby-pop-n"><b translate="no">${esc(f.name)}</b><small>${G.T(st[1])}</small></span><span class="grow"></span>`;
+        el.innerHTML = `<i class="dot ${presDot(f)}"></i><span class="lobby-pop-n"><b translate="no">${esc(f.name)}</b><small>${esc(presText(f))}</small></span><span class="grow"></span>`;
         const b = document.createElement('button');
         const done = invited.has(f.uid);
         b.className = 'btn small ' + (done ? 'ghost' : 'gold');

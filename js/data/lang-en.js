@@ -1850,5 +1850,6 @@ G.I18n.add({
   "Invitar a un amigo": "Invite a friend",
   "Gestionar mis amigos": "Manage my friends",
   "Plazas libres en tu sala: {x}": "Free spots in your room: {x}",
-  "Ya invitado": "Invited"
+  "Ya invitado": "Invited",
+  "Visto hace un momento": "Seen a moment ago"
 });

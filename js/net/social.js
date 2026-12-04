@@ -136,6 +136,7 @@ G.Social = (() => {
   function online() {
     if (beatT) return;                        // ya estaba en marcha
     beatT = 1;
+    presStart();
     if (fb.rtdb) fb.rtdb.goOffline();         // se conecta sólo al entrar en una sala
     let known = false;
     try { known = localStorage.getItem(hasFrKey()) === '1'; } catch (e) { /* nada */ }
@@ -173,6 +174,7 @@ G.Social = (() => {
   function writeStatus() {}
   function setPlaying(p) {
     playing = !!p;
+    presWrite(false);                          // (FORK : « en partie » tout de suite)
     // Al acabar la partida, la sala se vuelve a comprobar (los que se fueron, fuera).
     if (!playing && room) { if (room.lost) room.tries = 0; emit('room'); }
   }
@@ -182,6 +184,7 @@ G.Social = (() => {
     await leaveRoom().catch(() => {});
     if (unFriends) { unFriends(); unFriends = null; }
     if (unInv) { unInv(); unInv = null; }
+    await presStop();
     clearInterval(beatT); beatT = 0; friendsReady = null;
     try { localStorage.removeItem(presKey()); } catch (e) { /* nada */ }
     if (why === 'delete') {
@@ -220,13 +223,16 @@ G.Social = (() => {
       snap.forEach(d => {
         const f = d.data();
         const other = f.users[0] === uid ? f.users[1] : f.users[0];
-        next.set(other, Object.assign({
+        const old = friends.get(other);
+        next.set(other, {
           uid: other, pid: d.id, name: (f.names && f.names[other]) || '???',
           status: f.status === 'ok' ? 'ok' : f.to === uid ? 'in' : 'out',
-          online: false, play: false, room: '', seen: 0
-        }, pres.get(other) || {}));
+          online: !!(old && old.online), play: !!(old && old.play), room: '', seen: old ? old.seen : 0
+        });
       });
       friends = next;
+      presListen();
+      presApply(true);
       emit('friends');
       // Con amigos ya te pueden invitar (y este navegador lo recuerda para la próxima vez).
       try { if (hasFriends()) localStorage.setItem(hasFrKey(), '1'); else localStorage.removeItem(hasFrKey()); } catch (e) { /* nada */ }
@@ -235,8 +241,83 @@ G.Social = (() => {
     }, e => { console.warn('[Social] amigos:', e.code || e.message); if (ready) { ready(); ready = null; } });
   }
 
-  /** (Quitado el 20-10-2026 con el "en línea": ya no lee nada.) */
-  async function refreshPresence() {}
+  /** (Quitado el 20-10-2026 con el "en línea" ; FORK : la présence se lit en direct, voir presListen.) */
+  async function refreshPresence() { presApply(); }
+
+  // ---------------- FORK : « en ligne » des amis (G.FORK.features.presence) ----------------
+  /*
+   * Le jeu d'origine l'avait retiré (57 000 joueurs : trop d'écritures). Ce fork a peu de
+   * joueurs, alors il revient : chacun écrit pres/{uid} { on, play, at } toutes les `beat`
+   * secondes tant que sa page est visible, tout de suite quand il entre dans une partie ou en
+   * sort, et { on: false } quand il cache l'onglet ou se déconnecte. Un ami est « en ligne »
+   * si `on` et que son dernier battement a moins de `online` secondes (onglet fermé d'un coup :
+   * il passe hors ligne tout seul). Les pres/ des amis se lisent en direct (par paquets de 10).
+   * Règle Firestore : match /pres/{uid} dans firestore.rules.
+   */
+  const PRES = () => (G.FORK && G.FORK.features && G.FORK.features.presence) || null;
+  let presT = 0, presLast = '', presUn = [], presIds = '', presTick = 0, presHooked = false;
+  /** En partie (pas au menu, ni sur la Place) ou dans un combat. */
+  const busyNow = () => playing || !!(G.BattleUI && G.BattleUI.active) || !!(G.Game && G.Game.state !== 'ui' && G.Game.state !== 'plaza');
+  function presWrite(force, off) {
+    const P = PRES();
+    if (!P || !fb || !me) return Promise.resolve();
+    const on = !off && document.visibilityState !== 'hidden';
+    const play = on && busyNow();
+    const cur = on ? (play ? 'p' : 'o') : 'x';
+    const t = Date.now();
+    if (!force && cur === presLast && (!on || t - presT < P.beat * 1000)) return Promise.resolve();
+    presLast = cur; presT = t;
+    return fb.fs.collection('pres').doc(uid).set({ on, play, at: fts() })
+      .catch(e => console.warn('[Social] en línea:', e.code || e.message));
+  }
+  function presStart() {
+    if (!PRES()) return;
+    presWrite(true);
+    clearInterval(presTick);
+    presTick = setInterval(() => { presWrite(false); presApply(); }, 5000);
+    if (presHooked) return;
+    presHooked = true;
+    document.addEventListener('visibilitychange', () => presWrite(true));
+    addEventListener('pagehide', () => presWrite(true, true));
+  }
+  async function presStop() {
+    clearInterval(presTick); presTick = 0;
+    presUn.forEach(u => u()); presUn = []; presIds = '';
+    await presWrite(true, true);
+    presLast = '';
+  }
+  /** Écoute les pres/ des amis confirmés (on recommence quand la liste change). */
+  function presListen() {
+    if (!PRES() || !fb) return;
+    const ids = [...friends.values()].filter(f => f.status === 'ok').map(f => f.uid).sort();
+    const key = ids.join(',');
+    if (key === presIds) return;
+    presIds = key;
+    presUn.forEach(u => u()); presUn = [];
+    for (let i = 0; i < ids.length; i += 10) {
+      const chunk = ids.slice(i, i + 10);
+      presUn.push(fb.fs.collection('pres').where(firebase.firestore.FieldPath.documentId(), 'in', chunk).onSnapshot(snap => {
+        const got = new Set();
+        snap.forEach(d => { const v = d.data(); got.add(d.id); pres.set(d.id, { on: !!v.on, play: !!v.play, seen: msOf(v.at) || now() }); });
+        for (const u of chunk) if (!got.has(u)) pres.delete(u);
+        presApply();
+      }, e => console.warn('[Social] en línea (lectura):', e.code || e.message)));
+    }
+  }
+  /** Recalcule « en ligne » / « en partie » de chaque ami (le temps passe : appelée toutes les 5 s). */
+  function presApply(quiet) {
+    const P = PRES();
+    if (!P) return;
+    let changed = false;
+    for (const f of friends.values()) {
+      const p = pres.get(f.uid);
+      const on = !!(p && p.on && now() - p.seen < P.online * 1000);
+      const play = on && !!(p && p.play);
+      if (f.online !== on || f.play !== play) changed = true;
+      f.online = on; f.play = play; f.seen = p ? p.seen : 0;
+    }
+    if (changed && !quiet) emit('friends');
+  }
 
   /** Envía una solicitud de amistad (o acepta la que ya te había mandado). */
   async function request(name) {
@@ -620,6 +701,8 @@ G.Social = (() => {
     on(fn) { listeners.add(fn); }, off(fn) { listeners.delete(fn); },
     get me() { return me; },
     get started() { return started; },
+    /** FORK : la présence des amis est-elle suivie ? (G.FORK.features.presence) */
+    get presence() { return !!PRES(); },
     get friends() { return [...friends.values()]; },
     get invites() { return [...invites.values()]; },
     get room() { return room; },

@@ -19,7 +19,7 @@ G.Combat = (() => {
   // ---------------- ejecutar el movimiento activo ----------------
 
   function tick(dt, pl, now) {
-    if (pl.dead) return;
+    if (pl.dead || pl.sleepT > 0) return;
     // Vínculos: todos los movimientos del hueco activo, cada uno con su recarga.
     for (const m of pl.activeGroup()) tickMove(dt, pl, m, now);
   }
@@ -29,13 +29,15 @@ G.Combat = (() => {
 
     m.t -= dt;
     if (m.t > 0) return;
+    if (m.kind === 'rest' && pl.hp >= pl.maxHp * 0.9) { m.t = 0.25; return; }
     // Los ataques que necesitan blanco esperan a tenerlo (no gastes animación al aire).
     if (needsTarget(m, pl) && !(pl.target && G.U.dist(pl.x, pl.y, pl.target.x, pl.target.y) <= reach(m))) {
       m.t = 0.05;
       return;
     }
     // (Bromista: los potenciadores se recargan antes, ver data/ability-fx.js.)
-    m.t = Math.max(0.05, m.cd * pl.cdMul * (m.kind === 'buff' && pl.abil && pl.abil.statusCd || 1));
+    const rawCd = m.cd * pl.cdMul * (m.kind === 'buff' && pl.abil && pl.abil.statusCd || 1);
+    m.t = m.kind === 'protect' ? Math.max(5, rawCd) : Math.max(0.05, rawCd);
     pl.cast(m);
     if (G.Coop.active) G.Coop.cast(pl, m);
     // Vínculo: su icono destella en el HUD al lanzarse (uno que explota pegado al
@@ -69,26 +71,45 @@ G.Combat = (() => {
       case 'vortex':     vortex(pl, m); break;
       case 'shove':      shove(pl, m); break;
       case 'stun':       stunZone(pl, m); break;
+      case 'punch':      punch(pl, m); break;
+      case 'cross':      cross(pl, m); break;
+      case 'scissor':    scissor(pl, m); break;
+      case 'leap':       leap(pl, m); break;
+      case 'tremor':     tremor(pl, m); break;
+      case 'storm':      storm(pl, m); break;
+      case 'wave':       wave(pl, m); break;
+      case 'chainjump':  chainJump(pl, m); break;
+      case 'explode':    explode(pl, m); break;
+      case 'protect':    protect(pl, m); break;
+      case 'decoy':      decoy(pl, m); break;
+      case 'rest':       rest(pl, m); break;
+      case 'screen':     screen(pl, m); break;
+      case 'weather':    weatherMove(pl, m); break;
     }
   }
 
   const TARGETED = ['melee', 'beam', 'projectile', 'boomerang', 'chain', 'meteor', 'dash', 'cone',
-                    'homing', 'bounce', 'charge', 'spin', 'quake', 'vortex', 'shove', 'stun'];
+                    'homing', 'bounce', 'charge', 'spin', 'quake', 'vortex', 'shove', 'stun',
+                    'punch', 'cross', 'scissor', 'leap', 'tremor', 'storm', 'wave', 'chainjump', 'explode'];
   // Con "Apuntar a mano" éstos se lanzan hacia donde apuntas aunque no haya
   // nadie (los decide el jugador); la cadena y los meteoros siguen esperando blanco.
-  const FREE_AIM = ['melee', 'beam', 'projectile', 'boomerang', 'dash', 'cone', 'homing', 'bounce', 'charge', 'spin', 'quake', 'shove'];
+  const FREE_AIM = ['melee', 'beam', 'projectile', 'boomerang', 'dash', 'cone', 'homing', 'bounce',
+                    'charge', 'spin', 'quake', 'shove', 'punch', 'cross', 'scissor', 'leap', 'tremor', 'wave'];
   function needsTarget(m, pl) { return TARGETED.includes(m.kind) && !(pl && pl.manualAim && FREE_AIM.includes(m.kind)); }
   function reach(m) {
-    if (m.kind === 'melee') return m.radius + 30;
+    if (m.kind === 'melee' || m.kind === 'scissor') return m.radius + 30;
+    if (m.kind === 'punch') return m.radius + 25;
     if (m.kind === 'beam') return m.radius + 20;
     if (m.kind === 'boomerang') return m.radius + 40;
     if (m.kind === 'chain') return 280;
-    if (m.kind === 'meteor') return 340;
-    if (m.kind === 'dash') return m.radius + 60;
+    if (m.kind === 'meteor' || m.kind === 'storm') return 360;
+    if (m.kind === 'dash' || m.kind === 'chainjump') return m.radius + 60;
+    if (m.kind === 'leap') return (m.range || 190) + m.radius;
     if (m.kind === 'cone') return m.speed * m.life + 30;
-    if (m.kind === 'spin' || m.kind === 'shove' || m.kind === 'charge') return m.radius + 20;
+    if (m.kind === 'spin' || m.kind === 'shove' || m.kind === 'charge' || m.kind === 'tremor' || m.kind === 'wave') return m.radius + 25;
+    if (m.kind === 'explode') return m.radius * 0.9;
     if (m.kind === 'quake') return (m.count | 0) * QSTEP + m.radius;
-    if (m.kind === 'vortex' || m.kind === 'stun') return 300;
+    if (m.kind === 'vortex' || m.kind === 'stun' || m.kind === 'cross') return 300;
     return 520;
   }
 
@@ -124,6 +145,7 @@ G.Combat = (() => {
     const dmg = m.dmg * pl.atkFor(m);
     const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
     const bounce = m.bounce | 0, drain = m.drain || 0, pierce = m.pierce | 0, homing = m.homing || 0;
+    const stun = m.stun || 0, critBonus = m.critBonus || 0, leavesPatch = !!m.leavesPatch, blastR = m.blastR || 0;
     for (let i = 0; i < n; i++) {
       const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * spread * n;
       const a = pl.aim + off + G.U.rand(-0.03, 0.03);
@@ -134,7 +156,8 @@ G.Combat = (() => {
         dmg, r: m.size, life: m.life,
         pierce, color: col, homing,
         hits: new Set(), vis, ghost, owner: pl,
-        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain,
+        stun, critBonus, leavesPatch, blastR
       });
     }
     G.FX.spark(pl.x + Math.cos(pl.aim) * pl.r, pl.y - G.LIFT + Math.sin(pl.aim) * pl.r,
@@ -148,6 +171,7 @@ G.Combat = (() => {
     const dmg = m.dmg * pl.atkFor(m);
     const burn = m.burn || 0, poison = m.poison || 0, slow = m.slow || 0, knock = m.knock || 0;
     const bounce = m.bounce | 0, drain = m.drain || 0, pierce = m.pierce | 0, homing = m.homing || 0;
+    const leavesPatch = !!m.leavesPatch;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 6.2832 + G.U.rand(-0.06, 0.06);
       const ca = Math.cos(a), sa = Math.sin(a);
@@ -157,7 +181,7 @@ G.Combat = (() => {
         dmg, r: m.size, life: m.life,
         pierce, color: col, homing,
         hits: new Set(), vis, ghost, owner: pl,
-        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain
+        burn, poison, slow, knock, mtype: m.type, mcat: m.cat, src: m, bounce, drain, leavesPatch
       });
     }
     G.FX.ring(pl.x, pl.y, pl.r, pl.r * 4, col, 0.3, 3);
@@ -404,6 +428,13 @@ G.Combat = (() => {
       });
     }
     G.FX.spark(pl.x + Math.cos(pl.aim) * pl.r, pl.y - G.LIFT + Math.sin(pl.aim) * pl.r, col, Math.cos(pl.aim), Math.sin(pl.aim), 5);
+    if (m.omniboost && !ghost && Math.random() < m.omniboost) {
+      pl.addBuff('patk', 0.12, 7, 4);
+      pl.addBuff('satk', 0.12, 7, 4);
+      pl.addBuff('spd', 0.08, 7, 4);
+      G.FX.ring(pl.x, pl.y, pl.r * 2, pl.r, '#e8eef8', 0.35, 2.5);
+      G.FX.sp('arrow', 'steel', pl.x, pl.y - pl.bodyH * 0.7, { vy: -60, life: 0.55 });
+    }
   }
 
   // ---------------- familias nuevas (2026-10-19) ----------------
@@ -470,6 +501,204 @@ G.Combat = (() => {
     const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m), tg = spotFor(pl, m);
     if (!tg) return;
     fields.push({ kind: 'stunzone', owner: pl, ghost, m, col, vis, x: tg.x, y: tg.y, t: 0, delay: 0.45, r: m.radius, dmg: m.dmg * pl.atkFor(m) });
+  }
+
+  // ---------------- nuevas familias (176 movimientos oficiales) ----------------
+
+  /** Puñetazo: ráfaga de golpes directos seguidos al frente (el último puede encadenar, electrocutar o congelar). */
+  function punch(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    fields.push({ kind: 'punch', owner: pl, ghost, m, col, vis, x: pl.x, y: pl.y, t: 0,
+                  i: 0, n: Math.max(1, m.count | 0), next: 0, dmg: m.dmg * pl.atkFor(m) });
+  }
+
+  /** Cruz: explosión en forma de + centrada en un enemigo cercano. */
+  function cross(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m), tg = spotFor(pl, m);
+    const x = tg ? tg.x : pl.x + Math.cos(pl.aim) * 120, y = tg ? tg.y : pl.y + Math.sin(pl.aim) * 100;
+    fields.push({ kind: 'cross', owner: pl, ghost, m, col, vis, x, y, t: 0, delay: 0.25,
+                  r: m.radius, w: m.width || 24, dmg: m.dmg * pl.atkFor(m) });
+  }
+
+  /** Tijera: dos tajos cruzados en X delante del Pokémon; el centro recibe ambos golpes. */
+  function scissor(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    const a1 = pl.aim - 0.52, a2 = pl.aim + 0.52;
+    const ox = Math.cos(pl.aim) * m.radius * 0.48, oy = Math.sin(pl.aim) * m.radius * 0.48;
+    const hitArm = (ang, d) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const sx = pl.x + ox - ca * m.radius * 0.5, sy = pl.y + oy - sa * m.radius * 0.5;
+      const ex = pl.x + ox + ca * m.radius * 0.5, ey = pl.y + oy + sa * m.radius * 0.5;
+      G.FX.slash(pl.x, pl.y - G.LIFT * 0.5, ang, m.radius, 1.05, col, vis);
+      G.FX.sp(vis.proj || 'blade', vis.pal, pl.x + ox, pl.y + oy - G.LIFT * 0.5, { angle: ang, scale: 1.5, life: 0.22 });
+      if (ghost) return;
+      const halfW = 18;
+      G.EnemyMgr.forCircle(pl.x + ox, pl.y + oy, m.radius * 0.75, e => {
+        if (segDist2(sx, sy, ex, ey, e.x, e.y) <= (halfW + e.r) ** 2) hit(pl, e, d, col, ox, oy, m.knock || 40, m);
+      });
+      G.World.propsForCircle(pl.x + ox, pl.y + oy, m.radius * 0.75, p => {
+        if (segDist2(sx, sy, ex, ey, p.x, p.y) <= (halfW + p.r) ** 2) G.World.damageProp(p, d, col);
+      });
+    };
+    const d = m.dmg * pl.atkFor(m);
+    hitArm(a1, d);
+    hitArm(a2, d);
+  }
+
+  /** Salto: saltas sobre el enemigo y provocas una onda de choque al caer. */
+  function leap(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m), tg = spotFor(pl, m);
+    const maxR = m.range || 190;
+    const ang = tg ? Math.atan2(tg.y - pl.y, tg.x - pl.x) : pl.aim;
+    const dist = tg ? Math.min(maxR, G.U.dist(pl.x, pl.y, tg.x, tg.y)) : maxR * 0.75;
+    const ca = Math.cos(ang), sa = Math.sin(ang);
+    const sx = pl.x, sy = pl.y;
+    let len = 0;
+    for (let d = 8; d <= dist; d += 8) {
+      if (!G.World.isFree(sx + ca * d, sy + sa * d, pl.r * 0.8, true)) break;
+      len = d;
+    }
+    const tx = sx + ca * len, ty = sy + sa * len;
+    for (let k = 0; k <= 4; k++) {
+      const u = k / 4;
+      G.FX.sp(vis.proj || 'wind', vis.pal, G.U.lerp(sx, tx, u), G.U.lerp(sy, ty, u) - G.LIFT * (1 + Math.sin(u * Math.PI) * 1.4), { life: 0.28, angle: ang });
+    }
+    G.FX.ring(tx, ty, 6, m.radius, col, 0.35, 4);
+    G.FX.burst(tx, ty - 6, col, 14, 170);
+    if (ghost) return;
+    pl.x = tx; pl.y = ty;
+    G.World.collide(pl);
+    pl.invuln = Math.max(pl.invuln || 0, 0.35);
+    const mul = m.noItemMul && (!pl.items || pl.items.length === 0) ? m.noItemMul : 1;
+    const dmg = m.dmg * pl.atkFor(m) * mul, knock = m.knock || 70;
+    G.EnemyMgr.forCircle(tx, ty, m.radius, e => hit(pl, e, dmg, col, e.x - tx, e.y - ty, knock, m));
+    G.World.propsForCircle(tx, ty, m.radius, p => G.World.damageProp(p, dmg, col));
+    G.Camera.kick(0.14);
+  }
+
+  /** Temblor: onda sísmica circular que se expande desde el jugador golpeando todo a su paso. */
+  function tremor(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    fields.push({ kind: 'tremor', owner: pl, ghost, m, col, vis, x: pl.x, y: pl.y, t: 0, dur: 0.4,
+                  r0: 14, r1: m.radius, hits: new Set(), dmg: m.dmg * pl.atkFor(m) });
+    if (!ghost) G.Camera.kick(0.14);
+  }
+
+  /** Tormenta: rayos del cielo caen sobre enemigos al azar visibles en pantalla. */
+  function storm(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    const n = Math.max(1, m.count | 0);
+    const near = G.EnemyMgr.queryCircle(pl.x, pl.y, reach(m)).filter(e => !e.dead);
+    G.U.shuffle ? G.U.shuffle(near) : near.sort(() => Math.random() - 0.5);
+    const dmg = m.dmg * pl.atkFor(m);
+    for (let i = 0; i < n; i++) {
+      const e = near[i % Math.max(1, near.length)];
+      const x = e ? e.x + G.U.rand(-10, 10) : pl.x + G.U.rand(-180, 180);
+      const y = e ? e.y + G.U.rand(-8, 8) : pl.y + G.U.rand(-140, 140);
+      fields.push({ kind: 'storm', owner: pl, ghost, m, col, vis, x, y, t: -i * 0.08, delay: 0.26, r: m.radius, dmg });
+    }
+  }
+
+  /** Onda: ola ancha que avanza barriendo y arrastrando a los enemigos. */
+  function wave(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    const sp = m.speed || 260, rad = m.radius || 340;
+    fields.push({ kind: 'wave', owner: pl, ghost, m, col, vis, x: pl.x, y: pl.y,
+                  ca: Math.cos(pl.aim), sa: Math.sin(pl.aim), sp, w: m.width || 64,
+                  t: 0, life: rad / sp, hitLog: new Map(), dmg: m.dmg * pl.atkFor(m) });
+  }
+
+  /** Saltos en cadena: saltas rapidísimo de enemigo en enemigo sin que te puedan tocar. */
+  function chainJump(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    fields.push({ kind: 'chainjump', owner: pl, ghost, m, col, vis, i: 0, n: Math.max(1, m.count | 0),
+                  next: 0, done: new Set(), dmg: m.dmg * pl.atkFor(m) });
+  }
+
+  /** Explosión: enorme estallido alrededor; cuesta un cuarto de la vida restante (nunca deja KO). */
+  function explode(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    if (!ghost && pl.hp > 1) {
+      const cost = Math.floor((pl.hp - 1) * 0.25);
+      if (cost > 0) {
+        pl.hp -= cost;
+        G.FX.dmgText(pl.x, pl.y - pl.bodyH - 6, '-' + cost, '#ff9a3d');
+      }
+    }
+    G.FX.ring(pl.x, pl.y, 10, m.radius, col, 0.42, 6);
+    G.FX.ring(pl.x, pl.y, 4, m.radius * 0.65, '#fff3a8', 0.3, 4);
+    G.FX.burst(pl.x, pl.y - G.LIFT * 0.5, col, 24, 240);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * 6.2832;
+      G.FX.sp(vis.proj || 'fire', vis.pal, pl.x, pl.y - G.LIFT * 0.5,
+              { vx: Math.cos(a) * m.radius * 2.4, vy: Math.sin(a) * m.radius * 2.0, life: 0.38, angle: a, scale: 1.5 });
+    }
+    if (ghost) return;
+    G.Audio.sfx('break');
+    G.Camera.kick(0.32);
+    const dmg = m.dmg * pl.atkFor(m), knock = m.knock || 220;
+    G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => hit(pl, e, dmg, col, e.x - pl.x, e.y - pl.y, knock, m));
+    G.World.propsForCircle(pl.x, pl.y, m.radius, p => G.World.damageProp(p, dmg, col));
+  }
+
+  /** Protección: escudo temporal que te vuelve intocable. */
+  function protect(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    const dur = m.dur || 1.5;
+    pl.protectT = Math.max(pl.protectT || 0, dur);
+    pl.invuln = Math.max(pl.invuln || 0, dur);
+    G.FX.ring(pl.x, pl.y, 6, pl.r * 3.2, col, 0.35, 3);
+    G.FX.sp(vis.buff || 'shield', vis.pal, pl.x, pl.y - pl.bodyH * 0.6, { vy: -24, life: 0.5, scale: 1.4 });
+  }
+
+  /** Señuelo (Doble Equipo): deja una copia que atrae a los enemigos cercanos. */
+  function decoy(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    const anim = G.Sprites && G.Sprites.Animator ? new G.Sprites.Animator(pl.dex, pl.scale, pl.shiny) : null;
+    if (anim) anim.dir = pl.anim ? pl.anim.dir : 0;
+    fields.push({ kind: 'decoy', owner: pl, ghost, m, col, vis, x: pl.x, y: pl.y, t: 0, life: m.dur || 5, anim });
+    capFields('decoy', pl, 2);
+    G.FX.ring(pl.x, pl.y, 4, 28, col, 0.3, 2);
+  }
+
+  /** Descanso: te cura mucho pero te deja dormido un momento. */
+  function rest(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    pl.heal(pl.maxHp * 0.45);
+    pl.sleepT = Math.max(pl.sleepT || 0, m.dur || 2.0);
+    G.FX.ring(pl.x, pl.y, 6, pl.r * 3, col, 0.4, 3);
+    for (let i = 0; i < 3; i++) G.FX.sp(vis.buff || 'heart', vis.pal, pl.x + G.U.rand(-12, 12), pl.y - pl.bodyH * 0.7, { vy: -45, life: 0.6 });
+  }
+
+  /** Pantalla (Reflejo / Pantalla Luz): reduce un 35 % el daño físico o especial recibido. */
+  function screen(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    if (pl.screens && m.screen) pl.screens[m.screen] = Math.max(pl.screens[m.screen] || 0, m.dur || 10);
+    G.FX.ring(pl.x, pl.y, pl.r * 2.4, pl.r * 1.1, col, 0.35, 2.5);
+    for (let i = 0; i < 2; i++) G.FX.sp(vis.buff || 'shield', vis.pal, pl.x + (i ? 10 : -10), pl.y - pl.bodyH * 0.5, { vy: -35, life: 0.55 });
+  }
+
+  /** Clima (Día Soleado / Danza Lluvia / Tormenta Arena): invoca ese clima un rato. */
+  function weatherMove(pl, m) {
+    const col = G.U.TYPE_COLOR[m.type], vis = G.VFX.forMove(m);
+    if (!ghost && (!G.Coop.active || G.Coop.isHost) && G.Weather && G.Weather.debugStart) {
+      G.Weather.debugStart(m.weather, m.dur || 22);
+    }
+    G.FX.ring(pl.x, pl.y, 8, 90, col, 0.45, 3);
+    for (let i = 0; i < 4; i++) {
+      G.FX.sp(vis.buff || 'star', vis.pal, pl.x + G.U.rand(-24, 24), pl.y - pl.bodyH * 0.6, { vy: -60, life: 0.6 });
+    }
+  }
+
+  function nearestDecoy(x, y, maxDist) {
+    let best = null, bd = maxDist * maxDist;
+    for (let i = 0; i < fields.length; i++) {
+      const f = fields[i];
+      if (f.gone || f.kind !== 'decoy') continue;
+      const d = G.U.dist2(x, y, f.x, f.y);
+      if (d < bd) { bd = d; best = f; }
+    }
+    return best ? { x: best.x, y: best.y, dead: false, r: 12, bodyH: 20, _vx: 0, _vy: 0 } : null;
   }
 
   /** Rebote: el proyectil sale hacia el enemigo más cercano que aún no ha tocado. → true si rebota. */
@@ -575,6 +804,172 @@ G.Combat = (() => {
       }
       return true;
     }
+    if (f.kind === 'punch') {
+      f.next -= dt;
+      if (f.next > 0) return false;
+      if (pl.dead) return true;
+      f.next = 0.11;
+      const a = pl.aim + ((f.i % 2) ? 0.14 : -0.14), ca = Math.cos(a), sa = Math.sin(a);
+      const px = pl.x + ca * 20, py = pl.y + sa * 20;
+      G.FX.sp('fist', f.vis.pal, px, py - G.LIFT * 0.5, { angle: a, scale: 1.5, life: 0.16, frameRate: 12 });
+      G.FX.slash(pl.x, pl.y - G.LIFT * 0.5, a, m.radius, m.arc || 1.5, f.col, f.vis);
+      const last = f.i === f.n - 1;
+      if (!f.ghost) {
+        const half = Math.min(m.arc || 1.5, 6.2832) / 2, knock = m.knock || 40;
+        let lastHit = null, healed = 0;
+        G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => {
+          if (!inArc(pl.x, pl.y, e.x, e.y, a, half)) return;
+          hit(pl, e, f.dmg, f.col, e.x - pl.x, e.y - pl.y, knock, m);
+          lastHit = e;
+          if (m.drain) healed += m.drain;
+          if (last && m.stunLast && !e.dead) e.applyStun(m.stunLast * (e.boss || e.judge ? 0.35 : 1));
+        });
+        G.World.propsForCircle(pl.x, pl.y, m.radius, p => {
+          if (inArc(pl.x, pl.y, p.x, p.y, a, half)) G.World.damageProp(p, f.dmg, f.col);
+        });
+        if (healed > 0) pl.heal(Math.min(healed, 6));
+        if (last && m.chainLast && lastHit) {
+          let cur = lastHit, fx = cur.x, fy = cur.y - cur.bodyH * 0.5;
+          const done = new Set([cur.id]);
+          for (let j = 0; j < m.chainLast && cur; j++) {
+            let best = null, bd = 130 * 130;
+            G.EnemyMgr.forCircle(cur.x, cur.y, 130, e => {
+              if (done.has(e.id)) return;
+              const d = G.U.dist2(cur.x, cur.y, e.x, e.y);
+              if (d < bd) { bd = d; best = e; }
+            });
+            if (!best) break;
+            done.add(best.id);
+            const tx = best.x, ty = best.y - best.bodyH * 0.5;
+            G.FX.beam(fx, fy, Math.atan2(ty - fy, tx - fx), Math.hypot(tx - fx, ty - fy), 10, f.col, { pal: f.vis.pal, beam: 'lightning' });
+            hit(pl, best, f.dmg * 0.85, f.col, tx - fx, ty - fy, 0, m);
+            fx = tx; fy = ty; cur = best;
+          }
+        }
+        if (last && m.shockLast) {
+          const sx = lastHit ? lastHit.x : px, sy = lastHit ? lastHit.y : py;
+          G.FX.ring(sx, sy, 6, m.shockLast, f.col, 0.3, 3);
+          G.FX.burst(sx, sy - 6, f.col, 10, 150);
+          G.EnemyMgr.forCircle(sx, sy, m.shockLast, e => hit(pl, e, f.dmg * 0.85, f.col, e.x - sx, e.y - sy, 30, m));
+        }
+      }
+      f.i++;
+      return f.i >= f.n;
+    }
+    if (f.kind === 'cross') {
+      if (f.t < f.delay) return false;
+      const r = f.r, halfW = f.w / 2;
+      for (let k = 0; k < 4; k++) {
+        const a = k * (Math.PI / 2);
+        G.FX.beam(f.x, f.y - G.LIFT * 0.5, a, r, f.w, f.col, f.vis);
+      }
+      G.FX.burst(f.x, f.y - 6, f.col, 14, 170);
+      if (G.Camera.sees(f.x, f.y, 60)) { G.Audio.sfx('break'); G.Camera.kick(0.12); }
+      if (!f.ghost) {
+        const onArm = (x, y, er) => {
+          const dx = Math.abs(x - f.x), dy = Math.abs(y - f.y);
+          return (dx <= r + er && dy <= halfW + er) || (dy <= r + er && dx <= halfW + er);
+        };
+        G.EnemyMgr.forCircle(f.x, f.y, r + halfW, e => {
+          if (onArm(e.x, e.y, e.r)) hit(pl, e, f.dmg, f.col, e.x - f.x, e.y - f.y, m.knock || 0, m);
+        });
+        G.World.propsForCircle(f.x, f.y, r + halfW, p => {
+          if (onArm(p.x, p.y, p.r)) G.World.damageProp(p, f.dmg, f.col);
+        });
+      }
+      return true;
+    }
+    if (f.kind === 'tremor') {
+      const k = Math.min(1, f.t / f.dur);
+      const rad = G.U.lerp(f.r0, f.r1, k);
+      if (Math.random() < dt * 28 && G.Camera.sees(f.x, f.y, rad + 20)) {
+        const a = Math.random() * 6.2832;
+        G.FX.sp(f.vis.proj, f.vis.pal, f.x + Math.cos(a) * rad, f.y + Math.sin(a) * rad * 0.65 - 4, { vy: -45, life: 0.3 });
+      }
+      if (!f.ghost) {
+        G.EnemyMgr.forCircle(f.x, f.y, rad, e => {
+          if (f.hits.has(e.id)) return;
+          f.hits.add(e.id);
+          hit(pl, e, f.dmg, f.col, e.x - f.x, e.y - f.y, m.knock || 60, m);
+        });
+        G.World.propsForCircle(f.x, f.y, rad, p => {
+          if (f.hits.has('p' + p.id)) return;
+          f.hits.add('p' + p.id);
+          G.World.damageProp(p, f.dmg, f.col);
+        });
+      }
+      return f.t >= f.dur;
+    }
+    if (f.kind === 'storm') {
+      if (f.t < f.delay) return false;
+      G.FX.beam(f.x, f.y - 210, Math.PI / 2, 210, 24, f.col, f.vis);
+      G.FX.ring(f.x, f.y, 4, f.r, f.col, 0.35, 4);
+      G.FX.burst(f.x, f.y - 6, f.col, 12, 160);
+      if (G.Camera.sees(f.x, f.y, 60)) { G.Audio.sfx('break'); G.Camera.kick(0.08); }
+      blast(f, f.r);
+      return true;
+    }
+    if (f.kind === 'wave') {
+      f.x += f.ca * f.sp * dt;
+      f.y += f.sa * f.sp * dt;
+      if (G.World.isWall(f.x, f.y)) return true;
+      if (Math.random() < dt * 24 && G.Camera.sees(f.x, f.y, f.w)) {
+        const px = -f.sa, py = f.ca, off = G.U.rand(-f.w * 0.45, f.w * 0.45);
+        G.FX.sp(f.vis.proj || 'wave', f.vis.pal, f.x + px * off, f.y + py * off - G.LIFT * 0.4,
+                { angle: Math.atan2(f.sa, f.ca), vx: f.ca * 40, vy: f.sa * 40, life: 0.25 });
+      }
+      if (!f.ghost) {
+        const nowS = performance.now() / 1000, halfW = f.w / 2;
+        G.EnemyMgr.forCircle(f.x, f.y, halfW + 14, e => {
+          const last = f.hitLog.get(e.id) || -99;
+          if (nowS - last < 0.28) return;
+          f.hitLog.set(e.id, nowS);
+          hit(pl, e, f.dmg, f.col, f.ca, f.sa, m.knock || 180, m);
+        });
+        G.World.propsForCircle(f.x, f.y, halfW, p => {
+          const k = 'p' + p.id;
+          if (f.hitLog.has(k)) return;
+          f.hitLog.set(k, 1);
+          G.World.damageProp(p, f.dmg, f.col);
+        });
+      }
+      return f.t >= f.life;
+    }
+    if (f.kind === 'chainjump') {
+      f.next -= dt;
+      if (f.next > 0) return false;
+      if (pl.dead) return true;
+      f.next = 0.07;
+      let best = null, bd = m.radius * m.radius;
+      G.EnemyMgr.forCircle(pl.x, pl.y, m.radius, e => {
+        if (f.done.has(e.id)) return;
+        const d = G.U.dist2(pl.x, pl.y, e.x, e.y);
+        if (d < bd) { bd = d; best = e; }
+      });
+      if (!best) return true;
+      f.done.add(best.id);
+      const sx = pl.x, sy = pl.y, ang = Math.atan2(best.y - sy, best.x - sx);
+      if (!f.ghost) {
+        const dist = Math.hypot(best.x - sx, best.y - sy), ca = Math.cos(ang), sa = Math.sin(ang);
+        let len = 0;
+        for (let d = 8; d <= dist; d += 8) {
+          if (!G.World.isFree(sx + ca * d, sy + sa * d, pl.r * 0.8, true)) break;
+          len = d;
+        }
+        pl.x = sx + ca * len; pl.y = sy + sa * len;
+        G.World.collide(pl);
+        pl.invuln = Math.max(pl.invuln || 0, 0.25);
+        hit(pl, best, f.dmg, f.col, best.x - sx, best.y - sy, 30, m);
+      }
+      G.FX.sp(f.vis.proj || 'streak', f.vis.pal, (sx + best.x) * 0.5, (sy + best.y) * 0.5 - G.LIFT * 0.5, { angle: ang, life: 0.2, scale: 1.3 });
+      G.FX.sp('impact', f.vis.pal, best.x, best.y - best.bodyH * 0.5, { life: 0.16, scale: 1.3 });
+      f.i++;
+      return f.i >= f.n;
+    }
+    if (f.kind === 'decoy') {
+      if (f.anim) f.anim.update(dt);
+      return false;
+    }
     return false;
   }
 
@@ -586,7 +981,7 @@ G.Combat = (() => {
     G.World.propsForCircle(f.x, f.y, r, p => G.World.damageProp(p, dmg, f.col));
   }
 
-  const NEW_FIELDS = new Set(['charge', 'spin', 'quake', 'vortex', 'stunzone']);
+  const NEW_FIELDS = new Set(['charge', 'spin', 'quake', 'vortex', 'stunzone', 'punch', 'cross', 'tremor', 'storm', 'wave', 'chainjump', 'decoy']);
   function updateFields(dt) {
     for (let i = fields.length - 1; i >= 0; i--) {
       const f = fields[i];
@@ -697,12 +1092,47 @@ G.Combat = (() => {
         ctx.globalAlpha = 0.3;
         ctx.fillStyle = '#000';
         ctx.beginPath(); ctx.ellipse(f.x, f.y, 11, 4.5, 0, 0, 6.2832); ctx.fill();
+      } else if (f.kind === 'cross') {
+        const k = G.U.clamp(f.t / f.delay, 0, 1);
+        ctx.globalAlpha = 0.2 + 0.35 * k;
+        ctx.fillStyle = f.col;
+        ctx.fillRect(f.x - f.r, f.y - f.w * 0.4, f.r * 2, f.w * 0.8);
+        ctx.fillRect(f.x - f.w * 0.4, f.y - f.r, f.w * 0.8, f.r * 2);
+      } else if (f.kind === 'tremor') {
+        const k = G.U.clamp(f.t / f.dur, 0, 1);
+        const rad = G.U.lerp(f.r0, f.r1, k);
+        ctx.globalAlpha = (1 - k) * 0.75;
+        ctx.strokeStyle = f.col; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, rad, rad * 0.65, 0, 0, 6.2832); ctx.stroke();
+      } else if (f.kind === 'storm' && f.t > 0) {
+        const k = G.U.clamp(f.t / f.delay, 0, 1);
+        ctx.globalAlpha = 0.2 + k * 0.35;
+        ctx.fillStyle = f.col;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * k, f.r * k * 0.6, 0, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = f.col; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, 6.2832); ctx.stroke();
+      } else if (f.kind === 'wave') {
+        const a = Math.min(1, (f.life - f.t) * 3, f.t * 8);
+        ctx.translate(f.x, f.y);
+        ctx.rotate(Math.atan2(f.sa, f.ca));
+        ctx.globalAlpha = 0.45 * a;
+        ctx.fillStyle = f.col;
+        ctx.beginPath(); ctx.ellipse(0, 0, 18, f.w * 0.55, 0, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = 0.85 * a;
+        ctx.strokeStyle = '#eaf7ff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(-4, 0, f.w * 0.5, -1.1, 1.1); ctx.stroke();
+      } else if (f.kind === 'decoy') {
+        const fade = Math.min(1, (f.life - f.t) * 2, f.t * 6);
+        ctx.globalAlpha = 0.35 * fade;
+        ctx.strokeStyle = f.col; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, 14, 6, 0, 0, 6.2832); ctx.stroke();
       }
       ctx.restore();
     }
   }
 
-  /** Lo de los campos que va por encima (meteoros cayendo, torretas). */
+  /** Lo de los campos que va por encima (meteoros cayendo, torretas, señuelos). */
   function drawAirFields(ctx) {
     const now = performance.now() / 1000;
     for (const f of fields) {
@@ -715,6 +1145,9 @@ G.Combat = (() => {
         const fade = Math.min(1, (f.life - f.t) * 2, f.t * 5);
         const bob = Math.sin(now * 4 + f.x) * 2 - (f.kick > 0 ? 2 : 0);
         G.VFX.draw(ctx, f.vis.proj, f.vis.pal, f.x, f.y - 16 + bob, { scale: 1.5, alpha: fade, frame: Math.floor(now * 8) });
+      } else if (f.kind === 'decoy' && f.anim) {
+        const fade = Math.min(1, (f.life - f.t) * 2, f.t * 6);
+        f.anim.draw(ctx, f.x, f.y, { alpha: 0.55 * fade });
       }
     }
   }
@@ -780,7 +1213,7 @@ G.Combat = (() => {
 
   // Golpe crítico (Mejoras → Golpe Crítico): x1,5 de daño, número naranja y grande.
   const CRIT_MUL = 1.5;
-  const isCrit = pl => !ghost && pl.critChance > 0 && Math.random() < pl.critChance;
+  const isCrit = (pl, extra = 0) => !ghost && (pl.critChance + extra) > 0 && Math.random() < (pl.critChance + extra);
 
   // Habilidad de quien pega (data/ability-fx.js): × al daño, crítico, estados y
   // lo que hace al golpear. (Los compañeros no la llevan aquí: pegan en su ordenador.)
@@ -792,7 +1225,7 @@ G.Combat = (() => {
     const a = pl.abil;
     if (!a || e.dead) return;
     if (a.hit) a.hit(pl, e, m);
-    if (a.touchPoison && m && (m.kind === 'melee' || m.kind === 'dash')) e.applyPoison(1);
+    if (a.touchPoison && m && (m.kind === 'melee' || m.kind === 'dash' || m.kind === 'punch' || m.kind === 'scissor')) e.applyPoison(1);
   }
 
   /** Arceus (Sentencia) sólo recibe una parte (ver Judgment.dmgK). */
@@ -801,7 +1234,7 @@ G.Combat = (() => {
   function hit(pl, e, dmg, col, dx, dy, knock, m) {
     const k = typeK(m.type, e) * G.Stats.taken(e.mon, m.cat) * abilOut(pl, m, e) * arcK(e)
             * (e.boss && pl.bossMul ? pl.bossMul : 1);    // FORK : Mejora « Cazajefes »
-    const crit = isCrit(pl), sk = statusK(pl);
+    const crit = isCrit(pl, m.critBonus || 0), sk = statusK(pl);
     dmg *= k * (crit ? critMul(pl) : 1);
     e.hurt(dmg, col, dx, dy, sk ? knock : 0, crit ? 'crit' : G.Types.label(G.Types.mult(m.type, e.types)));
     if (!ghost) pl.onDealt(dmg);
@@ -810,7 +1243,24 @@ G.Combat = (() => {
     if (m.burn && sk) e.applyBurn(m.burn * sk);
     if (m.poison && sk) e.applyPoison(m.poison * sk);
     if (m.slow && sk) e.applySlow(Math.min(0.8, m.slow * sk));
+    if (m.stun && sk && m.kind !== 'stun' && !e.dead) e.applyStun(m.stun * (e.boss || e.judge ? 0.35 : 1));
+    if (m.vuln && !e.dead && e.applyVuln) e.applyVuln(m.vuln);
     afterHit(pl, e, m);
+  }
+
+  function onProjImpact(p, x, y, pl) {
+    if (p.leavesPatch && p.src) {
+      const f = { kind: 'patch', owner: pl, ghost: p.ghost, m: p.src, col: p.color, vis: p.vis,
+                  x, y, t: 0, life: 2.4, r: 26, tick: 0, dmg: p.dmg * 0.4 };
+      fields.push(f);
+      capFields('patch', pl, 16);
+    }
+    if (p.blastR && !p.ghost) {
+      G.FX.ring(x, y, 4, p.blastR, p.color, 0.28, 3);
+      G.EnemyMgr.forCircle(x, y, p.blastR, e => {
+        if (!p.hits.has(e.id)) hit(pl, e, p.dmg * 0.55, p.color, e.x - x, e.y - y, 0, p.src);
+      });
+    }
   }
 
   // ---------------- colisiones ----------------
@@ -926,7 +1376,7 @@ G.Combat = (() => {
           break;
         }
 
-        const crit = isCrit(pl), sk = statusK(pl);
+        const crit = isCrit(pl, p.critBonus || 0), sk = statusK(pl);
         const k = (p.mtype ? typeK(p.mtype, e) : 1) * G.Stats.taken(e.mon, p.mcat) * (crit ? critMul(pl) : 1) * abilOut(pl, p.src, e) * arcK(e);
         e.hurt(p.dmg * k, p.color, p.vx || (e.x - pl.x), p.vy || (e.y - pl.y), sk ? p.knock : 0,
                crit ? 'crit' : p.mtype ? G.Types.label(G.Types.mult(p.mtype, e.types)) : null);
@@ -937,8 +1387,10 @@ G.Combat = (() => {
         if (p.burn && sk) e.applyBurn(p.burn * sk);
         if (p.poison && sk) e.applyPoison(p.poison * sk);
         if (p.slow && sk) e.applySlow(Math.min(0.8, p.slow * sk));
+        if (p.stun && sk && !e.dead) e.applyStun(p.stun * (e.boss || e.judge ? 0.35 : 1));
         if (p.drain) pl.heal(p.drain);                    // Beso Drenaje
         afterHit(pl, e, p.src);
+        onProjImpact(p, e.x, e.y, pl);
 
         if (!p.orb && rebound(p, e)) break;
         if (!p.orb) {
@@ -970,5 +1422,5 @@ G.Combat = (() => {
   }
 
   return { tick, resolve, ghostCast, ghostOrbit, updateFields, drawGroundFields, drawAirFields, clearFields,
-           get fieldCount() { return fields.length; } };
+           nearestDecoy, get fieldCount() { return fields.length; } };
 })();

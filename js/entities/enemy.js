@@ -147,6 +147,7 @@
     /** @param eff  'super' | 'weak' | null (tabla de tipos, sólo para enseñarlo) */
     hurt(amount, color = '#fff', dirX = 0, dirY = 0, knock = 0, eff = null) {
       if (this.dead) return;
+      if (this.vulnT > 0) amount *= 1.25;
       const d = Math.max(1, Math.round(amount));
       // Arceus en la Sentencia: no cae nunca; el golpe suma a su cuenta de daño
       // (la lleva quien manda: el invitado se lo manda al anfitrión).
@@ -242,6 +243,10 @@
       if (this.pvp) return;
       if (this.remote) { G.Coop.status(this, 'p', stacks); return; }
       this.poison = Math.min(8, this.poison + stacks); this.poisonT = 4;
+    }
+    /** Debilidad (Triturar): +25 % de daño recibido durante `dur` s. */
+    applyVuln(dur = 4) {
+      if (!this.arceus && !this.pvp && !this.remote) this.vulnT = Math.max(this.vulnT || 0, dur);
     }
 
     die() {
@@ -346,6 +351,7 @@
       this.bob += dt * 6;
 
       // --- estados ---
+      if (this.vulnT > 0) this.vulnT -= dt;
       if (this.slowT > 0) { this.slowT -= dt; if (this.slowT <= 0) this.slow = 0; }
       if (this.burn > 0) {
         this.burnT -= dt; this.burnTick -= dt;
@@ -1740,7 +1746,10 @@
         if (e.pvp) continue;                     // FORK : le rival du duel suit son Pokémon (duel.js)
         if (e.remote) e.netUpdate(dt);
         // FORK (event-engine.js) : `target` = un leurre (l'œuf à défendre) qu'il attaque à la place.
-        else e.update(dt, e.target && !e.target.dead ? e.target : nearestPlayer(players, e.x, e.y) || pl);
+        else {
+          const dec = !e.boss && !e.arceus && G.Combat && G.Combat.nearestDecoy ? G.Combat.nearestDecoy(e.x, e.y, 240) : null;
+          e.update(dt, e.target && !e.target.dead ? e.target : dec || nearestPlayer(players, e.x, e.y) || pl);
+        }
       }
       if (!G.Coop.active || G.Coop.isHost) separate(dt);
       for (let i = list.length - 1; i >= 0; i--) {

@@ -50,13 +50,12 @@ G.LevelUp = (() => {
 
     // --- movimientos nuevos ---
     if (pl.slots.length < pl.maxMoves) {
-      // Con 2 potenciadores ya no se ofrecen más: los buff no hacen daño y
-      // llenar los 4 huecos con ellos deja la run sin salida.
-      const buffs = pl.moves.filter(m => m.kind === 'buff').length;
+      // Con 2 movimientos sin daño ya no se ofrecen más: llenar los 4 huecos con ellos deja la run sin salida.
+      const buffs = pl.moves.filter(m => m.def && m.def.cat === null).length;
       const pool = G.Moves.poolFor(pl.mon).filter(id =>
         !pl.hasMove(id) && !(pl.banned && pl.banned.has(id))
         && !(pl.level >= 10 && G.Moves.isSig(id))
-        && !(buffs >= 2 && G.Moves.BY_ID[id].kind === 'buff'));
+        && !(buffs >= 2 && G.Moves.BY_ID[id].cat === null));
       // Los de su lado bueno (y los empatados y mejoras) salen el doble.
       // (FORK : son movimiento exclusivo — Onda Mental de Mewtwo... — sale casi siempre.)
       const weight = id => { const d = G.Moves.BY_ID[id]; return (G.Moves.isSig(id) ? 8 : 1) * (G.Stats.fit(pl.mon, d.cat) >= 0.999 ? 2 : 1); };

@@ -69,6 +69,9 @@ G.Player = class Player {
     this.dmgDealt = 0;
 
     this.invuln = 0;
+    this.protectT = 0;
+    this.sleepT = 0;
+    this.screens = { physical: 0, special: 0 };
     this.flash = 0;
     this.aim = Math.PI / 2;
     this.moveAngle = Math.PI / 2;
@@ -257,14 +260,24 @@ G.Player = class Player {
    */
   cast(m) {
     // Vidasfera: cada ataque cuesta un poco de vida (nunca te deja KO).
-    if (this.hasItem('lifeorb') && m.kind !== 'orbit' && m.kind !== 'trail' && !this.remote) {
+    if (this.hasItem('lifeorb') && m.kind !== 'orbit' && m.kind !== 'trail' && m.kind !== 'protect' && m.kind !== 'rest' && m.kind !== 'decoy' && m.kind !== 'screen' && m.kind !== 'weather' && !this.remote) {
       this.hp = Math.max(1, this.hp - Math.max(1, this.maxHp * 0.01));
     }
     const anim = { melee: 'Attack', beam: 'Shoot', projectile: 'Shoot', nova: 'Attack',
                    aura: 'Charge', buff: 'Charge', orbit: 'Charge', boomerang: 'Shoot', chain: 'Shoot',
-                   mine: 'Charge', meteor: 'Charge', turret: 'Charge', dash: 'Attack', trail: 'Walk', cone: 'Shoot' }[m.kind] || 'Attack';
+                   mine: 'Charge', meteor: 'Charge', turret: 'Charge', dash: 'Attack', trail: 'Walk', cone: 'Shoot',
+                   homing: 'Shoot', bounce: 'Shoot', charge: 'Charge', spin: 'Attack', quake: 'Shoot',
+                   vortex: 'Charge', shove: 'Attack', stun: 'Charge', punch: 'Attack', cross: 'Shoot',
+                   scissor: 'Attack', leap: 'Attack', tremor: 'Charge', storm: 'Charge', wave: 'Shoot',
+                   chainjump: 'Attack', explode: 'Attack', protect: 'Charge', decoy: 'Charge',
+                   rest: 'Charge', screen: 'Charge', weather: 'Charge' }[m.kind] || 'Attack';
     // Las familias nuevas suenan como la parecida de las de siempre.
-    const SND = { boomerang: 'projectile', chain: 'beam', mine: 'nova', meteor: 'nova', turret: 'buff', dash: 'melee', trail: 'aura', cone: 'projectile' };
+    const SND = { boomerang: 'projectile', homing: 'projectile', bounce: 'projectile', cone: 'projectile',
+                  chain: 'beam', charge: 'beam', cross: 'beam', wave: 'beam',
+                  mine: 'nova', meteor: 'nova', quake: 'nova', tremor: 'nova', storm: 'nova', explode: 'nova', shove: 'nova', stun: 'nova',
+                  turret: 'buff', protect: 'buff', decoy: 'buff', rest: 'buff', screen: 'buff', weather: 'buff',
+                  dash: 'melee', punch: 'melee', scissor: 'melee', leap: 'melee', chainjump: 'melee', spin: 'melee',
+                  trail: 'aura', vortex: 'aura' };
     // El rastro no suena a cada charco (sería un zumbido constante).
     if (m.kind !== 'trail') G.Audio.sfx('shot', { kind: SND[m.kind] || m.kind, type: m.type });
     if (m.kind === 'trail') return;
@@ -307,6 +320,7 @@ G.Player = class Player {
       if (ab.inMul) amount *= ab.inMul(this, type, cls);
     }
     if (!pure) amount *= G.Stats.taken(this.mon, cat);
+    if (!pure && cat && this.screens && this.screens[cat] > 0) amount *= 0.65;
     let eff = null;
     if (type) {
       const k = G.Types.mult(type, this.mon.types);
@@ -441,6 +455,12 @@ G.Player = class Player {
     this.anim.update(dt);
     if (this.dead) return;
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.protectT > 0) this.protectT -= dt;
+    if (this.sleepT > 0) this.sleepT -= dt;
+    if (this.screens) {
+      if (this.screens.physical > 0) this.screens.physical -= dt;
+      if (this.screens.special > 0) this.screens.special -= dt;
+    }
     if (this.flash > 0) this.flash -= dt;
     if (this.attackFace > 0) this.attackFace -= dt;
 
@@ -462,7 +482,7 @@ G.Player = class Player {
 
     // --- movimiento con colisiones ---
     // (En cooperativo la pausa no para el juego: sólo te quedas quieto.)
-    const [ax, ay] = this.frozen ? [0, 0] : G.Input.axis();
+    const [ax, ay] = this.frozen || this.sleepT > 0 ? [0, 0] : G.Input.axis();
     this.walking = ax !== 0 || ay !== 0;
     const s = this.spd;
     // Hielo: resbalas (la velocidad cambia despacio).
@@ -500,7 +520,7 @@ G.Player = class Player {
     // Sin enemigos, apunta a la roca o cofre más cercano.
     const all = G.EnemyMgr.all();
     const m = this.activeMove();
-    const ranged = !!m && (m.kind === 'projectile' || m.kind === 'beam');
+    const ranged = !!m && (m.kind === 'projectile' || m.kind === 'beam' || m.kind === 'homing' || m.kind === 'bounce' || m.kind === 'wave');
     const threat = G.Projectiles.nearest(all, this.x, this.y, this.r + 24);
     const boss = all.find(e => e.boss && !e.dead && G.U.dist(this.x, this.y, e.x, e.y) < 330);
     const tg = (ranged ? boss || threat : threat || boss)
@@ -628,6 +648,37 @@ G.Player = class Player {
 
     const alpha = this.invuln > 0 && !this.dead ? (Math.floor(this.invuln * 18) % 2 ? 0.45 : 1) : 1;
     this.anim.draw(ctx, this.x, this.y, { flash: this.flash > 0, softFlash: true, alpha, color: '#ffcb3d' });
+
+    if (this.protectT > 0 && !this.dead) {
+      ctx.save();
+      ctx.globalAlpha = 0.45 + Math.sin(performance.now() / 90) * 0.12;
+      ctx.strokeStyle = '#6fe8ff'; ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(111,232,255,.14)';
+      ctx.beginPath(); ctx.ellipse(this.x, this.y - this.bodyH * 0.45, this.r * 1.9, this.bodyH * 0.72, 0, 0, 6.2832);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    if (this.screens && !this.dead && (this.screens.physical > 0 || this.screens.special > 0)) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      if (this.screens.physical > 0) {
+        ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(this.x, this.y, this.r * 2.1, this.r * 0.88, 0, Math.PI * 0.1, Math.PI * 0.9); ctx.stroke();
+      }
+      if (this.screens.special > 0) {
+        ctx.strokeStyle = '#d48aff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(this.x, this.y, this.r * 2.1, this.r * 0.88, 0, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (this.sleepT > 0 && !this.dead) {
+      ctx.save();
+      ctx.font = '700 10px Pixelify,"Segoe UI",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#c4a8ff';
+      ctx.fillText('Zzz', this.x + Math.sin(performance.now() / 220) * 4, this.y - this.bodyH - 8);
+      ctx.restore();
+    }
 
     // Arcos de buff alrededor de los pies.
     const COL = { atk: '#ff6b4d', patk: '#ff6b4d', satk: '#c47bff', spd: '#7fe0ff', def: '#b0b8c8', regen: '#5fe08a' };

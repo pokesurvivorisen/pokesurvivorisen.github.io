@@ -175,7 +175,66 @@
       { t: '+40% potencia',                 m: { amount: 1.40 } },
       { t: '+50% duración',                 m: { dur: 1.50 } },
       { t: '+1 acumulación y +40% potencia', m: { stacks: 1, amount: 1.40 } }
-    ]
+    ],
+    punch: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+1 directo',                    m: { count: 1 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+1 directo y +35% daño',        m: { count: 1, dmg: 1.35 } }
+    ],
+    cross: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% largo y ancho',            m: { radius: 1.25, width: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+30% alcance y +35% daño',      m: { radius: 1.30, dmg: 1.35 } }
+    ],
+    scissor: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% largo de tajo',            m: { radius: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+45% daño y +20% alcance',      m: { dmg: 1.45, radius: 1.20 } }
+    ],
+    leap: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% radio de onda',            m: { radius: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+40% daño y +25% onda',         m: { dmg: 1.40, radius: 1.25 } }
+    ],
+    tremor: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% radio',                    m: { radius: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+30% radio y +35% daño',        m: { radius: 1.30, dmg: 1.35 } }
+    ],
+    storm: [
+      { t: '+1 rayo',                       m: { count: 1 } },
+      { t: '+35% daño y +20% radio',        m: { dmg: 1.35, radius: 1.20 } },
+      { t: '-20% recarga y +1 rayo',        m: { cd: 0.80, count: 1 } },
+      { t: '+2 rayos y +35% daño',          m: { count: 2, dmg: 1.35 } }
+    ],
+    wave: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% ancho y empuje',           m: { width: 1.25, knock: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+35% daño y +25% alcance',      m: { dmg: 1.35, radius: 1.25 } }
+    ],
+    chainjump: [
+      { t: '+2 saltos',                     m: { count: 2 } },
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '-20% recarga y +25% radio',     m: { cd: 0.80, radius: 1.25 } },
+      { t: '+2 saltos y +40% daño',         m: { count: 2, dmg: 1.40 } }
+    ],
+    explode: [
+      { t: '+40% daño',                     m: { dmg: 1.40 } },
+      { t: '+25% radio',                    m: { radius: 1.25 } },
+      { t: '-20% recarga y +25% daño',      m: { cd: 0.80, dmg: 1.25 } },
+      { t: '+45% daño y +25% radio',        m: { dmg: 1.45, radius: 1.25 } }
+    ],
+    protect: [],
+    decoy:   [],
+    rest:    [],
+    screen:  [],
+    weather: []
   };
 
   const RAW = [
@@ -597,17 +656,132 @@
       cd: 1.0, dmg: 11, count: 3, radius: 62 },
 
     // ---- FORK (01-12-2026) : Psicocarga para todos los de tipo Psíquico ----
-    { id: 'psyshock', name: 'Psicocarga', type: 'psychic', kind: 'projectile',
-      desc: 'Bola de energía psíquica que atraviesa a varios enemigos.',
-      cd: 0.55, dmg: 17, speed: 340, count: 1, spread: 0.12, pierce: 2, life: 1.6, size: 8 },
+    { id: 'psyshock', name: 'Psicocarga', type: 'psychic', kind: 'bounce',
+      desc: 'Una onda psíquica que rebota entre cuatro enemigos.',
+      cd: 0.58, dmg: 14, speed: 330, life: 1.65, size: 8, bounce: 3 },
+
+    // ---- Movimientos oficiales añadidos (catálogo pokesurvivor.com) ----
+    { id: 'extreme-speed', name: 'Velocidad Extrema', type: 'normal', kind: 'chainjump', phys: true,
+      desc: 'Saltas de enemigo en enemigo tan rápido que no te tocan.',
+      cd: 1.05, dmg: 21, count: 5, radius: 145 },
+    { id: 'protect', name: 'Protección', type: 'normal', kind: 'protect',
+      desc: 'No hace daño: un escudo te hace intocable 1,5 s. Se recarga en 7 s y, por mucha reducción de recarga que lleves, nunca en menos de 5 s.',
+      cd: 7.0, dur: 1.5 },
+    { id: 'double-team', name: 'Doble Equipo', type: 'normal', kind: 'decoy',
+      desc: 'No hace daño: dejas una copia tuya que atrae a los enemigos cercanos.',
+      cd: 8.0, dur: 5.5 },
+    { id: 'explosion', name: 'Explosión', type: 'normal', kind: 'explode', phys: true,
+      desc: 'Una explosión enorme a tu alrededor; te cuesta un cuarto de la vida que te queda (nunca te deja KO).',
+      cd: 2.2, dmg: 65, radius: 135, knock: 180 },
+
+    { id: 'fire-blast', name: 'Llamarada', type: 'fire', kind: 'cross',
+      desc: 'Una explosión de fuego en cruz sobre el enemigo que quema.',
+      cd: 1.35, dmg: 22, radius: 100, width: 26, burn: 1 },
+    { id: 'sunny-day', name: 'Día Soleado', type: 'fire', kind: 'weather', weather: 'sun',
+      desc: 'No hace daño: sale el sol (Fuego ×1,5, Agua ×0,5) un rato aunque cambies de ataque.',
+      cd: 18, dur: 22 },
+    { id: 'fire-punch', name: 'Puño Fuego', type: 'fire', kind: 'punch', phys: true,
+      desc: 'Tres directos de fuego seguidos que queman.',
+      cd: 0.72, dmg: 14, count: 3, radius: 58, burn: 1 },
+    { id: 'lava-plume', name: 'Ola-Lava', type: 'fire', kind: 'nova',
+      desc: 'Lava en todas direcciones que quema y deja charcos ardiendo.',
+      cd: 1.35, dmg: 13, speed: 230, count: 10, pierce: 1, life: 1.05, size: 8, burn: 1, leavesPatch: true },
+
+    { id: 'surf', name: 'Surf', type: 'water', kind: 'wave',
+      desc: 'Una ola grande sale hacia donde apuntas y arrastra a los enemigos.',
+      cd: 1.25, dmg: 22, speed: 250, radius: 320, width: 66, knock: 140 },
+    { id: 'rain-dance', name: 'Danza Lluvia', type: 'water', kind: 'weather', weather: 'rain',
+      desc: 'No hace daño: llueve (Agua ×1,5, Eléctrico ×1,2, Fuego ×0,5) un rato aunque cambies de ataque.',
+      cd: 18, dur: 22 },
+    { id: 'waterfall', name: 'Cascada', type: 'water', kind: 'stun', phys: true,
+      desc: 'Una columna de agua cae sobre el enemigo y lo deja aturdido.',
+      cd: 1.65, dmg: 25, radius: 74, stun: 1.4 },
+    { id: 'scald', name: 'Escaldar', type: 'water', kind: 'projectile',
+      desc: 'Agua hirviendo que atraviesa a uno y quema.',
+      cd: 0.62, dmg: 16, speed: 320, count: 1, spread: 0.14, pierce: 1, life: 1.6, size: 8, burn: 1 },
+    { id: 'water-pulse', name: 'Hidropulso', type: 'water', kind: 'projectile',
+      desc: 'Un anillo de agua que deja aturdido un momento al que toca.',
+      cd: 0.64, dmg: 15, speed: 300, count: 1, spread: 0.12, pierce: 0, life: 1.7, size: 9, stun: 0.45 },
+
+    { id: 'thunder', name: 'Trueno', type: 'electric', kind: 'storm',
+      desc: 'Caen rayos sobre enemigos al azar de la pantalla.',
+      cd: 1.35, dmg: 28, count: 5, radius: 48 },
+    { id: 'thunder-punch', name: 'Puño Trueno', type: 'electric', kind: 'punch', phys: true,
+      desc: 'Tres directos eléctricos: el último salta a dos enemigos cercanos.',
+      cd: 0.72, dmg: 14, count: 3, radius: 58, chainLast: 2 },
+
+    { id: 'blizzard', name: 'Ventisca', type: 'ice', kind: 'cone',
+      desc: 'Un abanico de nieve ancho que deja a los enemigos casi quietos.',
+      cd: 0.9, dmg: 10, count: 9, arc: 1.25, speed: 350, life: 0.65, size: 8, pierce: 1, slow: 0.65 },
+    { id: 'ice-punch', name: 'Puño Hielo', type: 'ice', kind: 'punch', phys: true,
+      desc: 'Tres directos helados: frenan y el último deja congelado un momento.',
+      cd: 0.72, dmg: 14, count: 3, radius: 58, slow: 0.4, stunLast: 0.8 },
+
+    { id: 'drain-punch', name: 'Puño Drenaje', type: 'fighting', kind: 'punch', phys: true,
+      desc: 'Tres directos que te curan con cada golpe.',
+      cd: 0.75, dmg: 14, count: 3, radius: 58, drain: 1.5 },
+
+    { id: 'sludge-bomb', name: 'Bomba Lodo', type: 'poison', kind: 'projectile',
+      desc: 'Una bomba de lodo que envenena y deja un charco tóxico al estallar.',
+      cd: 0.68, dmg: 16, speed: 295, count: 1, spread: 0.14, pierce: 0, life: 1.6, size: 9, poison: 1, leavesPatch: true },
+
+    { id: 'earthquake', name: 'Terremoto', type: 'ground', kind: 'tremor', phys: true,
+      desc: 'Un temblor sale de ti en anillo y golpea a todo lo que alcanza.',
+      cd: 1.2, dmg: 26, radius: 118, knock: 90 },
+
+    { id: 'acrobatics', name: 'Acróbata', type: 'flying', kind: 'leap', phys: true,
+      desc: 'Un salto acrobático sobre el enemigo con onda al caer; sin objeto equipado, pega ×1,5.',
+      cd: 1.15, dmg: 26, range: 185, radius: 68, knock: 70, noItemMul: 1.5 },
+    { id: 'hurricane', name: 'Vendaval', type: 'flying', kind: 'projectile',
+      desc: 'Un remolino de viento que atraviesa y aparta de un soplido a todos.',
+      cd: 0.78, dmg: 18, speed: 290, count: 1, spread: 0.14, pierce: 3, life: 1.8, size: 11, knock: 110 },
+
+    { id: 'rest', name: 'Descanso', type: 'psychic', kind: 'rest',
+      desc: 'No hace daño: te cura mucho, pero te quedas dormido un rato sin moverte ni atacar.',
+      cd: 14, dur: 2.0 },
+    { id: 'reflect', name: 'Reflejo', type: 'psychic', kind: 'screen', screen: 'physical',
+      desc: 'No hace daño: una pared de luz te quita un 35 % del daño físico un rato.',
+      cd: 12, dur: 10 },
+    { id: 'light-screen', name: 'Pantalla Luz', type: 'psychic', kind: 'screen', screen: 'special',
+      desc: 'No hace daño: una pared de luz te quita un 35 % del daño especial un rato.',
+      cd: 12, dur: 10 },
+
+    { id: 'x-scissor', name: 'Tijera X', type: 'bug', kind: 'scissor', phys: true,
+      desc: 'Dos tajos cruzados en X: lo que pilles en el centro recibe los dos.',
+      cd: 0.65, dmg: 16, radius: 74, knock: 50 },
+    { id: 'megahorn', name: 'Megacuerno', type: 'bug', kind: 'dash', phys: true,
+      desc: 'Una embestida larguísima con el cuerno que atraviesa todo.',
+      cd: 0.9, dmg: 32, radius: 170, width: 42, knock: 95 },
+    { id: 'silver-wind', name: 'Viento Plata', type: 'bug', kind: 'cone',
+      desc: 'Un abanico de escamas de plata; a veces te sube el Ataque, el Ataque Especial y la Velocidad.',
+      cd: 0.85, dmg: 11, count: 7, arc: 1.0, speed: 340, life: 0.65, size: 7, pierce: 1, omniboost: 0.25 },
+
+    { id: 'sandstorm', name: 'Tormenta Arena', type: 'rock', kind: 'weather', weather: 'sand',
+      desc: 'No hace daño: tormenta de arena (Roca, Tierra y Acero ×1,3; los demás sufren, también tú) un rato.',
+      cd: 18, dur: 22 },
+    { id: 'stone-edge', name: 'Roca Afilada', type: 'rock', kind: 'projectile', phys: true,
+      desc: 'Una roca afiladísima que atraviesa a uno y hace críticos muy a menudo.',
+      cd: 0.65, dmg: 18, speed: 350, count: 1, spread: 0.1, pierce: 1, life: 1.5, size: 8, critBonus: 0.25 },
+
+    { id: 'dragon-pulse', name: 'Pulso Dragón', type: 'dragon', kind: 'projectile',
+      desc: 'Una onda de dragón enorme y lenta que atraviesa a todos los que pilla.',
+      cd: 0.72, dmg: 19, speed: 230, count: 1, spread: 0.12, pierce: 4, life: 2.1, size: 11 },
+
+    { id: 'crunch', name: 'Triturar', type: 'dark', kind: 'melee', phys: true,
+      desc: 'Un mordisco brutal que deja al enemigo débil a tus golpes (+25 % durante 4 s).',
+      cd: 0.65, dmg: 22, radius: 60, arc: 1.9, knock: 60, vuln: 4 },
+
+    { id: 'moonblast', name: 'Fuerza Lunar', type: 'fairy', kind: 'homing',
+      desc: 'La luz de la luna persigue al enemigo y estalla alrededor.',
+      cd: 0.64, dmg: 19, speed: 280, life: 2.0, size: 8, homing: 5, blastR: 48 },
 
     // ---- FORK (01-12-2026) : movimientos exclusivos ----
     // `sig` : los Pokémon (n.º de Pokédex) que lo aprenden ; ningún otro (no entran en POOL).
     // Salen mucho más a menudo en las cartas de nivel (levelup.js) y pegan un poco más que los
     // de su forma. `phys` : físico. Interruptor : G.FORK.features.signatures.
-    { id: 'psystrike', name: 'Onda Mental', type: 'psychic', kind: 'charge', sig: [150],
-      desc: 'Onda psíquica gigante que lo atraviesa todo tras cargarse un instante.',
-      cd: 2.2, charge: 0.7, dmg: 66, radius: 310, width: 50 },
+    { id: 'psystrike', name: 'Onda Mental', type: 'psychic', kind: 'nova', sig: [150],
+      desc: 'Una onda de poder mental sale en todas direcciones y atraviesa a varios enemigos.',
+      cd: 1.25, dmg: 15, speed: 245, count: 12, pierce: 2, life: 1.45, size: 8, homing: 1.2 },
     { id: 'psycho-boost', name: 'Psicoataque', type: 'psychic', kind: 'charge', sig: [386],
       desc: 'Toda su fuerza psíquica en un rayo enorme tras cargarse.',
       cd: 2.3, charge: 0.7, dmg: 70, radius: 300, width: 50 },
@@ -629,27 +803,39 @@
     { id: 'dragon-ascent', name: 'Ascenso Draco', type: 'flying', kind: 'dash', sig: [384], phys: true,
       desc: 'Te lanzas desde el cielo a toda velocidad y arrasas el camino.',
       cd: 0.85, dmg: 36, radius: 155, width: 50, knock: 90 },
-    { id: 'sacred-fire', name: 'Fuego Sagrado', type: 'fire', kind: 'nova', sig: [250], phys: true,
-      desc: 'Llamas sagradas en todas direcciones que queman mucho.',
-      cd: 1.3, dmg: 15, speed: 260, count: 12, pierce: 1, life: 1.2, size: 8, burn: 2 },
+    { id: 'sacred-fire', name: 'Fuego Sagrado', type: 'fire', kind: 'meteor', sig: [250], phys: true,
+      desc: 'Llamas sagradas caen sobre los enemigos cercanos y los queman.',
+      cd: 1.25, dmg: 28, count: 4, radius: 50, burn: 2, knock: 50 },
     { id: 'v-create', name: 'V de Fuego', type: 'fire', kind: 'dash', sig: [494], phys: true,
       desc: 'Una V de fuego que arrasa todo a su paso y quema.',
       cd: 0.95, dmg: 40, radius: 135, width: 48, burn: 2 },
     { id: 'blue-flare', name: 'Llama Azul', type: 'fire', kind: 'beam', sig: [643],
       desc: 'Llamarada azul en línea recta que quema mucho.',
       cd: 1.25, dmg: 33, radius: 270, width: 48, burn: 2 },
-    { id: 'blast-burn', name: 'Anillo Ígneo', type: 'fire', kind: 'nova', sig: [6, 157, 257, 392, 500, 655, 727, 815, 911],
+    { id: 'blast-burn', name: 'Anillo Ígneo', type: 'fire', kind: 'nova', sig: [6, 157, 257, 392, 500, 655, 911],
       desc: 'Una explosión de fuego en todas direcciones que quema.',
       cd: 1.35, dmg: 15, speed: 250, count: 12, pierce: 1, life: 1.1, size: 9, burn: 1 },
+    { id: 'pyro-ball', name: 'Balón Ígneo', type: 'fire', kind: 'projectile', sig: [815], phys: true,
+      desc: 'Un balón de fuego que atraviesa a varios enemigos y los quema.',
+      cd: 0.56, dmg: 20, speed: 355, count: 1, spread: 0.1, pierce: 2, life: 1.5, size: 9, burn: 1 },
     { id: 'origin-pulse', name: 'Pulso Primigenio', type: 'water', kind: 'nova', sig: [382],
-      desc: 'Rayos de agua primigenia en todas direcciones que atraviesan.',
-      cd: 1.3, dmg: 15, speed: 250, count: 14, pierce: 2, life: 1.3, size: 9 },
-    { id: 'hydro-cannon', name: 'Hidrocañón', type: 'water', kind: 'charge', sig: [9, 160, 260, 395, 503, 658, 730, 818, 914],
+      desc: 'Rayos de agua salen de ti en todas direcciones y empujan a los enemigos.',
+      cd: 1.3, dmg: 15, speed: 250, count: 14, pierce: 2, life: 1.3, size: 9, knock: 75 },
+    { id: 'hydro-cannon', name: 'Hidrocañón', type: 'water', kind: 'charge', sig: [9, 160, 260, 395, 503, 658, 914],
       desc: 'Un cañonazo de agua enorme tras cargarse un instante.',
       cd: 2.2, charge: 0.7, dmg: 66, radius: 300, width: 48 },
-    { id: 'frenzy-plant', name: 'Planta Feroz', type: 'grass', kind: 'quake', sig: [3, 154, 254, 389, 497, 652, 724, 812, 908],
+    { id: 'snipe-shot', name: 'Disparo Certero', type: 'water', kind: 'projectile', sig: [818],
+      desc: 'Un disparo de agua rapidísimo que atraviesa a todos y hace más golpes críticos.',
+      cd: 0.52, dmg: 22, speed: 460, count: 1, spread: 0.08, pierce: 99, life: 1.4, size: 7, critBonus: 0.25 },
+    { id: 'sparkling-aria', name: 'Aria Burbuja', type: 'water', kind: 'nova', sig: [730],
+      desc: 'Burbujas cantarinas salen en todas direcciones y atraviesan a varios enemigos.',
+      cd: 1.25, dmg: 15, speed: 245, count: 12, pierce: 2, life: 1.25, size: 8 },
+    { id: 'frenzy-plant', name: 'Planta Feroz', type: 'grass', kind: 'quake', sig: [3, 154, 254, 389, 497, 652, 812],
       desc: 'Raíces gigantes brotan del suelo en línea hacia el enemigo.',
       cd: 1.2, dmg: 22, count: 7, radius: 36 },
+    { id: 'flower-trick', name: 'Truco Floral', type: 'grass', kind: 'homing', sig: [908], phys: true,
+      desc: 'Flores que persiguen a los enemigos y hacen muchos más golpes críticos.',
+      cd: 0.48, dmg: 16, count: 2, spread: 0.3, speed: 340, life: 1.9, size: 8, homing: 6, critBonus: 0.35 },
     { id: 'precipice-blades', name: 'Filo del Abismo', type: 'ground', kind: 'quake', sig: [383], phys: true,
       desc: 'Una hilera de cuchillas de roca brota del suelo hacia el enemigo.',
       cd: 1.2, dmg: 24, count: 8, radius: 38 },
@@ -665,18 +851,27 @@
     { id: 'dragon-darts', name: 'Dracoflechas', type: 'dragon', kind: 'homing', sig: [887], phys: true,
       desc: 'Lanza dos dracoflechas que persiguen a los enemigos.',
       cd: 0.5, dmg: 14, count: 2, spread: 0.35, speed: 360, life: 1.8, size: 7, homing: 6 },
-    { id: 'shadow-force', name: 'Golpe Umbrío', type: 'ghost', kind: 'dash', sig: [487], phys: true,
-      desc: 'Desapareces en las sombras y reapareces golpeando todo el camino.',
-      cd: 0.9, dmg: 38, radius: 145, width: 46, knock: 70 },
+    { id: 'shadow-force', name: 'Golpe Umbrío', type: 'ghost', kind: 'leap', sig: [487], phys: true,
+      desc: 'Desapareces y caes sobre el enemigo con una onda de sombra.',
+      cd: 1.1, dmg: 38, range: 200, radius: 74, knock: 80 },
+    { id: 'spirit-shackle', name: 'Puntada Sombría', type: 'ghost', kind: 'projectile', sig: [724], phys: true,
+      desc: 'Flechas fantasma que atraviesan a los enemigos y los frenan.',
+      cd: 0.55, dmg: 19, speed: 375, count: 2, spread: 0.14, pierce: 2, life: 1.5, size: 7, slow: 0.4 },
+    { id: 'clanging-scales', name: 'Fragor Escamas', type: 'dragon', kind: 'shove', sig: [784],
+      desc: 'El estruendo de tus escamas daña y aparta a todos los que tienes cerca.',
+      cd: 1.2, dmg: 30, radius: 105, knock: 320 },
+    { id: 'darkest-lariat', name: 'Lariat Oscuro', type: 'dark', kind: 'spin', sig: [727], phys: true,
+      desc: 'Giras con los brazos abiertos golpeando todo lo que tienes alrededor.',
+      cd: 1.0, dmg: 17, radius: 68, count: 4 },
     { id: 'spectral-thief', name: 'Robasombra', type: 'ghost', kind: 'dash', sig: [802], phys: true,
       desc: 'Te deslizas por la sombra de los enemigos golpeando el camino.',
       cd: 0.85, dmg: 34, radius: 140, width: 44 },
     { id: 'dark-void', name: 'Brecha Negra', type: 'dark', kind: 'stun', sig: [491],
       desc: 'Un agujero negro deja a los enemigos sin poder moverse.',
       cd: 1.8, dmg: 26, radius: 92, stun: 1.5 },
-    { id: 'judgment', name: 'Sentencia', type: 'normal', kind: 'meteor', sig: [493],
-      desc: 'Caen rayos de luz del cielo sobre los enemigos cercanos.',
-      cd: 1.4, dmg: 27, count: 5, radius: 52, knock: 60 },
+    { id: 'judgment', name: 'Sentencia', type: 'normal', kind: 'storm', sig: [493],
+      desc: 'Caen rayos de luz sobre muchos enemigos de la pantalla.',
+      cd: 1.3, dmg: 32, count: 6, radius: 52, knock: 60 },
     { id: 'techno-blast', name: 'Tecno Shock', type: 'normal', kind: 'beam', sig: [649],
       desc: 'Rayo de energía de su cañón en línea recta.',
       cd: 1.15, dmg: 30, radius: 260, width: 42 },
@@ -686,18 +881,33 @@
     { id: 'sunsteel-strike', name: 'Meteoimpacto', type: 'steel', kind: 'dash', sig: [791], phys: true,
       desc: 'Embestida de acero ardiente como un meteoro.',
       cd: 0.9, dmg: 38, radius: 145, width: 48, knock: 90 },
-    { id: 'volt-tackle', name: 'Placaje Eléc.', type: 'electric', kind: 'dash', sig: [25], phys: true,
-      desc: 'Te lanzas envuelto en electricidad y cruzas a los enemigos.',
+    { id: 'volt-tackle', name: 'Placaje Eléctrico', type: 'electric', kind: 'dash', sig: [25], phys: true,
+      desc: 'Te lanzas envuelto en electricidad y arrollas todo a tu paso.',
       cd: 0.8, dmg: 30, radius: 130, width: 42, knock: 70 },
     { id: 'bolt-strike', name: 'Ataque Fulgor', type: 'electric', kind: 'dash', sig: [644], phys: true,
       desc: 'Embestida envuelta en rayos que cruza a los enemigos.',
       cd: 0.9, dmg: 38, radius: 145, width: 48, knock: 80 },
-    { id: 'glaciate', name: 'Mundo Gélido', type: 'ice', kind: 'cone', sig: [646],
-      desc: 'Aliento helado en abanico que congela casi del todo.',
-      cd: 0.75, dmg: 9, count: 9, arc: 1.1, speed: 360, life: 0.55, size: 7, pierce: 1, slow: 0.5 },
-    { id: 'secret-sword', name: 'Sable Místico', type: 'fighting', kind: 'melee', sig: [647],
-      desc: 'Un tajo con su cuerno-espada en arco amplio.',
-      cd: 0.55, dmg: 25, radius: 64, arc: 2.2, knock: 100 },
+    { id: 'glaciate', name: 'Mundo Gélido', type: 'ice', kind: 'tremor', sig: [646],
+      desc: 'Un anillo de hielo sale de ti, golpea a todos los que alcanza y los frena.',
+      cd: 1.15, dmg: 24, radius: 118, slow: 0.55 },
+    { id: 'secret-sword', name: 'Sable Místico', type: 'fighting', kind: 'boomerang', sig: [647],
+      desc: 'Dos tajos de energía salen hacia el enemigo y vuelven a ti.',
+      cd: 0.78, dmg: 16, count: 2, spread: 0.55, speed: 350, radius: 230, size: 8 },
+    { id: 'meteor-assault', name: 'Asalto Estelar', type: 'fighting', kind: 'dash', sig: [865], phys: true,
+      desc: 'Cargas con el puerro por delante y arrollas todo lo que hay en tu camino.',
+      cd: 0.85, dmg: 36, radius: 150, width: 46, knock: 100 },
+    { id: 'mortal-spin', name: 'Giro Mortífero', type: 'poison', kind: 'spin', sig: [970], phys: true,
+      desc: 'Giras golpeando todo lo que tienes alrededor y lo envenenas.',
+      cd: 1.05, dmg: 15, radius: 66, count: 4, poison: 1 },
+    { id: 'malignant-chain', name: 'Cadena Virulenta', type: 'poison', kind: 'chain', sig: [1025],
+      desc: 'Una cadena tóxica salta de un enemigo a otro y los envenena.',
+      cd: 0.82, dmg: 24, count: 6, radius: 155, poison: 2 },
+    { id: 'attack-order', name: 'Al Ataque', type: 'bug', kind: 'homing', sig: [416], phys: true,
+      desc: 'Un enjambre de bichos persigue a los enemigos.',
+      cd: 0.46, dmg: 14, count: 3, spread: 0.4, speed: 330, life: 2.0, size: 7, homing: 6 },
+    { id: 'stone-axe', name: 'Hachazo Pétreo', type: 'rock', kind: 'scissor', sig: [900], phys: true,
+      desc: 'Dos hachazos de piedra cruzados: lo que pilles en el centro recibe los dos.',
+      cd: 0.6, dmg: 18, radius: 78, knock: 60 },
     { id: 'genesis-supernova', name: 'Supernova Original', type: 'psychic', kind: 'nova', sig: [151],
       desc: 'Destello psíquico en todas direcciones que atraviesa.',
       cd: 1.3, dmg: 15, speed: 255, count: 12, pierce: 2, life: 1.2, size: 8 },
@@ -710,9 +920,9 @@
     { id: 'lunar-blessing', name: 'Plegaria Lunar', type: 'psychic', kind: 'aura', sig: [488],
       desc: 'Luz lunar alrededor que daña y recupera un poco de vida.',
       cd: 0.65, dmg: 14, radius: 80, drain: 1.5 },
-    { id: 'seed-flare', name: 'Fogonazo', type: 'grass', kind: 'nova', sig: [492],
-      desc: 'Estallido de energía vegetal en todas direcciones.',
-      cd: 1.25, dmg: 14, speed: 250, count: 12, pierce: 1, life: 1.15, size: 8 },
+    { id: 'seed-flare', name: 'Fulgor Semilla', type: 'grass', kind: 'cross', sig: [492],
+      desc: 'Una explosión de semillas en cruz sobre un enemigo.',
+      cd: 1.25, dmg: 24, radius: 105, width: 28 },
     { id: 'sacred-sword', name: 'Espada Santa', type: 'fighting', kind: 'melee', sig: [638, 639, 640], phys: true,
       desc: 'Tajo sagrado en arco amplio que golpea con fuerza.',
       cd: 0.55, dmg: 26, radius: 66, arc: 2.2, knock: 100 },
@@ -725,17 +935,17 @@
     { id: 'sandsear-storm', name: 'Tierra Ardiente', type: 'ground', kind: 'quake', sig: [645],
       desc: 'Olas de arena ardiente que avanzan y queman.',
       cd: 1.2, dmg: 22, count: 7, radius: 38, burn: 1 },
-    { id: 'relic-song', name: 'Canto Arcaico', type: 'normal', kind: 'stun', sig: [648],
-      desc: 'Melodía antigua que daña y duerme un momento a los enemigos.',
-      cd: 1.75, dmg: 24, radius: 90, stun: 1.5 },
+    { id: 'relic-song', name: 'Canto Arcaico', type: 'normal', kind: 'shove', sig: [648],
+      desc: 'Un canto antiguo que daña y aparta con fuerza a todos los que tienes cerca.',
+      cd: 1.15, dmg: 24, radius: 105, knock: 340 },
     { id: 'water-shuriken', name: 'Shuriken de Agua', type: 'water', kind: 'projectile', sig: [658],
       desc: 'Lanza ráfagas rápidas de shuriken de agua.',
       cd: 0.38, dmg: 11, speed: 420, count: 3, spread: 0.16, life: 1.2, size: 6, pierce: 1 },
-    { id: 'geomancy', name: 'Geocontrol', type: 'fairy', kind: 'aura', sig: [716],
-      desc: 'Aura de energía multicolor que daña continuamente alrededor.',
-      cd: 0.5, dmg: 15, radius: 84 },
-    { id: 'diamond-storm', name: 'Tormenta Diamante', type: 'rock', kind: 'meteor', sig: [719], phys: true,
-      desc: 'Lluvia de diamantes que caen y estallan sobre los enemigos.',
+    { id: 'geomancy', name: 'Geocontrol', type: 'fairy', kind: 'buff', sig: [716],
+      desc: 'No hace daño: acumula mucho ATAQUE ESPECIAL mientras esté activo.',
+      cd: 0.85, stat: 'satk', amount: 0.22, dur: 8, stacks: 5 },
+    { id: 'diamond-storm', name: 'Tormenta de Diamantes', type: 'rock', kind: 'meteor', sig: [719], phys: true,
+      desc: 'Una lluvia de diamantes cae sobre los enemigos cercanos.',
       cd: 1.35, dmg: 24, count: 5, radius: 48, knock: 50 },
     { id: 'steam-eruption', name: 'Chorro de Vapor', type: 'water', kind: 'beam', sig: [721],
       desc: 'Torrente hirviente en línea recta que quema mucho.',
@@ -749,9 +959,9 @@
     { id: 'fleur-cannon', name: 'Cañón Floral', type: 'fairy', kind: 'charge', sig: [801],
       desc: 'Rayo floral enorme tras cargarse un instante.',
       cd: 2.3, charge: 0.7, dmg: 70, radius: 300, width: 50 },
-    { id: 'plasma-fists', name: 'Puños Plasma', type: 'electric', kind: 'melee', sig: [807], phys: true,
-      desc: 'Puñetazos de plasma eléctrico en arco rápido.',
-      cd: 0.5, dmg: 23, radius: 62, arc: 2.1, knock: 75 },
+    { id: 'plasma-fists', name: 'Puños Plasma', type: 'electric', kind: 'punch', sig: [807], phys: true,
+      desc: 'Tres puñetazos de plasma; el último electrocuta a los enemigos cercanos.',
+      cd: 0.68, dmg: 16, count: 3, radius: 62, shockLast: 75 },
     { id: 'double-iron-bash', name: 'Ferropuño Doble', type: 'steel', kind: 'spin', sig: [808, 809], phys: true,
       desc: 'Gira golpeando con sus tuercas de acero todo alrededor.',
       cd: 1.15, dmg: 19, radius: 66, count: 4 },
@@ -773,9 +983,9 @@
     { id: 'dragon-energy', name: 'Dracoenergía', type: 'dragon', kind: 'nova', sig: [895],
       desc: 'Esferas dracónicas en todas direcciones que atraviesan.',
       cd: 1.3, dmg: 15, speed: 255, count: 14, pierce: 2, life: 1.25, size: 9 },
-    { id: 'glacial-lance', name: 'Lanza Glacial', type: 'ice', kind: 'beam', sig: [896, 898], phys: true,
-      desc: 'Lanza de hielo en línea recta que atraviesa y frena.',
-      cd: 1.2, dmg: 31, radius: 265, width: 42, slow: 0.45 },
+    { id: 'glacial-lance', name: 'Lanza Glacial', type: 'ice', kind: 'meteor', sig: [896, 898], phys: true,
+      desc: 'Lanzas de hielo caen sobre los enemigos cercanos y los frenan.',
+      cd: 1.25, dmg: 26, count: 4, radius: 48, slow: 0.5 },
     { id: 'astral-barrage', name: 'Orbes Espectro', type: 'ghost', kind: 'homing', sig: [897, 898],
       desc: 'Fuegos fatuos espectrales que persiguen a los enemigos.',
       cd: 0.55, dmg: 17, count: 2, spread: 0.35, speed: 340, life: 1.9, size: 8, homing: 6 },
@@ -846,9 +1056,10 @@
     if (m.spread == null) m.spread = 0.12;
   }
 
+  const NON_DAMAGING = new Set(['buff', 'protect', 'decoy', 'rest', 'screen', 'weather']);
   const BY_ID = {};
   for (const m of RAW) {
-    m.cat = m.kind === 'buff' ? null : PHYSICAL.has(m.id) || m.phys ? 'physical' : 'special';
+    m.cat = NON_DAMAGING.has(m.kind) ? null : PHYSICAL.has(m.id) || m.phys ? 'physical' : 'special';
     m.ups = LADDERS[m.kind];
     m.maxLvl = m.ups.length + 1;
     BY_ID[m.id] = m;
@@ -882,7 +1093,7 @@
   }
 
   const MULT = ['dmg', 'cd', 'speed', 'radius', 'dur', 'amount', 'arc', 'width', 'spread', 'life', 'size', 'rate',
-                'pull', 'knock', 'stun', 'charge'];
+                'pull', 'knock', 'stun', 'charge', 'range', 'blastR'];
   const ADD = ['count', 'pierce', 'stacks', 'bounce'];
 
   function applyMods(s, m) {
@@ -980,10 +1191,36 @@
     'outrage': 'hp',          'draining-kiss': 'rgn',
     'play-rough': 'atk',      'disarming-voice': 'def',
     'mirror-shot': 'atk',     'gyro-ball': 'def',
-    'sucker-punch': 'atk',    'night-slash': 'spd'
+    'sucker-punch': 'atk',    'night-slash': 'spd',
+    // catálogo completo pokesurvivor.com
+    'psyshock': 'atk',        'extreme-speed': 'spd',
+    'explosion': 'hp',        'fire-blast': 'atk',
+    'fire-punch': 'atk',      'lava-plume': 'rgn',
+    'surf': 'spd',            'waterfall': 'atk',
+    'scald': 'atk',           'water-pulse': 'cd',
+    'thunder': 'cd',          'thunder-punch': 'cd',
+    'blizzard': 'cd',         'ice-punch': 'spd',
+    'drain-punch': 'rgn',     'sludge-bomb': 'rgn',
+    'earthquake': 'atk',      'acrobatics': 'spd',
+    'hurricane': 'spd',       'x-scissor': 'cd',
+    'megahorn': 'atk',        'silver-wind': 'def',
+    'stone-edge': 'spd',      'dragon-pulse': 'atk',
+    'crunch': 'atk',          'moonblast': 'cd',
+    // exclusivos oficiales con condición exacta
+    'psystrike': 'cd',        'sacred-fire': 'atk',
+    'origin-pulse': 'hp',     'seed-flare': 'rgn',
+    'plasma-fists': 'spd',    'glacial-lance': 'atk',
+    'glaciate': 'hp',         'secret-sword': 'atk',
+    'malignant-chain': 'rgn', 'shadow-force': 'spd',
+    'diamond-storm': 'def',   'judgment': 'cd',
+    'relic-song': 'cd',       'photon-geyser': 'cd',
+    'roar-of-time': 'cd',     'dynamax-cannon': 'hp',
+    'aeroblast': 'spd',       'blue-flare': 'atk',
+    'moongeist-beam': 'cd',   'doom-desire': 'mag',
+    'dark-void': 'def',       'dragon-ascent': 'spd',
+    'precipice-blades': 'atk','thousand-arrows': 'def',
+    'sunsteel-strike': 'atk', 'behemoth-blade': 'atk'
   };
-  // FORK : los exclusivos y Psicocarga también evolucionan (con Potencia).
-  for (const m of RAW) if ((m.sig || m.id === 'psyshock') && !EVO[m.id]) EVO[m.id] = 'atk';
   // Lo que gana al evolucionar, según cómo funcione.
   const EVO_MODS = {
     projectile: { t: '×1,8 daño, +2 proyectiles, +2 perforación y más grandes', m: { dmg: 1.8, count: 2, pierce: 2, size: 1.3, spread: 1.1 } },
@@ -1007,8 +1244,19 @@
     quake:      { t: '×1,8 daño, +3 ondas y ondas más grandes', m: { dmg: 1.8, count: 3, radius: 1.25 } },
     vortex:     { t: '×1,8 daño, más radio y atrae más fuerte', m: { dmg: 1.8, radius: 1.3, pull: 1.4 } },
     shove:      { t: '×1,8 daño, más radio y empuja más', m: { dmg: 1.8, radius: 1.25, knock: 1.4 } },
-    stun:       { t: '×1,8 daño, más radio y aturde más rato', m: { dmg: 1.8, radius: 1.3, stun: 1.4 } }
+    stun:       { t: '×1,8 daño, más radio y aturde más rato', m: { dmg: 1.8, radius: 1.3, stun: 1.4 } },
+    punch:      { t: '×1,8 daño y +2 directos', m: { dmg: 1.8, count: 2 } },
+    cross:      { t: '×1,8 daño y brazos más largos y anchos', m: { dmg: 1.8, radius: 1.25, width: 1.35 } },
+    scissor:    { t: '×1,8 daño y tajos más largos', m: { dmg: 1.8, radius: 1.3 } },
+    leap:       { t: '×1,8 daño y onda más grande', m: { dmg: 1.8, radius: 1.3, range: 1.15 } },
+    tremor:     { t: '×1,8 daño y un 30% más de radio', m: { dmg: 1.8, radius: 1.3 } },
+    storm:      { t: '×1,7 daño, +3 rayos y más radio', m: { dmg: 1.7, count: 3, radius: 1.2 } },
+    wave:       { t: '×1,8 daño, ola más ancha y arrastra más', m: { dmg: 1.8, width: 1.35, knock: 1.4 } },
+    chainjump:  { t: '×1,7 daño y +3 saltos', m: { dmg: 1.7, count: 3, radius: 1.2 } },
+    explode:    { t: '×1,8 daño y un 30% más de radio', m: { dmg: 1.8, radius: 1.3 } }
   };
+  // FORK : los exclusivos de daño también evolucionan (con Potencia).
+  for (const m of RAW) if (m.sig && !EVO[m.id] && EVO_MODS[m.kind]) EVO[m.id] = 'atk';
 
   const evoName = name => name + ' +';
 

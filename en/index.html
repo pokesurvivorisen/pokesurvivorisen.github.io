@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=b18928390d">
-<script src="js/core/locales.js?v=c0aa0f0024"></script>
+<link rel="stylesheet" href="css/style.css?v=ac82b16330">
+<script src="js/core/locales.js?v=0ce38ea3a0"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -444,14 +444,10 @@
     <div class="row between"><h2>Sala</h2>
       <div class="row"><button id="lobby-menu" class="btn small ghost">Menú</button><button id="lobby-leave" class="btn small ghost">Salir de la sala</button></div></div>
     <p class="sub" id="lobby-sub"></p>
-    <!-- FORK : en sections (joueurs, invitations, mode et difficulté). -->
+    <!-- FORK : en sections (joueurs, mode et difficulté) ; inviter : le « + » d'une place libre ouvre #lobby-pop. -->
     <div class="lobby-sec">
       <div class="lobby-h">Jugadores</div>
       <div id="lobby-members" class="lobby-members"></div>
-    </div>
-    <div class="lobby-sec" id="lobby-inv-sec">
-      <div class="lobby-h" id="lobby-inv-title">Invitar amigos</div>
-      <div id="lobby-invite" class="fr-list lobby-invite"></div>
     </div>
     <div class="lobby-sec">
       <div class="lobby-h">Modo de juego</div>
@@ -468,6 +464,15 @@
     <div class="lobby-lan hidden" id="lobby-lan">
       <button id="lobby-lan-btn" class="btn small">Red local: permitir el micrófono</button>
       <span>¿Estáis en la misma red (escuela, casa) y no conecta? Permite el micrófono en los dos ordenadores: así se encuentran. Se apaga al momento y no se graba nada.</span>
+    </div>
+  </div>
+  <!-- FORK : inviter un ami (le « + » d'une place libre de la salle). -->
+  <div class="lobby-pop hidden" id="lobby-pop">
+    <div class="box lobby-pop-box">
+      <div class="row between"><h3>Invitar a un amigo</h3><button class="btn small ghost" id="lobby-pop-close" type="button">Cerrar</button></div>
+      <p class="sub" id="lobby-pop-sub"></p>
+      <div class="lobby-pop-list" id="lobby-pop-list"></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="lobby-pop-friends" type="button">Gestionar mis amigos</button></div>
     </div>
   </div>
 </section>
@@ -740,6 +745,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=29dde584cd"></script>
+<script defer src="js/app.min.js?v=0b6899241e"></script>
 </body>
 </html>

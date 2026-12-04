@@ -1627,3 +1627,21 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .bt-hero-stats { grid-template-columns: 1fr 1fr; }
 .bt-hero .bd-stage canvas { width: 160px; height: 120px; }
 @media (max-height: 520px) { .bt-yard { width: 192px; height: 270px; } .bt-yard-lbl span { font-size: 11px; } .bt-team-layout { grid-template-columns: 192px minmax(0, 1fr); } }
+
+/* FORK : salle — une place libre est un gros « + » qui ouvre « Inviter un ami » (#lobby-pop). */
+.lob-card.inv { cursor: pointer; transition: transform .1s, border-color .15s, background .15s; }
+.lob-card.inv .plus { font-size: 46px; opacity: .55; transition: transform .15s, opacity .15s, color .15s; }
+.lob-card.inv:hover, .lob-card.inv:focus-visible { border-color: var(--gold); background: rgba(255,210,63,.1); color: #fff; transform: translateY(-2px); outline: none; }
+.lob-card.inv:hover .plus, .lob-card.inv:focus-visible .plus { opacity: 1; color: var(--gold); transform: scale(1.15); }
+.lobby-pop { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(3,6,16,.6); animation: fade .15s ease-out; }
+.lobby-pop.hidden { display: none; }
+.lobby-pop-box { width: min(440px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
+.lobby-pop-box .sub { margin: 4px 0 10px; }
+.lobby-pop-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; max-height: 50vh; padding-right: 4px; }
+.lobby-pop-row { padding: 8px 10px; }
+.lobby-pop-n { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.lobby-pop-n b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby-pop-n small { font-size: 12px; color: var(--muted); }
+.lobby-pop-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 8px; color: var(--muted); text-align: center; }
+.lobby-pop-empty p { margin: 0; }

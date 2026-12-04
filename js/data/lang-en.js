@@ -1846,5 +1846,9 @@ G.I18n.add({
   "Ataques elegidos: {x}/{x}": "Moves chosen: {x}/{x}",
   "Necesita al menos un ataque.": "It needs at least one move.",
   "Sin objeto.": "No item.",
-  "En el equipo": "In the team"
+  "En el equipo": "In the team",
+  "Invitar a un amigo": "Invite a friend",
+  "Gestionar mis amigos": "Manage my friends",
+  "Plazas libres en tu sala: {x}": "Free spots in your room: {x}",
+  "Ya invitado": "Invited"
 });

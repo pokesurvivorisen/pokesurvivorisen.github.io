@@ -1540,6 +1540,10 @@
     ["Necesita al menos un ataque.", "Il lui faut au moins une attaque."],
     ["Sin objeto.", "Sans objet."],
     ["En el equipo", "Dans l’équipe"],
+    ["Invitar a un amigo", "Inviter un ami"],
+    ["Gestionar mis amigos", "Gérer mes amis"],
+    ["Plazas libres en tu sala: {x}", "Places libres dans ta salle : {x}"],
+    ["Ya invitado", "Invité"],
   ];
   G.I18n.add(Object.fromEntries(rows), 'fr');
   G.I18n.add({

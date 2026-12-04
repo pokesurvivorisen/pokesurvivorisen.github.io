@@ -155,9 +155,14 @@
       $('lobby-leave').onclick = async () => {
         await G.Social.leaveRoom();
         G.Net.close();
+        invited.clear();
         membersKey = ''; render();                // (on reste dans le salon, seul)
       };
       $('lobby-menu').onclick = () => G.MenuUI.open();
+      $('lobby-pop-close').onclick = () => { G.Audio.sfx('back'); closeInvite(); };
+      $('lobby-pop').onclick = e => { if (e.target === $('lobby-pop')) closeInvite(); };
+      $('lobby-pop-friends').onclick = () => { closeInvite(); G.FriendsUI.open(); };
+      addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lobby-pop').classList.contains('hidden')) closeInvite(); });
       $('lobby-start').onclick = start;
       $('lobby-start').dataset.sfx = 'confirm';
       // Conecta / desconecta la red al entrar o salir de una sala.
@@ -210,7 +215,58 @@
       render();
     }
 
-    function close() { G.UI.hide('scr-lobby'); }
+    function close() { G.UI.hide('scr-lobby'); closeInvite(); }
+
+    // ---------------- FORK : fenêtre « Inviter un ami » (le « + » d'une place libre) ----------------
+    const invited = new Set();                 // (déjà invités depuis cette salle : « Invité ✓ »)
+    function openInvite() {
+      if (G.DB.online && G.FIREBASE_CONFIG && !G.Social.started) G.Social.start().then(() => G.Social.ensureFriends()).then(renderInvite).catch(() => {});
+      $('lobby-pop').classList.remove('hidden');
+      renderInvite();
+    }
+    function closeInvite() { $('lobby-pop').classList.add('hidden'); }
+    function renderInvite() {
+      const room = curRoom(), ms = room.members;
+      const left = G.Social.MAX_PLAYERS - ms.length;
+      $('lobby-pop-sub').textContent = G.I18n.f('Plazas libres en tu sala: {x}', left);
+      const box = $('lobby-pop-list');
+      box.innerHTML = '';
+      // En ligne d'abord, puis en partie, puis les autres ; et par nom.
+      const rank = f => (f.online && !f.play ? 0 : f.online ? 1 : 2);
+      const list = G.Social.friends.filter(f => f.status === 'ok' && !ms.some(m => m.uid === f.uid))
+        .sort((x, y) => rank(x) - rank(y) || x.name.localeCompare(y.name));
+      if (!list.length) {
+        box.innerHTML = `<div class="lobby-pop-empty">${G.Icons.html('friends', 40)}<p>${G.T('Aún no tienes amigos añadidos.')}</p></div>`;
+        return;
+      }
+      for (const f of list) {
+        const el = document.createElement('div');
+        el.className = 'fr-row lobby-pop-row';
+        const st = f.online && f.play ? ['play', 'Jugando'] : f.online ? ['on', 'En línea'] : ['', 'Desconectado'];
+        el.innerHTML = `<i class="dot ${st[0]}"></i><span class="lobby-pop-n"><b translate="no">${esc(f.name)}</b><small>${G.T(st[1])}</small></span><span class="grow"></span>`;
+        const b = document.createElement('button');
+        const done = invited.has(f.uid);
+        b.className = 'btn small ' + (done ? 'ghost' : 'gold');
+        b.type = 'button';
+        b.disabled = done || left <= 0;
+        b.textContent = done ? G.T('Ya invitado') + ' ✓' : G.T('Invitar');
+        // (Seul : la salle Firebase est créée à la première invitation.)
+        b.onclick = () => withNick(async () => {
+          b.disabled = true;
+          if (!G.Social.room) {
+            try { await G.Social.createRoom(); } catch (e) { G.UI.toast(G.T('No se ha podido crear la sala.'), 3000); b.disabled = false; return; }
+            membersKey = '';
+          }
+          const r = await G.Social.invite(f.uid);
+          if (r.ok) { invited.add(f.uid); G.Audio.sfx('confirm'); } else b.disabled = false;
+          G.UI.toast(r.ok ? r.msg : r.error);
+          render();
+          renderInvite();
+        });
+        el.appendChild(b);
+        box.appendChild(el);
+      }
+    }
 
     // FORK : après un premier échec de connexion, propose le « réseau local ». Si le micro est
     // déjà autorisé pour le site (une autre fois), il s'active tout seul, sans bouton.
@@ -243,8 +299,10 @@
         : 'Estás en la sala de ' + ((ms.find(m => m.uid === room.host) || {}).name || '…') + '. El anfitrión empezará la partida.';
       $('lobby-leave').classList.toggle('hidden', !!room.solo);
 
+      // FORK : inviter, c'est le « + » d'une place libre (l'hôte, avec un compte en ligne).
+      const canInvite = room.isHost && ms.length < G.Social.MAX_PLAYERS && online;
       // Las tarjetas sólo se rehacen si cambian los miembros (los sprites no parpadean).
-      const key = ms.map(m => m.uid + ':' + m.dex + ':' + (m.shiny ? 1 : 0)).join('|');
+      const key = ms.map(m => m.uid + ':' + m.dex + ':' + (m.shiny ? 1 : 0)).join('|') + (canInvite ? '+' : '') + (online ? 'o' : '');
       const box = $('lobby-members');
       if (key !== membersKey) {
         membersKey = key;
@@ -257,7 +315,20 @@
             c.style.setProperty('--pc', G.Coop.COLORS[i]);
             c.appendChild(G.UI.spriteCanvas(m.dex, 120, 96, { scale: 2, lively: true, shiny: !!m.shiny }));
             c.insertAdjacentHTML('beforeend', `<b translate="no">${esc(m.name)}</b><small>${esc((G.DEX_BY[m.dex] || {}).name || '')}</small><span class="conn" data-u="${m.uid}"></span>`);
-          } else c.innerHTML = '<span class="plus">+</span><span>Libre</span>';
+          } else if (room.isHost) {
+            // Place libre : un gros « + » qui ouvre la fenêtre d'invitation (sans compte : on explique).
+            c.classList.add('inv');
+            c.tabIndex = 0;
+            c.setAttribute('role', 'button');
+            c.innerHTML = `<span class="plus">+</span><span>${G.T(canInvite ? 'Invitar' : 'Libre')}</span>`;
+            const go = () => {
+              G.Audio.sfx('click');
+              if (canInvite) openInvite();
+              else G.UI.toast(G.T('Juega solo. Para jugar con amigos, crea una cuenta.'), 3200);
+            };
+            c.onclick = go;
+            c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+          } else c.innerHTML = `<span class="plus">+</span><span>${G.T('Libre')}</span>`;
           box.appendChild(c);
         }
       }
@@ -269,36 +340,8 @@
         el.className = 'conn' + (t === 'Conectando…' ? ' wait' : '');
       });
 
-      // Invitar (sólo el anfitrión y si queda sitio).
-      const canInvite = room.isHost && ms.length < G.Social.MAX_PLAYERS && online;
-      $('lobby-inv-title').classList.toggle('hidden', !canInvite);
-      $('lobby-inv-sec').classList.toggle('hidden', !canInvite);
-      const inv = $('lobby-invite');
-      inv.classList.toggle('hidden', !canInvite);
-      if (canInvite) {
-        inv.innerHTML = '';
-        const free = G.Social.friends.filter(f => f.status === 'ok' && !ms.some(m => m.uid === f.uid));
-        if (!free.length) inv.innerHTML = '<p class="sub" style="margin:0">Aún no tienes amigos añadidos.</p>';
-        for (const f of free) {
-          const el = document.createElement('div');
-          el.className = 'fr-row';
-          el.innerHTML = `<i class="dot on"></i><b translate="no">${esc(f.name)}</b><span class="grow"></span>`;
-          const b = document.createElement('button');
-          b.className = 'btn small gold'; b.textContent = 'Invitar';
-          // (Seul : la salle Firebase est créée à la première invitation.)
-          b.onclick = () => withNick(async () => {
-            if (!G.Social.room) {
-              try { await G.Social.createRoom(); } catch (e) { G.UI.toast(G.T('No se ha podido crear la sala.'), 3000); return; }
-              membersKey = '';
-            }
-            const r = await G.Social.invite(f.uid);
-            G.UI.toast(r.ok ? r.msg : r.error);
-            render();
-          });
-          el.appendChild(b);
-          inv.appendChild(el);
-        }
-      }
+      if (!canInvite) closeInvite();
+      else if (!$('lobby-pop').classList.contains('hidden')) renderInvite();
       // FORK : la difficulté (avant sous « Jouer » dans le menu), pour l'hôte, sauf en duel.
       const dbox = $('lobby-diff');
       dbox.classList.toggle('hidden', !room.isHost || mode !== 'coop');

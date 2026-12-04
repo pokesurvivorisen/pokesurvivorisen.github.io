@@ -301,6 +301,10 @@ G.CasinoCards = (() => {
   function ratio(k) { const v = k - 1; for (let d = 1; d <= 10; d++) if (Math.abs(v * d - Math.round(v * d)) < 1e-6) return Math.round(v * d) + ':' + d; return '×' + k; }
 
   // ---------------- tableau de stratégie de base (Blackjack) ----------------
+  // Stratégie de base pour CES règles : 6 jeux, Miaouss reste sur 17 souple, il regarde s'il a
+  // un blackjack, doubler sur deux cartes (aussi après une séparation), une seule séparation,
+  // pas d'abandon (on ne peut pas abandonner ici, donc le tableau ne le propose jamais).
+  //   R rester · T tirer · P séparer · D doubler, sinon tirer · X doubler, sinon rester
   const BJ_COLS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A'];
   const BJ_ROWS = [
     // Totaux durs
@@ -308,61 +312,87 @@ G.CasinoCards = (() => {
     ['H:20', '20',   'RRRRRRRRRR'],
     ['H:19', '19',   'RRRRRRRRRR'],
     ['H:18', '18',   'RRRRRRRRRR'],
-    ['H:17', '17',   'RRRRRRRRRr'],
-    ['H:16', '16',   'RRRRRTTttt'],
-    ['H:15', '15',   'RRRRRTTTtt'],
-    ['H:14', '14',   'RRRRRTTTTt'],
-    ['H:13', '13',   'RRRRRTTTTt'],
-    ['H:12', '12',   'TTRRRTTTTt'],
+    ['H:17', '17',   'RRRRRRRRRR'],
+    ['H:16', '16',   'RRRRRTTTTT'],
+    ['H:15', '15',   'RRRRRTTTTT'],
+    ['H:14', '14',   'RRRRRTTTTT'],
+    ['H:13', '13',   'RRRRRTTTTT'],
+    ['H:12', '12',   'TTRRRTTTTT'],
     ['H:11', '11',   'DDDDDDDDDT'],
     ['H:10', '10',   'DDDDDDDDTT'],
     ['H:9',  '9',    'TDDDDTTTTT'],
     ['H:8',  '8',    'TTTTTTTTTT'],
-    ['H:7',  '7',    'TTTTTTTTTt'],
-    ['H:6',  '6',    'TTTTTTTTTt'],
-    ['H:5',  '5',    'TTTTTTTTTt'],
+    ['H:7',  '7',    'TTTTTTTTTT'],
+    ['H:6',  '6',    'TTTTTTTTTT'],
+    ['H:5',  '5',    'TTTTTTTTTT'],
     // Paires
-    ['P:A A',   'A A',   'PPPPPPPPPT'],
+    ['P:A A',   'A A',   'PPPPPPPPPP'],
     ['P:10 10', '10 10', 'RRRRRRRRRR'],
-    ['P:9 9',   '9 9',   'PPPPPRPPPR'],
-    ['P:8 8',   '8 8',   'PPPPPPPPtt'],
-    ['P:7 7',   '7 7',   'PPPPPPTTtt'],
-    ['P:6 6',   '6 6',   'PPPPPTTTTt'],
+    ['P:9 9',   '9 9',   'PPPPPRPPRR'],
+    ['P:8 8',   '8 8',   'PPPPPPPPPP'],
+    ['P:7 7',   '7 7',   'PPPPPPTTTT'],
+    ['P:6 6',   '6 6',   'PPPPPTTTTT'],
     ['P:5 5',   '5 5',   'DDDDDDDDTT'],
     ['P:4 4',   '4 4',   'TTTPPTTTTT'],
-    ['P:3 3',   '3 3',   'PPPPPPTTtt'],
+    ['P:3 3',   '3 3',   'PPPPPPTTTT'],
     ['P:2 2',   '2 2',   'PPPPPPTTTT'],
     // Mains souples
     ['S:A 10', 'A 10', 'RRRRRRRRRR'],
     ['S:A 9',  'A 9',  'RRRRRRRRRR'],
     ['S:A 8',  'A 8',  'RRRRRRRRRR'],
-    ['S:A 7',  'A 7',  'RDDDDRRTTT'],
+    ['S:A 7',  'A 7',  'RXXXXRRTTT'],
     ['S:A 6',  'A 6',  'TDDDDTTTTT'],
     ['S:A 5',  'A 5',  'TTDDDTTTTT'],
     ['S:A 4',  'A 4',  'TTDDDTTTTT'],
     ['S:A 3',  'A 3',  'TTTDDTTTTT'],
     ['S:A 2',  'A 2',  'TTTDDTTTTT']
   ];
-  const BJ_CLS = { R: 'bj-r', T: 'bj-t', D: 'bj-d', P: 'bj-p', t: 'bj-ab', r: 'bj-ab' };
+  const BJ_CLS = { R: 'bj-r', T: 'bj-t', D: 'bj-d', X: 'bj-d', P: 'bj-p' };
   const bjCodes = () => (G.I18n && G.I18n.lang === 'en')
-    ? { R: 'S', T: 'H', D: 'D', P: 'P', t: 'Sr/H', r: 'Sr/S' }
-    : { R: 'R', T: 'T', D: 'D', P: 'P', t: 'Ab/T', r: 'Ab/R' };
+    ? { R: 'S', T: 'H', D: 'D', X: 'Ds', P: 'P' }
+    : { R: 'R', T: 'T', D: 'D', X: 'Dr', P: 'P' };
+  const BJ_ACT = { R: 'Plantarse', T: 'Pedir', D: 'Doblar', P: 'Dividir' };
   let bjChartOpen = false;
 
-  function bjHandKey() {
+  // Ce que les règles permettent à cette main (les mêmes tests que les boutons de bjCtrl).
+  const bjCanDouble = h => h.cards.length === 2 && !h.split1 && api.coins() >= h.bet;
+  const bjCanSplit = h => h.cards.length === 2 && bj.hands.length === 1 && rank10(h.cards[0]) === rank10(h.cards[1]) && api.coins() >= h.bet;
+  const bjCell = (row, col) => { const r = BJ_ROWS.find(x => x[0] === row); return r ? r[2][BJ_COLS.indexOf(col)] : 'T'; };
+
+  /**
+   * La case de la main en cours et le coup conseillé, parmi ceux qu'on peut vraiment jouer :
+   * plus de deux cartes ou pas assez de pièces → pas de doublement (D → tirer, X → rester) ;
+   * déjà séparé ou pas assez de pièces → la paire se joue comme son total.
+   * → { row, col, code (case du tableau), act (R/T/D/P jouable), why (texte si différent) }
+   */
+  function bjAdvice() {
     const b = bj, h = b && b.hands && b.hands[b.cur];
     if (!b || b.phase !== 'play' || !h || !b.dealer.length) return null;
     const up = b.dealer[0];
     const col = up.r === 1 ? 'A' : String(Math.min(10, up.r));
-    let row = null;
-    if (h.cards.length === 2 && !h.splitHand && rank10(h.cards[0]) === rank10(h.cards[1])) {
+    const v = total(h.cards);
+    const totalRow = (v.soft && v.s >= 13 && v.s <= 21) ? ('S:A ' + (v.s - 11)) : ('H:' + Math.min(21, Math.max(5, v.s)));
+    const pair = h.cards.length === 2 && b.hands.length === 1 && rank10(h.cards[0]) === rank10(h.cards[1]);
+    let row = totalRow, why = null;
+    if (pair) {
       const rk = h.cards[0].r === 1 ? 'A' : String(rank10(h.cards[0]));
       row = 'P:' + rk + ' ' + rk;
-    } else {
-      const v = total(h.cards);
-      row = (v.soft && v.s >= 13 && v.s <= 21) ? ('S:A ' + (v.s - 11)) : ('H:' + Math.min(21, Math.max(5, v.s)));
     }
-    return { row, col };
+    const code = bjCell(row, col);
+    let act = code;
+    if (act === 'P' && !bjCanSplit(h)) {
+      why = 'No te llega para dividir: juega el total.';
+      // Deux As sans séparer = 12 souple : toujours tirer.
+      act = h.cards[0].r === 1 ? 'T' : bjCell(totalRow, col);
+      row = h.cards[0].r === 1 ? row : totalRow;
+    }
+    if ((act === 'D' || act === 'X') && !bjCanDouble(h)) {
+      why = h.cards.length > 2 ? 'Solo se dobla con dos cartas.' : 'No te llega para doblar.';
+      act = act === 'X' ? 'R' : 'T';
+    } else if (act === 'X') act = 'D';
+    // 16 dur contre un 10 avec trois cartes ou plus : rester (la note * du tableau).
+    if (totalRow === 'H:16' && col === '10' && h.cards.length >= 3 && act === 'T') { act = 'R'; why = '16 contra 10 con 3 cartas o más: plántate.'; }
+    return { row, col, code: bjCell(row, col), act, why };
   }
 
   function bjBuildChart() {
@@ -380,6 +410,7 @@ G.CasinoCards = (() => {
           <b>${T('Estrategia básica')}</b>
           <button type="button" class="btn small ghost" id="bj-chart-x">✕</button>
         </div>
+        <div class="bj-advice hidden" id="bj-advice"></div>
         <div class="bj-table-wrap">
           <table class="bj-tbl">
             <thead>
@@ -393,10 +424,9 @@ G.CasinoCards = (() => {
         <div class="bj-legend">
           <span><i class="bj-r">${L.R}</i> ${T('Plantarse')}</span>
           <span><i class="bj-t">${L.T}</i> ${T('Pedir')}</span>
-          <span><i class="bj-d">${L.D}</i> ${T('Doblar')}</span>
           <span><i class="bj-p">${L.P}</i> ${T('Dividir')}</span>
-          <span class="bj-leg-ab"><i class="bj-ab">${L.t}</i> ${T('Abandonar si se puede, si no pedir')}</span>
-          <span class="bj-leg-ab"><i class="bj-ab">${L.r}</i> ${T('Abandonar si se puede, si no plantarse')}</span>
+          <span><i class="bj-d">${L.D}</i> ${T('Doblar si se puede, si no pedir')}</span>
+          <span><i class="bj-d">${L.X}</i> ${T('Doblar si se puede, si no plantarse')}</span>
         </div>
         <div class="bj-chart-star">* ${T('Quédate con 16 contra 10 si llevas 3 o más cartas (si no, pide).')}</div>
       </aside>`;
@@ -415,7 +445,11 @@ G.CasinoCards = (() => {
       if (x) x.onclick = bjToggleChart;
     }
     el.querySelectorAll('.on,.on-h').forEach(n => n.classList.remove('on', 'on-h'));
-    const cur = bjHandKey();
+    const cur = bjAdvice(), adv = document.getElementById('bj-advice');
+    if (adv) {
+      adv.classList.toggle('hidden', !cur);
+      if (cur) adv.innerHTML = `${T('Consejo')}: <i class="${BJ_CLS[cur.act]}">${T(BJ_ACT[cur.act])}</i>${cur.why ? `<small>${T(cur.why)}</small>` : ''}`;
+    }
     if (!cur) return;
     const tr = el.querySelector(`tr[data-r="${cur.row}"]`);
     const th = el.querySelector(`th[data-hc="${cur.col}"]`);
@@ -441,12 +475,11 @@ G.CasinoCards = (() => {
     const b = bj, h = b.hands[b.cur];
     const statBtn = `<button type="button" id="bj-chart-btn" class="btn small ${bjChartOpen ? 'gold' : 'ghost'}">${T('Tabla de estrategia')}</button>`;
     if (b.phase === 'play' && h) {
-      const two = h.cards.length === 2 && !h.split1;
       api.ctrl([
         [T('Pedir'), bjHit, true],
         [T('Plantarse'), bjStand, true],
-        [T('Doblar') + ' · ' + api.fmt(h.bet), bjDouble, two && api.coins() >= h.bet],
-        [T('Dividir') + ' · ' + api.fmt(h.bet), bjSplit, two && b.hands.length === 1 && rank10(h.cards[0]) === rank10(h.cards[1]) && api.coins() >= h.bet]
+        [T('Doblar') + ' · ' + api.fmt(h.bet), bjDouble, bjCanDouble(h)],
+        [T('Dividir') + ' · ' + api.fmt(h.bet), bjSplit, !h.split1 && bjCanSplit(h)]
       ], statBtn);
     } else api.ctrl([dealBtn('blackjack', bjDeal, b.phase === 'bet' || b.phase === 'done')], statBtn);
     const btn = document.getElementById('bj-chart-btn');
@@ -816,6 +849,6 @@ G.CasinoCards = (() => {
     busy(id) { const s = id === 'blackjack' ? bj : pk; return !!s && s.phase !== 'bet' && s.phase !== 'done'; },
     finish(id) { if (id === 'blackjack') bjFinish(); else pkFinish(); },
     // pour les tests
-    _eval: pkEval, _total: total
+    _eval: pkEval, _total: total, _advice(b) { bj = b; return bjAdvice(); }
   };
 })();

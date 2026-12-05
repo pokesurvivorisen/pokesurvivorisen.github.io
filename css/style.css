@@ -1766,3 +1766,93 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .idea-head small { color: var(--muted); flex: 1; }
 .idea-body { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 @media (max-width: 960px) { .idea-corner { bottom: calc(10px + env(safe-area-inset-bottom)); } }
+
+/* ===== FORK : responsive, 2e passe (téléphone en portrait / paysage) =====
+ * --tb = bas réel de la barre du haut et body.tb-on = elle est affichée (G.UI.chrome, ui.js).
+ * En portrait elle tient sur deux lignes : un décalage fixe (66 / 82 px) ne suffisait pas
+ * partout (Sac, Boutique, Équipe de combat passaient dessous). */
+:root { --tb: 66px; }
+body.tb-on .scr:not(#scr-menu) { padding-top: calc(var(--tb) + 8px); }
+body.tb-on .scr:not(#scr-menu) > .box { max-height: 100%; }
+/* Une colonne de .split ne s'élargit plus pour son contenu (Gacha : la bannière débordait à droite). */
+.split > * { min-width: 0; }
+/* Casino : en étroit, le logo et le titre sur une ligne, les pièces et la sortie sur la suivante. */
+@media (max-width: 700px) {
+  .rc-head .rc-tv { flex: 1 1 calc(100% - 60px); }
+  .rc-head .rc-coins { margin-left: auto; }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  /* Le logo de l'école passe sous la barre du haut (il était sous les pièces), dans le fil de l'accueil. */
+  #scr-menu .isen-badge { position: relative; top: auto; left: auto; flex: none; align-self: flex-start;
+    margin: calc(var(--tb) + 16px) 0 8px calc(10px + env(safe-area-inset-left)); translate: 0 0; }
+  body.tb-on .menu-left { padding-top: 0; }
+  /* « Une idée ? » sous le menu au lieu de flotter par-dessus. */
+  #scr-menu .idea-corner { position: static; flex: none; align-self: center; margin: 0 0 calc(16px + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 520px) {
+  /* Salon : le gros bouton Jouer cachait le tiers de l'écran. */
+  .btn.lobby-play { font-size: 20px; padding: 7px 12px; }
+  #scr-lobby .box > .row:has(#lobby-start) { margin-top: 8px !important; padding: 6px 0 8px; bottom: -10px; }
+}
+@media (max-height: 520px) {
+  .lob-card { min-height: 104px; padding: 4px; }
+  .lob-card canvas { height: 64px; width: auto; }
+  #scr-lobby .lobby-sec { padding: 8px; }
+}
+/* Le panneau du son s'ouvre sous la barre : en portrait il cachait le bouton qui le referme. */
+body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
+@media (max-width: 520px) {
+  /* Améliorations : un bouton large (« Nécessite… ») ne réduit plus le nom à un mot par ligne. */
+  .upg-item { grid-template-columns: 34px minmax(0, 1fr) fit-content(44%); gap: 8px; }
+  .upg-btns .btn { white-space: normal; line-height: 1.15; }
+  /* Les trois onglets tiennent sur la largeur au lieu de déborder. */
+  #upg-tabs .gen-tab { flex: 1 1 auto; padding: 6px 8px; }
+  /* Commandes : la touche, puis ce qu'elle fait dessous. */
+  .keys { grid-template-columns: 1fr; gap: 2px; }
+  .keys > span { margin-bottom: 6px; }
+}
+@media (max-height: 520px) {
+  /* Casino en paysage : il a ses propres pièces et sa sortie ; la barre du jeu recouvrait la table. */
+  body:has(#scr-casino:not(.hidden)) #topbar { display: none; }
+  body:has(#scr-casino:not(.hidden)) .sound-panel { display: none; }
+  #scr-casino.rocket { padding: 4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left)); }
+  .rc-wrap { padding: 2px 4px 12px; gap: 8px; }
+  .rc-head { gap: 10px; padding: 4px 10px; border-radius: 14px; }
+  .rc-logo { width: 34px; height: 34px; }
+  .rc-tv h2 { font-size: 20px; }
+  .rc-say { font-size: 13px; }
+  .rc-coins { font-size: 16px; padding: 3px 10px; }
+  .rc-field { width: min(100%, calc((100dvh - 150px) * 2.4)); min-width: 0; }
+  .rc-ctrl > .btn { font-size: 15px; padding: 7px 12px; }
+}
+/* Hold'em : fond et défilement comme le Casino. Sans eux, la partie se voyait par transparence et,
+ * en paysage, le haut de la table et « Se lever » sortaient de l'écran sans pouvoir défiler. */
+#scr-holdem.rocket { background: #14081f; align-items: stretch; overflow: auto; }
+@media (max-height: 520px) {
+  #scr-holdem.rocket { padding: 4px calc(8px + env(safe-area-inset-right)) 4px calc(8px + env(safe-area-inset-left)); }
+  .he-head .rc-tv h2 { font-size: 20px; }
+  /* La table et le journal côte à côte, la table à la hauteur de l'écran. */
+  .he-main { flex-direction: row; align-items: flex-start; }
+  .he-play { max-width: calc((100dvh - 170px) * 16 / 9); }
+  .he-log { flex: 1 1 160px; height: calc(100dvh - 90px); }
+  .he-ctrl { min-height: 0; }
+}
+@media (max-width: 700px) {
+  /* Hold'em en portrait : l'en-tête tient sur deux lignes au lieu de trois. */
+  .he-head { gap: 6px; }
+  .he-head .rc-tv h2 { font-size: 22px; }
+  .he-head .rc-coins { font-size: 16px; padding: 4px 10px; margin-left: 0; }
+  .he-head .btn.small { padding: 5px 8px; font-size: 13px; }
+}
+/* Petits téléphones en paysage (≈ 667 × 375) : les deux colonnes du menu débordaient à droite. */
+@media (max-height: 520px) and (max-width: 720px) {
+  .menu-right { width: 58vw; }
+  .menu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-item { font-size: 13px; }
+  .menu-item.play { font-size: 19px; }
+}
+@media (max-width: 400px) { #upg-tabs .gen-tab b { font-size: 13px; } }
+/* Réglages : la boîte peut être plus basse (sous la barre du haut) ; seule la liste rétrécit, pas l'en-tête ni les onglets. */
+.box.settings > .row, #set-tabs { flex: none; }
+/* Accueil : la colonne du menu commence sous la barre, même quand celle-ci passe sur deux lignes (tablette). */
+@media (min-width: 761px) and (max-width: 1100px) { body.tb-on .menu-right { padding-top: calc(var(--tb) + 8px); } }

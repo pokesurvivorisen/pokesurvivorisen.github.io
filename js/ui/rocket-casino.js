@@ -210,6 +210,7 @@ G.CasinoUI = (() => {
     else if (id === 'roulette') { g = { sel: null, spin: -1, angle: 0, ball: -Math.PI / 2, hist: rHist }; rouletteCtrl(); }
     else if (cards.has(id)) cards.start(id);
     else { g = { st: 'ready', plan: -1, t: 0, fx: [] }; ctrl([[T('Empezar') + ' · ' + fmt(C.pikaCost), pikaBegin, left('pika') > 0]]); }
+    $('scr-casino').scrollTop = 0;   // FORK : sur téléphone on avait descendu la liste : le jeu s'ouvre en haut
   }
 
   /** Botones de abajo: [texto, acción, activo]; siempre con « Otros juegos ». */

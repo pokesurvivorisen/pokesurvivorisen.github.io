@@ -469,7 +469,7 @@
 - → Icons
 
 ### G.UI — ui/ui.js
-- fn $ show:16 hide:20 hideAll:21 isOpen:22 chrome:25 refreshCoins:32 toast:54 typeChips:62 stars:67 confirmDelete:136 sprite:224 spriteCanvas:326 tick:237 initChrome:180 soundControls:91 hueSwap:306
+- fn $ show:16 hide:20 hideAll:21 isOpen:22 chrome:25 refreshCoins:43 toast:65 typeChips:73 stars:78 confirmDelete:147 sprite:237 spriteCanvas:339 tick:250 initChrome:191 soundControls:102 hueSwap:319
 - → Audio DB FORK Flow I18n Icons Sprites T U
 - ← 35 fichiers
 

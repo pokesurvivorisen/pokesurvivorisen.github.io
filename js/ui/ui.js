@@ -27,6 +27,17 @@ G.UI = (() => {
     $('credits-line').classList.toggle('hidden', !on);
     if (!on) $('sound-panel').classList.add('hidden');
     if (on) refreshCoins();
+    topbarSpace();
+  }
+
+  /* FORK : la barre du haut passe sur une ou deux lignes selon la largeur (téléphone en
+   * portrait). Sa hauteur réelle va dans --tb (bas de la barre, en px) et body.tb-on dit
+   * qu'elle est affichée : style.css s'en sert pour que les écrans commencent dessous
+   * au lieu d'avoir un décalage fixe qui ne suffit pas toujours. */
+  function topbarSpace() {
+    const bar = $('topbar'), on = !bar.classList.contains('hidden');
+    document.body.classList.toggle('tb-on', on);
+    if (on) document.documentElement.style.setProperty('--tb', Math.ceil(bar.getBoundingClientRect().bottom) + 'px');
   }
 
   function refreshCoins() {
@@ -181,6 +192,8 @@ G.UI = (() => {
     G.Icons.installCss();
     wireLegal();
     G.DB.onSync(() => { if (!$('topbar').classList.contains('hidden')) refreshCoins(); });
+    if (window.ResizeObserver) new ResizeObserver(topbarSpace).observe($('topbar'));
+    addEventListener('resize', topbarSpace);
     const sb = $('btn-save');
     sb.innerHTML = G.Icons.html('save', 18) + ' <span>Guardar</span>';
     sb.onclick = async () => {

@@ -76,7 +76,7 @@
 - ← core/input.js entities/player.js systems/orbs.js ui/hud.js ui/settings-ui.js game.js
 
 ### G.Sprites — core/sprites.js
-- fn PX:14 meta:17 hasShiny:44 hovers:20 white:29 animMeta:60 sheet:82 preload:109 dirFromAngle:122 bodyRadius:127 bodyHeight:154 playerScale:145 playerRadius:151 drawShadow:160 Animator ANIMS:106 sheetCount
+- fn PX:14 meta:17 hasShiny:47 hovers:20 white:29 animMeta:63 sheet:85 preload:112 dirFromAngle:125 bodyRadius:130 bodyHeight:157 playerScale:148 playerRadius:154 drawShadow:163 Animator ANIMS:109 sheetCount
 - → SPRITE_META U
 - ← 28 fichiers
 

@@ -15,7 +15,7 @@
 - `input.js` 59 G.Input — teclado y ratón (el táctil está en touch.js y el mando en gamepad.js)
 - `touch.js` 166 G.Touch — controles táctiles
 - `gamepad.js` 285 G.Pad — jugar con mando (Xbox, PlayStation, Switch...)
-- `sprites.js` 284 G.Sprites — sprites estilo Mundo Misterioso (locales)
+- `sprites.js` 287 G.Sprites — sprites estilo Mundo Misterioso (locales)
 - `camera.js` 79 G.Camera — vista y transformación mundo<->pantalla
 - `updater.js` 111 G.Updater — actualizaciones automáticas
 - `debug-gate.js` 67 G.DebugGate — menu de test (F3) en ligne, pour les admins

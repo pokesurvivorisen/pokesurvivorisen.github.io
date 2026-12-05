@@ -269,7 +269,7 @@ G.Battle = (() => {
     if (m.fixed) return { dmg: m.fixed === 'level' ? u.lvl : m.fixed, eff: 1, crit: false, type };
     if (m.halfHp) return { dmg: Math.max(1, Math.floor(t.hp / 2)), eff: 1, crit: false, type };
     const phys = m.c === 'p';
-    const cr = Math.min(B.critChance.length - 1, (m.cr || 0) + (fu.luck ? 1 : 0) + (hu.crit || 0));
+    const cr = Math.min(B.critChance.length - 1, (m.cr || 0) + (fu.luck ? 1 : 0) + (hu.crit || 0) + (u.v.dire || 0));
     const crit = !opts.avg && m.self !== 'conf' && !ft.noCrit && rnd(st) < B.critChance[cr];
     const src = m.foul ? t : u;
     let A = stat(src, phys ? 'atk' : 'spa', crit, true, ft.unaware);
@@ -543,9 +543,17 @@ G.Battle = (() => {
     if (!it || !m || !(st.sides[c].bag[id] > 0)) return false;
     if (it.revive) return m.hp <= 0;
     if (m.hp <= 0) return false;
-    if (it.heal) return m.hp < m.st.hp;
-    if (it.cure) return !!m.status || (i === st.sides[c].act && m.v.conf > 0);
-    return false;
+    const act = i === st.sides[c].act;
+    // Objets de combat : seulement le Pokémon au combat, et s'il peut encore monter.
+    if (it.boost) return act && Object.keys(it.boost).some(k => m.v.b[k] < B.stageMax);
+    if (it.dire) return act && !m.v.dire;
+    return !!(it.heal && m.hp < m.st.hp) || cures(it, m.status) || (it.cure === true && act && m.v.conf > 0)
+      || !!(it.pp && m.moves.some(s => s.pp < s.max));
+  }
+
+  /** Cet objet soigne-t-il ce statut ? (cure : true = tous, sinon une liste) */
+  function cures(it, status) {
+    return !!(it.cure && status && (it.cure === true || it.cure.includes(status)));
   }
 
   /** Remet un choix dans les règles (un choix impossible devient l'attaque possible la plus simple). */
@@ -658,16 +666,26 @@ G.Battle = (() => {
       ev.push(['msg', '¡{x} ha revivido!', M(c, a.i)]);
       return;
     }
-    if (it.heal) {
+    if (it.heal && m.hp < m.st.hp) {
       const before = m.hp;
       setHp(st, c, a.i, m.hp + it.heal, ev);
       ev.push(['msg', '{x} ha recuperado {x} PS.', M(c, a.i), m.hp - before]);
     }
-    if (it.cure) {
-      m.status = null; m.toxN = 0;
-      if (a.i === s.act) m.v.conf = 0;
-      ev.push(['status', c, a.i, null]);
+    const conf = it.cure === true && a.i === s.act && m.v.conf > 0;
+    if (cures(it, m.status) || conf) {
+      if (cures(it, m.status)) { m.status = null; m.toxN = 0; }
+      if (conf) m.v.conf = 0;
+      ev.push(['status', c, a.i, m.status]);
       ev.push(['msg', '¡{x} se ha curado!', M(c, a.i)]);
+    }
+    if (it.pp) {
+      for (const sl of m.moves) sl.pp = Math.min(sl.max, sl.pp + it.pp);
+      ev.push(['msg', '¡{x} ha recuperado PP!', M(c, a.i)]);
+    }
+    if (it.boost) for (const [k, n] of Object.entries(it.boost)) boost(st, c, k, n, ev, false, c);
+    if (it.dire) {
+      m.v.dire = it.dire;
+      ev.push(['msg', '¡{x} se está concentrando para dar golpes críticos!', M(c, a.i)]);
     }
   }
 
@@ -1136,12 +1154,14 @@ G.Battle = (() => {
     const hpF = u.hp / u.st.hp;
     // Potion quand il est bas (et qu'il ne va pas gagner tout de suite).
     if (hpF < K.healAt && rnd(st) < K.heal && mine < t.hp / t.st.hp && !(faster && mine >= 0.9)) {
-      const it = ['hyper-potion', 'super-potion', 'potion'].find(id => s.bag[id] > 0);
-      if (it) return { t: 'item', id: it, i: s.act };
+      // Le plus gros soin qui lui reste (Sac : js/data/battle.js).
+      const it = B.bag.filter(x => x.heal && s.bag[x.id] > 0).sort((x, y) => y.heal - x.heal)[0];
+      if (it) return { t: 'item', id: it.id, i: s.act };
     }
     // Relever un K.O. quand il ne reste plus grand monde.
     const dead = s.team.findIndex(m => m.hp <= 0);
-    if (dead >= 0 && s.bag.revive > 0 && bench(st, c).length <= 1 && rnd(st) < 0.5) return { t: 'item', id: 'revive', i: dead };
+    const rev = B.bag.find(x => x.revive && s.bag[x.id] > 0);
+    if (dead >= 0 && rev && bench(st, c).length <= 1 && rnd(st) < 0.5) return { t: 'item', id: rev.id, i: dead };
     // Changer quand ça va très mal (il va tomber sans rien faire de bon), ou s'il est bloqué sur une attaque inutile.
     const doomed = theirs >= hpF && !faster && mine < t.hp / t.st.hp;
     const stuck = u.v.lock >= 0 && guess(st, u, t, move(u.moves[u.v.lock].id)) < 0.1;

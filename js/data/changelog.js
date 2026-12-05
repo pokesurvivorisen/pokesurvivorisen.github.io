@@ -6,6 +6,10 @@
  * Cada línea en español y en inglés.
  */
 G.CHANGELOG = [
+  { d: '2026-12-05', title: ['Una Mochila más llena', 'A fuller Bag'], new: [
+    ['Combate por turnos: la Mochila tiene bolsillos como en DS (Curación, Estados, Revivir y PP, Combate) y objetos nuevos en pixel art: Poción Máxima, Restaurar Todo, Agua Fresca, Refresco, Limonada, Leche Mu-mu, Antídoto, Antiparaliz, Antiquemar, Antihielo, Despertar, Revivir Máximo, Elixir, Elixir Máximo, los objetos X (Ataque, Defensa, Ataque Esp., Defensa Esp., Velocidad, Precisión) y Directo. Las pociones de siempre tienen dibujo nuevo.',
+     'Turn-based battles: the Bag has pockets like on DS (Healing, Status, Revives & PP, Battle) and new pixel-art items: Max Potion, Full Restore, Fresh Water, Soda Pop, Lemonade, Moomoo Milk, Antidote, Paralyze Heal, Burn Heal, Ice Heal, Awakening, Max Revive, Elixir, Max Elixir, the X items (Attack, Defense, Sp. Atk, Sp. Def, Speed, Accuracy) and Dire Hit. The usual potions have new sprites.']
+  ] },
   { d: '2026-12-04', title: ['Combates por turnos y póker', 'Turn-based battles and poker'], new: [
     ['Nuevo: el Pueblo ISEN en el centro de la Plaza. Calles, casas, farolas, buzones y vallas, y se puede entrar en todos los edificios: el Centro Pokémon (la enfermera cura a tus Pokémon y te hace un regalo cada día), la Tienda Pokémon (tickets, Mentas y Cápsulas), la Sala de MT (otras MT cada día, una en oferta), el Bazar de Meowth (objetos para empezar las partidas, uno en oferta) y el Café Miltank (bebidas que te hacen correr más rápido por la Plaza). En cada casa vive un Pokémon con algo que contarte (pulsa E o tócalo para hablar).',
      'New: ISEN Town in the middle of the Plaza. Streets, houses, lamps, mailboxes and fences, and you can go inside every building: the Pokémon Center (the nurse heals your Pokémon and gives you a gift every day), the Poké Mart (tickets, Mints and Capsules), the TM Hall (other TMs every day, one on sale), Meowth\'s Bazaar (items to start your runs with, one on sale) and the Miltank Café (drinks that make you run faster around the Plaza). A Pokémon lives in each house with something to tell you (press E or tap it to talk).'],

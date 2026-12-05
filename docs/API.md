@@ -238,7 +238,7 @@
 - ← data/battle.js ui/battle-ui.js
 
 ### G.BATTLE — data/battle.js
-- → ABIL BATTLE_LEARN BATTLE_MOVES BATTLE_TEXT
+- → ABIL BATTLE_LEARN BATTLE_MOVES BATTLE_TEXT Icons
 - ← data/battle-dex.js systems/battle.js ui/battle-ui.js
 
 ### G.HOLDEM — data/holdem.js
@@ -444,7 +444,7 @@
 - ← entities/projectile.js entities/enemy.js systems/combat.js systems/event-engine.js systems/landmarks.js systems/difficulty.js ui/minimap.js ui/duel-ui.js ui/social-ui.js game.js
 
 ### G.Battle — systems/battle.js
-- fn create:190 begin:214 step:567 legal:530 itemOk:541 normalize:552 forfeit:1101 ai:1126 botTeam:1214 autoMoves:120 poolOf:113 move:66 typeMul:84 effOf:92 damage:263 makeMon:162 canFight:81 pub:211 active:202 bench:204 learnExtra:108 STAT_NAME:36 HELD:53 isExtra
+- fn create:190 begin:214 step:575 legal:530 itemOk:541 normalize:560 forfeit:1119 ai:1144 botTeam:1234 autoMoves:120 poolOf:113 move:66 typeMul:84 effOf:92 damage:263 makeMon:162 canFight:81 pub:211 active:202 bench:204 learnExtra:108 STAT_NAME:36 HELD:53 isExtra
 - → BATTLE BATTLE_BASE BATTLE_LEARN BATTLE_MOVES DEX DEX_ABIL DEX_BY Mons Moves NATURES NATURE_BY SPRITE_META Types
 - ← ui/battle-ui.js
 
@@ -462,7 +462,11 @@
 ### G.Icons — ui/icons.js
 - fn canvas:370 url:385 html:452 draw:457 twinkle:472 rarity:491 RARITY_BALL:490 installCss:496 UI:18 TYPE_GLYPH:228
 - → Gacha Moves U
-- ← 31 fichiers
+- ← 33 fichiers
+
+### G.BagArt — ui/bag-art.js
+- fn ART:75
+- → Icons
 
 ### G.UI — ui/ui.js
 - fn $ show:16 hide:20 hideAll:21 isOpen:22 chrome:25 refreshCoins:32 toast:54 typeChips:62 stars:67 confirmDelete:136 sprite:224 spriteCanvas:326 tick:237 initChrome:180 soundControls:91 hueSwap:306
@@ -526,7 +530,7 @@
 - ← ui/social-ui.js game.js
 
 ### G.BattleUI — ui/battle-ui.js
-- fn init:1395 renderInto:109 openTeam:143 startBot:508 startPvp:521 team:42 active enabled:31
+- fn init:1422 renderInto:109 openTeam:143 startBot:508 startPvp:521 team:42 active enabled:31
 - → Audio BATTLE BATTLE_BASE BATTLE_TEXT Battle DB DEX_BY FORK Flow I18n Icons LobbyUI Mons Moves Net SPRITE_META Social Sprites T U UI
 - ← net/social.js ui/menu.js ui/social-ui.js game.js
 

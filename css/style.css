@@ -1537,7 +1537,15 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .bt-pm-i .bt-bar { height: 8px; flex: none; }
 .bt-pm small { font-size: 13px; color: var(--muted); }
 .bt-pm em { font-style: normal; font-size: 11px; padding: 0 4px; border-radius: 3px; color: #fff; }
-.bt-bag { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.bt-bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px; margin-top: 8px;
+  max-height: min(52vh, 360px); overflow-y: auto; }
+/* FORK : poches du Sac (comme sur DS) */
+.bt-pockets { display: flex; gap: 6px; margin-top: 8px; }
+.bt-pocket { appearance: none; cursor: pointer; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 6px;
+  border: 2px solid rgba(244,248,255,.25); border-radius: 10px; background: rgba(10,20,48,.45); text-shadow: 2px 2px 0 var(--shadow); }
+.bt-pocket small { font-size: 12px; color: var(--muted); }
+.bt-pocket.on { border-color: var(--gold); background: rgba(255,210,63,.12); }
+.bt-pocket.on small { color: var(--gold); }
 .bt-it { appearance: none; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 12px;
   border: 2px solid rgba(244,248,255,.35); border-radius: 10px; background: rgba(10,20,48,.6); text-shadow: 2px 2px 0 var(--shadow); }
 .bt-it span { flex: 1; }

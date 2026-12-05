@@ -1318,23 +1318,50 @@ G.BattleUI = (() => {
     });
   }
 
+  // Poche ouverte en dernier (le Sac se rouvre dessus, comme sur DS).
+  let pocket = null;
+
+  /** Texte d'un objet du Sac : le sien (`desc`), sinon tiré de son effet. */
+  function bagDesc(it) {
+    if (it.desc) return G.T(it.desc);
+    if (it.revive) return G.T('Reanima a un Pokémon debilitado con la mitad de sus PS.');
+    if (it.heal >= 999) return G.T(it.cure ? 'Restaura todos los PS y cura el estado.' : 'Restaura todos los PS.');
+    if (it.heal) return G.I18n.f('Restaura {x} PS.', it.heal);
+    return G.T('Cura el estado de un Pokémon.');
+  }
+
   function openBag() {
     const box = $('bt-party'), s = st.sides[me];
+    const pockets = (B.pockets || [['', 'Mochila', 'bag']]).filter(([id]) => !id || B.bag.some(it => it.pocket === id));
+    if (!pockets.some(([id]) => id === pocket)) pocket = pockets[0][0];
     box.classList.remove('hidden');
-    box.innerHTML = `<div class="box bt-party-box"><div class="row between"><h3>${G.T('Mochila')}</h3><button class="btn small ghost" type="button">${G.T('Atrás')}</button></div><div class="bt-bag"></div></div>`;
+    box.innerHTML = `<div class="box bt-party-box"><div class="row between"><h3>${G.T('Mochila')}</h3><button class="btn small ghost" type="button">${G.T('Atrás')}</button></div>
+      <div class="bt-pockets"></div><div class="bt-bag"></div></div>`;
     box.querySelector('button').onclick = () => { G.Audio.sfx('back'); box.classList.add('hidden'); prompt(); };
-    const list = box.querySelector('.bt-bag');
+    const tabs = box.querySelector('.bt-pockets'), list = box.querySelector('.bt-bag');
+    for (const [id, name, icon] of pockets) {
+      const t = document.createElement('button');
+      t.type = 'button';
+      t.className = 'bt-pocket' + (id === pocket ? ' on' : '');
+      t.innerHTML = `${G.Icons.html(icon, 32)}<small>${G.T(name)}</small>`;
+      t.onclick = () => { if (id === pocket) return; G.Audio.sfx('click'); pocket = id; openBag(); };
+      tabs.appendChild(t);
+    }
     for (const it of B.bag) {
+      if (pocket && it.pocket !== pocket) continue;
       const n = s.bag[it.id] || 0;
       const usable = s.team.some((m, i) => Bt().itemOk(st, me, it.id, i));
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'bt-it';
       b.disabled = !n || !usable;
-      const what = it.revive ? G.T('Reanima a un Pokémon debilitado con la mitad de sus PS.') : it.cure ? G.T('Cura el estado de un Pokémon.')
-        : it.heal >= 999 ? G.T('Restaura todos los PS.') : G.I18n.f('Restaura {x} PS.', it.heal);
-      b.innerHTML = `${G.Icons.html(it.icon, 24)}<span><b>${G.T(B.itemNames[it.id])}</b><small>${what}</small></span><em>×${n}</em>`;
-      b.onclick = () => { G.Audio.sfx('click'); openParty(false, it.id); };
+      b.innerHTML = `${G.Icons.html(it.icon, 32)}<span><b>${G.T(B.itemNames[it.id])}</b><small>${bagDesc(it)}</small></span><em>×${n}</em>`;
+      // Objets de combat : toujours sur le Pokémon au combat, sans passer par l'équipe.
+      b.onclick = () => {
+        G.Audio.sfx('click');
+        if (it.boost || it.dire) { box.classList.add('hidden'); submit({ t: 'item', id: it.id, i: s.act }); }
+        else openParty(false, it.id);
+      };
       list.appendChild(b);
     }
   }

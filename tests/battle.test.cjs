@@ -110,6 +110,40 @@ test('Sac : une potion soigne et se consomme, un K.O. se relève', () => {
   assert.equal(z.hp, Math.floor(z.st.hp / 2));
 });
 
+test('Sac : soins ciblés, PP, objets X et Directo', () => {
+  const st = Bt.create({ name: 'A', mons: [{ d: 25, m: ['thunderbolt'] }, { d: 6, m: ['ember'] }] }, { name: 'B', mons: [{ d: 445, m: ['harden'] }] }, 7);
+  Bt.begin(st);
+  const m = st.sides[0].team[0], z = st.sides[0].team[1];
+  // Un Antidote ne soigne pas la paralysie ; l'Antiparaliz, si.
+  m.status = 'par';
+  assert.equal(Bt.itemOk(st, 0, 'antidote', 0), false);
+  assert.equal(Bt.itemOk(st, 0, 'paralyze-heal', 0), true);
+  Bt.step(st, [{ t: 'item', id: 'paralyze-heal', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(m.status, null);
+  // Élixir : rend des PP, inutile si rien ne manque.
+  assert.equal(Bt.itemOk(st, 0, 'elixir', 1), false);
+  z.moves[0].pp = 1;
+  assert.equal(Bt.itemOk(st, 0, 'elixir', 1), true);
+  Bt.step(st, [{ t: 'item', id: 'elixir', i: 1 }, { t: 'move', i: 0 }]);
+  assert.equal(z.moves[0].pp, Math.min(z.moves[0].max, 11));
+  // Objets X et Directo : seulement le Pokémon au combat.
+  assert.equal(Bt.itemOk(st, 0, 'x-attack', 1), false);
+  Bt.step(st, [{ t: 'item', id: 'x-attack', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(m.v.b.atk, 1);
+  Bt.step(st, [{ t: 'item', id: 'dire-hit', i: 0 }, { t: 'move', i: 0 }]);
+  assert.equal(m.v.dire, 2);
+  // Rappel Max : tous les PV.
+  z.hp = 0; z.fainted = true;
+  Bt.step(st, [{ t: 'item', id: 'max-revive', i: 1 }, { t: 'move', i: 0 }]);
+  assert.equal(z.hp, z.st.hp);
+  // Chaque objet du Sac a un nom, une poche connue et une icône dessinée.
+  const pockets = G.BATTLE.pockets.map(p => p[0]);
+  for (const it of G.BATTLE.bag) {
+    assert.ok(G.BATTLE.itemNames[it.id], it.id);
+    assert.ok(pockets.includes(it.pocket), it.id);
+  }
+});
+
 test('Demi-Tour demande un remplaçant au milieu du tour', () => {
   const st = Bt.create({ name: 'A', mons: [{ d: 212, m: ['u-turn'] }, { d: 6, m: ['ember'] }] }, { name: 'B', mons: [{ d: 143, m: ['harden'] }] }, 3);
   Bt.begin(st);

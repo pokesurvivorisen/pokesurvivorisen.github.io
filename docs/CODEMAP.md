@@ -22,7 +22,7 @@
 
 ## data
 - `fork-config.js` 196 G.FORK — configuration du fork PokéSurvivor ISEN
-- `lang-en.js` 2159⚠ — traducción al inglés
+- `lang-en.js` 2199⚠ — traducción al inglés
 - `music.js` 172 G.MUSIC G.BIOME_MUSIC — partituras de los temas del juego
 - `pokedex.js` 982⚠ G.DEX G.DEX_BY G.getPokemon — GENERADO, no editar a mano
 - `sprites-meta.js` 985⚠ G.SPRITE_META — GENERADO, no editar a mano
@@ -40,7 +40,7 @@
 - `missions.js` 97 G.MissionDefs — plantillas de misiones diarias y semanales
 - `achievements.js` 94 G.AchDefs — logros, medallas y títulos
 - `funding.js` 22 G.Funding — donaciones
-- `changelog.js` 550⚠ G.CHANGELOG — novedades del juego
+- `changelog.js` 554⚠ G.CHANGELOG — novedades del juego
 - `biomes.js` 216 G.BIOME_CFG G.DECOR_KINDS G.BIOME_DEFS G.ARENA_CFG … — les biomes de la carte (données)
 - `landmarks.js` 88 G.MAP_PLUS — repères et vie de la carte (données)
 - `plaza.js` 136 G.PLAZA — la Place (données)
@@ -49,14 +49,14 @@
 - `promo-codes.js` 43 G.PROMO_CODES — codes promo (bouton « Code » en haut)
 - `duel.js` 58 G.DUEL — Duel entre amis, de 2 à 4 (données)
 - `battle-dex.js` 1681⚠ G.BATTLE_BASE G.BATTLE_MOVES G.BATTLE_LEARN G.BATTLE_TEXT — GÉNÉRÉ, ne pas éditer à la main
-- `battle.js` 313 G.BATTLE — Combat au tour par tour (valeurs)
+- `battle.js` 355 G.BATTLE — Combat au tour par tour (valeurs)
 - `holdem.js` 53 G.HOLDEM — Texas Hold'em Rocket (données)
 - `difficulty.js` 69 G.DIFFICULTY — niveaux de difficulté (données)
 - `events.js` 189 G.EVENT_CFG G.EVENT_DEFS — petits événements de partie (données)
 - `boss-patterns.js` 214 G.BOSS_PATTERNS — attaques variées des boss (données)
 - `ability-fx.js` 277 G.AbilityFX — qué hace cada habilidad en el juego
 - `lang-fr.js` 2015⚠ — lang-fr.js
-- `lang-updates.js` 1893⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
+- `lang-updates.js` 1933⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
 
 ## world
 - `tiles.js` 1569⚠ G.Tiles — pixel art del mundo, pintado en código
@@ -94,7 +94,7 @@
 - `hazards.js` 415 G.Hazards — ataques con aviso de los enemigos
 - `orbs.js` 195 G.Orbs — esferas de Mundo Misterioso (de un solo uso, en la partida)
 - `duel.js` 365 G.Duel — Duel entre amis, de 2 à 4 (chacun pour soi)
-- `battle.js` 1242⚠ G.Battle — Combat au tour par tour (moteur)
+- `battle.js` 1262⚠ G.Battle — Combat au tour par tour (moteur)
 - `holdem.js` 415 G.Holdem — Texas Hold'em (moteur, sans dessin ni réseau)
 
 ## net
@@ -106,6 +106,7 @@
 
 ## ui
 - `icons.js` 504 G.Icons — iconos pixel art (sustituyen a los emojis)
+- `bag-art.js` 114 G.BagArt — objets du Sac en pixel art (FORK)
 - `ui.js` 336 G.UI — utilidades comunes de la interfaz
 - `minimap.js` 338 G.Minimap — petite carte en haut à droite (FORK)
 - `hud.js` 720 G.HUD — interfaz dentro del canvas
@@ -118,7 +119,7 @@
 - `rocket-casino.js` 974 G.CasinoUI — Casino Rocket (menu principal)
 - `code-ui.js` 77 G.CodeUI — bouton « Code » : codes promo
 - `duel-ui.js` 43 G.DuelUI — choix des attaques de duel et écran de fin
-- `battle-ui.js` 1413⚠ G.BattleUI — Combat au tour par tour (écran, équipe, réseau)
+- `battle-ui.js` 1440⚠ G.BattleUI — Combat au tour par tour (écran, équipe, réseau)
 - `holdem-ui.js` 868 G.HoldemUI — Texas Hold'em Rocket (écran, salle, réseau)
 - `shop-ui.js` 630 G.ShopUI — Tienda Kecleon y Mochila
 - `buddy-ui.js` 132 G.BuddyUI — Mejoras > Compañero

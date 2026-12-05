@@ -70,17 +70,59 @@ G.BATTLE = {
   // ---------------- Sac ----------------
   // Le même Sac pour chaque joueur, à chaque combat (rien n'est acheté ni perdu).
   // Utiliser un objet prend le tour, mais passe avant les attaques.
-  //   heal  PV rendus · cure  soigne le statut · revive  part des PV rendus à un K.O.
+  //   n       combien le Sac en contient au début du combat
+  //   pocket  la poche du Sac où il se range (voir `pockets`)
+  //   heal    PV rendus (999 : tous) · cure  soigne le statut (true : tous, et la confusion ;
+  //           une liste : seulement ceux-là) · revive  part des PV rendus à un K.O.
+  //   pp      PP rendus à chaque attaque (999 : tous)
+  //   boost   crans de stats gagnés · dire  crans de critique gagnés (les deux : Pokémon au
+  //           combat seulement, perdus quand il sort, comme sur DS)
+  //   desc    texte du Sac (sinon tiré de l'effet)
+  // Icônes : G.Icons.UI['it-<id>'], dessinées dans js/ui/bag-art.js.
+  // Le Sac est le même pour le bot : chaque objet en plus rallonge un peu les combats.
   bag: [
-    { id: 'potion',       n: 2, icon: 'berry', heal: 20 },
-    { id: 'super-potion', n: 2, icon: 'berry', heal: 50 },
-    { id: 'hyper-potion', n: 1, icon: 'berry', heal: 200 },
-    { id: 'full-heal',    n: 2, icon: 'heart', cure: true },
-    { id: 'revive',       n: 1, icon: 'star',  revive: 0.5 }
+    // Soins des PV (Potions et boissons, valeurs de la 4ᵉ génération)
+    { id: 'potion',        n: 2, pocket: 'hp', icon: 'it-potion',       heal: 20 },
+    { id: 'super-potion',  n: 2, pocket: 'hp', icon: 'it-super-potion', heal: 50 },
+    { id: 'hyper-potion',  n: 1, pocket: 'hp', icon: 'it-hyper-potion', heal: 200 },
+    { id: 'max-potion',    n: 1, pocket: 'hp', icon: 'it-max-potion',   heal: 999 },
+    { id: 'full-restore',  n: 1, pocket: 'hp', icon: 'it-full-restore', heal: 999, cure: true },
+    { id: 'fresh-water',   n: 1, pocket: 'hp', icon: 'it-fresh-water',  heal: 50 },
+    { id: 'soda-pop',      n: 1, pocket: 'hp', icon: 'it-soda-pop',     heal: 60 },
+    { id: 'lemonade',      n: 1, pocket: 'hp', icon: 'it-lemonade',     heal: 80 },
+    { id: 'moomoo-milk',   n: 1, pocket: 'hp', icon: 'it-moomoo-milk',  heal: 100 },
+    // Soins des statuts
+    { id: 'antidote',      n: 1, pocket: 'st', icon: 'it-antidote',      cure: ['psn', 'tox'], desc: 'Cura el envenenamiento.' },
+    { id: 'paralyze-heal', n: 1, pocket: 'st', icon: 'it-paralyze-heal', cure: ['par'], desc: 'Cura la parálisis.' },
+    { id: 'burn-heal',     n: 1, pocket: 'st', icon: 'it-burn-heal',     cure: ['brn'], desc: 'Cura las quemaduras.' },
+    { id: 'ice-heal',      n: 1, pocket: 'st', icon: 'it-ice-heal',      cure: ['frz'], desc: 'Descongela a un Pokémon.' },
+    { id: 'awakening',     n: 1, pocket: 'st', icon: 'it-awakening',     cure: ['slp'], desc: 'Despierta a un Pokémon dormido.' },
+    { id: 'full-heal',     n: 2, pocket: 'st', icon: 'it-full-heal',     cure: true },
+    // Rappels et PP
+    { id: 'revive',        n: 1, pocket: 'ko', icon: 'it-revive',     revive: 0.5 },
+    { id: 'max-revive',    n: 1, pocket: 'ko', icon: 'it-max-revive', revive: 1, desc: 'Reanima a un Pokémon debilitado con todos sus PS.' },
+    { id: 'elixir',        n: 1, pocket: 'ko', icon: 'it-elixir',     pp: 10,  desc: 'Restaura 10 PP de cada movimiento.' },
+    { id: 'max-elixir',    n: 1, pocket: 'ko', icon: 'it-max-elixir', pp: 999, desc: 'Restaura todos los PP de cada movimiento.' },
+    // Objets de combat (+1 cran, comme sur DS)
+    { id: 'x-attack',      n: 1, pocket: 'x', icon: 'it-x-attack',   boost: { atk: 1 }, desc: 'Sube el Ataque del Pokémon en combate.' },
+    { id: 'x-defense',     n: 1, pocket: 'x', icon: 'it-x-defense',  boost: { def: 1 }, desc: 'Sube la Defensa del Pokémon en combate.' },
+    { id: 'x-sp-atk',      n: 1, pocket: 'x', icon: 'it-x-sp-atk',   boost: { spa: 1 }, desc: 'Sube el Ataque Especial del Pokémon en combate.' },
+    { id: 'x-sp-def',      n: 1, pocket: 'x', icon: 'it-x-sp-def',   boost: { spd: 1 }, desc: 'Sube la Defensa Especial del Pokémon en combate.' },
+    { id: 'x-speed',       n: 1, pocket: 'x', icon: 'it-x-speed',    boost: { spe: 1 }, desc: 'Sube la Velocidad del Pokémon en combate.' },
+    { id: 'x-accuracy',    n: 1, pocket: 'x', icon: 'it-x-accuracy', boost: { acc: 1 }, desc: 'Sube la Precisión del Pokémon en combate.' },
+    { id: 'dire-hit',      n: 1, pocket: 'x', icon: 'it-dire-hit',   dire: 2, desc: 'Aumenta mucho la probabilidad de asestar golpes críticos.' }
   ],
+  // Poches du Sac, dans l'ordre des onglets : [id, nom, icône].
+  pockets: [['hp', 'Curación', 'it-potion'], ['st', 'Estados', 'it-full-heal'], ['ko', 'Revivir y PP', 'it-revive'], ['x', 'Combate', 'it-x-attack']],
   itemNames: {
     'potion': 'Poción', 'super-potion': 'Superpoción', 'hyper-potion': 'Hiperpoción',
-    'full-heal': 'Cura Total', 'revive': 'Revivir'
+    'max-potion': 'Poción Máxima', 'full-restore': 'Restaurar Todo', 'fresh-water': 'Agua Fresca',
+    'soda-pop': 'Refresco', 'lemonade': 'Limonada', 'moomoo-milk': 'Leche Mu-mu',
+    'antidote': 'Antídoto', 'paralyze-heal': 'Antiparaliz', 'burn-heal': 'Antiquemar',
+    'ice-heal': 'Antihielo', 'awakening': 'Despertar', 'full-heal': 'Cura Total',
+    'revive': 'Revivir', 'max-revive': 'Revivir Máximo', 'elixir': 'Elixir', 'max-elixir': 'Elixir Máximo',
+    'x-attack': 'Ataque X', 'x-defense': 'Defensa X', 'x-sp-atk': 'Ataque Esp. X', 'x-sp-def': 'Defensa Esp. X',
+    'x-speed': 'Velocidad X', 'x-accuracy': 'Precisión X', 'dire-hit': 'Directo'
   },
 
   // ---------------- objets tenus (un par Pokémon, choisi dans l'équipe) ----------------

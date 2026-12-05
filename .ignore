@@ -1,0 +1,22 @@
+# Fichiers que les recherches (ripgrep : Grep/Glob de Claude Code, recherche de VS Code)
+# ne doivent pas parcourir : tous générés, ils doublent ou noient les résultats.
+# Git ne lit pas ce fichier. Les sources sont dev.html, js/ (hors app.min.js et lang/)
+# et les scripts de tools/.
+index.html
+js/app.min.js
+js/lang/
+version.json
+sitemap.xml
+404.html
+en/
+apoyar/
+guia/
+legendarios/
+logros/
+movimientos/
+novedades/
+objetos/
+pokedex/
+shinies/
+tipos/
+graphify-out/

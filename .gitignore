@@ -24,3 +24,6 @@ docs/CONTACTOS_CREADORES.md
 
 # Clés de compte de service Firebase (droits admin complets) : jamais au dépôt
 *firebase-adminsdk*.json
+
+# graphify : graphe local du code (tools/graph.sh), reconstruit après chaque commit
+graphify-out/

@@ -1,0 +1,39 @@
+# graphify : ce qu'on n'indexe pas (fichiers générés, données brutes énormes, médias).
+# Le graphe ne doit contenir que le code qu'on lit et modifie.
+
+# Généré par tools/build.js : ne jamais lire ni éditer
+index.html
+js/app.min.js
+js/lang/
+version.json
+
+# Pages SEO générées par tools/make_seo_pages.py
+en/
+apoyar/
+guia/
+legendarios/
+logros/
+movimientos/
+novedades/
+objetos/
+pokedex/
+shinies/
+tipos/
+404.html
+sitemap.xml
+
+# Données volumineuses sans logique (tables générées ou dictionnaires)
+js/data/sprites-meta.js
+js/data/battle-dex.js
+js/data/pokedex.js
+js/data/lang-en.js
+js/data/lang-fr.js
+js/data/lang-updates.js
+js/data/changelog.js
+
+# Médias, caches, infra
+assets/
+tools/cache/
+tools/trailer/
+infra/
+graphify-out/

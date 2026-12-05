@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./js/app.min.js)",
+      "Read(./js/lang/**)",
+      "Read(./index.html)",
+      "Read(./en/**)",
+      "Read(./tools/cache/**)",
+      "Read(./graphify-out/graph.json)",
+      "Read(./graphify-out/graph.html)",
+      "Read(./graphify-out/cache/**)",
+      "Edit(./js/app.min.js)",
+      "Edit(./js/lang/**)",
+      "Edit(./index.html)",
+      "Edit(./version.json)",
+      "Edit(./docs/CODEMAP.md)",
+      "Edit(./docs/API.md)"
+    ]
+  }
+}

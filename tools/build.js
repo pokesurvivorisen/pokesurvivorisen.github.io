@@ -88,4 +88,6 @@ fs.writeFileSync(OUT, html);
 const FORZAR = process.argv.includes('--forzar');
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify(Object.assign({ v: hash, at: new Date().toISOString() }, FORZAR ? { force: true } : {})) + '\n');
 console.log('ok: diccionarios ' + langSizes.join(' · '));
+// FORK : carte du code pour les assistants IA (docs/CODEMAP.md, docs/API.md), toujours à jour.
+require('./codemap').build();
 console.log(`${FORZAR ? '[OBLIGATORIA] ' : ''}${SIN_SEO ? '[sin SEO] ' : ''}${EXPOSE ? '[SIN PROTEGER, sólo pruebas] ' : ''}ok: ${files.length} scripts · ${(joined.length / 1024).toFixed(0)} KB -> ${(min.length / 1024).toFixed(0)} KB (app.min.js?v=${hash})`);

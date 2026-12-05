@@ -24,6 +24,25 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 - Si une demande entre en conflit avec une mécanique existante : le signaler et proposer
   une alternative, sans rien casser.
 
+## Économiser le contexte
+- **Pour s'orienter, lire `docs/CODEMAP.md`** (un fichier par ligne : rôle, modules `G.X`, taille)
+  au lieu de parcourir `js/`. Fonctions exportées avec leur ligne, dépendances (`→`) et
+  appelants (`←`) : `docs/API.md`, **seulement avec Grep** (ex. `G\.Combat\*\*`). Les deux sont
+  générés par `tools/codemap.js` (appelé par `tools/build.js`).
+- Fichiers `⚠` dans CODEMAP (plus de 1 500 lignes) : jamais en entier. Grep d'abord, puis Read
+  avec `offset`/`limit` autour de la ligne trouvée.
+- **Textes traduits** : `node tools/i18n_add.js "espagnol" "français" "anglais"` (ou `--file
+  lignes.json`, `--check "espagnol"`), depuis WSL. Ne pas ouvrir `lang-en.js` ni `lang-updates.js`.
+- `changelog.js` : la date la plus récente est en haut ; ne lire que les ~20 premières lignes.
+- **Impact d'un changement** (qui appelle quoi, à travers les `G.X.f()`) : graphe graphify local,
+  sans coût. `wsl -d Ubuntu -e bash -lc "cd ~/mon-pokesurvivor && graphify <cmd>"` avec
+  `explain "js/systems/combat.js::resolve()"` (liens + son `ID`), `affected <ID> --depth 2`
+  (ex. `js_systems_combat_resolve`), `path "A" "B"`, `query "<mots du code>" --budget 800`.
+  Reconstruire : `tools/graph.sh` (fait tout seul après chaque commit si `tools/graph.sh --hook`).
+  Ne pas lancer le skill `/graphify` (extraction par LLM, coûteuse).
+- Les fichiers générés (`index.html`, `js/app.min.js`, `js/lang/`, pages SEO) sont exclus des
+  recherches (`.ignore`) et bloqués en lecture (`.claude/settings.json`).
+
 ## Où ajouter quoi
 | Nouveauté | Fichier(s) |
 | --- | --- |
@@ -49,7 +68,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Carte de niveau | `systems/levelup.js` (`STATS`, `candidates`) |
 | Talent | `js/data/ability-fx.js` (hooks décrits en tête du fichier) |
 | Amélioration permanente | `js/data/upgrades.js` |
-| Texte affiché | le jeu n'existe qu'en **français et anglais** ; clé = phrase en espagnol (l'espagnol ne s'affiche plus) ; anglais dans `js/data/lang-en.js`, français dans `js/data/lang-updates.js` (`[espagnol, français]`) ; voir `docs/LOCALIZATION.md` |
+| Texte affiché | le jeu n'existe qu'en **français et anglais** ; clé = phrase en espagnol (l'espagnol ne s'affiche plus) ; anglais dans `js/data/lang-en.js`, français dans `js/data/lang-updates.js` (`[espagnol, français]`), les deux ajoutés par `tools/i18n_add.js` ; voir `docs/LOCALIZATION.md` |
 | Nouveauté pour les joueurs | `js/data/changelog.js` (date du jour, `new`/`chg`/`fix`, espagnol + anglais) |
 | Boîte à idées (bouton en bas à gauche de l'accueil ; lecture pour les admins) | limites : `G.FORK.features.ideas` (`js/data/fork-config.js`) **et** `ideas` / `ideasRate` dans `database.rules.json` (à republier dans la console Firebase) ; code : `js/ui/ideas-ui.js` |
 | Garde anti-triche | `js/core/guard.js` (`G.FORK.features.guard`) : `G.DB.save` est une vue gardée, toute écriture doit venir d'un fichier sous `js/` ; un essai sous Node doit charger les scripts avec leur chemin absolu et lancer le jeu depuis un `setTimeout` |

@@ -27,7 +27,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 ## Économiser le contexte
 - **Pour s'orienter, lire `docs/CODEMAP.md`** (un fichier par ligne : rôle, modules `G.X`, taille)
   au lieu de parcourir `js/`. Fonctions exportées avec leur ligne, dépendances (`→`) et
-  appelants (`←`) : `docs/API.md`, **seulement avec Grep** (ex. `G\.Combat\*\*`). Les deux sont
+  appelants (`←`) : `docs/API.md`, **seulement avec Grep** (`### G.Combat ` avec `-A 8`). Les deux sont
   générés par `tools/codemap.js` (appelé par `tools/build.js`).
 - Fichiers `⚠` dans CODEMAP (plus de 1 500 lignes) : jamais en entier. Grep d'abord, puis Read
   avec `offset`/`limit` autour de la ligne trouvée.
@@ -54,7 +54,7 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Duel 1 contre 1 (valeurs) | `js/data/duel.js` (logique : `js/systems/duel.js`, choix des attaques : `js/ui/duel-ui.js`) |
 | Combat au tour par tour (valeurs, Sac, talents `abilityFx`, objets tenus `held`, météo, attaques en plus `extra`, bot, récompenses) | `js/data/battle.js` ; stats de base et vraies valeurs des attaques : `js/data/battle-dex.js` (généré par `tools/fetch_battle.py`) ; moteur : `js/systems/battle.js` ; écran, équipe et réseau : `js/ui/battle-ui.js` |
 | Texas Hold'em (tables, blindes, bots par nombre de joueurs, caractère des bots, commission, rythme) | `js/data/holdem.js` ; moteur (règles, pots annexes, valeur des mains, bots) : `js/systems/holdem.js` ; table, salle et réseau : `js/ui/holdem-ui.js` (cartes et jetons : `G.CasinoCards.art`) ; jetons posés sur la table : `save.holdem` |
-| Point d'intérêt, décor interactif | `js/data/poi.js` / `js/data/props.js` + `systems/interact.js` |
+| Point d'intérêt, décor interactif | code actuel : `systems/interact.js` (+ `PROP` dans `world/world.js`) ; données : `js/data/poi.js` / `js/data/props.js`, **à créer** (prévus dans `docs/PLAN-FORK.md`) |
 | Repère de la carte (donjon, ruines, nid, marchand, tunnel), gardien de région, piège de biome, météo locale, brouillard | `js/data/landmarks.js` (`G.MAP_PLUS`) ; code : `systems/landmarks.js` ; interrupteurs : `G.FORK.features.mapPlus` |
 | La Place (salon libre avec chat) | `js/data/plaza.js` (`G.PLAZA`) ; code : `systems/plaza.js`, écran : `ui/plaza-ui.js` ; règles : `plaza` dans `database.rules.json` (à republier dans la console Firebase) |
 | Village au centre de la Place (bâtiments, rues, intérieurs, marchands, stocks, boissons, cadeau du Centre Pokémon) | `js/data/village.js` (`G.VILLAGE`) ; code : `systems/village.js` (portes, pièces via `G.World.setRooms`, achats) ; dessins : `world/village-art.js` (ajoutés à `PAINT` par `G.Tiles.extend`) ; comptoirs : `ui/village-ui.js` ; emprise et collisions : `PROP` (`foot`) dans `world/world.js` ; interrupteur : `G.FORK.features.village` |
@@ -62,8 +62,8 @@ réécrire. Architecture : `docs/ARCHITECTURE.md`. Plan et décisions : `docs/PL
 | Événement | `js/data/events.js` (moteur : `systems/event-engine.js`, une `mech` existante ou une entrée de plus dans `MECH`) |
 | Attaque de boss | `js/data/boss-patterns.js` (code : `patStart`/`patTick` dans `entities/enemy.js` ; alerte au sol : `systems/hazards.js`, à envoyer dans `'hz'`) |
 | Move | `js/data/moves.js` (un nouveau `kind` = son code dans `systems/combat.js`) |
-| Statut | `js/data/status.js` (+ `systems/status.js`) |
-| Affixe d'élite | `js/data/affixes.js` |
+| Statut | `js/data/status.js` (+ `systems/status.js`), **à créer** (prévus dans `docs/PLAN-FORK.md`) |
+| Affixe d'élite | `js/data/affixes.js`, **à créer** (prévu dans `docs/PLAN-FORK.md`) |
 | Objet | `js/data/items.js` (`on`/`off`) |
 | Carte de niveau | `systems/levelup.js` (`STATS`, `candidates`) |
 | Talent | `js/data/ability-fx.js` (hooks décrits en tête du fichier) |

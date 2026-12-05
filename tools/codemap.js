@@ -72,14 +72,14 @@ function splitTop(s) {
 function exportsOf(src) {
   let i = src.lastIndexOf('\n  return {');
   if (i < 0) { const m = [...src.matchAll(/\n {2}G\.[\w$]+\s*=\s*\{/g)].pop(); i = m ? m.index : -1; }
-  if (i < 0) return [];
+  if (i < 0) return { list: [], at: -1 };
   let j = src.indexOf('{', i), depth = 0, k = j;
   for (; k < src.length; k++) {
     if (src[k] === '{') depth++;
     else if (src[k] === '}' && --depth === 0) break;
   }
   const body = src.slice(j + 1, k).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"])\/\/.*$/gm, '$1');
-  return splitTop(body).map(e => {
+  const list = splitTop(body).map(e => {
     const m = e.match(/^(?:(?:get|set|async)\s+)?([A-Za-z_$][\w$]*)/);
     if (!m) return null;
     const alias = e.match(/^[\w$]+\s*:\s*([A-Za-z_$][\w$]*)\s*$/);
@@ -87,14 +87,24 @@ function exportsOf(src) {
     const d = src.match(new RegExp('(?:function\\s+' + fn + '\\s*\\(|(?:const|let|var)\\s+' + fn + '\\s*=)'));
     return { name: m[1], fn, line: d ? lineAt(src, d.index) : null };
   }).filter(Boolean);
+  return { list, at: i };
+}
+
+// À quel G.Nom du fichier appartient cette API : pour un `return {`, la dernière IIFE ouverte en
+// colonne 0 avant lui (game.js définit aussi des G.onX à l'intérieur) ; sinon le `  G.Nom = {` lui-même.
+function apiOwner(src, at) {
+  const re = src.startsWith('\n  return {', at) ? /^G\.([A-Za-z_$][\w$]*)\s*=[^=]/gm : /^ {0,2}G\.([A-Za-z_$][\w$]*)\s*=[^=]/gm;
+  const defs = [...src.matchAll(re)].filter(m => m.index <= at + 1);
+  return defs.length ? defs[defs.length - 1][1] : null;
 }
 
 function analyse() {
   const files = listFiles().map(f => {
     const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
     const defs = [...new Set([...src.matchAll(/^ {0,2}G\.([A-Za-z_$][\w$]*)\s*=[^=]/gm)].map(m => m[1]))];
+    const ex = defs.length ? exportsOf(src) : { list: [], at: -1 };
     return { f, src, defs, lines: src.split('\n').length, bytes: Buffer.byteLength(src), purpose: purpose(src),
-             api: defs.length ? exportsOf(src) : [] };
+             api: ex.list, apiOf: ex.at >= 0 ? apiOwner(src, ex.at) : null };
   });
   const owner = {};                         // G.Nom -> fichier qui le définit (le premier)
   for (const x of files) for (const d of x.defs) owner[d] = owner[d] || x.f;
@@ -139,16 +149,28 @@ function writeMap({ files, owner }) {
   }
   fs.writeFileSync(OUT, map.join('\n'));
 
-  const api = head('API des modules', 'Une ligne par `G.Nom` : fichier, fonctions exportées avec leur ligne (`nom:ligne`), '
-    + 'puis les modules qu\'il utilise (`→`) et les fichiers qui l\'utilisent (`←`). À interroger par Grep, pas à lire en entier.');
+  const api = head('API des modules', 'Un titre `### G.Nom` par module, puis : `fn` fonctions exportées avec leur ligne '
+    + '(`nom:ligne`), `→` modules qu\'il utilise, `←` fichiers qui l\'utilisent. Lignes courtes (Grep masque les longues) : '
+    + 'Grep `### G.Nom ` avec `-A 8`, pas de lecture en entier.');
+  // Coupe une liste en lignes d'au plus ~300 caractères, chacune préfixée.
+  const wrap = (tag, words) => {
+    const out = []; let cur = '';
+    for (const w of words) {
+      if (cur && cur.length + w.length > 300) { out.push('- ' + tag + ' ' + cur); cur = ''; }
+      cur += (cur ? ' ' : '') + w;
+    }
+    if (cur) out.push('- ' + tag + ' ' + cur);
+    return out;
+  };
   for (const x of files) {
     for (const d of x.defs) {
       if (owner[d] !== x.f) continue;
-      const last = d === x.defs[x.defs.length - 1];
-      const fns = last && x.api.length ? ' : ' + x.api.map(a => a.name + (a.line ? ':' + a.line : '')).join(' ') : '';
-      const deps = last && Object.keys(x.uses).length ? ' → ' + Object.keys(x.uses).sort().join(' ') : '';
-      const u = users[d] ? ' ← ' + (users[d].length > 15 ? users[d].length + ' fichiers' : users[d].join(' ')) : '';
-      api.push('- **G.' + d + '** `' + short(x.f) + '`' + fns + deps + u);
+      const main = d === (x.apiOf || x.defs[0]);   // l'API et les dépendances du fichier vont au module principal
+      api.push('### G.' + d + ' — ' + short(x.f));
+      if (main) api.push(...wrap('fn', x.api.map(a => a.name + (a.line ? ':' + a.line : ''))));
+      if (main) api.push(...wrap('→', Object.keys(x.uses).sort()));
+      if (users[d]) api.push(...(users[d].length > 15 ? ['- ← ' + users[d].length + ' fichiers'] : wrap('←', users[d])));
+      api.push('');
     }
   }
   fs.writeFileSync(API, api.join('\n') + '\n');

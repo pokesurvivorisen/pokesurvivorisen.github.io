@@ -30,6 +30,8 @@
    * escudos (uno cada 6 s) ~1/5: tarda más, pero siempre cae.
    */
   const RD_TAU = 6, BOSS_HEAL_S = 0.4, BOSS_SHIELD_S = 1.2;
+  // FORK (fluidité) : qualité à partir de laquelle les ennemis ordinaires ont une ombre (data/fork-config.js).
+  const SHADOW_FX = ((G.FORK && G.FORK.perf) || {}).shadowFx != null ? G.FORK.perf.shadowFx : 0;
   const bossDps = e => e.rd / RD_TAU;
 
   /*
@@ -1380,7 +1382,8 @@
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      G.Sprites.drawShadow(ctx, this.dex, this.x, this.y, this.scale);
+      // FORK (fluidité) : en qualité basse, pas d'ombre sous les ennemis ordinaires (G.FORK.perf.shadowFx).
+      if (this.boss || G.Settings.fx >= SHADOW_FX) G.Sprites.drawShadow(ctx, this.dex, this.x, this.y, this.scale);
       // Los que flotan ya van en el aire en su sprite: sólo se mecen un poco.
       // (Y los que saltan, en arco.)
       const lift = (this.flying && !this.boss ? 1 + Math.sin(this.bob) * 1.5 : 0) + (this.jumpLift || 0);

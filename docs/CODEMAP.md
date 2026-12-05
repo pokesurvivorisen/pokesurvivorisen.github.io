@@ -21,7 +21,7 @@
 - `debug-gate.js` 67 G.DebugGate — menu de test (F3) en ligne, pour les admins
 
 ## data
-- `fork-config.js` 196 G.FORK — configuration du fork PokéSurvivor ISEN
+- `fork-config.js` 201 G.FORK — configuration du fork PokéSurvivor ISEN
 - `lang-en.js` 2202⚠ — traducción al inglés
 - `music.js` 172 G.MUSIC G.BIOME_MUSIC — partituras de los temas del juego
 - `pokedex.js` 982⚠ G.DEX G.DEX_BY G.getPokemon — GENERADO, no editar a mano
@@ -61,13 +61,13 @@
 ## world
 - `tiles.js` 1569⚠ G.Tiles — pixel art del mundo, pintado en código
 - `village-art.js` 624 G.VillageArt — le village de la Place, en pixel art (FORK)
-- `world.js` 1492⚠ G.World — arena abierta infinita con obstáculos
+- `world.js` 1493⚠ G.World — arena abierta infinita con obstáculos
 
 ## entities
 - `vfx.js` 1016 G.VFX — sprites pixel art de los ataques
 - `fx.js` 367 G.FX — partículas, números de daño y efectos (pixel art)
 - `projectile.js` 187 G.Projectiles — proyectiles y orbes
-- `enemy.js` 1831⚠ G.Enemy G.EnemyMgr — Pokémon salvajes y su gestor
+- `enemy.js` 1834⚠ G.Enemy G.EnemyMgr — Pokémon salvajes y su gestor
 - `pickup.js` 224 G.Pickups — orbes de experiencia y objetos
 - `player.js` 728 G.Player — el Pokémon que controlas
 - `buddy.js` 216 G.Buddy — le petit compagnon qui te suit (en partie)
@@ -88,7 +88,7 @@
 - `plaza.js` 532 G.Plaza — la Place : un salon pour se retrouver (FORK)
 - `village.js` 394 G.Village — le village au centre de la Place (FORK)
 - `difficulty.js` 93 G.Diff — difficulté de la partie
-- `weather.js` 204 G.Weather — climas (evento raro)
+- `weather.js` 210 G.Weather — climas (evento raro)
 - `pathing.js` 124 G.Path — los enemigos rodean rocas y lagos
 - `progress.js` 302 G.Progress — misiones, logros y estadísticas de cuenta
 - `hazards.js` 415 G.Hazards — ataques con aviso de los enemigos

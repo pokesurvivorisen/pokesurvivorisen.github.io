@@ -167,10 +167,16 @@ G.Weather = (() => {
     while (parts.length < want) parts.push(spawn(w, h, true));
     if (parts.length > want + 4) parts.length = Math.ceil(want);
     const s = Math.max(2, Math.round(w / 640));          // un "píxel" del juego
+    // FORK (fluidité) : en qualité basse ou moyenne, une partie seulement est dessinée (G.FORK.perf.weatherDens) ;
+    // toutes bougent et renaissent comme avant (le tirage au sort ne change pas).
+    const dens = ((G.FORK.perf || {}).weatherDens || [1, 1, 1])[G.Settings.fx];
+    let acc = 0;
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
       p.x += p.vx * dt; p.y += p.vy * dt; p.t += dt;
       if (p.y > h + 20 || p.x < -40 || p.x > w + 40 || p.t > p.life) { parts[i] = spawn(w, h, false); continue; }
+      if (dens < 1 && (acc += dens) < 1) continue;
+      if (dens < 1) acc -= 1;
       ctx.globalAlpha = p.a * k;
       ctx.fillStyle = p.c;
       if (cur.kind === 'rain') { for (let j = 0; j < 4; j++) ctx.fillRect(Math.round(p.x - j * s * 0.5), Math.round(p.y - j * s * 1.5), s * 0.5, s * 1.5); }

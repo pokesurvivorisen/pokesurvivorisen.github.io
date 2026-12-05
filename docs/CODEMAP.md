@@ -22,7 +22,7 @@
 
 ## data
 - `fork-config.js` 201 G.FORK — configuration du fork PokéSurvivor ISEN
-- `lang-en.js` 2202⚠ — traducción al inglés
+- `lang-en.js` 2203⚠ — traducción al inglés
 - `music.js` 172 G.MUSIC G.BIOME_MUSIC — partituras de los temas del juego
 - `pokedex.js` 982⚠ G.DEX G.DEX_BY G.getPokemon — GENERADO, no editar a mano
 - `sprites-meta.js` 985⚠ G.SPRITE_META — GENERADO, no editar a mano
@@ -40,7 +40,7 @@
 - `missions.js` 97 G.MissionDefs — plantillas de misiones diarias y semanales
 - `achievements.js` 94 G.AchDefs — logros, medallas y títulos
 - `funding.js` 22 G.Funding — donaciones
-- `changelog.js` 561⚠ G.CHANGELOG — novedades del juego
+- `changelog.js` 564⚠ G.CHANGELOG — novedades del juego
 - `biomes.js` 216 G.BIOME_CFG G.DECOR_KINDS G.BIOME_DEFS G.ARENA_CFG … — les biomes de la carte (données)
 - `landmarks.js` 88 G.MAP_PLUS — repères et vie de la carte (données)
 - `plaza.js` 136 G.PLAZA — la Place (données)
@@ -56,7 +56,7 @@
 - `boss-patterns.js` 214 G.BOSS_PATTERNS — attaques variées des boss (données)
 - `ability-fx.js` 277 G.AbilityFX — qué hace cada habilidad en el juego
 - `lang-fr.js` 2015⚠ — lang-fr.js
-- `lang-updates.js` 1936⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
+- `lang-updates.js` 1937⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
 
 ## world
 - `tiles.js` 1569⚠ G.Tiles — pixel art del mundo, pintado en código

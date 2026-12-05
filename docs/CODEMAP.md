@@ -15,14 +15,14 @@
 - `input.js` 59 G.Input — teclado y ratón (el táctil está en touch.js y el mando en gamepad.js)
 - `touch.js` 166 G.Touch — controles táctiles
 - `gamepad.js` 285 G.Pad — jugar con mando (Xbox, PlayStation, Switch...)
-- `sprites.js` 287 G.Sprites — sprites estilo Mundo Misterioso (locales)
+- `sprites.js` 284 G.Sprites — sprites estilo Mundo Misterioso (locales)
 - `camera.js` 79 G.Camera — vista y transformación mundo<->pantalla
 - `updater.js` 111 G.Updater — actualizaciones automáticas
 - `debug-gate.js` 67 G.DebugGate — menu de test (F3) en ligne, pour les admins
 
 ## data
-- `fork-config.js` 201 G.FORK — configuration du fork PokéSurvivor ISEN
-- `lang-en.js` 2203⚠ — traducción al inglés
+- `fork-config.js` 196 G.FORK — configuration du fork PokéSurvivor ISEN
+- `lang-en.js` 2202⚠ — traducción al inglés
 - `music.js` 172 G.MUSIC G.BIOME_MUSIC — partituras de los temas del juego
 - `pokedex.js` 982⚠ G.DEX G.DEX_BY G.getPokemon — GENERADO, no editar a mano
 - `sprites-meta.js` 985⚠ G.SPRITE_META — GENERADO, no editar a mano
@@ -40,7 +40,7 @@
 - `missions.js` 97 G.MissionDefs — plantillas de misiones diarias y semanales
 - `achievements.js` 94 G.AchDefs — logros, medallas y títulos
 - `funding.js` 22 G.Funding — donaciones
-- `changelog.js` 564⚠ G.CHANGELOG — novedades del juego
+- `changelog.js` 561⚠ G.CHANGELOG — novedades del juego
 - `biomes.js` 216 G.BIOME_CFG G.DECOR_KINDS G.BIOME_DEFS G.ARENA_CFG … — les biomes de la carte (données)
 - `landmarks.js` 88 G.MAP_PLUS — repères et vie de la carte (données)
 - `plaza.js` 136 G.PLAZA — la Place (données)
@@ -56,18 +56,18 @@
 - `boss-patterns.js` 214 G.BOSS_PATTERNS — attaques variées des boss (données)
 - `ability-fx.js` 277 G.AbilityFX — qué hace cada habilidad en el juego
 - `lang-fr.js` 2015⚠ — lang-fr.js
-- `lang-updates.js` 1937⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
+- `lang-updates.js` 1936⚠ — Shared additions against upstream e4ba0e1 (19 October 2026)
 
 ## world
 - `tiles.js` 1569⚠ G.Tiles — pixel art del mundo, pintado en código
 - `village-art.js` 624 G.VillageArt — le village de la Place, en pixel art (FORK)
-- `world.js` 1493⚠ G.World — arena abierta infinita con obstáculos
+- `world.js` 1492⚠ G.World — arena abierta infinita con obstáculos
 
 ## entities
 - `vfx.js` 1016 G.VFX — sprites pixel art de los ataques
 - `fx.js` 367 G.FX — partículas, números de daño y efectos (pixel art)
 - `projectile.js` 187 G.Projectiles — proyectiles y orbes
-- `enemy.js` 1834⚠ G.Enemy G.EnemyMgr — Pokémon salvajes y su gestor
+- `enemy.js` 1831⚠ G.Enemy G.EnemyMgr — Pokémon salvajes y su gestor
 - `pickup.js` 224 G.Pickups — orbes de experiencia y objetos
 - `player.js` 728 G.Player — el Pokémon que controlas
 - `buddy.js` 216 G.Buddy — le petit compagnon qui te suit (en partie)
@@ -88,7 +88,7 @@
 - `plaza.js` 532 G.Plaza — la Place : un salon pour se retrouver (FORK)
 - `village.js` 394 G.Village — le village au centre de la Place (FORK)
 - `difficulty.js` 93 G.Diff — difficulté de la partie
-- `weather.js` 210 G.Weather — climas (evento raro)
+- `weather.js` 204 G.Weather — climas (evento raro)
 - `pathing.js` 124 G.Path — los enemigos rodean rocas y lagos
 - `progress.js` 302 G.Progress — misiones, logros y estadísticas de cuenta
 - `hazards.js` 415 G.Hazards — ataques con aviso de los enemigos

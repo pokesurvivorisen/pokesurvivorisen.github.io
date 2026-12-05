@@ -1262,8 +1262,7 @@ G.World = (() => {
       ctx.stroke();
       ctx.restore();
     }
-    // (FORK, fluidité : en qualité basse, pas d'ombre sous les décors ; G.FORK.perf.shadowFx.)
-    if (p.type !== 'grass' && !D.noShadow && G.Settings.fx >= ((G.FORK.perf || {}).shadowFx || 0)) {
+    if (p.type !== 'grass' && !D.noShadow) {
       ctx.fillStyle = 'rgba(0,0,0,.3)';
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.1, p.r * 0.38, 0, 0, 6.2832); ctx.fill();
     }

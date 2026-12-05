@@ -58,12 +58,7 @@ G.FORK = {
   // l'image, comme sans requestIdleCallback) ; dans l'image, au plus `bakeMs` ms (0 = comme
   // l'origine, tout au dernier moment). `landmarkMs` : ms par image pour préparer les repères
   // des régions voisines (systems/landmarks.js).
-  // Qualité des effets (G.Settings.fx : 0 basse, 1 moyenne, 2 haute ; le mode Auto y descend tout
-  // seul quand l'appareil rame) : `shadowFx` = niveau à partir duquel les ennemis ordinaires et les
-  // décors ont leur ombre au sol (les boss la gardent toujours) ; `weatherDens` = part des gouttes,
-  // flocons et grains de la météo dessinés à chaque niveau (elles bougent toutes quand même).
-  // Téléphone simulé (CPU ×6), minute 19 : ces ombres coûtaient ~1,7 ms par image.
-  perf: { idle: true, idleMs: 3, bakeMs: 3, ringImg: 1, ringData: 2, landmarkMs: 2, shadowFx: 1, weatherDens: [0.35, 0.65, 1] },
+  perf: { idle: true, idleMs: 3, bakeMs: 3, ringImg: 1, ringData: 2, landmarkMs: 2 },
   // UID Firebase des modérateurs du classement (le tien), à mettre aussi dans firestore.rules.
   admins: [],
   // Bouton YouTube : retiré (comme les liens Discord et forum du site d'origine).

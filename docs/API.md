@@ -10,7 +10,7 @@
 - ← 58 fichiers
 
 ### G.FORK — data/fork-config.js
-- → ARENA_CFG ARENA_EVENTS InvitePop Settings
+- → ARENA_CFG ARENA_EVENTS InvitePop
 - ← 49 fichiers
 
 ### G.I18n — core/i18n.js
@@ -22,7 +22,7 @@
 
 ### G.Settings — core/settings.js
 - fn get:33 set:34 sample:37 DEF:22 on all fx autoLevel:29 touch
-- ← data/fork-config.js core/touch.js core/gamepad.js core/camera.js world/world.js entities/fx.js entities/enemy.js entities/player.js systems/weather.js ui/shop-ui.js ui/village-ui.js ui/settings-ui.js ui/layout-ui.js game.js
+- ← core/touch.js core/gamepad.js core/camera.js entities/fx.js entities/player.js ui/shop-ui.js ui/village-ui.js ui/settings-ui.js ui/layout-ui.js game.js
 
 ### G.MUSIC — data/music.js
 - ← core/audio.js
@@ -76,7 +76,7 @@
 - ← core/input.js entities/player.js systems/orbs.js ui/hud.js ui/settings-ui.js game.js
 
 ### G.Sprites — core/sprites.js
-- fn PX:14 meta:17 hasShiny:47 hovers:20 white:29 animMeta:63 sheet:85 preload:112 dirFromAngle:125 bodyRadius:130 bodyHeight:157 playerScale:148 playerRadius:154 drawShadow:163 Animator ANIMS:109 sheetCount
+- fn PX:14 meta:17 hasShiny:44 hovers:20 white:29 animMeta:60 sheet:82 preload:109 dirFromAngle:122 bodyRadius:127 bodyHeight:154 playerScale:145 playerRadius:151 drawShadow:160 Animator ANIMS:106 sheetCount
 - → SPRITE_META U
 - ← 28 fichiers
 
@@ -271,9 +271,9 @@
 - ← systems/village.js
 
 ### G.World — world/world.js
-- fn TS:32 CW:33 reset:1377 setBiome:1397 rotationBiome:1409 biomeName:1414 liquidKind:843 liquidEffect:859 walkable:872 spatial:42 kindAt:839 isWall:840 isLiquid:841 isFree:881 collide:972 projectileBlock:1013 propsInCircle:931 propsForCircle:893 nearestBreakable:958 damageProp:1025 breakAt:1035
-- fn specialsNear:938 update:1288 terrainAt:326 tileBiome:146 propsInTiles:951 breakProp setArena setRooms arena:43 drawGround:1167 drawLiquid:1182 visibleProps:1214 drawProp:1227 drawVignette:1418 biome current:1286 biomeAt findBiome seed:37 cellAt cellCenter cellBiome:91
-- → ARENA_CFG Audio BIOME_CFG Camera Coop DECOR_KINDS ECONOMY FORK FX Game Interact Items MAP_PLUS Orbs Pickups Progress Settings Sprites Tiles U
+- fn TS:32 CW:33 reset:1376 setBiome:1396 rotationBiome:1408 biomeName:1413 liquidKind:843 liquidEffect:859 walkable:872 spatial:42 kindAt:839 isWall:840 isLiquid:841 isFree:881 collide:972 projectileBlock:1013 propsInCircle:931 propsForCircle:893 nearestBreakable:958 damageProp:1025 breakAt:1035
+- fn specialsNear:938 update:1287 terrainAt:326 tileBiome:146 propsInTiles:951 breakProp setArena setRooms arena:43 drawGround:1167 drawLiquid:1182 visibleProps:1214 drawProp:1227 drawVignette:1417 biome current:1285 biomeAt findBiome seed:37 cellAt cellCenter cellBiome:91
+- → ARENA_CFG Audio BIOME_CFG Camera Coop DECOR_KINDS ECONOMY FORK FX Game Interact Items MAP_PLUS Orbs Pickups Progress Sprites Tiles U
 - ← 21 fichiers
 
 ### G.VFX — entities/vfx.js
@@ -292,7 +292,7 @@
 - ← entities/enemy.js entities/player.js entities/buddy.js systems/combat.js systems/rift.js systems/judgment.js systems/plaza.js net/coop.js systems/duel.js game.js
 
 ### G.Enemy — entities/enemy.js
-- → ARENA_EVENTS Audio BOSS_PATTERNS Camera Combat Coop DEX_BY Diff Duel ECONOMY Enemies Events FORK FX Game Hazards Icons Items Judgment LIFT Path Pickups Progress Projectiles Rift Settings Spawner Sprites Stats Tiles U VFX Weather World onShinyCaught
+- → ARENA_EVENTS Audio BOSS_PATTERNS Camera Combat Coop DEX_BY Diff Duel ECONOMY Enemies Events FORK FX Game Hazards Icons Items Judgment LIFT Path Pickups Progress Projectiles Rift Spawner Sprites Stats Tiles U VFX Weather World onShinyCaught
 - ← systems/spawner.js systems/rift.js systems/judgment.js systems/events.js systems/landmarks.js systems/duel.js
 
 ### G.EnemyMgr — entities/enemy.js
@@ -394,7 +394,7 @@
 
 ### G.Weather — systems/weather.js
 - fn KINDS:18 reset:44 update:112 draw:158 mult:49 speedFor:67 hurts:61 onEvent:153 current vignette force clear debugStart
-- → Audio Coop EnemyMgr FORK FX Judgment MAP_PLUS Rift Settings Spawner Tiles U World
+- → Audio Coop EnemyMgr FORK FX Judgment MAP_PLUS Rift Spawner Tiles U World
 - ← entities/enemy.js entities/player.js data/ability-fx.js systems/combat.js systems/rift.js systems/judgment.js systems/plaza.js net/coop.js ui/minimap.js ui/hud.js game.js debug/debug.js
 
 ### G.Path — systems/pathing.js

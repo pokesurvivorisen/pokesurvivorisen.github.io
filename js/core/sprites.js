@@ -31,10 +31,7 @@ G.Sprites = (() => {
     if (c) return c;
     c = document.createElement('canvas');
     c.width = img.width; c.height = img.height;
-    // FORK (fluidité) : copie gardée en mémoire normale (willReadFrequently), pas sur la carte
-    // graphique. Une grande hoja accélérée, dessinée à chaque destello, coûtait cher à chaque
-    // image (minute 19 en ×6 : ~20 % du temps) ; ainsi elle n'est envoyée qu'une fois. Même rendu.
-    const x = c.getContext('2d', { willReadFrequently: true });
+    const x = c.getContext('2d');
     x.drawImage(img, 0, 0);
     x.globalCompositeOperation = 'source-in';
     x.fillStyle = '#ffffff';

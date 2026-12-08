@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<!-- Seguridad (18-10-2026): sólo se ejecutan los scripts del juego, de Firebase
+     y de Google (inicio de sesión). Nada metido en la página (onerror=, etiquetas script
+     en un texto...) llega a ejecutarse aunque se colara. Ver js/boot.js. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' file: https://www.gstatic.com https://apis.google.com https://*.firebaseio.com https://*.firebasedatabase.app; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PokéSurvivor ISEN – Free online Pokémon survival game (Survivor.io style)</title>
+<meta name="description" content="Survive hordes of Pokémon with your partner in this free fan game for browser and mobile: 966 Pokémon, shinies, legendaries and online co-op with friends. No downloads, no ads.">
+<link rel="canonical" href="https://pokesurvivorisen.github.io/en/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0a1430">
+<meta name="color-scheme" content="dark">
+<!-- Compartir en redes (WhatsApp, Discord, Twitter/X...) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PokéSurvivor ISEN">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://pokesurvivorisen.github.io/en/">
+<meta property="og:title" content="PokéSurvivor ISEN – Survive the Pokémon hordes">
+<meta property="og:description" content="A free fan game for browser and mobile: 966 Pokémon, shinies, legendaries and co-op with up to 4 friends. No downloads, no ads.">
+<meta property="og:image" content="https://pokesurvivorisen.github.io/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PokéSurvivor ISEN: un Pokémon rodeado de hordas en un mapa pixel art">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PokéSurvivor ISEN – Survive the Pokémon hordes">
+<meta name="twitter:description" content="A free fan game for browser and mobile, with co-op for up to 4. No downloads, no ads.">
+<meta name="twitter:image" content="https://pokesurvivorisen.github.io/assets/og-image.jpg">
+<meta name="ps-pages" content="1">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- Google sólo enseña en los resultados iconos de 48 px o múltiplos -->
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/icons/icon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/icons/icon-96.png">
+<link rel="icon" type="image/png" sizes="144x144" href="assets/icons/icon-144.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PokéSurvivor ISEN">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" href="assets/fonts/PixelifyPS-400.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/fonts/PixelifyPS-700.ttf" as="font" type="font/ttf" crossorigin>
+<!-- Datos estructurados para Google (tipo de página: videojuego gratuito) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://pokesurvivorisen.github.io/#web",
+      "url": "https://pokesurvivorisen.github.io/",
+      "name": "PokéSurvivor ISEN",
+      "inLanguage": ["es", "en"]
+    },
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      "@id": "https://pokesurvivorisen.github.io/#juego",
+      "name": "PokéSurvivor ISEN",
+      "url": "https://pokesurvivorisen.github.io/",
+      "description": "A free Pokémon survival fan game (bullet heaven, Survivor.io style): pick a partner, survive the hordes, level up, evolve your moves, fight legendaries in rifts and play co-op with up to 4 friends.",
+      "image": "https://pokesurvivorisen.github.io/assets/og-image.jpg",
+      "inLanguage": ["es", "en"],
+      "genre": ["Roguelike", "Bullet heaven", "Acción", "Supervivencia"],
+      "gamePlatform": ["Navegador web", "PC", "Android", "iOS"],
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Cualquiera con navegador web moderno",
+      "playMode": ["SinglePlayer", "CoOp", "MultiPlayer"],
+      "numberOfPlayers": { "@type": "QuantitativeValue", "minValue": 1, "maxValue": 4 },
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR", "availability": "https://schema.org/InStock" },
+      "isPartOf": { "@id": "https://pokesurvivorisen.github.io/#web" }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="css/style.css?v=23bb74dfe5">
+<script src="js/core/locales.js?v=9c8b6eb70f"></script>
+<script src="js/noframe.js"></script>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- FORK : la Place (js/ui/plaza-ui.js), par-dessus le jeu -->
+<div id="plaza-ui" class="plaza hidden">
+  <div class="pz-top">
+    <b class="pz-title">Plaza</b>
+    <span id="pz-count" class="pz-count"></span>
+    <button id="pz-mon" class="btn small" type="button">Cambiar de Pokémon</button>
+    <button id="pz-full" class="btn small ghost hidden" type="button" title="Pantalla completa"></button>
+    <button id="pz-leave" class="btn small ghost" type="button">Irse</button>
+  </div>
+  <div id="pz-chat" class="pz-chat">
+    <div class="pz-chat-head"><b>Chat</b><span class="grow"></span><button id="pz-clear" class="btn small ghost hidden" type="button">Vaciar el chat</button><button id="pz-hide" class="btn small ghost" type="button">–</button></div>
+    <div id="pz-msgs" class="pz-msgs"></div>
+    <form id="pz-form" class="pz-form" autocomplete="off">
+      <input id="pz-in" maxlength="200" placeholder="Escribe un mensaje…" enterkeyhint="send">
+      <button class="btn small gold" type="submit">Enviar</button>
+    </form>
+  </div>
+  <div id="pz-card" class="pz-card hidden"></div>
+  <div id="pz-pick" class="pz-pick hidden">
+    <div class="pz-pick-head">
+      <b>Elige el Pokémon que enseñas</b>
+      <input id="pz-q" class="field" placeholder="Buscar…" autocomplete="off">
+      <label class="pz-shiny"><input type="checkbox" id="pz-shiny"> Shiny</label>
+      <button id="pz-pick-x" class="btn small" type="button">Cerrar</button>
+    </div>
+    <div id="pz-grid" class="pz-grid"></div>
+  </div>
+</div>
+<!-- En móvil se juega mejor en horizontal, pero también puedes seguir en vertical -->
+<div id="rotate" class="hidden"><div class="box center"><div id="rotate-ico"></div><h2>Gira el móvil</h2><p class="sub">PokéSurvivor ISEN se juega mejor en horizontal.</p><div class="row wrap" style="justify-content:center;gap:8px"><button id="rotate-full" class="btn gold small hidden" type="button">Pantalla completa horizontal</button><button id="rotate-anyway" class="btn small ghost" type="button">Jugar en vertical</button></div></div></div>
+
+<!-- ====== Inicio: login / registro / invitado ====== -->
+<section id="scr-login" class="scr hidden">
+  <div class="isen-badge">
+    <img src="assets/icons/isen-logo.png" alt="ISEN" draggable="false">
+    <div class="isen-sub" translate="no">réalisé par le club jeu</div>
+  </div>
+  <button id="login-full" class="btn small ghost login-full hidden" type="button" title="Pantalla completa"></button>
+  <div class="box" style="width:min(420px,100%)">
+    <div class="logo">
+      <div class="t1">PokéSurvivor ISEN</div>
+      <div class="t2">Mundo Misterioso</div>
+    </div>
+    <p class="login-tag">Sobrevive a las hordas con tu compañero Pokémon · gratis, en PC y móvil</p>
+    <p class="login-official">Fork de PokéSurvivor (JPTER78) · gratis y sin ánimo de lucro</p>
+    <div class="tabs">
+      <div class="tab on" data-tab="login">Entrar</div>
+      <div class="tab" data-tab="register">Crear cuenta</div>
+    </div>
+    <form id="login-form" autocomplete="off">
+      <label for="f-user">Nombre</label>
+      <input id="f-user" class="field" maxlength="16" spellcheck="false">
+      <label for="f-pass">Contraseña</label>
+      <input id="f-pass" class="field" type="password" maxlength="64">
+      <p id="login-err" class="err"></p>
+      <p class="note"><a href="#" id="f-forgot">¿Olvidaste tu contraseña?</a></p>
+      <p id="forgot-note" class="note hidden">Si vinculaste tu Gmail, pulsa <b>Entrar con Google</b> con ese Gmail: es tu misma cuenta.
+        Si no lo vinculaste, no se puede recuperar: crea una cuenta nueva (y esta vez vincula tu Gmail desde el aviso que sale al entrar).</p>
+      <div class="row">
+        <button id="btn-auth" class="btn gold grow" type="submit">Entrar</button>
+      </div>
+    </form>
+    <div class="row" style="margin-top:10px">
+      <button id="btn-google" class="btn google grow hidden" type="button">Entrar con Google</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btn-guest" class="btn ghost grow" type="button">Jugar como invitado</button>
+    </div>
+    <p class="note center" id="login-mode"></p>
+    <p class="note center"><a href="en/guide/">Guía</a> · <a href="en/pokedex/">Pokédex</a> · <a href="#" class="legal-link" data-legal>Aviso legal y privacidad</a></p>
+  </div>
+</section>
+
+<!-- ====== Test de personalidad ====== -->
+<section id="scr-test" class="scr dim hidden">
+  <div class="box test-box">
+    <div class="progress"><i id="test-bar"></i></div>
+    <p class="sub" id="test-count"></p>
+    <p class="q" id="test-q"></p>
+    <div class="answers" id="test-a"></div>
+  </div>
+</section>
+
+<!-- ====== Resultado del test ====== -->
+<section id="scr-result" class="scr dim hidden">
+  <div class="box result">
+    <p class="sub">Tu personalidad es…</p>
+    <div class="trait" id="res-trait"></div>
+    <p id="res-text"></p>
+    <canvas id="res-stage" class="stage" width="200" height="150"></canvas>
+    <h3>Tu compañero: <span class="gold" id="res-name"></span></h3>
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button id="res-ok" class="btn gold">¡Vamos juntos!</button>
+      <button id="res-other" class="btn">Elegir otro</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Elegir compañero ====== -->
+<section id="scr-starters" class="scr dim hidden">
+  <div class="box wide">
+    <h2>Elige a tu compañero</h2>
+    <p class="sub">Los iniciales de todas las regiones, y dos amigos más.</p>
+    <div class="grid" id="starter-grid"></div>
+    <div class="row between" style="margin-top:14px">
+      <button id="starter-back" class="btn ghost">Volver</button>
+      <span id="starter-info" class="grow" style="color:var(--muted)"></span>
+      <button id="starter-ok" class="btn gold" disabled>Elegir</button>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Menú principal ====== -->
+<section id="scr-menu" class="scr hidden">
+  <div class="isen-badge">
+    <img src="assets/icons/isen-logo.png" alt="ISEN" draggable="false">
+    <div class="isen-sub" translate="no">réalisé par le club jeu</div>
+  </div>
+  <div class="menu-left">
+    <div class="logo">
+      <div class="t1">PokéSurvivor ISEN</div>
+      <div class="t2">Mundo Misterioso</div>
+    </div>
+    <div class="partner-card">
+      <canvas id="menu-partner" class="stage" width="260" height="200"></canvas>
+      <div class="nm" id="menu-partner-name"></div>
+      <div class="lv" id="menu-partner-info"></div>
+      <div class="seg hidden" id="menu-shiny"><button data-v="0">Normal</button><button data-v="1"></button></div>
+    </div>
+  </div>
+  <div class="menu-right">
+    <div class="box">
+      <div class="menu-list">
+        <button class="menu-item play" data-go="play">Jugar<small>Entra en la mazmorra</small></button>
+
+        <button class="menu-item" data-go="bteam">Equipo de combate<small>Tus 6 Pokémon, sus 4 ataques y sus objetos</small></button>
+        <button class="menu-item" data-go="plaza">Plaza<small>Pasea, enseña tus Pokémon y charla con todos</small></button>
+        <button class="menu-item" data-go="dex">Pokémon<small id="menu-dex-count">Tu colección</small></button>
+        <button class="menu-item" data-go="upgrades">Mejoras<small>Haz más fuerte cada run</small></button>        <button class="menu-item" data-go="shop">Tienda Kecleon<small>Mentas, Cápsulas y MT</small></button>
+        <button class="menu-item" data-go="bag">Mochila<small id="menu-bag-sub">Vacía</small></button>
+        <button class="menu-item" data-go="gacha">Gacha<small>9 regiones · Pokémon y shinies</small></button>
+        <button class="menu-item" data-go="casino">Casino Rocket<small>Apuesta tus Pokémonedas</small></button>
+        <button class="menu-item" data-go="goals">Misiones<small id="menu-goals-sub">Misiones, logros y perfil</small></button>
+        <button class="menu-item" data-go="friends">Amigos<small id="menu-friends-sub">Juega en grupo, hasta 4</small></button>
+        <button class="menu-item hidden" data-go="dm">Mensajes<small id="menu-dm-sub">Habla en privado con tus amigos</small></button>
+        <button class="menu-item" data-go="rank">Ranking<small>Quién aguanta más</small></button>
+        <button class="menu-item" data-go="settings">Ajustes<small>Sonido, gráficos, controles y cuenta</small></button>
+      </div>
+    </div>
+    <div class="box" style="padding:14px 18px">
+      <div id="menu-stats" style="font-size:14px;color:var(--muted)"></div>
+    </div>
+  </div>
+  <!-- FORK : boîte à idées (js/ui/ideas-ui.js) : envoyer une idée ; lire les idées (admins). -->
+  <div class="idea-corner">
+    <button id="idea-btn" class="btn small idea-btn hidden" type="button">¿Una idea?</button>
+    <button id="idea-admin" class="btn small ghost idea-btn hidden" type="button">Ideas recibidas</button>
+  </div>
+</section>
+
+<div id="topbar" class="topbar hidden">
+  <div class="pill"><span class="coin"></span><span id="coins">0</span></div>
+  <div class="pill" id="tickets-pill" title="Tickets del gacha"></div>
+  <div class="pill" id="user-pill"></div>
+  <button id="btn-save" class="btn small gold save-btn hidden" title="Guardar la partida en la nube"></button>
+  <button id="btn-news" class="btn small ghost news-btn" title="Novedades"></button>
+  <button id="btn-code" class="btn small ghost" title="Código promocional"></button>
+  <button id="btn-sound" class="btn small ghost" title="Sonido"></button>
+  <button id="btn-full" class="btn small ghost hidden" title="Pantalla completa"></button>
+  <button id="btn-settings" class="btn small ghost" title="Ajustes"></button>
+  <button id="btn-logout" class="btn small ghost">Salir</button>
+</div>
+<div id="sound-panel" class="box sound-panel hidden"></div>
+<div id="credits-line" class="credits-line hidden">Proyecto de fan sin ánimo de lucro · Sprites: SpriteCollab (CC BY-NC 4.0) · Pokémon © Nintendo/Creatures/GAME FREAK · <a href="#" class="legal-link" data-legal>Aviso legal</a></div>
+
+<!-- ====== Código promocional (FORK, js/ui/code-ui.js ; códigos en js/data/promo-codes.js) ====== -->
+<section id="scr-code" class="scr dim hidden">
+  <div class="box" style="width:min(420px,100%)">
+    <div class="row between"><h2>Código</h2><button class="btn small ghost" id="code-close">Cerrar</button></div>
+    <p class="sub">Escribe un código promocional para recibir su regalo.</p>
+    <form id="code-form" autocomplete="off">
+      <input id="code-in" class="field" maxlength="32" spellcheck="false" autocapitalize="off">
+      <p id="code-msg" class="note code-msg"></p>
+      <div class="row"><button class="btn gold grow" type="submit">Canjear</button></div>
+    </form>
+  </div>
+</section>
+
+<!-- ====== Duelo (FORK, js/ui/duel-ui.js y js/systems/duel.js) ====== -->
+<section id="scr-duel-over" class="scr dim hidden">
+  <div class="box center" style="width:min(420px,100%)">
+    <h2 id="duel-title"></h2>
+    <p class="duel-score" id="duel-score"></p>
+    <p class="duel-reward" id="duel-reward"></p>
+    <div class="row"><button id="duel-back" class="btn gold grow">Volver</button></div>
+  </div>
+</section>
+
+<!-- ====== Messagerie (FORK, js/ui/dm-ui.js ; réglages : G.FORK.features.dm) ====== -->
+<section id="scr-dm" class="scr dim hidden">
+  <div class="box wide dm-box">
+    <div class="row between"><h2>Mensajes</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="dm-wrap">
+      <div id="dm-side" class="dm-side"></div>
+      <div class="dm-main">
+        <div id="dm-head" class="dm-head"></div>
+        <div id="dm-msgs" class="dm-msgs"></div>
+        <form id="dm-form" class="gc-form hidden" autocomplete="off">
+          <input id="dm-in" maxlength="500" placeholder="Escribe un mensaje…" enterkeyhint="send">
+          <button class="btn small gold" type="submit">Enviar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- ====== Boîte à idées (FORK, js/ui/ideas-ui.js ; réglages : G.FORK.features.ideas) ====== -->
+<section id="scr-idea" class="scr dim hidden">
+  <div class="box" style="width:min(520px,100%)">
+    <div class="row between"><h2>¿Una idea para el juego?</h2><button class="btn small ghost" id="idea-close" type="button">Cerrar</button></div>
+    <p class="sub">Un arreglo, algo que añadir, un modo, un Pokémon, un fallo que has visto… Cuéntalo como quieras.</p>
+    <form id="idea-form" autocomplete="off">
+      <textarea id="idea-text" class="field idea-text" rows="7" maxlength="1000" placeholder="Mi idea…"></textarea>
+      <div class="row between idea-foot"><small class="note" id="idea-rules"></small><small class="note" id="idea-count">0 / 1000</small></div>
+      <p id="idea-msg" class="note idea-msg"></p>
+      <div class="row"><button class="btn gold grow" id="idea-send" type="submit">Enviar</button></div>
+    </form>
+  </div>
+</section>
+<section id="scr-ideas" class="scr dim hidden">
+  <div class="box wide" style="width:min(760px,100%)">
+    <div class="row between"><h2>Ideas recibidas</h2>
+      <div class="row"><button class="btn small ghost" id="ideas-reload" type="button">Actualizar</button><button class="btn small ghost" id="ideas-close" type="button">Cerrar</button></div></div>
+    <p class="sub" id="ideas-sub"></p>
+    <div class="ideas-list" id="ideas-list"></div>
+  </div>
+</section>
+
+<!-- ====== Novedades (cambios del juego) ====== -->
+<section id="scr-news" class="scr dim hidden">
+  <div class="box news-box">
+    <div class="row between"><h2>Novedades</h2><button class="btn small ghost" id="news-close">Cerrar</button></div>
+    <div id="news-body" class="news-body"></div>
+  </div>
+</section>
+
+<!-- ====== Vincular Gmail para recuperar la cuenta (js/ui/login.js, offerRecovery) ====== -->
+<section id="scr-recover" class="scr dim hidden">
+  <div class="box" style="width:min(440px,100%)">
+    <h2>¿Te da miedo perder tu cuenta?</h2>
+    <p>Vincula tu Gmail: si un día olvidas la contraseña, pulsas <b>Entrar con Google</b> y es tu misma cuenta, con todo lo tuyo.</p>
+    <p class="err" id="rec-err"></p>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn gold grow" id="rec-link" type="button">Vincular mi Gmail</button>
+      <button class="btn ghost" id="rec-later" type="button">Ahora no</button>
+    </div>
+    <p class="note center"><a href="#" id="rec-never">No volver a preguntar</a></p>
+  </div>
+</section>
+
+<!-- ====== Avisos de una actualización (una vez por navegador, ver LoginUI.updateNotices) ====== -->
+<section id="scr-savenote" class="scr dim hidden">
+  <div class="box" style="width:min(460px,100%)">
+    <h2 id="savenote-title"></h2>
+    <div id="savenote-body"></div>
+    <button class="btn gold" id="savenote-ok" type="button" style="width:100%;margin-top:10px"></button>
+  </div>
+</section>
+
+<!-- ====== Apoyar el proyecto (donaciones) ====== -->
+<section id="scr-support" class="scr dim hidden">
+  <div class="box support">
+    <div class="row between"><h2>Apoyar el proyecto</h2><button class="btn small ghost" id="sup-close">Cerrar</button></div>
+    <div id="sup-body"></div>
+  </div>
+</section>
+
+<!-- ====== Casino Rocket (FORK, js/ui/rocket-casino.js ; valeurs dans js/data/economy.js) ====== -->
+<section id="scr-casino" class="scr hidden rocket">
+  <div class="rc-wrap">
+    <div class="rc-head">
+      <span class="rc-logo"></span>
+      <div class="rc-tv"><h2>Casino Rocket</h2><p id="rc-say" class="rc-say"></p></div>
+      <div class="rc-coins"><span class="coin"></span> <b id="rc-coins">0</b></div>
+      <button class="btn small ghost" id="rc-exit">Volver</button>
+    </div>
+    <div id="rc-body"></div>
+  </div>
+</section>
+
+<!-- ====== Ajustes ====== -->
+<section id="scr-settings" class="scr dim hidden">
+  <div class="box settings">
+    <div class="row between"><h2>Ajustes</h2><button class="btn small ghost" id="set-close">Cerrar</button></div>
+    <div class="tabs" id="set-tabs">
+      <button class="gen-tab" data-t="sound">Sonido</button>
+      <button class="gen-tab" data-t="gfx">Gráficos</button>
+      <button class="gen-tab" data-t="ctl">Controles</button>
+      <button class="gen-tab" data-t="a11y">Accesibilidad</button>
+      <button class="gen-tab" data-t="acc">Cuenta</button>
+      <button class="gen-tab" data-t="about">Acerca de</button>
+    </div>
+    <div id="set-body" class="set-body"></div>
+  </div>
+</section>
+
+<!-- ====== Aviso legal y privacidad ====== -->
+<section id="scr-legal" class="scr dim hidden">
+  <div class="box legal" style="width:min(640px,100%)">
+    <div class="row between"><h2>Aviso legal</h2><button class="btn small ghost" id="legal-close">Cerrar</button></div>
+    <h3>Proyecto de fan</h3>
+    <p><b>PokéSurvivor ISEN</b> es un juego hecho por fans, <b>gratuito y sin ánimo de lucro</b>.
+      No tiene anuncios ni compras.</p>
+    <p>No está afiliado, patrocinado ni aprobado por Nintendo, Creatures Inc., GAME FREAK ni
+      The Pokémon Company. Pokémon y todos los nombres y personajes relacionados son marcas y
+      propiedad de sus respectivos dueños.</p>
+    <h3>Versión modificada</h3>
+    <p>PokéSurvivor ISEN es un fork (una versión modificada) de PokéSurvivor, el juego de JPTER78. El juego original y su web oficial, pokesurvivor.com, no tienen nada que ver con esta versión: no les pidas ayuda con ella.</p>
+    <h3>Criptomonedas</h3>
+    <p>PokéSurvivor ISEN no tiene ninguna criptomoneda, token ni NFT oficial, y su autor no ha creado ninguno. Cualquier token que use el nombre del juego lo han creado terceros: no nos hacemos cargo de ninguna compra, venta o inversión que hagas con ellos, y nada de lo que hay aquí es una recomendación de inversión.</p>
+    <h3>Contenido de terceros</h3>
+    <p>Sprites de <a href="https://github.com/PMDCollab/SpriteCollab" target="_blank" rel="noopener">SpriteCollab</a>
+      (CC BY-NC 4.0, créditos completos en CREDITS.md del repositorio). Datos de la Pokédex de
+      <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokeAPI</a>. Fuente Pixelify Sans (OFL).
+      La música y los efectos de sonido son originales del proyecto.</p>
+    <h3>Contacto y retirada de contenido</h3>
+    <p>Si eres titular de derechos y quieres que retiremos algo, escríbenos y lo quitaremos lo
+      antes posible: <a id="legal-mail" href="#"></a></p>
+    <p>Código fuente: <a id="legal-repo" href="#" target="_blank" rel="noopener"></a></p>
+    <p>Licencia del código: PolyForm Noncommercial 1.0.0 (se puede usar, estudiar y modificar, pero no para ganar dinero). Las versiones hasta el 14-10-2026 siguen bajo MIT.</p>
+    <h3>Privacidad</h3>
+    <p>Si creas una cuenta, guardamos tu nombre de jugador y tu partida (colección, monedas,
+      mejoras y estadísticas) en Google Firebase para que puedas seguir en cualquier ordenador.
+      Si entras con Google, Firebase guarda también tu correo de Google para identificarte
+      (nunca se enseña a otros jugadores).
+      No usamos tus datos para nada más, ni los compartimos, ni hay publicidad ni seguimiento.
+      Como invitado no se guarda nada fuera de tu navegador.</p>
+    <p>Amigos y ranking: tu <b>apodo</b> es público para otros jugadores. Guardamos tu lista de
+      amigos, si estás en línea y tus mejores tiempos (con tu apodo y tu Pokémon).</p>
+    <p>Partidas en grupo: tu navegador se conecta <b>directamente</b> con el de tus compañeros
+      (como en una videollamada), así que cada uno puede llegar a ver la dirección IP del otro.
+      Juega en grupo sólo con gente que conozcas. Si la conexión directa no es posible, la partida
+      pasa por los servidores de Firebase.</p>
+    <p>Puedes borrar tu cuenta cuando quieras (se borran también tu apodo, tus amigos y tus marcas):</p>
+    <div class="row">
+      <button class="btn small" id="legal-delete">Borrar mi cuenta y mi partida</button>
+      <span id="legal-del-msg" class="note" style="margin:0"></span>
+    </div>
+  </div>
+</section>
+<div id="boot" class="boot">
+  <div class="boot-in">
+    <h1>PokéSurvivor ISEN</h1>
+    <p>A Pokémon survival game, free in your browser and on mobile.</p>
+    <p class="boot-ld">Loading…</p>
+  </div>
+</div>
+<script src="js/boot.js"></script>
+<div id="tap-start" class="tapstart hidden">
+  <div class="boot-in">
+    <h1>PokéSurvivor ISEN</h1>
+    <p>Sobrevive a las hordas con tu compañero Pokémon</p>
+    <p class="tap-blink">Pulsa para empezar</p>
+  </div>
+</div>
+<noscript>
+  <div class="boot noscript">
+    <div class="boot-in">
+      <h1>PokéSurvivor ISEN</h1>
+      <p>PokéSurvivor ISEN necesita JavaScript para funcionar. Actívalo para jugar.</p>
+      <p>Fan game gratuito de supervivencia con 966 Pokémon de las 9 regiones: elige tu compañero, sobrevive a las hordas, evoluciona tus ataques, enfréntate a legendarios y juega en cooperativo con hasta 4 amigos.</p>
+      <p><a href="en/guide/">Guía del juego</a> · <a href="en/pokedex/">Pokédex: todos los Pokémon jugables</a></p>    </div>
+  </div>
+</noscript>
+
+<!-- ====== Apodo (para amigos y ranking) ====== -->
+<section id="scr-nick" class="scr dim hidden">
+  <div class="box" style="width:min(440px,100%)">
+    <h2>Elige tu apodo</h2>
+    <p class="sub">Es el nombre que verán tus amigos y el que sale en el ranking.
+      Tu nombre y tu correo de Google no se enseñan a nadie.</p>
+    <form id="nick-form" autocomplete="off">
+      <input id="nick-in" class="field" maxlength="16" spellcheck="false" placeholder="3-16 letras, números o _">
+      <p id="nick-err" class="err"></p>
+      <div class="row"><button id="nick-ok" class="btn gold grow" type="submit">Guardar apodo</button></div>
+    </form>
+    <div class="row" style="margin-top:8px"><button id="nick-later" class="btn ghost grow" type="button">Ahora no</button></div>
+  </div>
+</section>
+
+<!-- ====== Amigos ====== -->
+<section id="scr-friends" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Amigos</h2>
+      <div class="row"><button id="fr-room" class="btn small gold hidden">Ir a la sala</button><button class="btn small ghost" data-back>Volver</button></div></div>
+    <p class="sub" id="fr-me"></p>
+    <div class="tabs" id="fr-tabs">
+      <div class="tab on" data-tab="friends">Amigos</div>
+      <div class="tab" data-tab="dir">Directorio</div>
+    </div>
+    <div id="fr-tab-friends">
+      <form id="fr-add" class="row" autocomplete="off">
+        <input id="fr-name" class="field grow" maxlength="16" spellcheck="false" placeholder="Apodo de tu amigo">
+        <button class="btn gold" type="submit" data-sfx="confirm">Añadir amigo</button>
+      </form>
+      <p id="fr-msg" class="note"></p>
+      <div id="fr-list" class="fr-list"></div>
+    </div>
+    <div id="fr-tab-dir" class="hidden">
+      <div class="row fr-dir-tools">
+        <input id="fr-dir-q" class="field grow" maxlength="16" spellcheck="false" placeholder="Buscar jugador…">
+        <button id="fr-dir-refresh" class="btn small ghost" type="button">Actualizar</button>
+      </div>
+      <p id="fr-dir-msg" class="note"></p>
+      <div id="fr-dir-list" class="fr-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Sala (partida en grupo) ====== -->
+<section id="scr-lobby" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Sala</h2>
+      <div class="row"><button id="lobby-menu" class="btn small ghost">Menú</button><button id="lobby-leave" class="btn small ghost">Salir de la sala</button></div></div>
+    <p class="sub" id="lobby-sub"></p>
+    <!-- FORK : en sections (joueurs, mode et difficulté) ; inviter : le « + » d'une place libre ouvre #lobby-pop. -->
+    <div class="lobby-sec">
+      <div class="lobby-h">Jugadores</div>
+      <div id="lobby-members" class="lobby-members"></div>
+    </div>
+    <div class="lobby-sec">
+      <div class="lobby-h">Modo de juego</div>
+      <div class="lobby-mode" id="lobby-mode"></div>
+      <div class="lobby-h lobby-h2 hidden" id="lobby-diff-title">Dificultad</div>
+      <div class="menu-diff lobby-diff hidden" id="lobby-diff"></div>
+      <div class="lobby-duel hidden" id="lobby-duel"></div>
+      <div class="lobby-duel hidden" id="lobby-battle"></div>
+      <div class="lobby-duel hidden" id="lobby-holdem"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="lobby-start" class="btn gold grow lobby-play">Jugar</button>
+    </div>
+    <p class="note" id="lobby-note"></p>
+    <div class="lobby-lan hidden" id="lobby-lan">
+      <button id="lobby-lan-btn" class="btn small">Red local: permitir el micrófono</button>
+      <span>¿Estáis en la misma red (escuela, casa) y no conecta? Permite el micrófono en los dos ordenadores: así se encuentran. Se apaga al momento y no se graba nada.</span>
+    </div>
+  </div>
+  <!-- FORK : inviter un ami (le « + » d'une place libre de la salle). -->
+  <div class="lobby-pop hidden" id="lobby-pop">
+    <div class="box lobby-pop-box">
+      <div class="row between"><h3>Invitar a un amigo</h3><button class="btn small ghost" id="lobby-pop-close" type="button">Cerrar</button></div>
+      <p class="sub" id="lobby-pop-sub"></p>
+      <div class="lobby-pop-list" id="lobby-pop-list"></div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="lobby-pop-friends" type="button">Gestionar mis amigos</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Combate por turnos (FORK, js/ui/battle-ui.js ; valeurs dans js/data/battle.js) ====== -->
+<section id="scr-bteam" class="scr dim hidden">
+  <div class="box wide bteam">
+    <div class="row between"><h2>Mi equipo de combate</h2><button class="btn small gold" id="bteam-close" type="button">Listo</button></div>
+    <p class="sub">Hasta 6 Pokémon de tu colección, todos al nivel 50. Toca una Poké Ball para elegir su Pokémon, sus 4 ataques y su objeto.</p>
+    <div class="bt-team-layout">
+      <div class="bt-yard" id="bt-yard"><canvas id="bt-yard-cv" width="192" height="270"></canvas><div class="bt-yard-lbl" id="bt-yard-lbl"></div></div>
+      <div class="bt-team-side" id="bteam-edit"></div>
+    </div>
+  </div>
+</section>
+<!-- ====== Texas Hold'em Rocket (FORK, js/ui/holdem-ui.js ; valeurs dans js/data/holdem.js) ====== -->
+<section id="scr-holdem" class="scr hidden rocket">
+  <div class="rc-wrap he-wrap">
+    <div class="rc-head he-head">
+      <span class="rc-logo"></span>
+      <div class="rc-tv"><h2>Texas Hold'em Rocket</h2><p class="rc-say"><span id="he-info"></span> · <span id="he-hand"></span></p></div>
+      <div class="rc-coins"><span class="coin"></span> <b id="he-coins">0</b></div>
+      <button class="btn small ghost" id="he-help" type="button">Combinaciones</button>
+      <button class="btn small ghost" id="he-exit" type="button">Levantarse</button>
+    </div>
+    <div class="he-main">
+      <div class="he-play">
+        <div class="rc-field he-field"><canvas id="he-cv" width="960" height="540"></canvas></div>
+        <div class="rc-ctrl he-ctrl" id="he-ctrl"></div>
+      </div>
+      <div class="he-log" id="he-log" translate="no"></div>
+    </div>
+  </div>
+  <div class="lobby-pop hidden" id="he-pop">
+    <div class="box lobby-pop-box he-help-box">
+      <div class="row between"><h3>Combinaciones</h3><button class="btn small ghost" id="he-pop-close" type="button">Cerrar</button></div>
+      <div id="he-pop-list"></div>
+    </div>
+  </div>
+</section>
+<section id="scr-battle" class="scr hidden">
+  <div class="bt-wrap">
+    <div class="bt-stage" id="bt-stage">
+      <div class="bt-scene" id="bt-scene">
+      <canvas id="bt-cv" width="256" height="144"></canvas>
+      <div class="bt-card foe hidden" id="bt-card-1" translate="no"><div class="bt-top"><b class="bt-nm"></b><span class="bt-st hidden"></span><span class="bt-lv"></span></div><div class="bt-hp"><span>PS</span><div class="bt-bar"><i></i></div></div></div>
+      <div class="bt-card me hidden" id="bt-card-0" translate="no"><div class="bt-top"><b class="bt-nm"></b><span class="bt-st hidden"></span><span class="bt-lv"></span></div><div class="bt-hp"><span>PS</span><div class="bt-bar"><i></i></div></div><div class="bt-hpn"></div></div>
+      <div class="bt-balls foe" id="bt-balls-1"></div>
+      <div class="bt-balls me" id="bt-balls-0"></div>
+      <div class="bt-abil foe hidden" id="bt-abil-1"></div>
+      <div class="bt-abil me hidden" id="bt-abil-0"></div>
+      <div class="bt-weather hidden" id="bt-weather"></div>
+      </div>
+      <div class="bt-party hidden" id="bt-party"></div>
+      <div class="bt-over hidden" id="bt-over"><div class="box center">
+        <h2 id="bt-over-title"></h2><p id="bt-over-sub" class="sub"></p><p class="duel-reward" id="bt-over-reward"></p>
+        <div class="row"><button id="bt-over-back" class="btn gold grow" type="button">Volver</button></div>
+      </div></div>
+    </div>
+    <div class="bt-panel" id="bt-panel">
+      <div class="bt-textbox" id="bt-textbox"><p id="bt-text" translate="no"></p></div>
+      <div class="bt-menu" id="bt-menu"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Ranking ====== -->
+<section id="scr-rank" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Ranking</h2><span class="row" style="gap:6px"><button id="rk-mod" class="btn small ghost hidden">Moderación</button><button class="btn small ghost" data-back>Volver</button></span></div>
+    <div class="gen-tabs" id="rk-mode"></div>
+    <div class="filters" id="rk-period"></div>
+    <div class="filters" id="rk-diff" translate="no"></div>
+    <div class="filters hidden" id="rk-game"></div>
+    <div class="row rk-tools">
+      <div class="filters" id="rk-scope" style="margin:0"></div>
+      <input id="rk-poke" class="field" list="rk-dl" placeholder="Filtrar por Pokémon (histórico)" spellcheck="false">
+      <datalist id="rk-dl"></datalist>
+      <button id="rk-clear" class="btn small ghost hidden">Quitar filtro</button>
+    </div>
+    <div class="rk-split">
+      <div class="rk-col"><h3 class="rk-h" id="rk-h1">Daño a Arceus</h3><div id="rk-dlist" class="rk-list"></div><div id="rk-dme" class="rk-me"></div></div>
+      <div class="rk-col"><h3 class="rk-h" id="rk-h2">Tiempo aguantado</h3><div id="rk-list" class="rk-list"></div><div id="rk-me" class="rk-me"></div></div>
+    </div>
+    <p class="note" id="rk-rules"></p>
+  </div>
+</section>
+
+<!-- ====== Moderación del ranking (sólo la cuenta de admin, ver js/ui/mod-ui.js) ====== -->
+<section id="scr-mod" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Moderación</h2><span class="row" style="gap:6px"><button class="btn small danger" id="mod-purge">Quitar marcas de más de 1 hora</button><button class="btn small ghost" id="mod-back">Volver</button></span></div>
+    <div class="tabs" id="mod-tabs">
+      <div class="tab on" data-tab="rep">Reportes</div>
+      <div class="tab" data-tab="sus">Baneados</div>
+    </div>
+    <div id="mod-list" class="rk-list" style="max-height:60vh"></div>
+  </div>
+</section>
+
+<!-- ====== Misiones, logros y perfil ====== -->
+<section id="scr-goals" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Misiones</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="tabs" id="goals-tabs">
+      <div class="tab on" data-tab="missions">Misiones</div>
+      <div class="tab" data-tab="ach">Logros</div>
+      <div class="tab" data-tab="profile">Perfil</div>
+    </div>
+    <div id="goals-body" class="goals-body"></div>
+  </div>
+</section>
+
+<!-- ====== Perfil público de un jugador ====== -->
+<section id="scr-profile" class="scr dim hidden">
+  <div class="box profile-box">
+    <div class="row end"><button class="btn small ghost" id="prof-close">Cerrar</button></div>
+    <div id="prof-body"></div>
+  </div>
+</section>
+
+<!-- ====== Invitación recibida ====== -->
+<div id="invite-pop" class="box invite-pop hidden">
+  <div id="inv-text"></div>
+  <div class="row" style="margin-top:10px">
+    <button id="inv-yes" class="btn gold small grow" data-sfx="confirm">Unirme</button>
+    <button id="inv-no" class="btn ghost small">No, gracias</button>
+  </div>
+</div>
+
+<!-- ====== Colección ====== -->
+<section id="scr-dex" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Pokémon <span id="dex-total" class="sub" style="font-size:15px"></span></h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="gen-tabs" id="dex-gens"></div>
+    <div class="split" style="margin-top:8px">
+      <div>
+        <div class="dex-tools">
+          <input id="dex-q" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false">
+          <select id="dex-type" title="Tipo"></select>
+          <span id="dex-count" class="sub"></span>
+          <button class="btn small ghost hidden" id="dex-clear" type="button">Limpiar</button>
+        </div>
+        <div class="filters" id="dex-filters"></div>
+        <div class="filters dex-sort" id="dex-sort"></div>
+        <div class="grid" id="dex-grid"></div>
+      </div>
+      <div class="panel" id="dex-detail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Tienda Kecleon (20-10-2026, del PR #236 de TheAdro7) ====== -->
+<section id="scr-shop" class="scr dim hidden">
+  <div class="box wide shop-box">
+    <!-- El puesto: cae, se despliega el toldo, sube la persiana y salen los dos Kecleon (ver shop-ui.js). -->
+    <div class="shop-stall" id="shop-stall">
+      <!-- Todo el puesto (paisaje, toldo, estanterías, persiana, farolillos y los dos
+           Kecleon) se dibuja en pixel art en este lienzo: ver Scene en shop-ui.js. -->
+      <canvas id="shop-scene" class="shop-scene"></canvas>
+      <div class="shop-sign" id="shop-sign"><span>Tienda Kecleon</span></div>
+      <div class="shop-bubble hide" id="shop-bubble"></div>
+    </div>
+    <div class="shop-inner">
+      <div class="row between">
+        <h2 style="margin:0">Tienda Kecleon</h2>
+        <button class="btn small ghost" data-back>Volver</button>
+      </div>
+      <p class="sub" style="margin:8px 0 0" id="shop-hello">¡Bienvenido! Mentas, Cápsulas y MT. Lo que compres va a tu Mochila (en el menú principal); úsalo desde la ficha de cada Pokémon en la colección.</p>
+      <div id="shop-body"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Mochila (desde el menú principal, sin entrar en la tienda) ====== -->
+<section id="scr-bag" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Mochila</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div id="bag-body"></div>
+  </div>
+</section>
+
+<!-- ====== Mejoras ====== -->
+<section id="scr-upgrades" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Mejoras</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="upg-head">
+      <canvas id="upg-stage" class="stage" width="120" height="96"></canvas>
+      <div class="grow">
+        <p class="sub" style="margin:0">Cada Pokémon tiene sus propias mejoras: sólo cuentan cuando juegas con él.</p>
+        <div class="row" style="margin-top:8px">
+          <label for="upg-mon" style="margin:0">Pokémon</label>
+          <select id="upg-mon" class="field"></select>
+        </div>
+      </div>
+    </div>
+    <div class="gen-tabs" id="upg-tabs"></div>
+    <div class="upg" id="upg-list"></div>
+  </div>
+</section>
+
+<!-- ====== Gacha ====== -->
+<section id="scr-gacha" class="scr dim hidden">
+  <div class="box wide">
+    <div class="row between"><h2>Gacha</h2><button class="btn small ghost" data-back>Volver</button></div>
+    <div class="gen-tabs" id="gacha-gens"></div>
+    <div class="split" style="margin-top:8px">
+      <div>
+        <div class="banner" id="banner">
+          <h3 id="banner-title"></h3>
+          <p id="banner-desc" style="margin:4px 0 6px"></p>
+          <p class="sub" id="gacha-owned" style="margin:0"></p>
+          <div class="feat" id="gacha-feat"></div>
+        </div>
+        <!-- FORK : une colonne par sorte de ticket, des boutons de même taille ; l'automatique dessous. -->
+        <div class="pull-grid">
+          <span class="pg-h">Tickets</span><span class="pg-h">Tickets ×10</span><span class="pg-h">Ticket Legendario</span>
+          <button id="pull-10" class="btn gold pull-tile" data-sfx="none"><b>×10</b><small id="cost-10"></small></button>
+          <button id="pull-10b" class="btn gold pull-tile" data-sfx="none"><b>×10</b><small id="cost-10b"></small></button>
+          <button id="pull-L" class="btn gold pull-tile pull-legend" data-sfx="none"><b id="pull-L-n">×100</b><small id="cost-L"></small></button>
+          <button id="pull-100" class="btn gold pull-tile" data-sfx="none"><b>×100</b><small id="cost-100"></small></button>
+          <button id="pull-100b" class="btn gold pull-tile" data-sfx="none"><b>×100</b><small id="cost-100b"></small></button>
+          <button id="pull-auto" class="btn pull-tile pull-auto" data-sfx="none"><b>Tirada automática</b><small>Todas tus tiradas, sin animación</small></button>
+        </div>
+        <p class="note tickets-line" id="gacha-tickets"></p>
+        <div class="row gacha-buy" id="gacha-buy"></div>
+        <p class="note" id="gacha-pity"></p>
+      </div>
+      <div class="panel rates" id="gacha-rates"></div>
+    </div>
+  </div>
+</section>
+
+<div id="pull-fx" class="hidden">
+  <canvas id="slot" width="176" height="170" title="Clic para acelerar"></canvas>
+  <div id="pull-auto-info" class="pull-auto-info hidden"></div>
+  <div class="pull-results" id="pull-results"></div>
+  <button id="pull-skip" class="btn small ghost hidden">Saltar</button>
+  <button id="pull-auto-stop" class="btn small hidden">Detener</button>
+  <button id="pull-close" class="btn gold hidden">Continuar</button>
+</div>
+
+<!-- ====== Durante la run ====== -->
+<section id="scr-levelup" class="scr dim hidden">
+  <div class="box center">
+    <h2>¡Nivel <span id="lvl-num">2</span>!</h2>
+    <p class="sub">Elige una recompensa · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></p>
+    <div id="cards" class="cards"></div>
+    <button id="lvl-reroll" class="btn small ghost hidden" data-sfx="none" style="margin-top:10px">Cambiar opciones (<span id="lvl-rr-n">1</span>) · <kbd>R</kbd></button>
+    <p id="lvl-wait" class="note hidden"></p>
+  </div>
+</section>
+
+<section id="scr-bond" class="scr dim hidden">
+  <div class="box center">
+    <h2 class="bond-title">¡Vínculo!</h2>
+    <p class="sub bond-hint">Los movimientos unidos se lanzan a la vez y ocupan un solo hueco</p>
+    <p id="bond-sub" class="sub"></p>
+    <div id="bond-cards" class="cards"></div>
+    <div class="row" style="justify-content:center"><button id="bond-back" class="btn hidden">Atrás</button></div>
+  </div>
+</section>
+
+<section id="scr-item" class="scr dim hidden">
+  <div class="box center">
+    <h2>¡Un objeto!</h2>
+    <p class="sub">Sólo puedes llevar uno · <kbd>1</kbd> <kbd>2</kbd></p>
+    <div id="item-cards" class="cards"></div>
+  </div>
+</section>
+
+<section id="scr-pause" class="scr dim hidden">
+  <div class="box center pause-box">
+    <h2>Pausa</h2>
+    <p class="sub kbd-hint"><kbd>WASD</kbd> moverse · <kbd>1</kbd>–<kbd>4</kbd> movimiento · <kbd>Q</kbd>/<kbd>E</kbd> ciclar · <kbd>5</kbd>–<kbd>8</kbd> esferas · <kbd>Esc</kbd> pausa</p>
+    <p class="sub touch-hint">Arrastra el dedo para moverte · toca un ataque para cambiarlo · toca una esfera para usarla</p>
+    <p id="pause-coop" class="note hidden">Partida en grupo: el juego sigue mientras estás aquí.</p>
+    <div class="row" style="justify-content:center">
+      <button id="btn-resume" class="btn gold">Continuar</button>
+      <button id="btn-pause-settings" class="btn">Ajustes</button>
+      <button id="btn-pause-full" class="btn hidden" type="button">Pantalla completa</button>
+      <button id="btn-quit" class="btn">Abandonar run</button>
+    </div>
+    <div id="pause-sum" class="pause-sum"></div>
+    <div id="pause-sound" class="sound-inline"></div>
+    <div id="pause-view" class="sound-inline hidden"></div>
+  </div>
+</section>
+
+<section id="scr-over" class="scr dim hidden">
+  <div class="box center" style="width:min(480px,100%)">
+    <h2 id="over-title">Has caído…</h2>
+    <div id="over-stats" class="stats"></div>
+    <button id="btn-again" class="btn gold">Volver al menú</button>
+  </div>
+</section>
+
+<!-- datos generados -->
+<script defer src="js/app.min.js?v=2eaebee5d7"></script>
+</body>
+</html>

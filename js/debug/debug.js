@@ -70,7 +70,9 @@ G.Debug = (() => {
         ...Object.keys((G.BOSS_PATTERNS || {}).lib || {}).map(id => [id, () => bossPattern(id)]),
         ['Boss à 45 % (rage)', () => { const b = bossNear(); b.hp = Math.min(b.hp, b.maxHp * 0.45); }]
       ]],
-      ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment' && t !== 'plaza').map(t => [t, () => G.Rift.debugArena(t)])],
+      ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment' && t !== 'plaza' && t !== 'colosseum').map(t => [t, () => G.Rift.debugArena(t)])],
+      // Mode Arène (js/systems/arena-mode.js) : sauter à une vague (seulement dans une partie du mode Arène).
+      ['Mode Arène', [5, 10, 15, 20, 30].map(n => ['Vague ' + n, () => { if (!G.ArenaMode.debugWave(n)) toast('Lance d\'abord le mode Arène (menu)'); }])],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [
         ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),

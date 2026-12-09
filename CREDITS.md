@@ -7,6 +7,14 @@ El Casino Rocket (`js/ui/rocket-casino.js`) está traducido del port Godot
 que lo tomó del evento del Team Rocket de PokéSurvivor (JPTER78). Licencia MIT:
 ver `LICENSE-THIRD-PARTY.md`. Sus textos traducidos vienen de ese mismo port.
 
+## Entrenadores del modo Arena (fork PokéSurvivor ISEN)
+
+Los entrenadores armados del modo Arena son los sprites de mapa (*overworld*) de
+*Pokémon Platino* (© Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company),
+extraídos por el proyecto de descompilación [pret/pokeplatinum](https://github.com/pret/pokeplatinum).
+`tools/fetch_trainers.js` los descarga y genera `js/data/trainer-sprites.js`. Las armas,
+sus efectos y las poses están dibujados en código (`js/entities/trainer-art.js`).
+
 ## Sprites
 
 Los sprites estilo *Pokémon Mundo Misterioso* vienen de

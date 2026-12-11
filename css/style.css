@@ -1187,6 +1187,12 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .rc-betline { flex-basis: 100%; display: flex; justify-content: center; }
 .rc-betline .rc-bet { align-self: center; padding: 4px 10px; }
 .rc-betline .rc-bet .btn { font-size: 15px; padding: 5px 10px; }
+/* FORK : mise libre tapée au clavier (à côté des jetons) ; même case pour la relance au Hold'em. */
+.rc-betin, .he-raise-in { width: 104px; font: inherit; font-size: 15px; padding: 5px 10px; border-radius: 10px; border: 2px solid #7b5fc0; background: #140a24; color: #fff; text-align: right; }
+.rc-betin::placeholder { color: #9d8cc8; }
+.rc-betin:focus, .he-raise-in:focus { outline: none; border-color: var(--gold); }
+.rc-betin.on { border-color: var(--gold); background: #3a2a0c; color: var(--gold); }
+.rc-betin:disabled { opacity: .5; }
 .rc-chip { display: inline-flex; }
 .rc-chip canvas { width: 18px; height: 20px; image-rendering: pixelated; }
 .rc-rbets .btn { font-size: 16px; padding: 8px 14px; }
@@ -1873,6 +1879,7 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
   .rc-field { width: min(100%, calc((100dvh - 150px) * 2.4)); min-width: 0; }
   .rc-ctrl > .btn { font-size: 15px; padding: 7px 12px; }
   .rc-betline .rc-bet .btn, .rc-rbets .btn { font-size: 13px; padding: 4px 8px; }
+  .rc-betin, .he-raise-in { width: 84px; font-size: 13px; padding: 4px 8px; }
 }
 /* Hold'em : fond et défilement comme le Casino. Sans eux, la partie se voyait par transparence et,
  * en paysage, le haut de la table et « Se lever » sortaient de l'écran sans pouvoir défiler. */

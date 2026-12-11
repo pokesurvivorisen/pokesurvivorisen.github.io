@@ -743,6 +743,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .rk-rep { background: none; border: 0; padding: 4px; cursor: pointer; opacity: .35; line-height: 0; }
 .rk-rep:hover { opacity: 1; }
 .rk-rep.sent { opacity: .12; cursor: default; }
+/* FORK : croix de l'admin (retirer une marque du classement). */
+.rk-del { background: none; border: 0; padding: 0 4px; cursor: pointer; color: #ff8a96; font: inherit; font-size: 22px; font-weight: 700; line-height: 1; opacity: .6; }
+.rk-del:hover { opacity: 1; }
+.rk-del:disabled { opacity: .2; cursor: default; }
 .rk-row.mod-row { grid-template-columns: 54px 1fr auto; }
 .rk-row.mod-row.rep { grid-template-columns: 54px auto 1fr auto auto; }
 .mod-warn { color: #ff8a96 !important; }

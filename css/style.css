@@ -2121,3 +2121,31 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
 @media (prefers-reduced-motion: reduce) {
   .tuto-ring, .tuto-arrow img, .tuto-goal, .tuto-gift img, .tuto-more { animation: none !important; }
 }
+
+/* ---------- FORK : l'Estampida (js/ui/rush-ui.js) : canvas plein écran, fenêtres au milieu ---------- */
+#scr-rush, body.tb-on #scr-rush { padding: 0 !important; display: block; background: #0b0f1a; animation: none; }
+#scr-rush.hidden { display: none; }
+#rush-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.rush-pause { position: absolute; z-index: 2; min-width: 46px;
+  top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right));
+  background: rgba(16,20,44,.82); }
+.rush-layer { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 45%, rgba(10,20,50,.35), rgba(3,6,16,.7)); }
+.rush-box { width: min(440px, 100%); text-align: center; }
+.rush-box h2 { color: var(--gold); font-size: 30px; }
+.rush-box .sub { margin-bottom: 10px; }
+.rush-box .row { justify-content: center; margin-top: 14px; }
+.rush-portrait { height: 84px; display: flex; justify-content: center; align-items: flex-end; margin: -6px 0 4px; }
+.rush-portrait canvas { width: 96px; height: 80px; image-rendering: pixelated; }
+.rush-rules { list-style: none; padding: 0; margin: 6px 0 6px; text-align: left; display: grid; gap: 8px; }
+.rush-rules li { display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.25;
+  background: rgba(5,12,40,.32); border-radius: 8px; padding: 8px 10px; }
+.rush-rules li img { flex: none; }
+.rush-best, .rush-rec { color: var(--gold); margin: 10px 0 0; display: flex; gap: 6px; justify-content: center; align-items: center; }
+.rush-rec { font-size: 20px; animation: pop .45s ease-out; }
+.rush-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.rush-stats div { background: rgba(5,12,40,.4); border-radius: 8px; padding: 8px 6px; }
+.rush-stats b { display: block; font-size: 22px; color: var(--gold); }
+.rush-stats small { color: var(--muted); font-size: 13px; }
+@media (max-width: 420px) { .rush-box { padding: 16px 14px; } .rush-rules li { font-size: 14px; } }

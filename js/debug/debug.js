@@ -73,6 +73,9 @@ G.Debug = (() => {
       ['Arène de faille', (G.Tiles.ARENA_TYPES || []).filter(t => t !== 'judgment' && t !== 'plaza' && t !== 'colosseum').map(t => [t, () => G.Rift.debugArena(t)])],
       // Mode Arène (js/systems/arena-mode.js) : sauter à une vague (seulement dans une partie du mode Arène).
       ['Mode Arène', [5, 10, 15, 20, 30].map(n => ['Vague ' + n, () => { if (!G.ArenaMode.debugWave(n)) toast('Lance d\'abord le mode Arène (menu)'); }])],
+      // Estampida (js/ui/rush-ui.js) : sauter à une étape, ou ajouter des dresseurs (pas de record).
+      ['Estampida', [...[2, 4, 6, 8, 10].map(n => ['Étape ' + n, () => { if (!G.RushUI.debugStage(n)) toast('Lance d\'abord l\'Estampida (menu)'); }]),
+                     ['+50 dresseurs', () => G.RushUI.debugAdd(50)]]],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [
         ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),

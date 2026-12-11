@@ -1771,6 +1771,15 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
 .lobby-pop.hidden { display: none; }
 .lobby-pop-box { width: min(440px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
 .lobby-pop-box .sub { margin: 4px 0 10px; }
+/* FORK : fenêtre « Regalar » de la messagerie (Pokémonedas ou tickets). */
+.dm-gift-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dm-gift-kinds small { opacity: .8; margin-left: 2px; }
+.dm-gift-amt { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dm-gift-amt input { flex: 1 1 120px; min-width: 0; font: inherit; font-size: 18px; padding: 6px 10px; border-radius: 10px; border: 2px solid #5b83d6; background: rgba(0,0,0,.35); color: #fff; text-align: right; }
+.dm-gift-amt input:focus { outline: none; border-color: var(--gold); }
+.dm-gift-sum { margin: 10px 0; color: var(--muted); min-height: 1.3em; }
+.dm-gift-sum.bad { color: #ff8a96; }
+.dm-gift-go { align-self: center; }
 .lobby-pop-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; max-height: 50vh; padding-right: 4px; }
 .lobby-pop-row { padding: 8px 10px; }
 .lobby-pop-n { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }

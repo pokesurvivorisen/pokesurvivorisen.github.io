@@ -1213,6 +1213,12 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .rc-betin:focus, .he-raise-in:focus { outline: none; border-color: var(--gold); }
 .rc-betin.on { border-color: var(--gold); background: #3a2a0c; color: var(--gold); }
 .rc-betin:disabled { opacity: .5; }
+/* FORK : la case « Autre… » est un bouton-jeton comme les autres (doré quand c'est la mise choisie). */
+.rc-betcus { display: inline-flex; align-items: center; gap: 4px; cursor: text; }
+.rc-betcus.off { opacity: .5; cursor: default; }
+.rc-betcus:focus-within { box-shadow: 0 0 0 2px var(--gold); }
+.rc-betcus .rc-betin { width: 92px; padding: 0 2px; border: 0; border-radius: 0; background: transparent; color: inherit; font-size: inherit; text-align: right; }
+.rc-betcus .rc-betin::placeholder { color: inherit; opacity: .75; }
 .rc-chip { display: inline-flex; }
 .rc-chip canvas { width: 18px; height: 20px; image-rendering: pixelated; }
 .rc-rbets .btn { font-size: 16px; padding: 8px 14px; }
@@ -1911,6 +1917,7 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
   .rc-ctrl > .btn { font-size: 15px; padding: 7px 12px; }
   .rc-betline .rc-bet .btn, .rc-rbets .btn { font-size: 13px; padding: 4px 8px; }
   .rc-betin, .he-raise-in { width: 84px; font-size: 13px; padding: 4px 8px; }
+  .rc-betcus .rc-betin { width: 70px; padding: 0 2px; }
 }
 /* Hold'em : fond et défilement comme le Casino. Sans eux, la partie se voyait par transparence et,
  * en paysage, le haut de la table et « Se lever » sortaient de l'écran sans pouvoir défiler. */

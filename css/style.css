@@ -1121,6 +1121,22 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .rc-coins { background: #1a0e33; border: 3px solid #7b5fc0; border-radius: 22px; padding: 8px 16px; font-size: 26px; color: var(--gold); white-space: nowrap; }
 .rc-bet .btn { font-size: 18px; padding: 8px 16px; }
 .rc-bet { font-size: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; align-self: flex-start; background: #1e1040; border: 3px solid #7b5fc0; border-radius: 24px; padding: 6px 12px; color: #fff; }
+/* FORK : cagnotte globale du casino (bandeau sur toute la largeur, entre l'en-tête et les jeux). */
+.rc-pot { display: flex; align-items: center; gap: 16px; margin: 12px 0; padding: 14px 20px; border-radius: 18px; border: 3px solid #ffd23f;
+  background: radial-gradient(circle at 12% 50%, rgba(255,225,77,.28), transparent 40%), linear-gradient(135deg, #4a2a06, #2b1757 55%, #4a2a06);
+  box-shadow: 0 0 0 3px #1b0f33, 0 0 24px rgba(255,210,63,.35); color: #fff; }
+.rc-pot.hidden { display: none; }
+.rc-pot-ic canvas, .rc-pot-ic img { image-rendering: pixelated; }
+.rc-pot-m { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.rc-pot-lab { letter-spacing: 3px; color: #ffe680; font-size: 15px; }
+.rc-pot-v { font-size: 46px; line-height: 1.1; color: #ffd23f; text-shadow: 0 3px 0 #6b3d00, 0 0 18px rgba(255,210,63,.5); white-space: nowrap; }
+.rc-pot-w { color: #e6dcff; font-size: 14px; }
+.rc-pot-r { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rc-pot-r small { color: #cfc2ee; font-size: 13px; }
+.rc-pot-r .btn.arm { background: #ff8a3d; }
+.rc-pot.up .rc-pot-v { animation: rcPotUp .6s ease-out; }
+@keyframes rcPotUp { 0% { transform: scale(1.12); color: #fff; } 100% { transform: scale(1); } }
+.gold-get { border-color: #ffd23f !important; }
 .rc-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .rc-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; min-height: 200px; border-radius: 16px; border: 3px solid; color: #f3ecff; font: inherit; cursor: pointer; text-align: center; }
 .rc-card:disabled { opacity: .5; cursor: default; }
@@ -1490,6 +1506,8 @@ body.touch .btn.small, body.touch .chip { min-height: 32px; }
   .duel-rules { grid-template-columns: 1fr; }
   .rc-wrap { padding: 8px 10px; }
   .rc-head { gap: 8px; padding: 8px 10px; }
+  .rc-pot { flex-wrap: wrap; gap: 8px; padding: 10px 12px; justify-content: center; }
+  .rc-pot-v { font-size: 30px; }
   .rc-logo { width: 42px; height: 42px; }
   .rc-tv h2 { font-size: 22px; }
   .rc-say { font-size: 14px; }

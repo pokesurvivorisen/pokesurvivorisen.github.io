@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=5c39ffde02">
-<script src="js/core/locales.js?v=c7d4cd4fb9"></script>
+<link rel="stylesheet" href="css/style.css?v=845c69b043">
+<script src="js/core/locales.js?v=2fc1b52780"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -739,20 +739,34 @@
 
 <!-- ====== Mejoras ====== -->
 <section id="scr-upgrades" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Mejoras</h2><button class="btn small ghost" data-back>Volver</button></div>
-    <div class="upg-head">
-      <canvas id="upg-stage" class="stage" width="120" height="96"></canvas>
-      <div class="grow">
-        <p class="sub" style="margin:0">Cada Pokémon tiene sus propias mejoras: sólo cuentan cuando juegas con él.</p>
-        <div class="row" style="margin-top:8px">
-          <label for="upg-mon" style="margin:0">Pokémon</label>
-          <select id="upg-mon" class="field"></select>
+  <!-- FORK (13-12-2026) : même présentation que le Pokédex : progression du Pokémon en haut,
+       sa fiche à gauche (Pokémon précédent / suivant, et flèches du clavier), onglets avec
+       barre, améliorations en cartes. Mêmes id qu'avant : js/ui/menu.js, tutoriel. -->
+  <div class="box wide upg-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="upg-ico" class="dex-ico"></span><h2>Mejoras</h2><span id="upg-total" class="dex-total"></span></div>
+      <div class="dex-prog" id="upg-prog"><i></i></div>
+      <button class="btn small ghost" data-back>Volver</button>
+    </div>
+    <div class="split upg-split">
+      <div class="panel dex-card upg-side" id="upg-side">
+        <div class="dx-hero">
+          <button class="dx-nav prev" id="upg-prev" type="button" title="Anterior"></button>
+          <canvas id="upg-stage" class="stage" width="220" height="190"></canvas>
+          <button class="dx-nav next" id="upg-next" type="button" title="Siguiente"></button>
         </div>
+        <div class="dx-id center">
+          <h3 class="dx-name" id="upg-name"></h3>
+          <div class="dx-tags" id="upg-tags"></div>
+        </div>
+        <select id="upg-mon" class="field" title="Pokémon"></select>
+        <p class="sub upg-note">Cada Pokémon tiene sus propias mejoras: sólo cuentan cuando juegas con él.</p>
+      </div>
+      <div class="upg-main">
+        <div class="gen-tabs" id="upg-tabs"></div>
+        <div class="upg" id="upg-list"></div>
       </div>
     </div>
-    <div class="gen-tabs" id="upg-tabs"></div>
-    <div class="upg" id="upg-list"></div>
   </div>
 </section>
 
@@ -853,6 +867,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=e9118ea8cd"></script>
+<script defer src="js/app.min.js?v=29ea1f4d0f"></script>
 </body>
 </html>

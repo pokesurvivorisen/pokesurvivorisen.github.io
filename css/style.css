@@ -2341,7 +2341,7 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
 #scr-dex .cell b { margin-top: 2px; font-size: 14px; }
 
 /* ---------- Pokédex : fiche ---------- */
-#scr-dex .dex-card {
+#scr-dex .dex-card, #scr-upgrades .dex-card {
   --tc: #5b83d6;
   position: relative; padding: 12px 14px 0; border-radius: 14px;
   background:
@@ -2450,4 +2450,87 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
   .dx-nav img { width: 16px; height: 24px; }
   #dex-detail .dx-name { font-size: 18px; margin: 0 0 4px; }
   .dx-sec, #dex-detail .mon-extra { margin-top: 6px; padding: 6px 8px; }
+}
+
+/* =====================================================================================
+ * FORK (13-12-2026) : Améliorations (js/ui/menu.js, renderUpgrades), comme le Pokédex :
+ * en-tête avec progression, fiche du Pokémon à gauche (précédent / suivant), onglets avec
+ * barre, améliorations en cartes (icône, nom, effet, niveau, barre de niveaux, prix).
+ * Tout est sous #scr-upgrades : .upg-item / .upg-btns servent aussi à la Boutique.
+ * ===================================================================================== */
+#scr-upgrades .upg-box { width: min(1360px, 100%); }
+#scr-upgrades .upg-split { grid-template-columns: clamp(260px, 26%, 330px) minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+#scr-upgrades .upg-side { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+#scr-upgrades #upg-name { margin: 0 0 6px; font-size: 24px; }
+#scr-upgrades #upg-mon { width: 100%; min-width: 0; max-width: none; cursor: pointer; }
+#scr-upgrades .upg-note { margin: 0; font-size: 12px; text-align: center; }
+#scr-upgrades .upg-main { display: flex; flex-direction: column; min-width: 0; }
+#scr-upgrades .gen-tabs { flex: none; gap: 6px; margin-top: 0; padding: 2px 2px 8px; }
+#scr-upgrades .gen-tab { min-width: 110px; padding: 6px 14px 7px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.22)); }
+#scr-upgrades .gen-tab small { display: flex; align-items: center; gap: 3px; }
+#scr-upgrades .gen-tab .gt-bar { display: block; width: 100%; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; background: rgba(0,0,0,.5); }
+#scr-upgrades .gen-tab .gt-bar i { display: block; height: 100%; background: var(--muted); }
+#scr-upgrades .gen-tab.full .gt-bar i { background: var(--gold); }
+#scr-upgrades .gen-tab.on { background: linear-gradient(180deg, rgba(255,210,63,.26), rgba(255,210,63,.08)); box-shadow: 0 0 12px rgba(255,210,63,.28); }
+/* La liste : cartes sur plusieurs colonnes ; les sélecteurs (Veto, attaques de départ), la Vue
+ * lointaine et les panneaux (raccourcis, objets de départ, compagnon) prennent toute la largeur. */
+#scr-upgrades .upg { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; align-content: start; padding: 2px 6px 10px 2px; }
+#scr-upgrades .upg > :not(.upg-card) { grid-column: 1 / -1; margin: 0; }
+.upg-card {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px 12px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.2));
+  border: 2px solid rgba(244,248,255,.14); box-shadow: 0 3px 0 rgba(5,10,28,.5);
+  transition: border-color .12s, box-shadow .12s, transform .1s;
+}
+.upg-card:hover { border-color: rgba(255,210,63,.7); transform: translateY(-2px); box-shadow: 0 5px 0 rgba(5,10,28,.5), 0 0 14px rgba(255,210,63,.18); }
+.uc-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.uc-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: rgba(5,12,34,.55); border: 2px solid rgba(244,248,255,.1); }
+.uc-tt b { display: block; font-size: 17px; line-height: 1.2; }
+.uc-tt small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.3; color: var(--muted); }
+.uc-lv { padding: 1px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; white-space: nowrap; background: rgba(0,0,0,.35); color: #fff; }
+#scr-upgrades .upg-card .pips { display: flex; gap: 3px; margin: 0; }
+#scr-upgrades .upg-card .pips i { flex: 1; height: 8px; border-radius: 2px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+#scr-upgrades .upg-card .pips i.on { background: linear-gradient(180deg, #ffe680, #f0a31e); box-shadow: inset 0 -2px 0 rgba(138,82,0,.4); }
+.uc-act { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; margin-top: auto; }
+.uc-act:not(:has(*)) { display: none; }
+.uc-act .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uc-buy { display: inline-flex; align-items: center; gap: 6px; min-width: 96px; justify-content: center; }
+.uc-need { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #ffb0b8; }
+/* Au maximum : liseré doré ; verrouillée : grisée ; trop chère : prix en rouge. */
+.upg-card.maxed { border-color: rgba(255,210,63,.55); background: linear-gradient(180deg, rgba(255,210,63,.14), rgba(0,0,0,.2)); }
+.upg-card.maxed .uc-lv { background: linear-gradient(180deg, #ffe680, #f0a31e); color: #3a2300; text-shadow: none; }
+.upg-card.locked { opacity: .65; filter: saturate(.5); }
+.upg-card.poor .uc-buy { color: #ffd3d8; }
+#scr-upgrades .ban-picker, #scr-upgrades .bind-panel, #scr-upgrades .upg-view {
+  padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.24); border: 1px solid rgba(244,248,255,.1); }
+
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-upgrades .upg-box { height: 100%; display: flex; flex-direction: column; padding: 16px 18px; overflow: hidden; }
+  #scr-upgrades .dex-head { flex: none; }
+  #scr-upgrades .upg-split { flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  #scr-upgrades .upg-side { align-self: start; max-height: 100%; min-height: 0; overflow-y: auto; }
+  #scr-upgrades .upg-main { min-height: 0; }
+  #scr-upgrades .upg { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+}
+@media (max-width: 760px) {
+  #scr-upgrades .upg-split { grid-template-columns: 1fr; }
+  #scr-upgrades .upg { grid-template-columns: 1fr; }
+  #scr-upgrades .gen-tab { min-width: 0; flex: 1 1 auto; }
+}
+@media (max-height: 520px) {
+  #scr-upgrades .upg-box { height: 100%; display: flex; flex-direction: column; }
+  #scr-upgrades .upg-split { flex: 1 1 auto; min-height: 0; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  #scr-upgrades .upg-side { min-height: 0; overflow-y: auto; padding: 6px 8px; gap: 4px; }
+  #scr-upgrades .upg-side .stage { width: 110px; height: 95px; margin: 0; }
+  #scr-upgrades #upg-name { font-size: 16px; margin: 0 0 2px; }
+  #scr-upgrades .upg-note { display: none; }
+  #scr-upgrades .upg-main { min-height: 0; }
+  #scr-upgrades .upg { flex: 1 1 auto; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+  #scr-upgrades .gen-tab { min-width: 0; padding: 3px 10px 4px; }
+  .upg-card { padding: 6px 8px; gap: 5px; }
+  .uc-top { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 6px; }
+  .uc-ic { width: 32px; height: 32px; }
+  .uc-tt b { font-size: 14px; }
+  .uc-tt small { font-size: 11px; }
 }

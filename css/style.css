@@ -2285,6 +2285,8 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
   background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.22)); transition: border-color .12s, background .12s, transform .1s; }
 #scr-dex .gen-tab:hover { transform: translateY(-1px); }
 #scr-dex .gen-tab small { display: flex; align-items: center; gap: 3px; }
+#scr-dex .gen-tab small.gt-sh { color: #c9f3ff; }
+#scr-dex .gen-tab small.gt-sh.full { color: #9ae6ff; font-weight: 700; }
 #scr-dex .gen-tab .gt-bar { display: block; width: 100%; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; background: rgba(0,0,0,.5); }
 #scr-dex .gen-tab .gt-bar i { display: block; height: 100%; background: var(--muted); }
 #scr-dex .gen-tab.full .gt-bar i { background: var(--gold); }

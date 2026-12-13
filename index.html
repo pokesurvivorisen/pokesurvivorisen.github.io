@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=650dc7e146">
-<script src="js/core/locales.js?v=cd1d478c70"></script>
+<link rel="stylesheet" href="css/style.css?v=150c5cfee6">
+<script src="js/core/locales.js?v=c1907d562e"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -227,6 +227,7 @@
         <button class="menu-item" data-go="bag">Mochila<small id="menu-bag-sub">Vacía</small></button>
         <button class="menu-item" data-go="gacha">Gacha<small>9 regiones · Pokémon y shinies</small></button>
         <button class="menu-item" data-go="casino">Casino Rocket<small>Apuesta tus Pokémonedas</small></button>
+        <button class="menu-item" data-go="arcade">Salón Arcade<small>Minijuegos y récords</small></button>
         <button class="menu-item" data-go="goals">Misiones<small id="menu-goals-sub">Misiones, logros y perfil</small></button>
         <button class="menu-item" data-go="friends">Amigos<small id="menu-friends-sub">Juega en grupo, hasta 4</small></button>
         <button class="menu-item hidden" data-go="dm">Mensajes<small id="menu-dm-sub">Habla en privado con tus amigos</small></button>
@@ -693,6 +694,49 @@
   </div>
 </section>
 
+<!-- ====== Salle d'arcade (FORK, js/ui/arcade-ui.js ; jeux et valeurs : js/data/arcade.js ;
+     interrupteur : G.FORK.features.arcade). Le hall (bornes), puis le cadre d'un jeu (#arc-play). ====== -->
+<section id="scr-arcade" class="scr dim hidden">
+  <div class="box wide arc-box" id="arc-hall">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="arc-ico" class="dex-ico"></span><h2>Salón Arcade</h2></div>
+      <div class="gacha-tix" id="arc-sum"></div>
+      <button class="btn small ghost" id="arc-exit">Volver</button>
+    </div>
+    <p class="sub arc-hello" id="arc-hello"></p>
+    <div class="arc-cabs" id="arc-cabs"></div>
+  </div>
+  <div class="arc-play hidden" id="arc-play">
+    <div class="arc-top">
+      <button class="btn small ghost arc-back" id="arc-back">Sala</button>
+      <div class="arc-ttl"><span id="arc-gico"></span><h2 id="arc-gname"></h2></div>
+      <button class="btn small ghost arc-rk" id="arc-rk" title="Ranking"></button>
+      <div class="arc-pills">
+        <div class="arc-pill" id="arc-score"><small>Puntos</small><b translate="no">0</b></div>
+        <div class="arc-pill best" id="arc-best"><small>Récord</small><b translate="no">—</b></div>
+      </div>
+      <div class="arc-tools" id="arc-bar"></div>
+      <div class="arc-tools arc-main"><button class="btn small" id="arc-new"></button></div>
+    </div>
+    <div class="arc-stage" id="arc-stage"></div>
+    <p class="arc-hint" id="arc-hint"></p>
+    <div class="arc-panel hidden" id="arc-panel"><div class="box arc-panel-box" id="arc-panel-box"></div></div>
+  </div>
+</section>
+<!-- FORK : classement d'un jeu de la Salle d'arcade (bouton coupe) : top, Tous / Amis, ta place. -->
+<section id="arc-rank-pop" class="scr dim hidden">
+  <div class="box arc-rk-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="arc-rk-ico" class="dex-ico"></span><h2 id="arc-rk-title">Ranking</h2></div>
+      <span class="grow"></span>
+      <button class="btn small ghost" id="arc-rk-close">Cerrar</button>
+    </div>
+    <div class="gen-tabs arc-rk-tabs" id="arc-rk-tabs"></div>
+    <div class="rk-list arc-rk-list" id="arc-rk-list"></div>
+    <div class="rk-me arc-rk-me" id="arc-rk-me"></div>
+  </div>
+</section>
+
 <!-- ====== Perfil público de un jugador ====== -->
 <section id="scr-profile" class="scr dim hidden">
   <div class="box profile-box">
@@ -934,6 +978,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=5244764fd9"></script>
+<script defer src="js/app.min.js?v=b217a31ea5"></script>
 </body>
 </html>

@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=845c69b043">
-<script src="js/core/locales.js?v=2fc1b52780"></script>
+<link rel="stylesheet" href="css/style.css?v=1749a261ba">
+<script src="js/core/locales.js?v=cdf1553ccd"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -718,12 +718,19 @@
       <div class="shop-sign" id="shop-sign"><span>Tienda Kecleon</span></div>
       <div class="shop-bubble hide" id="shop-bubble"></div>
     </div>
+    <!-- FORK (13-12-2026) : comme le Pokédex : en-tête, onglets (Objets, Tickets, Objets
+         permanents, CT avec recherche), articles en cartes (js/ui/shop-ui.js). -->
     <div class="shop-inner">
-      <div class="row between">
-        <h2 style="margin:0">Tienda Kecleon</h2>
+      <div class="dex-head">
+        <div class="dex-ttl"><span id="shop-ico" class="dex-ico"></span><h2>Tienda Kecleon</h2></div>
+        <p class="sub shop-hello" id="shop-hello">¡Bienvenido! Mentas, Cápsulas y MT. Lo que compres va a tu Mochila (en el menú principal); úsalo desde la ficha de cada Pokémon en la colección.</p>
         <button class="btn small ghost" data-back>Volver</button>
       </div>
-      <p class="sub" style="margin:8px 0 0" id="shop-hello">¡Bienvenido! Mentas, Cápsulas y MT. Lo que compres va a tu Mochila (en el menú principal); úsalo desde la ficha de cada Pokémon en la colección.</p>
+      <div class="gen-tabs" id="shop-tabs"></div>
+      <div class="dex-tools hidden" id="shop-tools">
+        <label class="dex-search"><span id="shop-q-ico"></span><input id="shop-q" type="search" placeholder="Buscar" autocomplete="off" spellcheck="false"></label>
+        <span id="shop-count" class="dex-count"></span>
+      </div>
       <div id="shop-body"></div>
     </div>
   </div>
@@ -731,8 +738,13 @@
 
 <!-- ====== Mochila (desde el menú principal, sin entrar en la tienda) ====== -->
 <section id="scr-bag" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Mochila</h2><button class="btn small ghost" data-back>Volver</button></div>
+  <!-- FORK (13-12-2026) : comme le Pokédex : en-tête avec le contenu du Sac, parties en cartes,
+       Amulettes Iris avec la progression de chaque région (js/ui/shop-ui.js, bagHtml). -->
+  <div class="box wide bag-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="bag-ico" class="dex-ico"></span><h2>Mochila</h2><span id="bag-total" class="dex-total"></span></div>
+      <button class="btn small ghost" data-back>Volver</button>
+    </div>
     <div id="bag-body"></div>
   </div>
 </section>
@@ -772,15 +784,22 @@
 
 <!-- ====== Gacha ====== -->
 <section id="scr-gacha" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Gacha</h2><button class="btn small ghost" data-back>Volver</button></div>
+  <!-- FORK (13-12-2026) : comme le Pokédex : tes tickets dans l'en-tête, onglets de région avec
+       leur progression, barre de la Pokédex dans la bannière, pitié en barre (js/ui/gacha-ui.js). -->
+  <div class="box wide gacha-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="gacha-ico" class="dex-ico"></span><h2>Gacha</h2></div>
+      <div class="gacha-tix" id="gacha-tix"></div>
+      <button class="btn small ghost" data-back>Volver</button>
+    </div>
     <div class="gen-tabs" id="gacha-gens"></div>
-    <div class="split" style="margin-top:8px">
-      <div>
+    <div class="split gacha-split">
+      <div class="gacha-main">
         <div class="banner" id="banner">
           <h3 id="banner-title"></h3>
           <p id="banner-desc" style="margin:4px 0 6px"></p>
           <p class="sub" id="gacha-owned" style="margin:0"></p>
+          <div class="dex-prog gacha-bar" id="gacha-bar"><i></i></div>
           <div class="feat" id="gacha-feat"></div>
         </div>
         <!-- FORK : une colonne par sorte de ticket, des boutons de même taille ; l'automatique dessous. -->
@@ -795,9 +814,9 @@
         </div>
         <p class="note tickets-line" id="gacha-tickets"></p>
         <div class="row gacha-buy" id="gacha-buy"></div>
-        <p class="note" id="gacha-pity"></p>
+        <div class="gacha-pity"><p class="note" id="gacha-pity"></p><div class="dex-prog" id="gacha-pbar"><i></i></div></div>
       </div>
-      <div class="panel rates" id="gacha-rates"></div>
+      <div class="panel dex-card rates" id="gacha-rates"></div>
     </div>
   </div>
 </section>
@@ -867,6 +886,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=29ea1f4d0f"></script>
+<script defer src="js/app.min.js?v=38eb8e671d"></script>
 </body>
 </html>

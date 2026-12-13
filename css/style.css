@@ -3014,6 +3014,26 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 .pav.img img.avt { width: 40px; height: 40px; }
 #scr-dm .dm-conv .pav.img, #scr-dm .dm-head .pav.img { width: 44px; height: 44px; }   /* (l'image reste à 40 px, nette) */
 
+/* ---------- pastille du haut : ta photo de profil et ton apodo ----------
+ * La photo (40 px, nette) dépasse de la pastille en haut et en bas, comme un badge. */
+#user-pill.has-av { padding-left: 4px; gap: 8px; }
+.up-av { display: grid; place-items: center; flex: none; width: 46px; height: 46px; margin: -10px 0 -10px -2px; border-radius: 12px;
+  background: radial-gradient(circle at 50% 42%, #3d67c0, #0b1430 78%); border: 3px solid var(--edge); box-shadow: 0 0 0 2px var(--edge-out), 0 4px 10px rgba(0,0,0,.4);
+  transition: transform .1s, border-color .12s; }
+#user-pill:hover .up-av { transform: translateY(-1px) rotate(-3deg); border-color: var(--gold); }
+#user-pill .up-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#user-pill.has-av { overflow: visible !important; }      /* (seul l'apodo se coupe, pas la photo qui dépasse) */
+.topbar:has(#user-pill.has-av) { padding-top: 6px; }
+@media (max-height: 520px) {
+  /* Paysage : la barre est collée en haut, la photo reste dans la pastille. */
+  .up-av { width: 34px; height: 34px; margin: -4px 0 -4px -2px; border-width: 2px; border-radius: 9px; overflow: hidden; }
+  .up-av img.avt { width: 40px; height: 40px; max-width: none; }
+  .topbar:has(#user-pill.has-av) { padding-top: 2px; }
+}
+@media (max-width: 640px) {
+  #user-pill.has-av { max-width: 160px; }
+}
+
 /* ---------- profil public (fenêtre et aperçu) ---------- */
 .profile-box { position: relative; width: min(680px, 100%); }
 .prof-x { display: block; margin: -6px 0 8px auto; }

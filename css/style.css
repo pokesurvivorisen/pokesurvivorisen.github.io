@@ -3266,3 +3266,28 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
   .arc-final b { font-size: 34px; }
   #arc-rank-pop .arc-rk-box { height: 100%; }
 }
+
+/* ---------- Poké Bloques (js/ui/blocs-ui.js) : la grille et la réserve sur un seul canvas ;
+ * dans l'en-tête, la mascotte (portrait du compagnon) et le combo ; bandeau « grille vide ». ---------- */
+.bl { position: relative; width: 100%; height: 100%; }
+.bl-cv { display: block; touch-action: none; cursor: grab; }
+.bl-cv:active { cursor: grabbing; }
+.bl-banner { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none; white-space: nowrap;
+  padding: 6px 18px; border-radius: 10px; font-size: 24px; font-weight: 700; color: #3a2300; text-shadow: 1px 1px 0 rgba(255,255,255,.5);
+  background: linear-gradient(180deg, #ffe680, #f0a31e); border: 3px solid #fff7d6; box-shadow: 0 0 0 3px #0b1838, 0 0 26px rgba(255,210,63,.55); }
+.bl-banner.pop { animation: bl-pop .45s steps(5) both; }
+@keyframes bl-pop { from { transform: translate(-50%, -50%) scale(.5); opacity: 0; } 60% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } to { transform: translate(-50%, -50%) scale(1); } }
+.bl-mascot { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden;
+  background: #0b1430; border: 2px solid var(--gold); box-shadow: 0 0 0 2px #0b1838; }
+.bl-mascot img { display: block; width: 40px; height: 40px; image-rendering: pixelated; }
+.bl-combo { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 20px; font-size: 18px; font-weight: 700;
+  color: #3a2300; text-shadow: none; background: linear-gradient(180deg, #ffe680, #f0a31e); border: 2px solid #fff7d6; }
+.bl-combo.hot { color: #fff; text-shadow: 1px 1px 0 #5a0a14; background: linear-gradient(180deg, #ff8a96, #e0405a); animation: arc-glow .6s steps(2) infinite; }
+@media (max-width: 760px) {
+  .bl-mascot { width: 36px; height: 36px; }
+  .bl-mascot img { width: 32px; height: 32px; }
+  .bl-banner { font-size: 18px; }
+}
+@media (max-height: 520px) {
+  .bl-banner { font-size: 18px; }
+}

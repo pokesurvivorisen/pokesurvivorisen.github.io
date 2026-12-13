@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=e78ac1cf94">
-<script src="js/core/locales.js?v=d6b7c4dc31"></script>
+<link rel="stylesheet" href="css/style.css?v=ebd74d1294">
+<script src="js/core/locales.js?v=c7d4cd4fb9"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -680,22 +680,29 @@
 
 <!-- ====== Colección ====== -->
 <section id="scr-dex" class="scr dim hidden">
-  <div class="box wide">
-    <div class="row between"><h2>Pokémon <span id="dex-total" class="sub" style="font-size:15px"></span></h2><button class="btn small ghost" data-back>Volver</button></div>
+  <!-- FORK (13-12-2026) : Pokédex repensé : progression, onglets de région avec barre,
+       filtres groupés, grille de cartes à la couleur du type, fiche avec Pokémon précédent /
+       suivant (et flèches du clavier). Mêmes id qu'avant : js/ui/menu.js, tutoriel. -->
+  <div class="box wide dex-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="dex-ico" class="dex-ico"></span><h2>Pokémon</h2><span id="dex-total" class="dex-total"></span></div>
+      <div class="dex-prog" id="dex-prog"><i></i></div>
+      <button class="btn small ghost" data-back>Volver</button>
+    </div>
     <div class="gen-tabs" id="dex-gens"></div>
-    <div class="split" style="margin-top:8px">
-      <div>
+    <div class="split dex-split">
+      <div class="dex-main">
         <div class="dex-tools">
-          <input id="dex-q" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false">
+          <label class="dex-search"><span id="dex-q-ico"></span><input id="dex-q" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false"></label>
           <select id="dex-type" title="Tipo"></select>
-          <span id="dex-count" class="sub"></span>
+          <span class="dex-sortl" id="dex-sort"></span>
+          <span id="dex-count" class="dex-count"></span>
           <button class="btn small ghost hidden" id="dex-clear" type="button">Limpiar</button>
         </div>
         <div class="filters" id="dex-filters"></div>
-        <div class="filters dex-sort" id="dex-sort"></div>
         <div class="grid" id="dex-grid"></div>
       </div>
-      <div class="panel" id="dex-detail"></div>
+      <div class="panel dex-card" id="dex-detail"></div>
     </div>
   </div>
 </section>
@@ -846,6 +853,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=7ed8274394"></script>
+<script defer src="js/app.min.js?v=3f8c0a4dac"></script>
 </body>
 </html>

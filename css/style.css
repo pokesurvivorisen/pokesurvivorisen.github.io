@@ -2149,3 +2149,303 @@ body.tb-on .sound-panel { top: calc(var(--tb) + 6px); }
 .rush-stats b { display: block; font-size: 22px; color: var(--gold); }
 .rush-stats small { color: var(--muted); font-size: 13px; }
 @media (max-width: 420px) { .rush-box { padding: 16px 14px; } .rush-rules li { font-size: 14px; } }
+
+/* =====================================================================================
+ * FORK (13-12-2026) : refonte de l'accueil et du Pokédex (js/ui/menu.js).
+ * Accueil : colonne plus large, boutons en tuiles sur deux colonnes (icône dans un cadre,
+ * titre, sous-titre), « Jouer » en grand bouton doré, statistiques en tuiles.
+ * Pokédex : sur ordinateur, la boîte prend la hauteur de l'écran et seules la grille et
+ * la fiche défilent ; barre de progression, onglets de région avec leur barre, filtres
+ * groupés, cartes à la couleur du type (liseré de la rareté), fiche en blocs avec
+ * Pokémon précédent / suivant. Placé en dernier : passe devant les anciennes règles.
+ * ===================================================================================== */
+
+/* ---------- accueil : tuiles (toutes tailles) ---------- */
+#scr-menu .menu-item {
+  min-width: 0; align-content: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(0,0,0,.14));
+  border: 2px solid rgba(244,248,255,.14); border-radius: 10px;
+  box-shadow: 0 3px 0 rgba(5,10,28,.55);
+  transition: transform .1s, border-color .12s, background .12s, box-shadow .12s, filter .12s;
+}
+#scr-menu .menu-item::before { display: none; }
+#scr-menu .menu-item:hover, #scr-menu .menu-item:focus-visible {
+  background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.04));
+  border-color: rgba(255,210,63,.85);
+  box-shadow: 0 3px 0 rgba(5,10,28,.55), 0 0 14px rgba(255,210,63,.25);
+  transform: translateY(-2px);
+}
+#scr-menu .menu-item:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(5,10,28,.55); }
+#scr-menu .menu-item .mi-ico { align-items: center; justify-content: center; }
+#scr-menu .menu-item:hover .mi-ico img { animation: mi-bob .36s steps(2, end) infinite alternate; }
+@keyframes mi-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+#scr-menu .menu-item.span2 { grid-column: span 2; }
+#scr-menu .menu-item.play {
+  background: linear-gradient(180deg, #ffe680 0%, #ffc93a 55%, #f0a31e 100%);
+  border: 3px solid #fff7d6; color: #3a2300; text-shadow: 1px 1px 0 rgba(255,255,255,.45);
+  box-shadow: 0 0 0 2px #0b1838, 0 5px 0 #8a5200, 0 10px 24px rgba(0,0,0,.4);
+}
+#scr-menu .menu-item.play small { color: #6b4300; text-shadow: none; }
+#scr-menu .menu-item.play:hover, #scr-menu .menu-item.play:focus-visible {
+  filter: brightness(1.07); border-color: #fff;
+  box-shadow: 0 0 0 2px #0b1838, 0 7px 0 #8a5200, 0 0 28px rgba(255,210,63,.55);
+}
+#scr-menu .menu-item.play:active { box-shadow: 0 0 0 2px #0b1838, 0 2px 0 #8a5200; }
+#scr-menu .menu-item .mi-t { min-width: 0; }
+@media (max-width: 760px) {
+  #scr-menu .menu-item small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-height: 520px) {
+  #scr-menu .menu-item { font-size: 14px; }
+  #scr-menu .menu-item .mi-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+/* Statistiques du joueur en quatre tuiles. */
+#menu-stats .ms-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+#menu-stats .ms-grid > div { min-width: 0; padding: 6px 6px 5px; border-radius: 8px; text-align: center;
+  background: rgba(0,0,0,.24); border: 1px solid rgba(244,248,255,.08); }
+#menu-stats .ms-grid span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#menu-stats .ms-grid b { display: block; font-size: 19px; color: #fff; line-height: 1.2; }
+#menu-stats .ms-guest { margin-top: 6px; text-align: center; font-size: 13px; color: #ffb0b8; }
+@media (max-width: 520px) { #menu-stats .ms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- accueil : ordinateur et tablette ---------- */
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-menu .menu-right {
+    width: clamp(480px, 42vw, 640px); padding: calc(var(--tb) + 10px) 24px 20px; gap: 12px;
+    background: linear-gradient(90deg, transparent, rgba(5,10,25,.74) 20%);
+  }
+  #scr-menu .menu-right .box { padding: 14px; }
+  #scr-menu .menu-right .box:has(#menu-stats) { padding: 10px !important; }
+  #scr-menu .menu-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #scr-menu .menu-item { grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; padding: 8px 12px;
+    min-height: 66px; font-size: 20px; line-height: 1.15; letter-spacing: .2px; }
+  #scr-menu .menu-item .mi-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #scr-menu .menu-item .mi-ico { grid-row: span 2; width: 48px; height: 48px; border-radius: 10px;
+    background: rgba(5,12,34,.5); border: 2px solid rgba(244,248,255,.1); }
+  #scr-menu .menu-item .mi-ico img { width: 36px; height: 36px; }
+  #scr-menu .menu-item small { display: block; margin-top: 2px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #scr-menu .menu-item.play { grid-column: span 2; grid-template-columns: 64px minmax(0, 1fr); column-gap: 16px;
+    padding: 16px 20px; min-height: 0; font-size: 40px; }
+  #scr-menu .menu-item.play .mi-ico { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.35); border-color: rgba(138,82,0,.35); }
+  #scr-menu .menu-item.play .mi-ico img { width: 48px; height: 48px; }
+  #scr-menu .menu-item.play small { font-size: 15px; }
+}
+/* Écrans moins hauts : tuiles plus basses, puis sans sous-titres. */
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 880px) {
+  #scr-menu .menu-right { gap: 8px; }
+  #scr-menu .menu-list { gap: 6px; }
+  #scr-menu .menu-item { min-height: 54px; padding: 6px 10px; font-size: 17px; letter-spacing: 0; grid-template-columns: 36px minmax(0, 1fr); column-gap: 9px; }
+  #scr-menu .menu-item .mi-ico { width: 36px; height: 36px; }
+  #scr-menu .menu-item .mi-ico img { width: 24px; height: 24px; }
+  #scr-menu .menu-item:not(.play) small { display: block; font-size: 11px; }
+  #scr-menu .menu-item.play { padding: 12px 18px; font-size: 32px; grid-template-columns: 52px minmax(0, 1fr); }
+  #scr-menu .menu-item.play .mi-ico { width: 52px; height: 52px; }
+  #scr-menu .menu-item.play .mi-ico img { width: 36px; height: 36px; }
+}
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 720px) {
+  #scr-menu .menu-item { min-height: 44px; padding: 4px 10px; font-size: 17px; grid-template-columns: 32px minmax(0, 1fr); }
+  #scr-menu .menu-item .mi-ico { width: 32px; height: 32px; grid-row: auto; }
+  #scr-menu .menu-item:not(.play) small { display: none; }
+  #scr-menu .menu-item.play { padding: 8px 14px; font-size: 26px; grid-template-columns: 44px minmax(0, 1fr); }
+  #scr-menu .menu-item.play .mi-ico { width: 44px; height: 44px; }
+  #scr-menu .menu-item.play .mi-ico img { width: 24px; height: 24px; }
+  #menu-stats .ms-grid b { font-size: 16px; }
+  #menu-stats .ms-grid > div { padding: 3px 4px; }
+}
+/* Tablettes : colonne moins large, le titre se garde une place à gauche. */
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) {
+  #scr-menu .menu-right { width: clamp(380px, 48vw, 480px); padding-left: 14px; padding-right: 14px; }
+  #scr-menu .menu-item { padding-left: 8px; padding-right: 8px; column-gap: 8px; }
+}
+
+/* ---------- Pokédex : en-tête ---------- */
+#scr-dex .dex-box { width: min(1360px, 100%); }
+.dex-head { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; }
+.dex-ttl { display: flex; align-items: center; gap: 10px; }
+.dex-ttl h2 { margin: 0; }
+.dex-ico { display: flex; }
+.dex-total { font-size: 15px; color: var(--muted); white-space: nowrap; }
+.dex-total b { font-size: 19px; color: var(--gold); }
+.dex-sh { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; color: #c9f3ff; }
+.dex-prog {
+  position: relative; flex: 1 1 180px; min-width: 120px; height: 20px; overflow: hidden;
+  background: rgba(0,0,0,.42); border: 2px solid rgba(244,248,255,.25); border-radius: 8px;
+}
+.dex-prog i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.16) 10px 12px), linear-gradient(180deg, #ffe680, #f0a31e);
+  box-shadow: inset 0 -3px 0 rgba(138,82,0,.4);
+}
+.dex-prog span { position: relative; display: block; text-align: center; font-size: 12px; line-height: 16px; font-weight: 700;
+  text-shadow: 1px 1px 0 var(--shadow), -1px -1px 0 var(--shadow), 1px -1px 0 var(--shadow), -1px 1px 0 var(--shadow); }
+
+/* ---------- Pokédex : onglets de région ---------- */
+#scr-dex .gen-tabs { gap: 6px; padding: 6px 2px 8px; margin-top: 8px; }
+#scr-dex .gen-tab { min-width: 88px; padding: 6px 12px 7px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(0,0,0,.22)); transition: border-color .12s, background .12s, transform .1s; }
+#scr-dex .gen-tab:hover { transform: translateY(-1px); }
+#scr-dex .gen-tab small { display: flex; align-items: center; gap: 3px; }
+#scr-dex .gen-tab .gt-bar { display: block; width: 100%; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; background: rgba(0,0,0,.5); }
+#scr-dex .gen-tab .gt-bar i { display: block; height: 100%; background: var(--muted); }
+#scr-dex .gen-tab.full .gt-bar i { background: var(--gold); }
+#scr-dex .gen-tab.on { background: linear-gradient(180deg, rgba(255,210,63,.26), rgba(255,210,63,.08)); box-shadow: 0 0 12px rgba(255,210,63,.28); }
+
+/* ---------- Pokédex : recherche, filtres, tri ---------- */
+#scr-dex .dex-tools { gap: 8px; margin-bottom: 8px; }
+#scr-dex .dex-search { position: relative; display: flex; flex: 1 1 240px; min-width: 0; margin: 0; font-size: inherit; color: inherit; }
+#scr-dex .dex-search > span { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); display: flex; pointer-events: none; }
+#scr-dex .dex-search input { flex: 1; width: 100%; min-width: 0; padding: 8px 12px 8px 42px; font-size: 15px; border-radius: 10px; }
+#scr-dex .dex-tools select { padding: 8px 10px; font-size: 15px; border-radius: 10px; cursor: pointer; }
+#scr-dex .dex-tools input:focus, #scr-dex .dex-tools select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(255,210,63,.25); }
+.dex-count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+#scr-dex .filters { align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+#scr-dex .fgroup { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+#scr-dex .chip { display: inline-flex; align-items: center; gap: 5px; transition: background .12s, border-color .12s, color .12s, box-shadow .12s; }
+#scr-dex .chip:hover { border-color: rgba(244,248,255,.6); background: rgba(255,255,255,.08); }
+#scr-dex .fseg { flex-wrap: nowrap; gap: 0; overflow: hidden; border: 2px solid rgba(244,248,255,.25); border-radius: 20px; background: rgba(0,0,0,.25); }
+#scr-dex .fseg .chip { border: 0; border-radius: 0; background: transparent; padding: 5px 12px; }
+#scr-dex .fseg .chip + .chip { border-left: 2px solid rgba(244,248,255,.14); }
+#scr-dex .fseg .chip:hover { background: rgba(255,255,255,.1); }
+#scr-dex .fseg .chip.on { background: linear-gradient(180deg, #ffe680, #f0a31e); color: #3a2300; text-shadow: 1px 1px 0 rgba(255,255,255,.4); }
+#scr-dex .frar .chip { border-color: color-mix(in srgb, var(--rc) 45%, transparent); }
+#scr-dex .frar .chip.on { color: #fff; border-color: var(--rc); background: color-mix(in srgb, var(--rc) 28%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--rc) 45%, transparent); }
+#scr-dex .filters .chip { padding: 4px 9px; }
+#scr-dex .fseg .chip { padding: 5px 12px; }
+.dex-sortl { display: inline-flex; align-items: center; gap: 6px; }
+.dex-sortl .sub { margin: 0; font-size: 13px; white-space: nowrap; }
+
+/* ---------- Pokédex : grille de cartes ---------- */
+#scr-dex .grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; padding: 4px 6px 10px 4px; }
+#scr-dex .cell {
+  --tc: #3a4a78; --rc: #9fb1c9;
+  padding: 20px 4px 9px; border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--tc) 40%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tc) 22%, #0c1634), #070d22);
+  border: 2px solid color-mix(in srgb, var(--tc) 45%, rgba(244,248,255,.14));
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--rc) 80%, transparent), 0 3px 0 rgba(5,10,28,.5);
+  transition: transform .1s, border-color .12s, box-shadow .12s, filter .12s;
+}
+#scr-dex .cell:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tc) 70%, #fff);
+  box-shadow: inset 0 -3px 0 var(--rc), 0 6px 14px rgba(0,0,0,.45); }
+#scr-dex .cell.on { border-color: var(--gold); transform: translateY(-2px);
+  box-shadow: inset 0 -3px 0 var(--rc), 0 0 0 2px rgba(255,210,63,.35), 0 0 18px rgba(255,210,63,.45); }
+#scr-dex .cell.locked { filter: saturate(.25) brightness(.85); opacity: .8; }
+#scr-dex .cell.locked:hover { transform: none; filter: saturate(.4); }
+#scr-dex .cell.locked b { color: var(--muted); }
+#scr-dex .cell .no { top: 4px; left: 4px; padding: 0 5px; border-radius: 6px; background: rgba(0,0,0,.4); font-size: 11px; line-height: 15px; }
+#scr-dex .cell .badge-r { top: 4px; right: 5px; }
+#scr-dex .cell b { margin-top: 2px; font-size: 14px; }
+
+/* ---------- Pokédex : fiche ---------- */
+#scr-dex .dex-card {
+  --tc: #5b83d6;
+  position: relative; padding: 12px 14px 0; border-radius: 14px;
+  background:
+    radial-gradient(120% 55% at 50% 0%, color-mix(in srgb, var(--tc) 32%, transparent), transparent 72%),
+    linear-gradient(180deg, rgba(10,18,44,.78), rgba(5,10,26,.88));
+  border: 2px solid color-mix(in srgb, var(--tc) 55%, rgba(244,248,255,.2));
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.04), 0 8px 24px rgba(0,0,0,.35);
+}
+.dx-hero { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.dx-hero .stage { margin: 4px 0 6px; }
+.dx-nav {
+  appearance: none; flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 60px; padding: 0; cursor: pointer;
+  background: rgba(0,0,0,.3); border: 2px solid rgba(244,248,255,.2); border-radius: 10px;
+  transition: background .12s, border-color .12s, opacity .12s;
+}
+.dx-nav.prev img { transform: scaleX(-1); }
+.dx-nav:hover:not(:disabled) { background: rgba(255,210,63,.16); border-color: var(--gold); }
+.dx-nav:hover:not(:disabled) img { animation: dx-nudge .3s steps(2, end) infinite alternate; }
+.dx-nav.prev:hover:not(:disabled) img { animation-name: dx-nudge-l; }
+@keyframes dx-nudge { from { transform: translateX(0); } to { transform: translateX(3px); } }
+@keyframes dx-nudge-l { from { transform: scaleX(-1) translateX(0); } to { transform: scaleX(-1) translateX(3px); } }
+.dx-nav:disabled { opacity: .25; cursor: default; }
+.dx-no { color: var(--muted); font-size: 13px; letter-spacing: .5px; }
+#dex-detail .dx-name { margin: 2px 0 6px; font-size: 27px; }
+.dx-tags { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.dx-tags .type { margin: 0; padding: 3px 10px; font-size: 13px; border-radius: 8px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+.dx-rar { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 6px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  color: var(--rc); border: 2px solid color-mix(in srgb, var(--rc) 60%, transparent); background: color-mix(in srgb, var(--rc) 14%, transparent); }
+.dx-fav { margin-top: 8px; }
+.dx-sec { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.24); border: 1px solid rgba(244,248,255,.08); }
+.dx-h { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+.dx-h::after { content: ''; flex: 1; height: 2px; background: rgba(244,248,255,.1); }
+#dex-detail .stat .bar { height: 10px; border-radius: 3px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+#dex-detail .stat:not(.nat-up):not(.nat-down) .bar i { background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 65%, #fff), var(--tc)); }
+#dex-detail .stat > span:last-child { text-align: right; font-weight: 700; }
+#dex-detail .dx-note { margin: 6px 0 0; font-size: 13px; }
+#dex-detail .mon-extra { margin: 10px 0 0; padding: 10px 12px; background: rgba(0,0,0,.24); border: 1px solid rgba(244,248,255,.08); }
+.dx-start { margin: 0 0 6px; font-size: 14px; }
+#dex-detail .move-icons { gap: 4px; margin: 0; }
+#dex-detail .move-icons > span { display: flex; padding: 3px; border-radius: 6px; background: rgba(255,255,255,.06); }
+.dx-pick { position: sticky; bottom: 10px; z-index: 2; display: block; width: 100%; margin: 12px 0 10px;
+  box-shadow: 0 0 0 2px var(--edge-out), 0 4px 0 var(--edge-out), 0 -8px 18px 8px rgba(6,12,30,.8); }
+.dx-lock { margin: 14px 0; color: var(--muted); line-height: 1.5; }
+
+/* ---------- Pokédex : ordinateur (rien ne déborde, la grille et la fiche défilent) ---------- */
+@media (min-width: 761px) and (min-height: 521px) {
+  #scr-dex .dex-box { height: 100%; display: flex; flex-direction: column; padding: 16px 18px; overflow: hidden; }
+  #scr-dex .dex-head, #scr-dex .gen-tabs { flex: none; }
+  #scr-dex .dex-split { flex: 1 1 auto; min-height: 0; margin-top: 6px;
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 28%, 400px); grid-template-rows: minmax(0, 1fr); gap: 16px; }
+  #scr-dex .dex-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #scr-dex .dex-main > :not(.grid) { flex: none; }
+  #scr-dex .grid { flex: 1 1 auto; min-height: 0; max-height: none; contain: size; }
+  #scr-dex .dex-card { min-height: 0; overflow-y: auto; }
+}
+/* ---------- Pokédex : téléphone ---------- */
+@media (max-width: 760px) {
+  #scr-dex .dex-split { margin-top: 6px; }
+  /* Les filtres sur une seule ligne qui glisse de côté. */
+  #scr-dex .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  #scr-dex .filters::-webkit-scrollbar { display: none; }
+  #scr-dex .fgroup { flex-wrap: nowrap; flex: 0 0 auto; }
+  #scr-dex .chip { white-space: nowrap; }
+  .dex-ttl { flex: 1 1 auto; min-width: 0; }
+}
+@media (max-width: 760px) and (min-height: 521px) {
+  /* En vertical, toute la boîte défile : un bouton collé flotterait par-dessus la fiche. */
+  .dx-pick { position: static; box-shadow: 0 0 0 2px var(--edge-out), 0 4px 0 var(--edge-out); }
+  #scr-dex .grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; }
+  #scr-dex .cell { padding: 17px 2px 7px; }
+  #scr-dex .cell canvas { width: 80px; height: 70px; }
+  #scr-dex .cell b { font-size: 12px; }
+}
+@media (max-width: 640px) {
+  .dex-prog { order: 3; flex-basis: 100%; }
+  .dex-ttl { gap: 6px; }
+  .dex-ttl h2 { font-size: 21px; }
+  .dex-sh { display: none; }
+  #scr-dex .dex-search { flex-basis: 100%; }
+}
+@media (max-height: 520px) {
+  .dex-ico { display: none; }
+  .dex-head { gap: 6px 10px; }
+  .dex-ttl h2 { font-size: 18px; }
+  .dex-total { font-size: 12px; }
+  .dex-total b { font-size: 14px; }
+  .dex-prog { height: 14px; }
+  .dex-prog span { font-size: 10px; line-height: 10px; }
+  #scr-dex .gen-tabs { margin-top: 4px; padding: 2px 2px 4px; }
+  #scr-dex .gen-tab { min-width: 0; padding: 3px 8px 4px; }
+  #scr-dex .gen-tab .gt-bar { height: 3px; margin-top: 2px; }
+  #scr-dex .filters { gap: 6px 10px; }
+  #scr-dex .fgroup { flex-wrap: nowrap; flex: 0 0 auto; }
+  #scr-dex .fseg .chip { padding: 2px 8px; }
+  #scr-dex .dex-search > span { left: 6px; }
+  #scr-dex .dex-search > span img { width: 12px; height: 12px; }
+  #scr-dex .dex-search input { padding: 2px 8px 2px 24px; font-size: 12px; }
+  #scr-dex .dex-tools select { padding: 2px 8px; font-size: 12px; }
+  .dex-sortl .sub { display: none; }
+  #scr-dex .grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 5px; }
+  #scr-dex .cell { padding: 13px 2px 5px; }
+  #scr-dex .cell canvas { width: 69px; height: 60px; }
+  #scr-dex .cell b { font-size: 11px; }
+  #scr-dex .dex-card { padding: 6px 8px 0; }
+  .dx-nav { width: 26px; height: 42px; }
+  .dx-nav img { width: 16px; height: 24px; }
+  #dex-detail .dx-name { font-size: 18px; margin: 0 0 4px; }
+  .dx-sec, #dex-detail .mon-extra { margin-top: 6px; padding: 6px 8px; }
+}

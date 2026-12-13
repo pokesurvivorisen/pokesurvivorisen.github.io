@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=1cdd4dd69c">
-<script src="js/core/locales.js?v=3b1e8ef3f4"></script>
+<link rel="stylesheet" href="css/style.css?v=b072807972">
+<script src="js/core/locales.js?v=36db97d30c"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -696,8 +696,24 @@
 <!-- ====== Perfil público de un jugador ====== -->
 <section id="scr-profile" class="scr dim hidden">
   <div class="box profile-box">
-    <div class="row end"><button class="btn small ghost" id="prof-close">Cerrar</button></div>
+    <button class="btn small ghost prof-x" id="prof-close">Cerrar</button>
     <div id="prof-body"></div>
+  </div>
+</section>
+<!-- FORK (13-12-2026) : choix de l'image de profil (js/ui/avatars.js) : dresseurs et portraits de tes Pokémon. -->
+<section id="av-pop" class="scr dim hidden">
+  <div class="box av-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span class="av-cur" id="av-cur"></span><h2>Elige tu imagen</h2></div>
+      <span class="grow"></span>
+      <button class="btn small ghost" id="av-close">Cerrar</button>
+    </div>
+    <div class="gen-tabs av-tabs" id="av-tabs"></div>
+    <div class="dex-tools hidden" id="av-tools">
+      <label class="dex-search"><span id="av-q-ico"></span><input id="av-q" type="search" placeholder="Buscar por nombre o número" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="av-body" id="av-body"></div>
+    <div class="row end av-foot"><button class="btn gold" id="av-ok">Listo</button></div>
   </div>
 </section>
 
@@ -918,6 +934,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=bc16fd8351"></script>
+<script defer src="js/app.min.js?v=b5beb79bfe"></script>
 </body>
 </html>

@@ -3198,6 +3198,8 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 .g48-wrap { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
 .g48-cv { display: block; touch-action: none; cursor: grab; filter: drop-shadow(0 6px 0 rgba(0,0,0,.4)); }
 .g48-cv:active { cursor: grabbing; }
+/* bot de l'admin allumé (bouton « Bot » de l'en-tête) */
+#g48-bot.on { color: #3a2300; text-shadow: none; background: linear-gradient(180deg, #ffe680, #f0a31e); border-color: #fff7d6; animation: arc-glow 1s steps(2) infinite; }
 .g48-dex { flex: none; display: flex; align-items: center; gap: 10px; max-width: 100%; padding: 4px 8px; border-radius: 10px; background: rgba(0,0,0,.3); border: 1px solid rgba(244,248,255,.1); }
 .g48-dex-h { display: inline-flex; align-items: center; gap: 6px; flex: none; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
 .g48-dex-l { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }

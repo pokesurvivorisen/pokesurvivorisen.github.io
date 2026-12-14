@@ -3293,7 +3293,7 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 }
 
 /* ---------- La Furie de Léviator (js/ui/snake-ui.js) : le lac sur un seul canvas (pixels entiers) ;
- * le message de départ / pause par-dessus ; dans l'en-tête, le portrait de Léviator et l'Ultralaser. ---------- */
+ * le message de départ / pause par-dessus ; dans l'en-tête, le portrait de Léviator. ---------- */
 .sn { position: relative; width: 100%; height: 100%; }
 .sn-cv { display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
 .sn-msg { position: absolute; left: 50%; top: 74%; transform: translate(-50%, -50%); z-index: 2; pointer-events: none;
@@ -3305,9 +3305,6 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 .sn-mascot { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden;
   background: #0b1430; border: 2px solid #6fc0f4; box-shadow: 0 0 0 2px #0b1838; }
 .sn-mascot img { display: block; width: 40px; height: 40px; image-rendering: pixelated; }
-.sn-beam { opacity: .55; }
-.sn-beam.ready { opacity: 1; color: #3a2300; text-shadow: none; background: linear-gradient(180deg, #ffe680, #f0a31e); border-color: #fff7d6;
-  animation: arc-glow .8s steps(2) infinite; }
 @media (max-width: 760px) {
   .sn-mascot { width: 36px; height: 36px; }
   .sn-mascot img { width: 32px; height: 32px; }

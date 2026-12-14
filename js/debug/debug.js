@@ -82,7 +82,7 @@ G.Debug = (() => {
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'g2048') G.ArcadeUI.play('g2048'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord le 2048 (Salle d\'arcade)'); }, 50); }]),
                            ...[['Blocs : gros combo', 'fill'], ['Blocs : grille vide', 'perfect'], ['Blocs : fin de partie', 'over']]
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'pblocs') G.ArcadeUI.play('pblocs'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord Poké Bloques (Salle d\'arcade)'); }, 50); }]),
-                           ...[['Léviator : très long', 'long'], ['Léviator : Furie tout de suite', 'wrath'], ['Léviator : fin de partie', 'over']]
+                           ...[['Léviator : très long', 'long'], ['Léviator : fin de partie', 'over']]
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'snake') G.ArcadeUI.play('snake'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord La Furie de Léviator (Salle d\'arcade)'); }, 50); }])], true],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [

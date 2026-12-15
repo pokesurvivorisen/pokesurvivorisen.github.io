@@ -1,0 +1,6 @@
+{
+  "name": "pokesurvivor-isen-relay",
+  "private": true,
+  "description": "Relais ISEN de PokéSurvivor ISEN (voir README.md)",
+  "engines": { "node": ">=20" }
+}

@@ -5,7 +5,8 @@
  *
  *  - Le mot de passe n'est utilisé que dans login(), pour UNE requête vers auth3.isen-ouest.fr
  *    (le SSO de l'école), puis oublié. Il n'est écrit nulle part : pas de base de données, pas de
- *    KV, aucun console.* dans ce fichier, et les journaux du Worker sont coupés (wrangler.toml).
+ *    KV, aucun console.* dans ce fichier. L'hébergeur (Vercel, voir api/relay.mjs) ne garde que peu de
+ *    temps l'adresse appelée et le code de réponse, jamais le contenu des requêtes.
  *  - Ce que le relais rend : le planning, le nom affiché par Aurion et un jeton chiffré (AES-GCM,
  *    clé secrète TOKEN_KEY) qui contient la session SSO de l'école (ses cookies), jamais le mot de
  *    passe. Le jeton reste sur l'appareil du joueur et ne sert qu'à relire le planning ; il expire

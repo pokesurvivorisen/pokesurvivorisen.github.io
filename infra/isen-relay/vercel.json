@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["cdg1"],
+  "functions": { "api/relay.mjs": { "maxDuration": 30 } },
+  "rewrites": [{ "source": "/:route*", "destination": "/api/relay?route=:route*" }]
+}

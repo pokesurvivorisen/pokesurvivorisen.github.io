@@ -3380,7 +3380,8 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 
 /* ---------- FORK : emplois du temps ISEN (js/ui/isen-ui.js) : pixel, bords nets, ombres dures ---------- */
 .box.isen-box { width: min(1180px, 100%); height: calc(100dvh - 90px); max-height: calc(100dvh - 90px); display: flex; flex-direction: column; }
-.isen-who { flex: 1 1 auto; }
+.isen-who { flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+.isen-sync { font-size: 12px; color: var(--muted); }
 .isen-body { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; padding: 0 4px 6px 0; display: flex; flex-direction: column; gap: 10px; }
 .isen-box a { color: #9fd4ff; }
 .isen-banner { padding: 8px 12px; border-radius: 3px; background: rgba(79,180,255,.14); border: 2px solid rgba(79,180,255,.5); font-size: 14px; }
@@ -3487,5 +3488,5 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
   .isen-col:not(.sel) { display: none; }
   .isen-wk { font-size: 15px; }
   .isen-next { order: 10; width: 100%; }
-  .isen-who { display: none; }
+  .isen-sync, .isen-cmd-t { display: none; }
 }

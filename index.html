@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=16d1c9567b">
-<script src="js/core/locales.js?v=55dcabb528"></script>
+<link rel="stylesheet" href="css/style.css?v=f7b163b4e7">
+<script src="js/core/locales.js?v=a0e2bf5faf"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -753,7 +753,9 @@
 <!-- ====== Perfil público de un jugador ====== -->
 <section id="scr-profile" class="scr dim hidden">
   <div class="box profile-box">
-    <button class="btn small ghost prof-x" id="prof-close">Cerrar</button>
+    <!-- FORK : « Admin » (js/ui/admin-edit.js) : visible seulement pour un compte admin. -->
+    <div class="prof-top"><button class="btn small gold hidden" id="prof-admin" type="button">Admin</button>
+      <button class="btn small ghost prof-x" id="prof-close">Cerrar</button></div>
     <div id="prof-body"></div>
   </div>
 </section>
@@ -991,6 +993,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=b260bc228f"></script>
+<script defer src="js/app.min.js?v=80e8f9e3af"></script>
 </body>
 </html>

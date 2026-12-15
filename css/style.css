@@ -3096,6 +3096,19 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
 /* ---------- profil public (fenêtre et aperçu) ---------- */
 .profile-box { position: relative; width: min(680px, 100%); }
 .prof-x { display: block; margin: -6px 0 8px auto; }
+/* FORK : « Admin » à gauche de « Cerrar », et son panneau sous la bannière (js/ui/admin-edit.js). */
+.prof-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -6px 0 8px; }
+.prof-top .prof-x { margin: 0; }
+.prof-adm { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.3); border: 2px solid var(--gold); }
+.prof-adm h3 { margin: 0 0 4px; }
+.prof-adm-rows { display: grid; gap: 6px; margin: 10px 0; }
+.prof-adm-row { display: grid; grid-template-columns: 1fr auto minmax(90px, 150px); align-items: center; gap: 10px; }
+.prof-adm-row small { opacity: .7; }
+.prof-adm-row b { text-align: right; }
+.prof-adm-row input { min-width: 0; font: inherit; font-size: 16px; padding: 4px 8px; border-radius: 8px; border: 2px solid #5b83d6; background: rgba(0,0,0,.35); color: #fff; text-align: right; }
+.prof-adm-row input:focus { outline: none; border-color: var(--gold); }
+.prof-adm-sum { min-height: 1.3em; }
+.prof-adm-sum.bad { color: #ff8a96; }
 .prof-banner { --tc: #5b83d6; display: flex; align-items: center; gap: 16px; margin: 0 0 12px; padding: 14px; border-radius: 14px;
   background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--tc) 38%, transparent), transparent 70%), linear-gradient(180deg, rgba(10,18,44,.6), rgba(5,10,26,.82));
   border: 2px solid color-mix(in srgb, var(--tc) 55%, rgba(244,248,255,.2)); }

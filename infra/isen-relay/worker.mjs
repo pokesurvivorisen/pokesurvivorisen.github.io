@@ -19,6 +19,7 @@
  *   /link      { user, pass, from, to }  → { name, events, token }
  *   /planning  { token, from, to }        → { name, events, token }   (401 expired : se reconnecter)
  *   /unlink    { token }                  → { ok }
+ *   /ping      {}                         → { status, ms, to }   (diagnostic : l'ISEN répond-elle au relais ?)
  * from / to : millisecondes (au plus MAX_DAYS jours d'écart).
  * Événements : { id, title, start, end, cls, allDay } tels qu'Aurion les donne ; le jeu les lit
  * dans js/systems/isen.js (G.Isen.parse).
@@ -314,6 +315,14 @@ export default {
         await resume(t.jar);
         const out = await planning(t.jar, from, to);
         return json(200, { ...out, token: await seal(env, t.jar, t.exp) });
+      }
+      if (path === '/ping') {
+        // Diagnostic : l'ISEN répond-elle au relais ? Une requête sur l'accueil d'Aurion, aucune donnée d'élève.
+        const t = Date.now();
+        try {
+          const r = await fetch(AURION + '/', { headers: { 'User-Agent': UA }, redirect: 'manual' });
+          return json(200, { status: r.status, ms: Date.now() - t, to: (r.headers.get('location') || '').split('?')[0] });
+        } catch (e) { return json(200, { fail: String((e && e.message) || e).slice(0, 200), ms: Date.now() - t }); }
       }
       if (path === '/unlink') {
         try { const t = await unseal(env, b.token); await go(t.jar, SSO + '/logout'); } catch (e) { /* déjà fermée */ }

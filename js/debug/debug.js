@@ -36,7 +36,8 @@ G.Debug = (() => {
         ['+1 000 pièces', () => { G.DB.save.coins += 1000; G.UI.refreshCoins(); }],
         ['+10 tickets', () => { G.DB.save.tickets.t1 += 10; G.UI.refreshCoins(); }],
         ['+3 tickets ×10', () => { G.DB.save.tickets.t10 += 3; G.UI.refreshCoins(); }],
-        ['+3 Tickets Légendaires', () => { G.DB.save.tickets.tL = (G.DB.save.tickets.tL || 0) + 3; G.UI.refreshCoins(); }]
+        ['+3 Tickets Légendaires', () => { G.DB.save.tickets.tL = (G.DB.save.tickets.tL || 0) + 3; G.UI.refreshCoins(); }],
+        ['Ticket doré (animation)', () => G.GoldFx.play(1)]
       ], true],
       ['Joueur', [
         [() => 'Invincible : ' + (pl() && pl().god ? 'OUI' : 'non'), () => { pl().god = !pl().god; }],

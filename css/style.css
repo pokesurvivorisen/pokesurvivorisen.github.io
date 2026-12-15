@@ -1141,6 +1141,21 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
 .rc-pot.up .rc-pot-v { animation: rcPotUp .6s ease-out; }
 @keyframes rcPotUp { 0% { transform: scale(1.12); color: #fff; } 100% { transform: scale(1); } }
 .gold-get { border-color: #ffd23f !important; }
+/* FORK : scène du Ticket doré (js/ui/gold-fx.js) : canvas pixel art un peu plus grand que l'écran (il tremble). */
+#gold-fx { position: fixed; inset: 0; z-index: 9000; overflow: hidden; cursor: pointer; user-select: none; touch-action: none; }
+#gold-fx.hidden { display: none; }
+#gold-fx canvas { position: absolute; left: -24px; top: -24px; width: calc(100% + 48px); height: calc(100% + 48px);
+  object-fit: cover; image-rendering: pixelated; image-rendering: crisp-edges; }
+.gfx-info { position: absolute; left: 16px; right: 16px; bottom: 7%; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .5s; pointer-events: none; }
+#gold-fx.show .gfx-info { opacity: 1; transform: none; }
+.gfx-info p { margin: 0; }
+.gfx-title { color: #ffe14d; font-size: 34px; text-shadow: 0 3px 0 #3a2200; }
+.gfx-sub { color: #fff6c8; font-size: 17px; text-shadow: 0 2px 0 #000; max-width: 560px; }
+.gfx-pot { color: #ffd23f; font-size: 22px; text-shadow: 0 2px 0 #3a2200, 0 0 14px rgba(255,210,63,.55); }
+.gfx-hint { color: #cfc2ee; font-size: 13px; opacity: 0; }
+#gold-fx.ready .gfx-hint { opacity: 1; animation: gfxBlink 1.2s steps(2) infinite; }
+@keyframes gfxBlink { 50% { opacity: .3; } }
 .rc-games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .rc-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 14px; min-height: 200px; border-radius: 16px; border: 3px solid; color: #f3ecff; font: inherit; cursor: pointer; text-align: center; }
 .rc-card:disabled { opacity: .5; cursor: default; }

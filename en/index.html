@@ -77,8 +77,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/style.css?v=4e4a620e59">
-<script src="js/core/locales.js?v=780ea19852"></script>
+<link rel="stylesheet" href="css/style.css?v=010efcaaf6">
+<script src="js/core/locales.js?v=5b5f28cebc"></script>
 <script src="js/noframe.js"></script>
 </head>
 <body>
@@ -219,6 +219,7 @@
     <div class="box">
       <div class="menu-list">
         <button class="menu-item play" data-go="play">Jugar<small>Entra en la mazmorra</small></button>
+        <button class="menu-item hidden" data-go="isen">ISEN<small>Tu horario de clases</small></button>
 
         <button class="menu-item" data-go="arcade">Salón Arcade<small>Minijuegos y récords</small></button>
         <button class="menu-item" data-go="casino">Casino Rocket<small>Apuesta tus Pokémonedas</small></button>
@@ -308,6 +309,17 @@
   </div>
   <!-- FORK : fenêtre « Regalar » (js/ui/dm-ui.js : giftRender) -->
   <div class="lobby-pop hidden" id="dm-gift-pop"><div class="box lobby-pop-box dm-gift-box" id="dm-gift-box"></div></div>
+</section>
+<!-- ====== Emploi du temps ISEN (FORK, js/ui/isen-ui.js ; moteur : js/systems/isen.js ; relais : infra/isen-relay/) ====== -->
+<section id="scr-isen" class="scr dim hidden">
+  <div class="box wide isen-box">
+    <div class="dex-head">
+      <div class="dex-ttl"><span id="isen-ico" class="dex-ico"></span><h2 translate="no">ISEN</h2></div>
+      <div class="isen-who" id="isen-who"></div>
+      <button class="btn small ghost" data-back>Volver</button>
+    </div>
+    <div id="isen-body" class="isen-body"></div>
+  </div>
 </section>
 <!-- ====== Boîte à idées (FORK, js/ui/ideas-ui.js ; réglages : G.FORK.features.ideas) ====== -->
 <section id="scr-idea" class="scr dim hidden">
@@ -441,6 +453,7 @@
       (como en una videollamada), así que cada uno puede llegar a ver la dirección IP del otro.
       Juega en grupo sólo con gente que conozcas. Si la conexión directa no es posible, la partida
       pasa por los servidores de Firebase.</p>
+    <p>Horario de la ISEN (opcional): tu contraseña del ENT no se guarda nunca, en ningún sitio, y tu horario se queda en tu navegador. Todos los detalles en Ajustes > Acerca de.</p>
     <p>Puedes borrar tu cuenta cuando quieras (se borran también tu apodo, tus amigos y tus marcas):</p>
     <div class="row">
       <button class="btn small" id="legal-delete">Borrar mi cuenta y mi partida</button>
@@ -978,6 +991,6 @@
 </section>
 
 <!-- datos generados -->
-<script defer src="js/app.min.js?v=c4a65a97e2"></script>
+<script defer src="js/app.min.js?v=ffa4e27d35"></script>
 </body>
 </html>

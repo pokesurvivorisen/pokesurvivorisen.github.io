@@ -89,6 +89,10 @@ G.Debug = (() => {
       ['Fortuna Rocket', [['Bonus : 3 Scatters', 'b3'], ['Bonus : 4 Scatters', 'b4'], ['Bonus : 5 Scatters', 'b5'],
                           ...G.ECONOMY.casino.fortune.tiers.map((q, i) => ['Gros gain ×' + q[0], 't' + i]), ['Grille de jokers', 'wild']]
         .map(([l, k]) => [l, () => toast(G.CasinoFortune && G.CasinoFortune.debugNext(k) ? 'Prochain lancer imposé : ' + l : 'Fortuna Rocket indisponible')]), true],
+      // Emploi du temps ISEN (js/ui/isen-ui.js) : l'écran, avec le planning d'exemple (data/isen.js) ou sans compte.
+      ['ISEN', [['Ouvrir l\'écran', () => G.IsenUI.open()],
+                ['Planning d\'exemple', () => { G.Isen.demo(); G.IsenUI.open(); }],
+                ['Oublier le compte', () => { G.Isen.unlink(); G.IsenUI.open(); }]], true],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [
         ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),

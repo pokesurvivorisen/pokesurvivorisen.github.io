@@ -1263,6 +1263,50 @@ a.btn { text-decoration: none; display: inline-block; color: var(--ink); }
   .rc-stage.pl-open .rc-field { width: min(100%, 100dvh - 300px); min-width: min(100%, 280px); }
   .rc-stage.pl-open .rc-ctrl { flex: none; width: min(100%, 520px); background: none; border: 0; padding: 0; }
 }
+/* FORK : Fortuna Rocket (js/ui/casino-fortune.js). Comme le Plinko : le terrain prend la taille de son
+ * cadre (1,22:1 sur grand écran, commandes dans un panneau à droite ; plus haut que large sur téléphone,
+ * ≤ 760 px, même seuil que size() dans le JS, commandes dessous). Tableau des gains : fenêtre pixel art. */
+.rc-fortune { background: #5a0a1e; border-color: #ffd23f; }
+.rc-f-fortune { border-color: #ffd23f; }
+.fo-ico { width: 80px; height: 72px; }
+.rc-stage.fo-open { position: relative; }
+.rc-stage.fo-open .rc-main { flex-direction: row; align-items: flex-start; justify-content: center; gap: 14px; }
+.rc-stage.fo-open .rc-field { flex: 0 1 auto; margin: 0; min-width: 0; width: min(100% - 314px, (100dvh - 220px) * 1.22); }
+.rc-stage.fo-open .rc-ctrl { flex: 0 0 300px; width: 300px; align-content: flex-start; background: #2a0a18; border: 3px solid #c4223a; border-radius: 16px; padding: 10px; }
+.fo-ctrl .rc-betline .rc-bet { justify-content: center; }
+.fo-ctrl .fo-opts { align-items: center; }
+.fo-opts .btn { flex: 1 1 0; justify-content: center; }
+.fo-ctrl > .btn { flex: 1 1 40%; justify-content: center; }
+.fo-ctrl > .fo-opts + .btn, .fo-ctrl > .fo-stop { flex-basis: 100%; font-size: 18px; }
+@media (max-width: 760px) {
+  .rc-stage.fo-open .rc-main { flex-direction: column; align-items: center; }
+  .rc-stage.fo-open .rc-field { width: min(100%, (100dvh - 300px) / 1.12); min-width: min(100%, 280px); }
+  .rc-stage.fo-open .rc-ctrl { flex: none; width: min(100%, 520px); background: none; border: 0; padding: 0; }
+}
+.fo-pay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 3, 20, .78); }
+.fo-pay.hidden { display: none; }
+.fo-pay-box { position: relative; width: min(100%, 560px); max-height: calc(100dvh - 24px); overflow: auto; padding: 16px 16px 12px; background: #1b0d1e; color: #f4ead8;
+  border: 0; box-shadow: 0 0 0 4px #1b1528, 0 0 0 8px #ffd23f, 0 0 0 12px #b07a10, 0 0 0 16px #1b1528; margin: 16px; font-family: Pixelify, monospace; }
+.fo-pay-box h3 { margin: 0 0 8px; text-align: center; color: #ffd23f; letter-spacing: 1px; text-shadow: 2px 2px 0 #5a0a12; }
+.fo-pay-x { position: absolute; top: 8px; right: 8px; }
+.fo-pay-note, .fo-pay-sub, .fo-pay-rtp { font-size: 14px; line-height: 1.35; margin: 6px 0; }
+.fo-pay-sub { text-align: center; color: #cfc2ee; }
+.fo-pay-rtp { color: #7dffb0; border-top: 2px dashed #6a4a1a; padding-top: 8px; }
+.fo-pay-t { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fo-pay-t th { color: #ffd23f; font-size: 13px; }
+.fo-pay-t td { padding: 2px 4px; text-align: center; border-bottom: 2px solid #2a1a3a; }
+.fo-pay-t td:nth-child(2) { text-align: left; }
+.fo-pay-t td b { display: block; color: #ffe066; }
+.fo-pay-t td small { color: #9a8ab8; font-size: 11px; }
+.fo-pay-sym { width: 48px; line-height: 0; }
+.fo-pay-sym canvas { width: 40px; height: 40px; image-rendering: pixelated; }
+.fo-pay-row { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+.fo-pay-row p { margin: 0; font-size: 14px; line-height: 1.35; }
+.fo-pay-row .fo-pay-sym { flex: 0 0 44px; }
+@media (max-height: 520px) and (min-width: 761px) {
+  .rc-stage.fo-open .rc-field { width: min(100% - 254px, (100dvh - 70px) * 1.22); }
+  .rc-stage.fo-open .rc-ctrl { flex-basis: 240px; width: 240px; padding: 6px; gap: 6px; }
+}
 @media (max-height: 520px) and (min-width: 761px) {
   .rc-stage.pl-open .rc-field { width: min(100% - 254px, (100dvh - 70px) * 1.25); }
   .rc-stage.pl-open .rc-ctrl { flex-basis: 240px; width: 240px; padding: 6px; gap: 6px; }

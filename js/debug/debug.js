@@ -85,6 +85,10 @@ G.Debug = (() => {
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'pblocs') G.ArcadeUI.play('pblocs'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord Poké Bloques (Salle d\'arcade)'); }, 50); }]),
                            ...[['Léviator : très long', 'long'], ['Léviator : fin de partie', 'over']]
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'snake') G.ArcadeUI.play('snake'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord La Furie de Léviator (Salle d\'arcade)'); }, 50); }])], true],
+      // Fortuna Rocket (js/ui/casino-fortune.js) : impose la grille du prochain lancer (il se paie normalement).
+      ['Fortuna Rocket', [['Bonus : 3 Scatters', 'b3'], ['Bonus : 4 Scatters', 'b4'], ['Bonus : 5 Scatters', 'b5'],
+                          ...G.ECONOMY.casino.fortune.tiers.map((q, i) => ['Gros gain ×' + q[0], 't' + i]), ['Grille de jokers', 'wild']]
+        .map(([l, k]) => [l, () => toast(G.CasinoFortune && G.CasinoFortune.debugNext(k) ? 'Prochain lancer imposé : ' + l : 'Fortuna Rocket indisponible')]), true],
       // Repères de la carte (js/systems/landmarks.js) : aller au plus proche, réveiller le gardien.
       ['Carte', [
         ...['dungeon', 'ruins', 'nest', 'merchant', 'tunnel'].map(k => ['→ ' + k, () => { if (!G.Landmarks.debugGo(k)) toast('Aucun ' + k + ' près d\'ici'); }]),

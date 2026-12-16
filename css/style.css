@@ -3391,6 +3391,29 @@ img.avt { display: block; image-rendering: pixelated; image-rendering: crisp-edg
   .sn-msg b { font-size: 16px; }
 }
 
+/* ---------- Buscadiglett (js/ui/mines-ui.js) : le champ sur un seul canvas (pixels entiers) ; le maillet y
+ * remplace la souris (cursor: none sur le canvas seulement : l'en-tête et les panneaux gardent la flèche).
+ * Dans l'en-tête : le terrain choisi et l'outil du doigt (frapper / panneau). ---------- */
+.mi { position: relative; width: 100%; height: 100%; }
+.mi-cv { display: block; cursor: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.mi-free { font-style: normal; font-size: 11px; padding: 0 5px; border-radius: 3px; color: #3a2300; text-shadow: none; background: #ffb37a; }
+.mi-tool { padding: 4px 8px; line-height: 0; }
+.mi-tool.on { background: linear-gradient(180deg, #ffe680, #f0a31e); border-color: #fff7d6; }
+.mi-picks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.mi-pick { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; text-align: left; cursor: pointer; font-family: var(--font); color: var(--ink);
+  background: #2a1a10; border: 2px solid #7d4a26; border-radius: 3px; box-shadow: 0 3px 0 #1a0d06; text-shadow: 2px 2px 0 var(--shadow); }
+.mi-pick b { font-size: 16px; }
+.mi-pick small { font-size: 11px; color: var(--muted); line-height: 1.3; }
+.mi-pick:hover, .mi-pick:focus-visible { border-color: #e9b77c; outline: none; transform: translateY(-1px); }
+.mi-pick:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a0d06; }
+.mi-pick.on { border-color: var(--gold); box-shadow: 0 3px 0 var(--gold2); }
+.mi-fair { display: flex; align-items: center; gap: 8px; justify-content: center; margin: 0 0 8px; font-size: 13px; cursor: pointer; }
+@media (max-width: 760px) {
+  .mi-picks { gap: 6px; }
+  .mi-pick { padding: 6px 8px; }
+  .mi-pick b { font-size: 14px; }
+}
+
 /* ---------- FORK : emplois du temps ISEN (js/ui/isen-ui.js) : pixel, bords nets, ombres dures ---------- */
 .box.isen-box { width: min(1180px, 100%); height: calc(100dvh - 90px); max-height: calc(100dvh - 90px); display: flex; flex-direction: column; }
 .isen-who { flex: 1 1 auto; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }

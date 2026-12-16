@@ -84,7 +84,9 @@ G.Debug = (() => {
                            ...[['Blocs : gros combo', 'fill'], ['Blocs : grille vide', 'perfect'], ['Blocs : fin de partie', 'over']]
                              .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'pblocs') G.ArcadeUI.play('pblocs'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord Poké Bloques (Salle d\'arcade)'); }, 50); }]),
                            ...[['Léviator : très long', 'long'], ['Léviator : fin de partie', 'over']]
-                             .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'snake') G.ArcadeUI.play('snake'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord La Furie de Léviator (Salle d\'arcade)'); }, 50); }])], true],
+                             .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'snake') G.ArcadeUI.play('snake'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord La Furie de Léviator (Salle d\'arcade)'); }, 50); }]),
+                           ...[['Taupiqueur : presque gagné', 'near'], ['Taupiqueur : victoire', 'win'], ['Taupiqueur : défaite', 'lose']]
+                             .map(([l, w]) => [l, () => { if (G.ArcadeUI.playing !== 'mines') G.ArcadeUI.play('mines'); setTimeout(() => { if (!G.ArcadeUI.debug(w)) toast('Ouvre d\'abord Buscadiglett (Salle d\'arcade)'); }, 50); }])], true],
       // Fortuna Rocket (js/ui/casino-fortune.js) : impose la grille du prochain lancer (il se paie normalement).
       ['Fortuna Rocket', [['Bonus : 3 Scatters', 'b3'], ['Bonus : 4 Scatters', 'b4'], ['Bonus : 5 Scatters', 'b5'],
                           ...G.ECONOMY.casino.fortune.tiers.map((q, i) => ['Gros gain ×' + q[0], 't' + i]), ['Grille de jokers', 'wild']]
